@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{30bef4ef-5aeb-4830-8346-76d62bba57d4}</ProjectGuid>
+    <RootNamespace>TestEditor</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
+      <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies);$(CoreLibraryDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\Engine\Lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
+      <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies);$(CoreLibraryDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\Engine\Lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Editor\Components\Explorer.cpp" />
+    <ClCompile Include="Source\Editor\EditorSettings.cpp" />
+    <ClCompile Include="Source\Editor\Main.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
+    <ClCompile Include="Source\Engine\Components\Test.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\DropDown.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\HorizontalLayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\InputField.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\LayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Scroll.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Slider.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\ClassData.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\CodeGenerator.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\DLLCompiler.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\DllLibrary.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\Parser.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\Serializer.cpp" />
+    <ClCompile Include="Source\Engine\Reflection\Splitter.cpp" />
+    <ClCompile Include="Source\Engine\System\Color.cpp" />
+    <ClCompile Include="Source\Engine\System\Component.cpp" />
+    <ClCompile Include="Source\Engine\System\Events.cpp" />
+    <ClCompile Include="Source\Engine\System\FileManager.cpp" />
+    <ClCompile Include="Source\Engine\System\GameObject.cpp" />
+    <ClCompile Include="Source\Engine\System\Logger.cpp" />
+    <ClCompile Include="Source\Engine\System\StandartTypes.cpp" />
+    <ClCompile Include="Source\Engine\System\SuperMouse.cpp" />
+    <ClCompile Include="Source\Engine\System\Time.cpp" />
+    <ClCompile Include="Source\Engine\System\TypeBase.cpp" />
+    <ClCompile Include="Source\Engine\System\Vector2.cpp" />
+    <ClCompile Include="Source\Engine\System\Vector3.cpp" />
+    <ClCompile Include="Source\Engine\Window\Windower.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Includes\Editor\Components\Explorer.hpp" />
+    <ClInclude Include="Includes\Editor\EditorSettings.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Main.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Test.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\DropDown.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\InputField.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\LayoutGroup.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Scroll.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\ClassData.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\CodeGenerator.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\DLLCompiler.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\DllLibrary.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\Parser.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\Serializer.hpp" />
+    <ClInclude Include="Includes\Engine\Reflection\Splitter.hpp" />
+    <ClInclude Include="Includes\Engine\Settings.hpp" />
+    <ClInclude Include="Includes\Engine\System\Component.hpp" />
+    <ClInclude Include="Includes\Engine\System\Events.hpp" />
+    <ClInclude Include="Includes\Engine\System\FileManager.hpp" />
+    <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
+    <ClInclude Include="Includes\Engine\System\Logger.hpp" />
+    <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
+    <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
+    <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
+    <ClInclude Include="Includes\Engine\System\SuperMouse.hpp" />
+    <ClInclude Include="Includes\Engine\System\Time.hpp" />
+    <ClInclude Include="Includes\Engine\System\TypeBase.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

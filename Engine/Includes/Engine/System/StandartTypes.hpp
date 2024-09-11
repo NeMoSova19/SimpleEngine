@@ -1,0 +1,317 @@
+#pragma once
+#include <cmath>
+#include <string>
+#include <iostream>
+#include <algorithm>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Shader.hpp>
+#include <SFML/Graphics/Texture.hpp>
+#include <SFML/System/Vector2.hpp>
+#include <Engine/Settings.hpp>
+
+
+#pragma warning (disable: 4244) // преобразование : возможна потеря данных
+
+struct Vector2;
+struct Vector3;
+struct Vector4;
+
+struct RGBA;
+struct HSVA;
+
+
+struct RenderStates {
+	sf::Shader* shader{nullptr};
+	sf::Texture* texture{nullptr};
+};
+
+
+struct VISUALIZER_DLL HSVA {
+	uint16_t h{ 0 }; // 0..360
+	uint8_t s{ 255 }, v{ 255 }, a{ 255 }; // 0..255
+
+	HSVA() = default;
+	HSVA(uint16_t h, uint8_t s, uint8_t v, uint8_t a = 255);
+	~HSVA() = default;
+
+	RGBA Convert2RGBA() const;
+	std::string ToString() const;
+
+	operator RGBA() const;
+	operator sf::Color() const;
+};
+
+struct VISUALIZER_DLL RGBA
+{
+	uint8_t r{ 255 }, g{ 255 }, b{ 255 }, a{ 255 }; // 0..255
+
+	RGBA() = default;
+	RGBA(sf::Color sf_col);
+	RGBA(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha = 255);
+	~RGBA() = default;
+
+	void Shift();
+	HSVA Convert2HSVA() const;
+	std::string ToString() const;
+
+	operator HSVA() const;
+	operator sf::Color() const;
+	RGBA operator* (RGBA const& col) const;
+	RGBA& operator*= (RGBA const& col);
+	RGBA operator >>(size_t n) const;
+	RGBA operator <<(size_t n) const;
+
+	static RGBA Random();
+	static bool RGB_equals(RGBA const& col1, RGBA const& col2);
+	static bool RGBA_equals(RGBA const& col1, RGBA const& col2);
+
+	static RGBA Black;
+	static RGBA Red;
+	static RGBA Green;
+	static RGBA Blue;
+	static RGBA Yellow;
+	static RGBA Cyan;
+	static RGBA Magenta;
+	static RGBA White;
+
+	static RGBA Amber;
+	static RGBA Pink;
+	static RGBA PoisonGreen;
+	static RGBA SpringGreen;
+	static RGBA Azure;
+	static RGBA Violet;
+
+	static RGBA Transparent;
+};
+
+
+template<class T>
+struct Vector2T {
+	T x, y;
+};
+template<class T>
+struct Vector3T {
+	T x, y, z;
+};
+template<class T>
+struct Vector4T {
+	T x, y, z, w;
+};
+struct VISUALIZER_DLL Vector2
+{
+	float x{0}, y{0};
+
+	Vector2() = default;
+	Vector2(Vector2 const& v);
+	template<class T>
+	Vector2(sf::Vector2<T> const& v) {
+		x = float(v.x);
+		y = float(v.y);
+	}
+	//explicit Vector2(const Vector3& v);
+	Vector2(float x, float y);
+	~Vector2() = default;
+
+	template<class T>
+	operator sf::Vector2<T>() const {
+		return { (T)x, (T)y };
+	}
+
+	bool operator < (const Vector2& v);
+	bool operator <= (const Vector2& v);
+	bool operator > (const Vector2& v);
+	bool operator >= (const Vector2& v);
+	bool operator == (const Vector2& v);
+	bool operator != (const Vector2& v);
+
+	void operator *= (float v);
+	void operator /= (float v);
+	void operator += (const Vector2& v);
+	void operator -= (const Vector2& v); 
+
+	Vector2& operator = (const Vector2& v);
+	Vector2 operator * (float v) const;
+	Vector2 operator / (float v) const;
+	Vector2 operator + (const Vector2& v) const;
+	Vector2 operator - (const Vector2& v) const;
+	Vector2 operator - () const;
+
+	bool is_zero() const {
+		return x == 0 && y == 0;
+	}
+
+	//Vector3 cross_product(const Vector2& with) const;
+	Vector2& MultiplyTermWise(Vector2 const& with);
+	float dot_product(const Vector2& with) const;
+	float length() const;
+	float length_squared() const;
+	Vector2 perpendicular() const;
+	Vector2 inverse() const;
+	Vector2& set_inverse();
+	Vector2& normalize();
+	void print() const;
+	void println() const;
+	std::string to_string() const;
+};
+
+
+struct VISUALIZER_DLL Vector3
+{
+	float x{0}, y{0}, z{0};
+
+	Vector3() = default;
+	Vector3(const Vector3& v);
+	explicit Vector3(const Vector2& v);
+	Vector3(float x, float y, float z);
+	~Vector3() = default;
+
+	void operator *= (float v);
+	void operator /= (float v);
+	void operator += (const Vector3& v);
+	void operator -= (const Vector3& v);
+
+	Vector3& operator = (const Vector3& v);
+	Vector3& operator = (const Vector2& v);
+	Vector3 operator * (float v) const;
+	Vector3 operator / (float v) const;
+	Vector3 operator + (const Vector3& v) const;
+	Vector3 operator - (const Vector3& v) const;
+};
+
+struct VISUALIZER_DLL Vector4
+{
+	float x{ 0 }, y{ 0 }, z{ 0 }, w{ 0 };
+
+	Vector4() = default;
+	//Vector4(const Vector4& v);
+	Vector4(float x, float y, float z, float w = 1.f)
+	{
+		this->x = x;
+		this->y = y;
+		this->z = z;
+		this->w = w;
+	}
+	//explicit Vector4(const Vector3& v);
+	~Vector4() = default;
+
+	//void operator *= (float v);
+	//void operator /= (float v);
+	//void operator += (const Vector4& v);
+	//void operator -= (const Vector4& v);
+
+	//Vector4& operator = (const Vector4& v);
+	//Vector4 operator * (float v) const;
+	//Vector4 operator / (float v) const;
+	//Vector4 operator + (const Vector4& v) const;
+	//Vector4 operator - (const Vector4& v) const;
+	//
+	//[[nodiscard]] float dot_product(const Vector4& with) const;
+	//[[nodiscard]] Vector4 inverse() const;
+	//Vector4& set_inverse();
+	//Vector4& normalize();
+	//void print() const;
+	//void println() const;
+};
+//
+//
+//
+//struct Matrix3
+//{
+//	float
+//		x1{0}, y1{0}, z1{0},
+//		x2{0}, y2{0}, z2{0},
+//		x3{0}, y3{0}, z3{0};
+//
+//	//Matrix3(Matrix3&&) = delete;
+//	Matrix3(Matrix3&& m);
+//	Matrix3() = default;
+//	~Matrix3() = default;
+//	Matrix3(const Matrix3& m);
+//	Matrix3(float x1, float y1, float z1,
+//			float x2, float y2, float z2,
+//			float x3, float y3, float z3);
+//	Matrix3(const Vector3& a, 
+//			const Vector3& b, 
+//			const Vector3& c);
+//
+//	void operator /= (float n);
+//	void operator *= (float n);
+//	//void operator *= (const Matrix3& n);
+//	void operator += (const Matrix3& m);
+//	void operator -= (const Matrix3& m);
+//
+//	Matrix3& operator = (Matrix3 const& m);
+//	Matrix3 operator / (float n) const;
+//	Matrix3 operator * (float n) const;
+//	Vector3 operator * (const Vector3& v) const;
+//	//Matrix3& operator * (const Matrix3& n) const;
+//	Matrix3 operator + (const Matrix3& m) const;
+//	Matrix3 operator - (const Matrix3& m) const;
+//
+//	void inverse();
+//	void transpose();
+//	float get_determinant() const;
+//	Matrix3 get_inverse() const;
+//	Matrix3 get_transpose() const;
+//	void print() const;
+//	void println() const;
+//};
+
+//struct Matrix4
+//{
+//	float
+//		x1{ 0 }, y1{ 0 }, z1{ 0 }, w1{ 0 },
+//		x2{ 0 }, y2{ 0 }, z2{ 0 }, w2{ 0 },
+//		x3{ 0 }, y3{ 0 }, z3{ 0 }, w3{ 0 },
+//		x4{ 0 }, y4{ 0 }, z4{ 0 }, w4{ 0 };
+//
+//	Matrix4(Matrix4&&) = delete;
+//	Matrix4() = default;
+//	~Matrix4() = default;
+//	Matrix4(float x1, float y1, float z1, float w1,
+//			float x2, float y2, float z2, float w2,
+//			float x3, float y3, float z3, float w3,
+//			float x4, float y4, float z4, float w4);
+//	Matrix4(const Vector4& a,
+//			const Vector4& b,
+//			const Vector4& c,
+//			const Vector4& d);
+//
+//	void operator /= (float n);
+//	void operator *= (float n);
+//	//void operator *= (const Matrix4& n);
+//	void operator += (const Matrix4& m);
+//	void operator -= (const Matrix4& m);
+//
+//	Matrix4& operator = (const Matrix4& m);
+//	Matrix4& operator / (float n) const;
+//	Matrix4& operator * (float n) const;
+//	Vector4& operator * (const Vector4& v) const;
+//	//Matrix4& operator * (const Matrix4& n) const;
+//	Matrix4& operator + (const Matrix4& m) const;
+//	Matrix4& operator - (const Matrix4& m) const;
+//
+//	//void inverse();
+//	//void transpose();
+//	//[[nodiscard]] float get_determinant() const;
+//	//[[nodiscard]] Matrix3& get_inverse() const;
+//	//[[nodiscard]] Matrix3& get_transpose() const;
+//	void print() const;
+//	void println() const;
+//};
+
+struct Vertex2 {
+	Vector3 m_position;
+	RGBA m_color;
+	Vector2 m_uv;
+};
+
+struct Vertex3 {
+	Vector3 m_position;
+	RGBA m_color;
+	Vector2 m_uv;
+};
+
+enum class MouseButton {
+	Left, Right, Middle, Side1, Side2, ButtonCount
+};

@@ -1,0 +1,118 @@
+{
+    "Root": {
+        "Text": {
+            "Childrens": {},
+            "Components": {
+                "394579324703252227": {
+                    "FillColor": [
+                        0,
+                        102,
+                        133,
+                        255
+                    ],
+                    "GameObject": 0,
+                    "Id": 78,
+                    "ImagePath": "",
+                    "IsActive": true,
+                    "Transform": 0
+                },
+                "6919815292445452220": {
+                    "Anchor": {
+                        "Maximum": [
+                            0.5,
+                            0.5
+                        ],
+                        "Minimum": [
+                            0.5,
+                            0.5
+                        ]
+                    },
+                    "Id": 76,
+                    "IsActive": true,
+                    "Position": [
+                        0.0,
+                        -129.0
+                    ],
+                    "Size": [
+                        800.0,
+                        100.0
+                    ]
+                },
+                "8892575494145051108": {
+                    "Id": 4,
+                    "IsActive": true,
+                    "a": 70,
+                    "b": 43
+                },
+                "9644886267844571682": {
+                    "CharacterSize": 50,
+                    "FillColor": [
+                        0,
+                        6,
+                        12,
+                        255
+                    ],
+                    "HorizontalAlignment": 1,
+                    "HorizontalOverflow": 1,
+                    "Id": 79,
+                    "IsActive": true,
+                    "Margin": {
+                        "Bottom": 0.0,
+                        "Left": 0.0,
+                        "Right": 0.0,
+                        "Top": 0.0
+                    },
+                    "OutlineColor": [
+                        0,
+                        0,
+                        0,
+                        255
+                    ],
+                    "OutlineThikness": 0.0,
+                    "String": [
+                        72,
+                        101,
+                        108,
+                        108,
+                        111,
+                        32,
+                        119,
+                        111,
+                        114,
+                        108,
+                        100,
+                        32,
+                        97,
+                        110,
+                        100,
+                        32,
+                        100,
+                        32,
+                        115,
+                        100,
+                        107,
+                        115,
+                        32,
+                        100,
+                        110,
+                        109,
+                        115,
+                        108,
+                        107,
+                        100,
+                        32,
+                        106,
+                        115,
+                        110,
+                        32,
+                        100
+                    ],
+                    "VerticalAlignment": 1,
+                    "VerticalOverflow": 1
+                }
+            },
+            "Id": 75,
+            "IsActive": true
+        }
+    }
+}
