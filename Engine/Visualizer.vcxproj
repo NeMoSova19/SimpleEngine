@@ -110,7 +110,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)Lib\</OutDir>
+    <OutDir>$(SolutionDir)Bin\</OutDir>
     <IntDir>$(SolutionDir)Temp\$(ProjectName)\$(Configuration)\</IntDir>
     <GenerateManifest>false</GenerateManifest>
   </PropertyGroup>
@@ -130,7 +130,7 @@
       <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\Includes;$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
@@ -144,7 +144,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Bin;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs;</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Lib\clang-libs;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
@@ -167,14 +167,14 @@
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\Includes;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>VISUALIZER_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>VISUALIZER_EXPORTS;BRIDGE_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Bin;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Lib\clang-libs;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Console</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
