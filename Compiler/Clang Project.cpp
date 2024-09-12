@@ -26,6 +26,7 @@ BasicClass* )" + ClassName + R"(::New() { return new )" + ClassName + R"((); }
 BasicClass* )" + ClassName + R"(::Copy() { return new )" + ClassName + R"((*this); }
 
 std::string )" + ClassName + R"(::GetName() { return ")" + ClassName + R"("; }
+size_t )" + ClassName + R"(::GetHash() { return typeid()" + ClassName + R"().hash_code(); }
 
 void )" + ClassName + R"(::Reset(std::string_view const& name)
 {
@@ -167,6 +168,18 @@ static inline struct __EnumInfoBase_)" + normalizedName + R"(
     return 0;
 }
 
+#include <future>
+
+void runClangToolOnFiles(const std::string& sourcePaths, CompilationDatabase& Compilations) {
+    ClangTool Tool(Compilations, sourcePaths);
+
+    try {
+        Tool.run(newFrontendActionFactory<AnalyzeAndRewriteAction>().get());
+    }
+    catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+    }
+}
 
 int main(int argc, const char** argv) {
 
@@ -181,7 +194,6 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
     fs::path input_path(argv[1]);
     fs::path output_path(argv[2]);
 
-
     if (!fs::exists(input_path)) {
         std::cout << "Error! \nInput path is incorrect ";
         return 1;
@@ -190,13 +202,13 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
     if (fs::exists(output_path)) {
         fs::remove_all(output_path);
     }
-    fs::create_directories(output_path); 
+    fs::create_directories(output_path);
 
     fs::copy(input_path, output_path, fs::copy_options::recursive);
 
     std::vector<std::string> hpp_files;
 
-    for (auto& u : std::filesystem::recursive_directory_iterator(output_path)) {
+    for (auto& u : fs::recursive_directory_iterator(output_path)) {
         if (u.path().extension() == ".hpp") {
             hpp_files.emplace_back(u.path().string());
         }
@@ -213,20 +225,85 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
 
     FixedCompilationDatabase Compilations(".", commandLineArgs);
 
-    std::vector<std::string> sourcePaths = { hpp_files };
-    ClangTool Tool(Compilations, sourcePaths);
+    // Реализуем многопоточность
+    std::vector<std::future<void>> futures;
 
-    try
-    {
-        Tool.run(newFrontendActionFactory<AnalyzeAndRewriteAction>().get());
-    }
-    catch (const std::exception& e)
-    {
-        std::cout << e.what() << '\n';
-        return 1;
+    for (auto& f : hpp_files) {
+        futures.push_back(std::async(std::launch::async, runClangToolOnFiles, std::ref(f), std::ref(Compilations)));
     }
 
-    UpdateCppFiles();
+    // Ждем завершения всех потоков
+    for (auto& f : futures) {
+        f.get();
+    }
+
+    UpdateCppFiles();  // Обновляем файлы после анализа
 
     return 0;
 }
+
+
+
+//int main(int argc, const char** argv) {
+//
+//    setlocale(0, "ru");
+//
+//    if (argc < 3) {
+//        std::cout << R"(Error!
+//STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
+//        return 1;
+//    }
+//
+//    fs::path input_path(argv[1]);
+//    fs::path output_path(argv[2]);
+//
+//
+//    if (!fs::exists(input_path)) {
+//        std::cout << "Error! \nInput path is incorrect ";
+//        return 1;
+//    }
+//
+//    if (fs::exists(output_path)) {
+//        fs::remove_all(output_path);
+//    }
+//    fs::create_directories(output_path); 
+//
+//    fs::copy(input_path, output_path, fs::copy_options::recursive);
+//
+//    std::vector<std::string> hpp_files;
+//
+//    for (auto& u : std::filesystem::recursive_directory_iterator(output_path)) {
+//        if (u.path().extension() == ".hpp") {
+//            hpp_files.emplace_back(u.path().string());
+//        }
+//    }
+//
+//    std::vector<std::string> commandLineArgs = {
+//        "-std=c++2c",
+//        "-Wno-unused-value",
+//        "-j4"
+//    };
+//
+//    for (int i = 3; i < argc; i++) {
+//        commandLineArgs.push_back("-I" + std::string(argv[i]));
+//    }
+//
+//    FixedCompilationDatabase Compilations(".", commandLineArgs);
+//
+//    std::vector<std::string> sourcePaths = { hpp_files };
+//    ClangTool Tool(Compilations, sourcePaths);
+//
+//    try
+//    {
+//        Tool.run(newFrontendActionFactory<AnalyzeAndRewriteAction>().get());
+//    }
+//    catch (const std::exception& e)
+//    {
+//        std::cout << e.what() << '\n';
+//        return 1;
+//    }
+//
+//    UpdateCppFiles();
+//
+//    return 0;
+//}

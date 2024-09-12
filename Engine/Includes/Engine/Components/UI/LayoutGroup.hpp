@@ -3,7 +3,7 @@
 #include <Engine/System/Events.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
-struct LayoutGroup {
+struct LayoutGroup  : public virtual BasicClass {
 	void SetAlignment(Transform::Point);
 	void SetTotalAlignment(Transform::Point);
 	void SetControlChildrens(bool c);
@@ -27,14 +27,31 @@ protected:
 	Vector2 cell_size{ 50, 50 }; // x - width, y - height
 
 public:
-	virtual size_t GetHash() { return typeid(LayoutGroup).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };
 
 
-struct HorizontalLayoutGroup : public LayoutGroup, public Component, public IEventOnEditable {
+struct HorizontalLayoutGroup :  public virtual BasicClass, public LayoutGroup, public Component, public IEventOnEditable {
 	void OnEditable(IEventOnEditable::State) override;
 	void OnEditableChildren(IEventOnEditable::State) override;
 
@@ -65,14 +82,31 @@ private:
 	size_t cell_count{ 1 };
 
 public:
-	virtual size_t GetHash() { return typeid(HorizontalLayoutGroup).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };
 
 
-struct VerticalLayoutGroup : public LayoutGroup, public Component, public IEventOnEditable {
+struct VerticalLayoutGroup :  public virtual BasicClass, public LayoutGroup, public Component, public IEventOnEditable {
 	void OnEditable(IEventOnEditable::State) override;
 	void OnEditableChildren(IEventOnEditable::State) override;
 
@@ -102,16 +136,32 @@ private:
 	float cell_shift{ 0 }; 
 	size_t cell_count{ 1 }; 
 
-
 public:
-	virtual size_t GetHash() { return typeid(VerticalLayoutGroup).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };
 
 
-struct ColumnGridLayoutGroup : public LayoutGroup, public Component, public IEventOnEditable {
+struct ColumnGridLayoutGroup :  public virtual BasicClass, public LayoutGroup, public Component, public IEventOnEditable {
 	void OnEditable(IEventOnEditable::State) override;
 	void OnEditableChildren(IEventOnEditable::State) override;
 
@@ -158,10 +208,26 @@ private:
 
 	*/
 
-
 public:
-	virtual size_t GetHash() { return typeid(ColumnGridLayoutGroup).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };

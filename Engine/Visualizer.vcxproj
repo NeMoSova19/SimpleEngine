@@ -14,6 +14,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
+    <ClCompile Include="Source\Engine\Components\Main.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\DropDown.cpp" />
@@ -26,10 +27,9 @@
     <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\MST\Bridge.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
+    <ClCompile Include="Source\Engine\MST\Iterator.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
-    <ClCompile Include="Source\Engine\MST\SVariable.cpp" />
     <ClCompile Include="Source\Engine\System\Color.cpp" />
     <ClCompile Include="Source\Engine\System\Component.cpp" />
     <ClCompile Include="Source\Engine\System\Events.cpp" />
@@ -62,6 +62,7 @@
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
     <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
+    <ClInclude Include="Includes\Engine\MST\MST.hpp" />
     <ClInclude Include="Includes\Engine\MST\SVariable.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
     <ClInclude Include="includes\Engine\System\Component.hpp" />
@@ -124,7 +125,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>false</SDLCheck>
-      <PreprocessorDefinitions>VISUALIZER_EXPORTS;BRIDGE_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>VISUALIZER_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
@@ -143,11 +144,11 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Bin;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs;</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -167,16 +168,16 @@
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\Includes;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>VISUALIZER_EXPORTS;BRIDGE_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>VISUALIZER_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\Bin;$(MSBuildProjectDirectory)\Lib;$(MSBuildProjectDirectory)\Lib\sfml-libs;$(MSBuildProjectDirectory)\Lib\clang-libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Console</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
     <Xdcmake>

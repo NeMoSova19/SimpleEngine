@@ -15,11 +15,8 @@ struct VISUALIZER_DLL GameObject
 	GameObject& operator=(const GameObject&) = delete;
 
 
-
-	Transform* transform;
+	std::shared_ptr<Transform> transform;
 	
-
-
 
 	static GameObject* GetRoot() { return _Root; }
 	static GameObject& Create() {
@@ -109,9 +106,9 @@ struct VISUALIZER_DLL GameObject
 
 
 
-	Component*				AddComponent(size_t hash);
-	template<class T> T*	AddComponent() {
-		return static_cast<T*>(AddComponent(new T, typeid(T).hash_code()));
+	std::shared_ptr<Component>				AddComponent(size_t hash);
+	template<class T> std::shared_ptr<T>	AddComponent() {
+		return std::dynamic_pointer_cast<T>(AddComponent(std::make_shared<T>(), typeid(T).hash_code()));
 	}
 
 
@@ -119,9 +116,9 @@ struct VISUALIZER_DLL GameObject
 
 	bool					HasComponent(size_t hash);
 	template<class T> bool	HasComponent() {
-		if (!this) {													// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
-			throw std::exception("HasComponent<T>: using an uninitialized object");
-		}
+		//if (!this) {													// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
+		//	throw std::exception("HasComponent<T>: using an uninitialized object");
+		//}
 		size_t hash = typeid(T).hash_code();
 		return components.contains(hash);
 	}
@@ -129,25 +126,25 @@ struct VISUALIZER_DLL GameObject
 
 
 
-	Component*				GetComponent(size_t hash);
-	template<class T> T*	GetComponent() {
-		if (!this) {
-			throw std::exception("GetComponent<T>: using an uninitialized object");
-		}
+	std::shared_ptr<Component>				GetComponent(size_t hash);
+	template<class T> std::shared_ptr<T>	GetComponent() {
+		//if (!this) {
+		//	throw std::exception("GetComponent<T>: using an uninitialized object");
+		//}
 		size_t hash = typeid(T).hash_code();
 		if (!components.contains(hash)) {
 			throw std::exception("GetComponent<T>: component not found");
 			return nullptr;
 		}
 
-		return dynamic_cast<T*>(components[hash]);
+		return std::dynamic_pointer_cast<T>(components[hash]);
 	}
-	std::vector<Component*> GetComponents();
+	std::vector<std::shared_ptr<Component>>	GetComponents();
 
 
 
 
-	void DeleteComponent(Component* comp);
+	void DeleteComponent(std::shared_ptr<Component> comp);
 	void DeleteComponent(size_t hash);
 
 
@@ -174,7 +171,7 @@ private:
 	static GameObject* _Root;
 	GameObject* parent{ nullptr };
 	std::vector<GameObject*> children;
-	std::map<size_t, Component*> components;
+	std::map<size_t, std::shared_ptr<Component>> components;
 
 
 
@@ -195,7 +192,7 @@ private:
 
 	static void DeleteR(GameObject*);
 
-	Component*	AddComponent(Component* comp, size_t hash);
+	std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
 	
 	static bool RecursiveFind(GameObject*&, GameObject*, std::wstring);
 	//static bool RecursiveFind(GameObject*, std::wstring);

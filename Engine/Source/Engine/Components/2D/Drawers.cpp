@@ -255,10 +255,284 @@ void Sprite::upd()
 }
 
 
+BasicClass* Image::New() { return new Image(); }      
+BasicClass* Image::Copy() { return new Image(*this); }
 
+std::string Image::GetName() { return "Image"; }
+size_t Image::GetHash() { return typeid(Image).hash_code(); }
 
-
-int Image::ini()
+void Image::Reset(std::string_view const& name)
 {
-	return '\0';
-};
+    if (name.empty()) 
+	{
+		IsActive = bool(true);
+		gameObject = nullptr;
+		rs = RenderStates();
+		go = nullptr;
+		t = nullptr;
+		col = RGBA(255, 255, 255);
+		image_path = std::string();
+		var = sf::VertexArray(sf::PrimitiveType::TriangleFan, 4);
+
+        return;
+    }
+
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
+		{ "IsActive", [&]() { IsActive = bool(true); }},
+		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "rs", [&]() { rs = RenderStates(); }},
+		{ "go", [&]() { go = nullptr; }},
+		{ "t", [&]() { t = nullptr; }},
+		{ "col", [&]() { col = RGBA(255, 255, 255); }},
+		{ "image_path", [&]() { image_path = std::string(); }},
+		{ "var", [&]() { var = sf::VertexArray(sf::PrimitiveType::TriangleFan, 4); }},
+
+    } [name] ();
+}
+
+std::vector<std::pair<const std::string, SVariable>> Image::GetFields()
+{
+    return 
+	{
+		{ "IsActive", SVariable(IsActive)},
+		{ "gameObject", SVariable(gameObject)},
+		{ "rs", SVariable(rs)},
+		{ "go", SVariable(go)},
+		{ "t", SVariable(t)},
+		{ "col", SVariable(col)},
+		{ "image_path", SVariable(image_path)},
+		{ "var", SVariable(var)},
+
+    };
+}
+SVariable Image::GetField(std::string_view const& name)
+{
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
+	{
+		{ "IsActive", [&]() { return SVariable(IsActive); }},
+		{ "gameObject", [&]() { return SVariable(gameObject); }},
+		{ "rs", [&]() { return SVariable(rs); }},
+		{ "go", [&]() { return SVariable(go); }},
+		{ "t", [&]() { return SVariable(t); }},
+		{ "col", [&]() { return SVariable(col); }},
+		{ "image_path", [&]() { return SVariable(image_path); }},
+		{ "var", [&]() { return SVariable(var); }},
+
+    } [name] ();
+}
+
+std::vector<std::string> const& Image::GetFieldNames()
+{ 
+    static std::vector<std::string> v{ 
+		"IsActive",
+		"gameObject",
+		"rs",
+		"go",
+		"t",
+		"col",
+		"image_path",
+		"var",
+
+    };
+    return v;
+}
+
+bool Image::HasFieldName(std::string_view const& name) {
+    static std::unordered_set<std::string_view> v
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "rs", 
+		 "go", 
+		 "t", 
+		 "col", 
+		 "image_path", 
+		 "var", 
+  
+    };
+    return v.contains(name);
+}
+
+
+
+Json Image::Serialize()
+{
+    return "";
+}
+
+void Image::Deserialize(Json const& json)
+{
+}
+
+Image::_::_() {
+    Bridge::componentTable[typeid(Image).hash_code()].name = "Image";
+    Bridge::componentTable[typeid(Image).hash_code()].variables = 
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "rs", 
+		 "go", 
+		 "t", 
+		 "col", 
+		 "image_path", 
+		 "var", 
+  
+    };
+    Bridge::componentTable[typeid(Image).hash_code()].get = []() { return std::make_shared<Image>(); };
+}
+Image::_::~_() {
+    Bridge::componentTable.erase(typeid(Image).hash_code());
+}
+
+
+BasicClass* Sprite::New() { return new Sprite(); }      
+BasicClass* Sprite::Copy() { return new Sprite(*this); }
+
+std::string Sprite::GetName() { return "Sprite"; }
+size_t Sprite::GetHash() { return typeid(Sprite).hash_code(); }
+
+void Sprite::Reset(std::string_view const& name)
+{
+    if (name.empty()) 
+	{
+		IsActive = bool(true);
+		gameObject = nullptr;
+		column_count = size_t(1);
+		row_count = size_t(1);
+		number = size_t(0);
+		anim_time = float(0);
+		total_anim_time = float(0);
+		col = RGBA(255, 255, 255);
+		image_path = std::string();
+		var = sf::VertexArray(sf::PrimitiveType::TriangleFan, 4);
+		rs = RenderStates();
+
+        return;
+    }
+
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
+		{ "IsActive", [&]() { IsActive = bool(true); }},
+		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "column_count", [&]() { column_count = size_t(1); }},
+		{ "row_count", [&]() { row_count = size_t(1); }},
+		{ "number", [&]() { number = size_t(0); }},
+		{ "anim_time", [&]() { anim_time = float(0); }},
+		{ "total_anim_time", [&]() { total_anim_time = float(0); }},
+		{ "col", [&]() { col = RGBA(255, 255, 255); }},
+		{ "image_path", [&]() { image_path = std::string(); }},
+		{ "var", [&]() { var = sf::VertexArray(sf::PrimitiveType::TriangleFan, 4); }},
+		{ "rs", [&]() { rs = RenderStates(); }},
+
+    } [name] ();
+}
+
+std::vector<std::pair<const std::string, SVariable>> Sprite::GetFields()
+{
+    return 
+	{
+		{ "IsActive", SVariable(IsActive)},
+		{ "gameObject", SVariable(gameObject)},
+		{ "column_count", SVariable(column_count)},
+		{ "row_count", SVariable(row_count)},
+		{ "number", SVariable(number)},
+		{ "anim_time", SVariable(anim_time)},
+		{ "total_anim_time", SVariable(total_anim_time)},
+		{ "col", SVariable(col)},
+		{ "image_path", SVariable(image_path)},
+		{ "var", SVariable(var)},
+		{ "rs", SVariable(rs)},
+
+    };
+}
+SVariable Sprite::GetField(std::string_view const& name)
+{
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
+	{
+		{ "IsActive", [&]() { return SVariable(IsActive); }},
+		{ "gameObject", [&]() { return SVariable(gameObject); }},
+		{ "column_count", [&]() { return SVariable(column_count); }},
+		{ "row_count", [&]() { return SVariable(row_count); }},
+		{ "number", [&]() { return SVariable(number); }},
+		{ "anim_time", [&]() { return SVariable(anim_time); }},
+		{ "total_anim_time", [&]() { return SVariable(total_anim_time); }},
+		{ "col", [&]() { return SVariable(col); }},
+		{ "image_path", [&]() { return SVariable(image_path); }},
+		{ "var", [&]() { return SVariable(var); }},
+		{ "rs", [&]() { return SVariable(rs); }},
+
+    } [name] ();
+}
+
+std::vector<std::string> const& Sprite::GetFieldNames()
+{ 
+    static std::vector<std::string> v{ 
+		"IsActive",
+		"gameObject",
+		"column_count",
+		"row_count",
+		"number",
+		"anim_time",
+		"total_anim_time",
+		"col",
+		"image_path",
+		"var",
+		"rs",
+
+    };
+    return v;
+}
+
+bool Sprite::HasFieldName(std::string_view const& name) {
+    static std::unordered_set<std::string_view> v
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "column_count", 
+		 "row_count", 
+		 "number", 
+		 "anim_time", 
+		 "total_anim_time", 
+		 "col", 
+		 "image_path", 
+		 "var", 
+		 "rs", 
+  
+    };
+    return v.contains(name);
+}
+
+
+
+Json Sprite::Serialize()
+{
+    return "";
+}
+
+void Sprite::Deserialize(Json const& json)
+{
+}
+
+Sprite::_::_() {
+    Bridge::componentTable[typeid(Sprite).hash_code()].name = "Sprite";
+    Bridge::componentTable[typeid(Sprite).hash_code()].variables = 
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "column_count", 
+		 "row_count", 
+		 "number", 
+		 "anim_time", 
+		 "total_anim_time", 
+		 "col", 
+		 "image_path", 
+		 "var", 
+		 "rs", 
+  
+    };
+    Bridge::componentTable[typeid(Sprite).hash_code()].get = []() { return std::make_shared<Sprite>(); };
+}
+Sprite::_::~_() {
+    Bridge::componentTable.erase(typeid(Sprite).hash_code());
+}

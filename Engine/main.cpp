@@ -16,6 +16,7 @@
 #include <Engine/Components/UI/Text.hpp>
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Components/Main.hpp>
+#include <Engine/MST/Compiler.hpp>
 //#include <Engine/Components/Test.hpp>
 
 
@@ -33,6 +34,18 @@ void SettingObjects();
 // переподключение DLC компонентов есть
 
 int main(int argc, char* argv[]) {
+
+	Compiler::SetProject("Projects/Project1", { "Engine/Includes" }, { "Engine/Lib", "Engine/Lib/sfml-libs" }, { "Bridge.lib" });
+
+	Logger::LogInfo("File Update");
+	
+	if (Compiler::CreateReflection())
+	{
+		Logger::LogErr("Create Reflection failed");
+		return -1;
+	}
+
+
 	std::setlocale(0, "ru");
 	std::filesystem::current_path(R"(Engine\Bin)");
 
@@ -48,7 +61,7 @@ int main(int argc, char* argv[]) {
 	Time::Init();
 	CreateObjects();
 	SettingObjects();
-	//IEventStandart::CallStart();
+	IEventStandart::CallStart();
 
 	size_t cnt{ 0 };
 
@@ -172,23 +185,22 @@ void SettingObjects()
 //	start();
 //	std::cout << tt._id;
 //}
-#include <filesystem>
 
-void RecursivePath(std::wstring path) {
-	for (auto& u : std::filesystem::directory_iterator(path)) {
-		std::wcout << u.path() << '\n';
-		if (u.is_directory())
-			RecursivePath(u.path());
-	}
-}
-
-void main3() {
-	//std::filesystem::current_path(R"(Engine\Bin)");
-	std::wstring wd = std::filesystem::current_path();
-	RecursivePath(wd);
-	std::wcout << wd << '\n';
-}
-
-void main4() {
-	system("start Visualizer.exe");
-}
+//void RecursivePath(std::wstring path) {
+//	for (auto& u : std::filesystem::directory_iterator(path)) {
+//		std::wcout << u.path() << '\n';
+//		if (u.is_directory())
+//			RecursivePath(u.path());
+//	}
+//}
+//
+//void main3() {
+//	//std::filesystem::current_path(R"(Engine\Bin)");
+//	std::wstring wd = std::filesystem::current_path();
+//	RecursivePath(wd);
+//	std::wcout << wd << '\n';
+//}
+//
+//void main4() {
+//	system("start Visualizer.exe");
+//}

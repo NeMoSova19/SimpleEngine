@@ -27,7 +27,7 @@ int Compiler::CreateReflection()
 {
 	std::ofstream file("command.bat");
 	std::string str = "@echo off\n";
-	str += "\"external\local-path"";
+	str += "\"Engine\Bin\STool.exe\"";
 	str += " \"";
 	str += Normalize(PathToProject / "Components") ;
 	str += "\" \"";

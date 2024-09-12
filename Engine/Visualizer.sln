@@ -4,6 +4,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.8.34004.107
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Engine", "Visualizer.vcxproj", "{5C4576DE-1A86-4C22-9493-5D5357915B19}"
+	ProjectSection(ProjectDependencies) = postProject
+		{C11AE4E9-9A20-41F0-9C90-7AD187B335B2} = {C11AE4E9-9A20-41F0-9C90-7AD187B335B2}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Bridge", "Bridge.vcxproj", "{C11AE4E9-9A20-41F0-9C90-7AD187B335B2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +20,10 @@ Global
 		{5C4576DE-1A86-4C22-9493-5D5357915B19}.Debug|x64.Build.0 = Debug|x64
 		{5C4576DE-1A86-4C22-9493-5D5357915B19}.Release|x64.ActiveCfg = Release|x64
 		{5C4576DE-1A86-4C22-9493-5D5357915B19}.Release|x64.Build.0 = Release|x64
+		{C11AE4E9-9A20-41F0-9C90-7AD187B335B2}.Debug|x64.ActiveCfg = Debug|x64
+		{C11AE4E9-9A20-41F0-9C90-7AD187B335B2}.Debug|x64.Build.0 = Debug|x64
+		{C11AE4E9-9A20-41F0-9C90-7AD187B335B2}.Release|x64.ActiveCfg = Release|x64
+		{C11AE4E9-9A20-41F0-9C90-7AD187B335B2}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

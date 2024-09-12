@@ -205,9 +205,3 @@ void HorizontalLayoutGroup::SetCount(size_t cc)
 	}
 	upd();
 }
-
-
-int HorizontalLayoutGroup::ini()
-{
-	return 0;
-};

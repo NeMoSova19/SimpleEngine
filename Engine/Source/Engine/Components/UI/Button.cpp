@@ -104,9 +104,3 @@ void Button::OnMouseLeaveObject()
 		u(this);
 	}
 }
-
-
-int Button::ini()
-{
-	return 0;
-};

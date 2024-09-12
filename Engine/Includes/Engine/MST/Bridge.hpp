@@ -1,16 +1,11 @@
 #pragma once
-#include <Engine/MST/BasicClass.hpp>
+//#include <Engine/MST/BasicClass.hpp>
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
 #include <string>
 #include <vector>
 #include <memory>
-
-struct Iter;
-struct Bridge;
-struct SVariable;
-struct BasicClass;
 
 #ifndef BRIDGE_DLL
 
@@ -23,6 +18,7 @@ struct BasicClass;
 
 #endif
 
+struct BasicClass;
 
 struct ClassInfoBase {
     std::string name;

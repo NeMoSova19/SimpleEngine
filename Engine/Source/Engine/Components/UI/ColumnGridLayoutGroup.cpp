@@ -431,9 +431,3 @@ void ColumnGridLayoutGroup::SetColumnCount(size_t cc)
 	}
 	upd();
 }
-
-
-int ColumnGridLayoutGroup::ini()
-{
-	return 0;
-};

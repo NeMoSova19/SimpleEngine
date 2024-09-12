@@ -5,7 +5,7 @@
 #include <functional>
 #include <Engine/Settings.hpp>
 
-struct VISUALIZER_DLL Button : public Component, public IEventMouse, public IEventOnEditable
+struct VISUALIZER_DLL Button :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
 {
 	// Events
 protected:
@@ -48,8 +48,25 @@ protected:
 	bool _IsPressed { false };
 
 public:
-	virtual size_t GetHash() { return typeid(Button).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };

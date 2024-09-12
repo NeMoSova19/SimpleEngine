@@ -1,0 +1,55 @@
+#pragma once
+#include <Engine/System/Component.hpp>
+#include <Engine/System/Events.hpp>
+#include <functional>
+
+struct Slider : public Component, public IEventMouse, public IEventOnEditable
+{
+public:
+	// Setters
+
+	// 0..1
+	void SetValueAbs(float _value); 
+	// from .. to
+	void SetValue(float _value); 
+	void SetMinValue(float _min);
+	void SetMaxValue(float _max);
+	void SetWholeValue(bool _b);
+
+	// Getters
+	
+	// 0..1
+	float GetValueAbs();
+	// from .. to
+	float GetValue();
+	float GetMinValue();
+	float GetMaxValue();
+	bool  GetWholeValue();
+
+	// Callbacks
+	void SetCallbackOnValueChanged(std::function<void(Slider*)> f);
+
+protected:
+	// Events
+	void OnCreate() override;
+	void OnMousePressObject(MouseButton) override;
+	void OnMouseRelease(MouseButton) override;
+	void OnMouseMove() override;
+	void OnEditable(IEventOnEditable::State) override;
+
+
+private:
+	GameObject* cursor;
+	GameObject* fill;
+	bool clicked{ false };
+	float value{ 0 }; // 0..1
+	bool whole{ false };
+	float from{ 0 }, to{ 1 };
+
+	static inline float __Standart_cursor_width{ 20 };
+
+	std::vector<std::function<void(Slider*)>> FOnValueChanged;
+
+	void upd1();
+	void upd2();
+};

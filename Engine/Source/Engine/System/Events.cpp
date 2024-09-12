@@ -17,14 +17,13 @@ bool IEvent::ComponentIsActive(void* e)
 
 bool IEvent::IsDLC(void* e)
 {
-	//return GetClassDataf(((Component*)e)->GetHash()).isDLC;
-	return true;
+	//return GetClassDataf(((std::shared_ptr<Component>)e)->GetHash()).isDLC;
+	return false;
 }
 
-std::string IEvent::GetComponentName(Component* e)
+std::string IEvent::GetComponentName(std::shared_ptr<Component> e)
 {
-	//return e->GetClassName();
-	return "";
+	return std::dynamic_pointer_cast<BasicClass>(e)->GetName();
 }
 
 bool IEvent::GameObjectIsActive(IEvent* e)
@@ -32,9 +31,9 @@ bool IEvent::GameObjectIsActive(IEvent* e)
 	return dynamic_cast<Component*>(e)->gameObject->GetActive();
 }
 
-IEvent* IEvent::Convert(Component* e)
+IEvent* IEvent::Convert(std::shared_ptr<Component> e)
 {
-	return dynamic_cast<IEvent*>(e);
+	return dynamic_cast<IEvent*>(e.get());
 }
 
 GameObject* IEvent::GetGameObject(IEvent* e)
@@ -196,14 +195,14 @@ void IEventStandart::CallUpdate()
 		[&](IEventStandart* e) {},
 		[&](GameObject* e)
 		{
-			for (auto u : e->GetComponents()) {
+			for (auto& u : e->GetComponents()) {
 				if(u->GetActive())
 					u->Update();
 			}
 		},
 		[&](GameObject* e)
 		{
-			for (auto u : e->GetComponents()) {
+			for (auto& u : e->GetComponents()) {
 				if(u->GetActive())
 					u->RUpdate();
 			}

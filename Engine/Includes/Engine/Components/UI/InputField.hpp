@@ -4,7 +4,7 @@
 #include <functional>
 #include <vector>
 
-class InputField : public Text, public IEventMouse, public IEventKeyboard
+class InputField :  public virtual BasicClass, public Text, public IEventMouse, public IEventKeyboard
 {
 // Events
 private:
@@ -38,8 +38,25 @@ private:
 	std::vector<std::function<void(InputField*)>> FOnDeselected;
 
 public:
-	virtual size_t GetHash() { return typeid(InputField).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };

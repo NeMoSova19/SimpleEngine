@@ -6,7 +6,7 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
 
-struct VISUALIZER_DLL Text : public Component, public IEventOnEditable
+struct VISUALIZER_DLL Text :  public virtual BasicClass, public Component, public IEventOnEditable
 {
 	enum class AlignmentHorizontal
 	{
@@ -26,17 +26,34 @@ struct VISUALIZER_DLL Text : public Component, public IEventOnEditable
 		Overflow, Ellipses, Cropping
 	};
 
-	struct Margin {
+	struct Margin  : public virtual BasicClass {
 		Margin() = default;
 		Margin(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 		float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
+	
+public:
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
 
-	public:
-		virtual size_t GetHash() { return typeid(Margin).hash_code(); }
-	private:
-		static int ini();
-		static inline int _{ ini() };
-	};
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
+private:
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
+};
 	
 	void OnCreate() override;
 	void OnDraw() override;
@@ -106,8 +123,25 @@ private:
 	void RestructText_WidthNormal();
 
 public:
-	virtual size_t GetHash() { return typeid(Text).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };

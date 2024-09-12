@@ -174,9 +174,167 @@ void DropDown::OnMousePressOutObject(MouseButton)
 }
 
 
+BasicClass* DropDown::New() { return new DropDown(); }      
+BasicClass* DropDown::Copy() { return new DropDown(*this); }
 
+std::string DropDown::GetName() { return "DropDown"; }
+size_t DropDown::GetHash() { return typeid(DropDown).hash_code(); }
 
-int DropDown::ini()
+void DropDown::Reset(std::string_view const& name)
 {
-	return 0;
-};
+    if (name.empty()) 
+	{
+		IsActive = bool(true);
+		gameObject = nullptr;
+		users = std::vector<GameObject *>();
+		now_user = size_t(0);
+		selected_user = size_t(0);
+		grabData = GrabData();
+		main = nullptr;
+		list = nullptr;
+		selected = size_t((size_t)-1);
+		h = float(30);
+		isOpen = bool(false);
+		lists = std::map<size_t, GameObject *>();
+		FOnSelect = std::vector<std::function<void (DropDown *, size_t)>>();
+
+        return;
+    }
+
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
+		{ "IsActive", [&]() { IsActive = bool(true); }},
+		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "users", [&]() { users = std::vector<GameObject *>(); }},
+		{ "now_user", [&]() { now_user = size_t(0); }},
+		{ "selected_user", [&]() { selected_user = size_t(0); }},
+		{ "grabData", [&]() { grabData = GrabData(); }},
+		{ "main", [&]() { main = nullptr; }},
+		{ "list", [&]() { list = nullptr; }},
+		{ "selected", [&]() { selected = size_t((size_t)-1); }},
+		{ "h", [&]() { h = float(30); }},
+		{ "isOpen", [&]() { isOpen = bool(false); }},
+		{ "lists", [&]() { lists = std::map<size_t, GameObject *>(); }},
+		{ "FOnSelect", [&]() { FOnSelect = std::vector<std::function<void (DropDown *, size_t)>>(); }},
+
+    } [name] ();
+}
+
+std::vector<std::pair<const std::string, SVariable>> DropDown::GetFields()
+{
+    return 
+	{
+		{ "IsActive", SVariable(IsActive)},
+		{ "gameObject", SVariable(gameObject)},
+		{ "users", SVariable(users)},
+		{ "now_user", SVariable(now_user)},
+		{ "selected_user", SVariable(selected_user)},
+		{ "grabData", SVariable(grabData)},
+		{ "main", SVariable(main)},
+		{ "list", SVariable(list)},
+		{ "selected", SVariable(selected)},
+		{ "h", SVariable(h)},
+		{ "isOpen", SVariable(isOpen)},
+		{ "lists", SVariable(lists)},
+		{ "FOnSelect", SVariable(FOnSelect)},
+
+    };
+}
+SVariable DropDown::GetField(std::string_view const& name)
+{
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
+	{
+		{ "IsActive", [&]() { return SVariable(IsActive); }},
+		{ "gameObject", [&]() { return SVariable(gameObject); }},
+		{ "users", [&]() { return SVariable(users); }},
+		{ "now_user", [&]() { return SVariable(now_user); }},
+		{ "selected_user", [&]() { return SVariable(selected_user); }},
+		{ "grabData", [&]() { return SVariable(grabData); }},
+		{ "main", [&]() { return SVariable(main); }},
+		{ "list", [&]() { return SVariable(list); }},
+		{ "selected", [&]() { return SVariable(selected); }},
+		{ "h", [&]() { return SVariable(h); }},
+		{ "isOpen", [&]() { return SVariable(isOpen); }},
+		{ "lists", [&]() { return SVariable(lists); }},
+		{ "FOnSelect", [&]() { return SVariable(FOnSelect); }},
+
+    } [name] ();
+}
+
+std::vector<std::string> const& DropDown::GetFieldNames()
+{ 
+    static std::vector<std::string> v{ 
+		"IsActive",
+		"gameObject",
+		"users",
+		"now_user",
+		"selected_user",
+		"grabData",
+		"main",
+		"list",
+		"selected",
+		"h",
+		"isOpen",
+		"lists",
+		"FOnSelect",
+
+    };
+    return v;
+}
+
+bool DropDown::HasFieldName(std::string_view const& name) {
+    static std::unordered_set<std::string_view> v
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "users", 
+		 "now_user", 
+		 "selected_user", 
+		 "grabData", 
+		 "main", 
+		 "list", 
+		 "selected", 
+		 "h", 
+		 "isOpen", 
+		 "lists", 
+		 "FOnSelect", 
+  
+    };
+    return v.contains(name);
+}
+
+
+
+Json DropDown::Serialize()
+{
+    return "";
+}
+
+void DropDown::Deserialize(Json const& json)
+{
+}
+
+DropDown::_::_() {
+    Bridge::componentTable[typeid(DropDown).hash_code()].name = "DropDown";
+    Bridge::componentTable[typeid(DropDown).hash_code()].variables = 
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "users", 
+		 "now_user", 
+		 "selected_user", 
+		 "grabData", 
+		 "main", 
+		 "list", 
+		 "selected", 
+		 "h", 
+		 "isOpen", 
+		 "lists", 
+		 "FOnSelect", 
+  
+    };
+    Bridge::componentTable[typeid(DropDown).hash_code()].get = []() { return std::make_shared<DropDown>(); };
+}
+DropDown::_::~_() {
+    Bridge::componentTable.erase(typeid(DropDown).hash_code());
+}

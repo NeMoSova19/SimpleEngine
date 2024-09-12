@@ -1,6 +1,6 @@
 #pragma once
-#include <Engine/MST/BasicClass.hpp>
-#include <Engine/MST/Bridge.hpp>
+//#include <Engine/MST/BasicClass.hpp>
+//#include <Engine/MST/Bridge.hpp>
 #include <string>
 #include <functional>
 #include <list>
@@ -8,9 +8,8 @@
 #include <iostream>
 
 struct Iter;
-struct Bridge;
-struct SVariable;
 struct BasicClass;
+struct SVariable;
 
 #ifndef BRIDGE_DLL
 
@@ -114,7 +113,7 @@ struct SVariable {
         Float, // float, double
         String, // string
         Wstring, // wstring
-        Char, // char
+        Char,   // char
         Wchar, // wchar_t
         Bool,
 
@@ -274,7 +273,7 @@ private:
         if constexpr (std::is_enum_v<T>) {
             type = Type::Enum;
             
-            to_string = [&]() {std::stringstream ss; ss << GetEnumValue(typeid(T).hash_code(), (size_t)val) << '(' << val << ')'; return ss.str(); };
+            //to_string = [&]() {std::stringstream ss; ss << GetEnumValue(typeid(T).hash_code(), (size_t)val) << '(' << val << ')'; return ss.str(); };
         }
         else if constexpr (concepts::Streamable<T>) { // может быть отправлено в stringstream напрямую
             type = GetStreamableType<T>();

@@ -4,7 +4,7 @@
 
 struct ToggleGroup;
 
-struct Toggle : public Button
+struct Toggle :  public virtual BasicClass, public Button
 {
 public:
 	void Start() override;
@@ -35,14 +35,31 @@ protected:
 	void OnMouseLeaveObject() override;
 
 public:
-	virtual size_t GetHash() { return typeid(Toggle).hash_code(); }
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
 private:
-	static int ini();
-	static inline int _{ ini() };
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };
 
 
-struct ToggleGroup : public Component {
+struct ToggleGroup :  public virtual BasicClass, public Component {
 	friend struct Toggle;
 public:
 	void SetAllowSwithOff(bool b);
@@ -56,6 +73,26 @@ private:
 	void Add(Toggle* t);
 	void Del(Toggle* t);
 
-	static int ini();
-	static inline int _{ ini() };
+public:
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
+private:
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };

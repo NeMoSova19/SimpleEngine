@@ -18,9 +18,6 @@ struct EditorData {
 class SuperMouse;
 struct Component;
 
-
-
-
 struct VISUALIZER_DLL IEvent {
 protected:
 
@@ -29,9 +26,9 @@ protected:
 		if (!go->GetActive()) return;
 		go_pre(go);
 
-		for (Component* i : go->GetComponents()) {
-			if (!ComponentIsActive(i)) continue;
-			if (IsDLC(i)) {
+		for (auto& i : go->GetComponents()) {
+			if (!ComponentIsActive(i.get())) continue;
+			if (IsDLC(i.get())) {
 				continue;
 			}
 			T* ptr = dynamic_cast<T*>(Convert(i));
@@ -66,8 +63,8 @@ protected:
 		if (!go->GetActive()) return;
 		go_pre(go);
 
-		for (Component* i : go->GetComponents()) {
-			if (!ComponentIsActive(i)) continue;
+		for (auto i : go->GetComponents()) {
+			if (!ComponentIsActive(i.get())) continue;
 			T* ptr = dynamic_cast<T*>(Convert(i));
 
 			try {
@@ -102,8 +99,8 @@ protected:
 				CallR<T>(i, and_childs, comp, go_pre, go_post);
 			}
 
-		for (Component* i : go->GetComponents()) {
-			if (!ComponentIsActive(i)) continue;
+		for (auto i : go->GetComponents()) {
+			if (!ComponentIsActive(i.get())) continue;
 			T* ptr = dynamic_cast<T*>(Convert(i));
 
 			try {
@@ -134,10 +131,10 @@ protected:
 	virtual ~IEvent() {}
 
 private:
-	static IEvent* Convert(Component*);
+	static IEvent* Convert(std::shared_ptr<Component>);
 	static bool ComponentIsActive(void*);
 	static bool IsDLC(void*);
-	static std::string GetComponentName(Component*);
+	static std::string GetComponentName(std::shared_ptr<Component>);
 
 	static std::string w2s2(std::wstring ws) {
 		return std::string(ws.begin(), ws.end());

@@ -315,6 +315,7 @@ public:
     BasicClass* Copy() override;
 
     std::string GetName() override;
+    size_t GetHash() override;
     void Reset(std::string_view const& name = "") override;
 
     std::vector<std::pair<const std::string, SVariable>> GetFields() override;

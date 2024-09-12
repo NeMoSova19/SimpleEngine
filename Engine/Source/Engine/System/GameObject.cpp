@@ -23,6 +23,7 @@ GameObject::GameObject(const std::wstring& objectName)
 	SetParent(_Root); 
 	transform = AddComponent<Transform>(); 
 }
+
 GameObject::GameObject() 
 { 
 	SetParent(_Root); 
@@ -36,6 +37,7 @@ void GameObject::SetActive(bool b)
 	isActive = b;
 	//IEventOnEditable::CallOnEditableChildren(this);
 }
+
 bool GameObject::GetActive()
 {
 	return isActive;
@@ -46,9 +48,8 @@ void GameObject::Delete()
 {
 	DeleteChildrens();
 	
-	for (auto u : components) {
+	for (auto& u : components) {
 		u.second->OnDelete();
-		delete u.second;
 	}
 
 	components.clear();
@@ -57,13 +58,12 @@ void GameObject::Delete()
 }
 void GameObject::DeleteR(GameObject* go)
 {
-	for (auto u : go->children) {
+	for (auto& u : go->children) {
 		DeleteR(u);
 	}
 
-	for (auto u : go->components) {
+	for (auto& u : go->components) {
 		u.second->OnDelete();
-		delete u.second;
 	}
 	go->components.clear();
 
@@ -71,16 +71,16 @@ void GameObject::DeleteR(GameObject* go)
 }
 void GameObject::DeleteChildrens()
 {
-	for (auto u : children) {
+	for (auto& u : children) {
 		DeleteR(u);
 	}
 	children.clear();
 }
 
 
-Component* GameObject::AddComponent(size_t hash)
+std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 {
-	if (!this) 
+	if (!this)
 	{
 		throw std::exception("AddComponent: using an uninitialized object");
 	}
@@ -90,16 +90,16 @@ Component* GameObject::AddComponent(size_t hash)
 		return components[hash];
 	}
 
-	Component* comp;
 	//std::cout << GetClassDataf(hash).name << '\n';
-	components[hash] = comp = nullptr;//(Component*)GetClassDataf(hash).getter(); // <-- Исправить
+
+	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(Bridge::componentTable[hash].get());
 	comp->gameObject = this;
 	//IEvent::Init();
 	comp->OnCreate();
 	comp->OnPostCreate();
 	return comp;
 }
-Component* GameObject::AddComponent(Component* comp, size_t hash)
+std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> comp, size_t hash)
 {
 	if (!this)
 	{
@@ -116,7 +116,7 @@ Component* GameObject::AddComponent(Component* comp, size_t hash)
 	//IEvent::Init();
 	comp->OnCreate();
 	comp->OnPostCreate();
-	return comp;
+	return components[hash];
 }
 
 
@@ -129,7 +129,7 @@ bool GameObject::HasComponent(size_t hash)
 }
 
 
-Component* GameObject::GetComponent(size_t hash)
+std::shared_ptr<Component> GameObject::GetComponent(size_t hash)
 {
 	if (!this) {
 		throw std::exception("GetComponent: using an uninitialized object");
@@ -140,9 +140,9 @@ Component* GameObject::GetComponent(size_t hash)
 	}
 	return components[hash];
 }
-std::vector<Component*> GameObject::GetComponents()
+std::vector<std::shared_ptr<Component>> GameObject::GetComponents()
 {
-	std::vector<Component*> comp;
+	std::vector<std::shared_ptr<Component>> comp;
 	comp.reserve(components.size());
 	for (auto i : components) {
 		comp.push_back(i.second);
@@ -151,19 +151,18 @@ std::vector<Component*> GameObject::GetComponents()
 }
 
 
-void GameObject::DeleteComponent(Component* comp)
+void GameObject::DeleteComponent(std::shared_ptr<Component> comp)
 {
-	// components.erase(/*comp->GetHash()*/); <-- Исправить
+	components.erase(std::dynamic_pointer_cast<BasicClass>(comp)->GetHash());
 	comp->OnDelete();
-	delete comp;
 }
+
+
 void GameObject::DeleteComponent(size_t hash)
 {
 	if (!components.contains(hash)) return;
-	auto comp = components[hash];
-	comp->OnDelete();
+	components[hash]->OnDelete();
 	components.erase(hash);
-	delete comp;
 }
 
 
@@ -174,7 +173,6 @@ std::vector<size_t> GameObject::DeleteComponents()
 		if (u.first == transform->GetHash()) continue;
 		c.push_back(u.first);
 		u.second->OnDelete();
-		delete u.second;
 	}
 	components.clear();
 	components[transform->GetHash()] = transform;
@@ -195,6 +193,7 @@ GameObject* GameObject::FindByName(std::wstring name)
 		return find;
 	return nullptr;
 }
+
 bool GameObject::RecursiveFind(GameObject*& _find, GameObject* _now, std::wstring _name)
 {
 	if (_now->name == _name) {

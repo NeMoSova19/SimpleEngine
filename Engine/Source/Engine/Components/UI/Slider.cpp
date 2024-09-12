@@ -179,3 +179,183 @@ void Slider::SetCallbackOnValueChanged(std::function<void(Slider*)> f)
 {
 	FOnValueChanged.push_back(f);
 }
+
+
+BasicClass* Slider::New() { return new Slider(); }      
+BasicClass* Slider::Copy() { return new Slider(*this); }
+
+std::string Slider::GetName() { return "Slider"; }
+size_t Slider::GetHash() { return typeid(Slider).hash_code(); }
+
+void Slider::Reset(std::string_view const& name)
+{
+    if (name.empty()) 
+	{
+		IsActive = bool(true);
+		gameObject = nullptr;
+		users = std::vector<GameObject *>();
+		now_user = size_t(0);
+		selected_user = size_t(0);
+		grabData = GrabData();
+		cursor = nullptr;
+		fill = nullptr;
+		clicked = bool(false);
+		value = float(0);
+		whole = bool(false);
+		from = float(0);
+		to = float(1);
+		__Standart_cursor_width = float(20);
+		FOnValueChanged = std::vector<std::function<void (Slider *)>>();
+
+        return;
+    }
+
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
+		{ "IsActive", [&]() { IsActive = bool(true); }},
+		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "users", [&]() { users = std::vector<GameObject *>(); }},
+		{ "now_user", [&]() { now_user = size_t(0); }},
+		{ "selected_user", [&]() { selected_user = size_t(0); }},
+		{ "grabData", [&]() { grabData = GrabData(); }},
+		{ "cursor", [&]() { cursor = nullptr; }},
+		{ "fill", [&]() { fill = nullptr; }},
+		{ "clicked", [&]() { clicked = bool(false); }},
+		{ "value", [&]() { value = float(0); }},
+		{ "whole", [&]() { whole = bool(false); }},
+		{ "from", [&]() { from = float(0); }},
+		{ "to", [&]() { to = float(1); }},
+		{ "__Standart_cursor_width", [&]() { __Standart_cursor_width = float(20); }},
+		{ "FOnValueChanged", [&]() { FOnValueChanged = std::vector<std::function<void (Slider *)>>(); }},
+
+    } [name] ();
+}
+
+std::vector<std::pair<const std::string, SVariable>> Slider::GetFields()
+{
+    return 
+	{
+		{ "IsActive", SVariable(IsActive)},
+		{ "gameObject", SVariable(gameObject)},
+		{ "users", SVariable(users)},
+		{ "now_user", SVariable(now_user)},
+		{ "selected_user", SVariable(selected_user)},
+		{ "grabData", SVariable(grabData)},
+		{ "cursor", SVariable(cursor)},
+		{ "fill", SVariable(fill)},
+		{ "clicked", SVariable(clicked)},
+		{ "value", SVariable(value)},
+		{ "whole", SVariable(whole)},
+		{ "from", SVariable(from)},
+		{ "to", SVariable(to)},
+		{ "__Standart_cursor_width", SVariable(__Standart_cursor_width)},
+		{ "FOnValueChanged", SVariable(FOnValueChanged)},
+
+    };
+}
+SVariable Slider::GetField(std::string_view const& name)
+{
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
+	{
+		{ "IsActive", [&]() { return SVariable(IsActive); }},
+		{ "gameObject", [&]() { return SVariable(gameObject); }},
+		{ "users", [&]() { return SVariable(users); }},
+		{ "now_user", [&]() { return SVariable(now_user); }},
+		{ "selected_user", [&]() { return SVariable(selected_user); }},
+		{ "grabData", [&]() { return SVariable(grabData); }},
+		{ "cursor", [&]() { return SVariable(cursor); }},
+		{ "fill", [&]() { return SVariable(fill); }},
+		{ "clicked", [&]() { return SVariable(clicked); }},
+		{ "value", [&]() { return SVariable(value); }},
+		{ "whole", [&]() { return SVariable(whole); }},
+		{ "from", [&]() { return SVariable(from); }},
+		{ "to", [&]() { return SVariable(to); }},
+		{ "__Standart_cursor_width", [&]() { return SVariable(__Standart_cursor_width); }},
+		{ "FOnValueChanged", [&]() { return SVariable(FOnValueChanged); }},
+
+    } [name] ();
+}
+
+std::vector<std::string> const& Slider::GetFieldNames()
+{ 
+    static std::vector<std::string> v{ 
+		"IsActive",
+		"gameObject",
+		"users",
+		"now_user",
+		"selected_user",
+		"grabData",
+		"cursor",
+		"fill",
+		"clicked",
+		"value",
+		"whole",
+		"from",
+		"to",
+		"__Standart_cursor_width",
+		"FOnValueChanged",
+
+    };
+    return v;
+}
+
+bool Slider::HasFieldName(std::string_view const& name) {
+    static std::unordered_set<std::string_view> v
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "users", 
+		 "now_user", 
+		 "selected_user", 
+		 "grabData", 
+		 "cursor", 
+		 "fill", 
+		 "clicked", 
+		 "value", 
+		 "whole", 
+		 "from", 
+		 "to", 
+		 "__Standart_cursor_width", 
+		 "FOnValueChanged", 
+  
+    };
+    return v.contains(name);
+}
+
+
+
+Json Slider::Serialize()
+{
+    return "";
+}
+
+void Slider::Deserialize(Json const& json)
+{
+}
+
+Slider::_::_() {
+    Bridge::componentTable[typeid(Slider).hash_code()].name = "Slider";
+    Bridge::componentTable[typeid(Slider).hash_code()].variables = 
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "users", 
+		 "now_user", 
+		 "selected_user", 
+		 "grabData", 
+		 "cursor", 
+		 "fill", 
+		 "clicked", 
+		 "value", 
+		 "whole", 
+		 "from", 
+		 "to", 
+		 "__Standart_cursor_width", 
+		 "FOnValueChanged", 
+  
+    };
+    Bridge::componentTable[typeid(Slider).hash_code()].get = []() { return std::make_shared<Slider>(); };
+}
+Slider::_::~_() {
+    Bridge::componentTable.erase(typeid(Slider).hash_code());
+}

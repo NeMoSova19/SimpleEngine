@@ -1,0 +1,727 @@
+#include <Engine/System/ResourceManager.hpp>
+#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Window/Windower.hpp>
+#include "sstream"
+#include <list>
+
+
+void Text::OnCreate()
+{
+	sfText.setFont(ResourceManager::GetFont(m_font));
+	sfText.setFillColor({ 255,255,255 });
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::OnDraw() 
+{
+	OnEditable(IEventOnEditable::Both);
+	Windower::Draw(sfText);
+}
+
+void Text::OnEditable(IEventOnEditable::State)
+{
+	modText = rawText;
+	switch (horizontalOverflow)
+	{
+	case Text::HorizontalOverflow::Overflow:
+		// без изменений
+		break;
+	case Text::HorizontalOverflow::Wrapping:
+		RestructText_HorWrapping();
+		break;
+	}
+
+	switch (verticalOverflow)
+	{
+	case Text::VerticalOverflow::Overflow:
+		// без изменений
+		break;
+	case Text::VerticalOverflow::Ellipses:
+		RestructText_VerEllipses();
+		break;
+	case Text::VerticalOverflow::Cropping:
+		RestructText_VerCropping();
+		break;
+	}
+
+	if (m_alig_H == AlignmentHorizontal::Width) {
+		RestructText_WidthNormal();
+	}
+
+	sfText.setString(modText);
+	aabb = sfText.getLocalBounds();
+
+	Vector2 calc_pos;
+	switch (m_alig_H)
+	{
+	case AlignmentHorizontal::Left:
+	case AlignmentHorizontal::Width:
+		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::LU) + margin.left;
+		break;
+	case AlignmentHorizontal::Center:
+		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::CU) - aabb.width / 2 + (margin.left-margin.right)/2;
+		break;
+	case AlignmentHorizontal::Right:
+		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::RU) - aabb.width - margin.right;
+		break;
+	}
+
+	switch (m_alig_V)
+	{
+	case AlignmentVertical::Top:
+		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LU) + margin.top;
+		break;
+	case AlignmentVertical::Center:
+		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LC) - aabb.height / 2 + (margin.top - margin.bottom) / 2;
+		break;
+	case AlignmentVertical::Bottom:
+		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LD) - aabb.height - margin.bottom;
+		break;
+	}
+
+	sfText.setPosition(calc_pos - Vector2(aabb.left, aabb.top));
+
+}
+
+
+void Text::SetText(std::wstring txt) {
+	rawText = txt;
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetStyle(uint32_t style)
+{
+	sfText.setStyle(style);
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetTextFillColor(RGBA c)
+{
+	sfText.setFillColor(c);
+}
+void Text::SetTextOutlineColor(RGBA c) {
+	sfText.setOutlineColor(c);
+}
+void Text::SetOutlineThickness(float thickness) {
+	sfText.setOutlineThickness(thickness);
+}
+void Text::SetFont(std::string font)
+{
+	if (m_font == font) return;
+	m_font = font;
+	sfText.setFont(ResourceManager::GetFont(font));
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetCharacterSize(uint32_t size)
+{
+	sfText.setCharacterSize(size);
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetAlignment(AlignmentHorizontal alig)
+{
+	m_alig_H = alig;
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetAlignment(AlignmentVertical alig)
+{
+	m_alig_V = alig;
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetHorizontalOverflow(HorizontalOverflow ho)
+{
+	horizontalOverflow = ho;
+	OnEditable(IEventOnEditable::State::Both);
+}
+void Text::SetVerticalOverflow(VerticalOverflow vo)
+{
+	verticalOverflow = vo;
+	OnEditable(IEventOnEditable::State::Both);
+}
+
+void Text::SetMargin(float left, float top, float right, float bottom)
+{
+	margin = { left, top, right, bottom };
+}
+
+void Text::SetMarginLeft(float m)
+{
+	margin.left = m;
+}
+
+void Text::SetMarginTop(float m)
+{
+	margin.top = m;
+}
+
+void Text::SetMarginRight(float m)
+{
+	margin.right = m;
+}
+
+void Text::SetMarginBottom(float m)
+{
+	margin.bottom = m;
+}
+
+
+
+std::wstring Text::GetText() {
+	return rawText;
+}
+uint32_t Text::GetStyle() {
+	return sfText.getStyle();
+}
+RGBA Text::GetTextFillColor() {
+	return sfText.getFillColor();
+}
+RGBA Text::GetTextOutlineColor() {
+	return sfText.getOutlineColor();
+}
+float Text::GetOutlineThickness() {
+	return sfText.getOutlineThickness();
+}
+std::string Text::GetFont()
+{
+	return m_font;
+}
+uint32_t Text::GetCharacterSize()
+{
+	return sfText.getCharacterSize();
+}
+Text::AlignmentHorizontal Text::getAlignmentH()
+{
+	return m_alig_H;
+}
+Text::AlignmentVertical Text::getAlignmentV()
+{
+	return m_alig_V;
+}
+Text::HorizontalOverflow Text::GetHorizontalOverflow()
+{
+	return horizontalOverflow;
+}
+Text::VerticalOverflow Text::GetVerticalOverflow()
+{
+	return verticalOverflow;
+}
+
+Text::Margin Text::GetMargin()
+{
+	return margin;
+}
+
+float Text::GetMarginLeft()
+{
+	return margin.left;
+}
+
+float Text::GetMarginTop()
+{
+	return margin.top;
+}
+
+float Text::GetMarginRight()
+{
+	return margin.right;
+}
+
+float Text::GetMarginBottom()
+{
+	return margin.bottom;
+}
+
+struct TextWord {
+	std::wstring word;
+	float size{ 0 };
+};
+struct TextLine {
+	std::list<TextWord> words;
+	float size{ 0 };
+};
+struct TextLine2 {
+	std::wstring line;
+	float size{ 0 };
+	float width{ 0 };
+};
+std::pair<std::wstring, std::wstring> Text::Split(std::wstring text, float width) {
+	float line_size{ 0 }, cnt{ 0 };
+	for (auto u : text) {
+		sfText.setString(u);
+		sf::FloatRect fr = sfText.getLocalBounds();
+		line_size += fr.width + fr.left;
+		if (line_size > width) {
+			return {text.substr(0, cnt), text.substr(cnt)};
+		}
+		cnt++;
+	}
+	return { text, L""};
+}
+void Text::RestructText_HorWrapping()
+{
+	wchar_t symbol; 
+	std::list<TextLine> lines(1);
+	std::wstring newText, line, word;
+	std::wstringstream stream(modText);
+	float line_size{ 0 }, word_size{ 0 }, symbol_size{ 0 };
+
+
+	while (stream >> std::noskipws >> symbol)
+	{
+		if (symbol == '\n') {
+			lines.back().size = line_size;
+			lines.emplace_back();
+			line_size = 0;
+			continue;
+		}
+
+		sfText.setString(symbol);
+		sf::FloatRect fr = sfText.getLocalBounds();
+		symbol_size = fr.width + fr.left;
+
+		if (symbol == ' ' || symbol == '\t') {
+			if (!word.empty()) {
+				lines.back().words.emplace_back(word, word_size);
+			}
+			word = L""; word += symbol;
+			lines.back().words.emplace_back(word, symbol_size);
+			line_size += word_size + symbol_size;
+			word = L"";
+			word_size = 0;
+			continue;
+		}
+		word += symbol;
+		word_size += symbol_size;
+	}
+	if (!word.empty()) {
+		lines.back().words.emplace_back(word, word_size);
+	}
+	line_size += word_size;
+	lines.back().size = line_size;
+	size_t cnt{ 0 }; bool new_line{ true }, empty_line{ true };
+
+	for (auto line : lines) {
+		line_size = 0;
+		new_line = true;
+		empty_line = true;
+		for (auto word : line.words) {
+			line_size += word.size;
+			if (line_size > gameObject->transform->GetWidth() - margin.left - margin.right) {
+				if (!newText.empty() && newText.back() != '\n') {
+					while (newText.back() == ' ') {
+						newText.pop_back();
+					}
+					newText += '\n';
+					new_line = true;
+					empty_line = true;
+				}
+				line_size = word.size;
+			}
+			if (new_line && word.word != L" " || !new_line) {
+				newText += word.word;
+				empty_line = false;
+			}
+			new_line = false;
+		}
+		cnt++;
+		if (cnt != lines.size() && !empty_line) {
+			newText += '\n';
+		}
+	}
+
+	modText = newText;
+}
+
+void Text::RestructText_VerEllipses()
+{
+	wchar_t symbol;
+	std::list<TextLine2> lines(1);
+	std::wstring newText, line;
+	std::wstringstream stream(modText);
+	float line_size{ 0 }, line_width{ 0 };
+
+
+	while (stream >> std::noskipws >> symbol)
+	{
+		if (symbol == '\n') {
+			lines.back().size = line_size;
+			lines.back().width = line_width;
+			lines.emplace_back();
+			line_size = 0;
+			line_width = 0;
+			continue;
+		}
+
+		sfText.setString(symbol);
+		sf::FloatRect fr = sfText.getLocalBounds();
+		if (symbol == ' ' || symbol == '\t') {
+			line_size = std::max(line_size, (float)sfText.getCharacterSize());
+		}
+		else {
+			line_size = std::max(line_size, fr.height + fr.top);
+		}
+		line_width += fr.width + fr.left;
+
+		lines.back().line += symbol;
+	}
+	lines.back().size = line_size;
+	lines.back().width = line_width;
+
+	size_t cnt{ 0 };
+	float size{ 0 };
+	TextLine2* last_line{nullptr};
+
+	for (auto& line : lines) {
+		size += line.size;
+		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+			goto RestructText_VerCropping_point;
+		}
+
+		last_line = &line;
+		newText += line.line;
+		newText += '\n';
+		cnt++;
+	}
+
+RestructText_VerCropping_point:
+	if (!newText.empty())
+		newText.pop_back();
+
+	modText = newText;
+
+	sfText.setString(L"...");
+	sf::FloatRect fr = sfText.getLocalBounds();
+	float ellipses_size = fr.width + fr.left;
+
+	if (last_line) {
+		size = last_line->width;
+		if ((last_line == &lines.back()) && (size > gameObject->transform->GetWidth() - margin.left - margin.right) || (last_line != &lines.back())) {
+
+			while (size > 0 && (size + ellipses_size > gameObject->transform->GetWidth() - margin.left - margin.right)) {
+				sfText.setString(modText.back());
+				sf::FloatRect fr = sfText.getLocalBounds();
+				size -= fr.width + fr.left;
+				modText.pop_back();
+			}
+			while (!modText.empty() && modText.back() == ' ') {
+				modText.pop_back();
+			}
+			if (size > 0)
+				modText += L"...";
+		}
+	}
+}
+
+void Text::RestructText_VerCropping()
+{
+	wchar_t symbol;
+	std::list<TextLine2> lines(1);
+	std::wstring newText, line;
+	std::wstringstream stream(modText);
+	float line_size{ 0 };
+
+
+	while (stream >> std::noskipws >> symbol)
+	{
+		if (symbol == '\n') {
+			lines.back().size = line_size;
+			lines.emplace_back();
+			line_size = 0;
+			continue;
+		}
+
+		if (symbol == ' ' || symbol == '\t') {
+			line_size = std::max(line_size, (float)sfText.getCharacterSize());
+		}
+		else {
+			sfText.setString(symbol);
+			sf::FloatRect fr = sfText.getLocalBounds();
+			line_size = std::max(line_size, fr.height + fr.top);
+		}
+
+		lines.back().line += symbol;
+	}
+	lines.back().size = line_size;
+
+	size_t cnt{ 0 };
+	float size{ 0 };
+
+	for (auto line : lines) {
+		size += line.size;
+		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+			goto RestructText_VerCropping_point;
+		}
+
+		newText += line.line;
+		newText += '\n';
+	}
+
+RestructText_VerCropping_point:
+	if (!newText.empty())
+		newText.pop_back();
+	modText = newText;
+
+}
+
+void Text::RestructText_WidthNormal()
+{
+}
+
+//
+//std::wstring Text::RestructText_InOneLine() {
+//	std::wstring modText = rawText;
+//	if (rawText.empty()) {
+//		sfText.setString("X");
+//		aabb = sfText.getLocalBounds();
+//		sfText.setString("");
+//	}
+//	else {
+//		sfText.setString(modText);
+//		aabb = sfText.getLocalBounds();
+//	}
+//	float w = aabb.width;
+//	if (w >= m_normalWidth) {
+//		switch (m_alig_H)
+//		{
+//		case AlignmentHorizontal::Center:
+//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 3.f);
+//			break;
+//		case AlignmentHorizontal::Left:
+//		case AlignmentHorizontal::Right:
+//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 6.f);
+//			break;
+//		case AlignmentHorizontal::Width:
+//			gameObject->transform->SetWidth(w);
+//			break;
+//		}
+//		return modText;
+//	}
+//	gameObject->transform->SetWidth(m_normalWidth);
+//	return modText;
+//}
+//std::wstring Text::RestructText_InfiniteWrap() {
+//	std::wstring modText;
+//	sf::Text T_text;
+//	T_text.setCharacterSize(sfText.getCharacterSize());
+//	T_text.setStyle(GetStyle());
+//	T_text.setFont(*sfText.getFont());
+//	sf::FloatRect _aabb;
+//
+//	std::vector<std::wstring> split_text(1); std::vector<Vector2> sizes;
+//	for (auto const& u : rawText) {
+//		if (u == ' ' || u == '\n' || u == '\t') {
+//			if (!split_text.back().empty()) {
+//				split_text.emplace_back();
+//				split_text.back() += u;
+//				split_text.emplace_back();
+//				continue;
+//			}
+//		}
+//		split_text.back() += u;
+//	}
+//
+//	if (!split_text.empty()) {
+//
+//		for (auto u : split_text) { // вычисление всех размеров
+//			T_text.setString(u);
+//			_aabb = T_text.getLocalBounds();
+//			sizes.emplace_back(_aabb.width, _aabb.height);
+//		}
+//
+//		bool* wraps = new bool[split_text.size()]; // какое слово переносим
+//		float counter = 0;
+//		float total_height = 0, now_height = 0;
+//
+//		for (size_t i = 0; i < split_text.size(); i++) // вычисление переносов
+//		{
+//			counter += sizes[i].x;
+//			now_height = std::max(now_height, sizes[i].y);
+//
+//			if (counter > gameObject->transform->GetWidth()) {
+//				wraps[i] = true;
+//				counter = sizes[i].x;
+//				continue;
+//			}
+//
+//			wraps[i] = false;
+//		}
+//
+//		std::vector<std::wstring> lines{ split_text.front() };
+//
+//		for (size_t i = 1; i < split_text.size(); i++)
+//		{
+//			if (wraps[i]) {
+//				size_t ofs = 0;
+//				for (size_t j = 0; j < lines.back().size(); j++)
+//				{
+//					char c = lines.back()[j];
+//					if (c == ' ' || c == '\n' || c == '\t') {
+//						lines.back().erase(lines.back().begin() + j - ofs);
+//						ofs++;
+//						continue;
+//					}
+//					break;
+//				}
+//
+//				if (!lines.back().empty())
+//					for (size_t j = lines.back().size(); j > 0; j--)
+//					{
+//						char c = lines.back()[j-1];
+//						if (c == ' ' || c == '\n' || c == '\t') {
+//							lines.back().erase(lines.back().begin() + j - 1);
+//							continue;
+//						}
+//						break;
+//					}
+//				auto s = lines.back();
+//				if (!s.empty())
+//					lines.emplace_back();
+//			}
+//
+//			lines.back() += split_text[i];
+//		}
+//
+//		delete[] wraps;
+//
+//		std::wstring final_string{ lines.front() };
+//
+//		for (size_t i = 1; i < lines.size(); i++)
+//		{
+//			final_string += L'\n' + lines[i];
+//		}
+//
+//		modText = final_string;
+//		if (modText.empty()) {
+//			sfText.setString("|");
+//			aabb = sfText.getLocalBounds();
+//			aabb.width = 0.f;
+//			sfText.setString("");
+//		}
+//		else {
+//			sfText.setString(final_string);
+//			aabb = sfText.getLocalBounds();
+//		}
+//
+//		switch (m_alig_V)
+//		{
+//		case AlignmentVertical::Center:
+//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 3.f);
+//			break;
+//		case AlignmentVertical::Top:
+//		case AlignmentVertical::Bottom:
+//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 6.f);
+//			break;
+//		}
+//		return modText;
+//	}
+//}
+//std::wstring Text::RestructText_Bounded() {
+//	std::wstring modText;
+//	sf::Text T_text;
+//	T_text.setCharacterSize(sfText.getCharacterSize());
+//	T_text.setStyle(GetStyle());
+//	T_text.setFont(*sfText.getFont());
+//	sf::FloatRect _aabb;
+//
+//	std::vector<std::wstring> split_text(1); std::vector<Vector2> sizes;
+//	for (auto const& u : rawText) {
+//		if (u == ' ' || u == '\n' || u == '\t') {
+//			if (!split_text.back().empty()) {
+//				split_text.emplace_back();
+//				split_text.back() += u;
+//				split_text.emplace_back();
+//				continue;
+//			}
+//		}
+//		split_text.back() += u;
+//	}
+//
+//	if (!split_text.empty()) {
+//
+//		for (auto u : split_text) { // вычисление всех размеров
+//			T_text.setString(u);
+//			_aabb = T_text.getLocalBounds();
+//			sizes.emplace_back(_aabb.width, _aabb.height);
+//		}
+//
+//		bool* wraps = new bool[split_text.size()]; // какое слово переносим
+//		// определять не только какое слово переносить, но и сколько строк влезет в rect
+//		// центровка по верх/середина/низ только для первой строки
+//		// первая строка точно есть
+//		// если слова не влязиют по строкам, то в конце строки троеточие
+//		// выравнивать по центру строки которые влазиют в rect!
+//		float counter = 0;
+//		float total_height = 0, now_height = 0;
+//
+//		for (size_t i = 0; i < split_text.size(); i++) // вычисление переносов
+//		{
+//			counter += sizes[i].x;
+//			now_height = std::max(now_height, sizes[i].y);
+//
+//			if (counter > gameObject->transform->GetWidth()) {
+//				wraps[i] = true;
+//				counter = sizes[i].x;
+//				continue;
+//			}
+//
+//			wraps[i] = false;
+//		}
+//
+//		std::vector<std::wstring> lines{ split_text.front() };
+//
+//		for (size_t i = 1; i < split_text.size(); i++)
+//		{
+//			if (wraps[i]) {
+//				size_t ofs = 0;
+//				for (size_t j = 0; j < lines.back().size(); j++)
+//				{
+//					char c = lines.back()[j];
+//					if (c == ' ' || c == '\n' || c == '\t') {
+//						lines.back().erase(lines.back().begin() + j - ofs);
+//						ofs++;
+//						continue;
+//					}
+//					break;
+//				}
+//				if (lines.back() != L"")
+//					for (size_t j = lines.back().size(); j > 0; j--)
+//					{
+//						char c = lines.back()[j-1];
+//						if (c == ' ' || c == '\n' || c == '\t') {
+//							lines.back().erase(lines.back().begin() + j - 1);
+//							continue;
+//						}
+//						break;
+//					}
+//				auto s = lines.back();
+//				if (!s.empty())
+//					lines.emplace_back();
+//			}
+//
+//			lines.back() += split_text[i];
+//		}
+//
+//		delete[] wraps;
+//
+//		std::wstring final_string{ lines.front() };
+//
+//		for (size_t i = 1; i < lines.size(); i++)
+//		{
+//			T_text.setString(final_string + L'\n' + lines[i]);
+//			_aabb = T_text.getLocalBounds();
+//			if (_aabb.height > gameObject->transform->GetHeight()) {
+//				break;
+//			}
+//			final_string += L'\n' + lines[i];
+//		}
+//
+//		modText = final_string;
+//		if (modText.empty()) {
+//			sfText.setString("|");
+//			aabb = sfText.getLocalBounds();
+//			sfText.setString("");
+//		}
+//		else {
+//			sfText.setString(final_string);
+//			aabb = sfText.getLocalBounds();
+//		}
+//	}
+//	return modText;
+//}

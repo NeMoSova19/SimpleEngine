@@ -3,7 +3,7 @@
 #include <Engine/System/Component.hpp>
 #include <Engine/System/Events.hpp>
 
-class Scroll : public Component, public IEventMouse, public IEventOnEditable
+class Scroll :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
 {
 	void OnMouseWheelObject(Vector2 d, size_t order) override {
 		if (gameObject->transform->GetHeight() > gameObject->GetParent()->transform->GetHeight()) {
@@ -23,5 +23,28 @@ class Scroll : public Component, public IEventMouse, public IEventOnEditable
 			}
 		}
 	}
+
+public:
+    BasicClass* New() override; 
+    BasicClass* Copy() override;
+
+    std::string GetName() override;
+    size_t GetHash() override;
+    void Reset(std::string_view const& name = "") override;
+
+    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
+    SVariable GetField(std::string_view const& name) override;
+    std::vector<std::string> const& GetFieldNames() override;
+    bool HasFieldName(std::string_view const& name) override;
+
+    Json Serialize() override;
+    void Deserialize(Json const& json) override;
+
+private:
+	static inline
+	struct _{
+		_();
+		~_();
+	} __init_class__;
 };
 

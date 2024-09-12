@@ -208,9 +208,3 @@ void VerticalLayoutGroup::SetCount(size_t cc)
 	}
 	upd();
 }
-
-int VerticalLayoutGroup::ini()
-{
-	
-	return 0;
-};
