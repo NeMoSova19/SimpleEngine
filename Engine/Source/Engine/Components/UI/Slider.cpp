@@ -180,7 +180,6 @@ void Slider::SetCallbackOnValueChanged(std::function<void(Slider*)> f)
 	FOnValueChanged.push_back(f);
 }
 
-
 BasicClass* Slider::New() { return new Slider(); }      
 BasicClass* Slider::Copy() { return new Slider(*this); }
 

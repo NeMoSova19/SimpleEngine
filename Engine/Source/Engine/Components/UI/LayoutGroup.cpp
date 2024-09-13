@@ -497,7 +497,7 @@ LayoutGroup::_::_() {
 		 "cell_size", 
   
     };
-    Bridge::componentTable[typeid(LayoutGroup).hash_code()].get = []() { return std::make_shared<LayoutGroup>(); };
+    Bridge::componentTable[typeid(LayoutGroup).hash_code()].get = []() { return std::make_shared<VerticalLayoutGroup>(); };
 }
 LayoutGroup::_::~_() {
     Bridge::componentTable.erase(typeid(LayoutGroup).hash_code());

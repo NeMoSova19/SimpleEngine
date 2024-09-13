@@ -3,7 +3,7 @@
 #include <Engine/Window/Windower.hpp>
 //#include <Engine/Components/Test.hpp>
 
-struct Main :  public virtual BasicClass, public Component{
+struct Main :    public virtual BasicClass, public Component{
 	Main() {
 		Windower::AddEventCallback(sf::Event::EventType::Closed, [&](sf::Event) {CloseWindow(); });
 		Windower::AddEventCallback(sf::Event::EventType::KeyPressed, [](sf::Event e) 

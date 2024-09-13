@@ -171,16 +171,21 @@ void Logger::Log(LogLevel logError, std::string_view msg) {
 
     auto u = GetCallingFunction();
 
+    threadSync.lock();
     if (isConsole)
     {
         (*out) << LogLevel2Color(logError);
     }
     std::filesystem::path p = u.file;
-    (*out) << LogLevel2String(logError) + " in file " << p.filename().string() << '(' << u.line << "): " << msg << '\n';
+    if(logError == LogLevel::Error)
+        (*out) << p.filename().string() << '(' << u.line << "): ";
+    (*out) << msg << '\n';
     if (isConsole)
     {
         (*out) << "\033[0m";
     }
+    threadSync.unlock();
+
 }
 
 void Logger::Log(LogLevel logError, std::wstring_view msg)

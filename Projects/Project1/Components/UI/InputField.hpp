@@ -4,7 +4,7 @@
 #include <functional>
 #include <vector>
 
-class InputField : public Text, public IEventMouse, public IEventKeyboard
+class InputField :   public Text, public IEventMouse, public IEventKeyboard
 {
 // Events
 private:

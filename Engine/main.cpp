@@ -15,7 +15,7 @@
 #include <Engine/Components/UI/Slider.hpp>
 #include <Engine/Components/UI/Text.hpp>
 #include <Engine/Components/UI/Mask.hpp>
-#include <Engine/Components/Main.hpp>
+#include <Engine/Components/OnCloseWindow.hpp>
 #include <Engine/MST/Compiler.hpp>
 //#include <Engine/Components/Test.hpp>
 
@@ -35,19 +35,8 @@ void SettingObjects();
 
 int main(int argc, char* argv[]) {
 
-	Compiler::SetProject("Projects/Project1", { "Engine/Includes" }, { "Engine/Lib", "Engine/Lib/sfml-libs" }, { "Bridge.lib" });
-
-	Logger::LogInfo("File Update");
-	
-	if (Compiler::CreateReflection())
-	{
-		Logger::LogErr("Create Reflection failed");
-		return -1;
-	}
-
-
 	std::setlocale(0, "ru");
-	std::filesystem::current_path(R"(Engine\Bin)");
+	//std::filesystem::current_path(R"(Engine\Bin)");
 
 	srand(time(NULL));
 

@@ -1,10 +1,11 @@
 ﻿#include "Analysis.hpp"
 
-
 int UpdateCppFiles() {
     
     for (auto& u : Analysis::classes) {
+        //Logger::LogDbg(u.second.path + ' ' + u.second.name);
         if (!u.second.isRewrite) continue;
+        //Logger::LogInfo("isRewrite");
 
         fs::path p(u.second.path);
         p.replace_extension("cpp");
@@ -164,26 +165,35 @@ static inline struct __EnumInfoBase_)" + normalizedName + R"(
 
         output.close();
     }
-
     return 0;
 }
 
 #include <future>
+#include <Engine/System/Logger.hpp>
 
-void runClangToolOnFiles(const std::string& sourcePaths, CompilationDatabase& Compilations) {
+bool runClangToolOnFiles(const std::string& sourcePaths, CompilationDatabase& Compilations) {
     ClangTool Tool(Compilations, sourcePaths);
-
+    Logger::LogInfo("Start compile " + sourcePaths);
     try {
         Tool.run(newFrontendActionFactory<AnalyzeAndRewriteAction>().get());
     }
-    catch (const std::exception& e) {
-        std::cerr << e.what() << '\n';
+    catch (...) {
+        return false;
     }
+    Logger::LogInfo("End compile " + sourcePaths);
+    return true;
 }
 
 int main(int argc, const char** argv) {
 
     setlocale(0, "ru");
+
+    argc = 4;
+    argv = new const char* [4];
+    argv[0] = "exe";
+    argv[1] = "Projects/Project1/Components/";
+    argv[2] = "Projects/Project1/Temp/Components/";
+    argv[3] = "Engine/Includes/";
 
     if (argc < 3) {
         std::cout << R"(Error!
@@ -226,16 +236,18 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
     FixedCompilationDatabase Compilations(".", commandLineArgs);
 
     // Реализуем многопоточность
-    std::vector<std::future<void>> futures;
+    std::vector<std::future<bool>> futures;
 
     for (auto& f : hpp_files) {
         futures.push_back(std::async(std::launch::async, runClangToolOnFiles, std::ref(f), std::ref(Compilations)));
     }
 
     // Ждем завершения всех потоков
+    bool result = true;
     for (auto& f : futures) {
-        f.get();
+        result &= f.get();
     }
+    if (!result) return 1;
 
     UpdateCppFiles();  // Обновляем файлы после анализа
 
@@ -248,9 +260,15 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
 //
 //    setlocale(0, "ru");
 //
+//    argc = 4;
+//    argv = new const char* [4];
+//    argv[0] = "exe";
+//    argv[1] = "Projects/Project1/Components/";
+//    argv[2] = "Projects/Project1/Temp/Components/";
+//    argv[3] = "Engine/Includes/";
+//
 //    if (argc < 3) {
-//        std::cout << R"(Error!
-//STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
+//        Logger::LogErr("Error!\nSTool.exe \"InputPath\" \"ExitPath\" __VA_ARGS__");
 //        return 1;
 //    }
 //
@@ -259,7 +277,7 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
 //
 //
 //    if (!fs::exists(input_path)) {
-//        std::cout << "Error! \nInput path is incorrect ";
+//        Logger::LogErr("Error! \nInput path is incorrect");
 //        return 1;
 //    }
 //
@@ -280,8 +298,7 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
 //
 //    std::vector<std::string> commandLineArgs = {
 //        "-std=c++2c",
-//        "-Wno-unused-value",
-//        "-j4"
+//        "-Wno-unused-value"
 //    };
 //
 //    for (int i = 3; i < argc; i++) {
@@ -299,7 +316,7 @@ STool.exe "InputPath" "ExitPath" __VA_ARGS__ )";
 //    }
 //    catch (const std::exception& e)
 //    {
-//        std::cout << e.what() << '\n';
+//        Logger::LogErr(e.what());
 //        return 1;
 //    }
 //

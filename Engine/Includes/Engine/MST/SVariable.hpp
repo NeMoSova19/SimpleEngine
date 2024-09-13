@@ -297,9 +297,9 @@ private:
         else if constexpr (concepts::IsArray<T>) { // проверка на массив
             type = SVariable::Type::Array;
             to_string = [&]() {std::stringstream ss; ss << "[ "; for (auto& u : val) { ss << SVariable(u).to_string() << ' '; };  ss << "] "; return ss.str(); };
-            get_array = [&](size_t i) {return SVariable(val[i]); };
-            get_begin = [&]() { return Iter(val.begin()); };
-            get_end = [&]() { return Iter(val.end()); };
+            //get_array = [&](size_t i) {return SVariable(val[i]); };
+            //get_begin = [&]() { return Iter(val.begin()); };
+            //get_end = [&]() { return Iter(val.end()); };
             insert_array;
             erase_array;
             return;
@@ -307,9 +307,9 @@ private:
         else if constexpr (concepts::IsMap<T>) { // проверка на словарь
             type = SVariable::Type::Dictionary;
             to_string = [&]() {std::stringstream ss; ss << "{ "; for (auto& [k, v] : val) { ss << SVariable(k).to_string() << ": " << SVariable(v).to_string() << ' '; };  ss << "} "; return ss.str(); };
-            get_dictionary = [&](SVariable i) {return SVariable(val[i]); };
-            get_begin = [&]() { return Iter(val.begin()); };
-            get_end = [&]() { return Iter(val.end()); };
+            //get_dictionary = [&](SVariable i) {return SVariable(val[i]); };
+            //get_begin = [&]() { return Iter(val.begin()); };
+            //get_end = [&]() { return Iter(val.end()); };
             erase_dictionary;
             return;
         }

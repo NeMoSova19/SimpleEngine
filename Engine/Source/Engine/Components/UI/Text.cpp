@@ -726,109 +726,7 @@ void Text::RestructText_WidthNormal()
 //	return modText;
 //}
 
-
-
-BasicClass* Text::Margin::New() { return new Text::Margin(); }
-BasicClass* Text::Margin::Copy() { return new Text::Margin(*this); }
-
-std::string Text::Margin::GetName() { return "Text::Margin"; }
-size_t Text::Margin::GetHash() { return typeid(Text::Margin).hash_code(); }
-
-void Text::Margin::Reset(std::string_view const& name)
-{
-	if (name.empty())
-	{
-		left = 0;
-		top = 0;
-		right = 0;
-		bottom = 0;
-		return;
-	}
-
-	std::unordered_map<std::string_view, std::function<void()>>
-	{
-		{ "left", [&]() { left = 0; }},
-		{ "top", [&]() { top = 0; }},
-		{ "right", [&]() { right = 0; } },
-		{ "bottom", [&]() { bottom = 0; } },
-
-	} [name] ();
-}
-
-std::vector<std::pair<const std::string, SVariable>> Text::Margin::GetFields()
-{
-	return
-	{
-		{ "left", SVariable(left) },
-		{ "top", SVariable(top) },
-		{ "right", SVariable(right) },
-		{ "bottom", SVariable(bottom) },
-
-	};
-}
-SVariable Text::Margin::GetField(std::string_view const& name)
-{
-	return std::unordered_map<std::string_view, std::function<SVariable()>>
-	{
-		{ "left", [&]() { return SVariable(left); }},
-		{ "top", [&]() { return SVariable(top); } },
-		{ "right", [&]() { return SVariable(right); } },
-		{ "bottom", [&]() { return SVariable(bottom); } },
-
-	} [name] ();
-}
-
-std::vector<std::string> const& Text::Margin::GetFieldNames()
-{
-	static std::vector<std::string> v{
-		"left",
-		"top",
-		"right",
-		"bottom",
-	};
-	return v;
-}
-
-bool Text::Margin::HasFieldName(std::string_view const& name) {
-	static std::unordered_set<std::string_view> v
-	{
-		 "left",
-		"top",
-		"right",
-		"bottom",
-	};
-	return v.contains(name);
-}
-
-
-
-Json Text::Margin::Serialize()
-{
-	return "";
-}
-
-void Text::Margin::Deserialize(Json const& json)
-{
-}
-
-Text::Margin::_::_() {
-	Bridge::componentTable[typeid(Text::Margin).hash_code()].name = "Text::Margin";
-	Bridge::componentTable[typeid(Text::Margin).hash_code()].variables =
-	{
-		"left",
-		"top",
-		"right",
-		"bottom",
-	};
-	Bridge::componentTable[typeid(Text::Margin).hash_code()].get = []() { return std::make_shared<Text::Margin>(); };
-}
-Text::Margin::_::~_() {
-	Bridge::componentTable.erase(typeid(Text::Margin).hash_code());
-}
-
-// -------------------------
-
-BasicClass* Text::New() { return new Text(); }
+BasicClass* Text::New() { return new Text(); }      
 BasicClass* Text::Copy() { return new Text(*this); }
 
 std::string Text::GetName() { return "Text"; }
@@ -836,7 +734,7 @@ size_t Text::GetHash() { return typeid(Text).hash_code(); }
 
 void Text::Reset(std::string_view const& name)
 {
-	if (name.empty())
+    if (name.empty()) 
 	{
 		IsActive = bool(true);
 		gameObject = nullptr;
@@ -852,31 +750,31 @@ void Text::Reset(std::string_view const& name)
 		aabb = sf::FloatRect();
 		m_normalWidth = float(100.F);
 
-		return;
-	}
+        return;
+    }
 
-	std::unordered_map<std::string_view, std::function<void()>>
-	{
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
 		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; } },
-		{ "sfText", [&]() { sfText = sf::Text(); } },
-		{ "rawText", [&]() { rawText = std::wstring(); } },
-		{ "modText", [&]() { modText = std::wstring(); } },
-		{ "m_font", [&]() { m_font = std::string("Fonts/times.ttf"); } },
-		{ "m_alig_H", [&]() { m_alig_H = AlignmentHorizontal(AlignmentHorizontal::Center); } },
-		{ "m_alig_V", [&]() { m_alig_V = AlignmentVertical(AlignmentVertical::Center); } },
-		{ "horizontalOverflow", [&]() { horizontalOverflow = HorizontalOverflow(HorizontalOverflow::Overflow); } },
-		{ "verticalOverflow", [&]() { verticalOverflow = VerticalOverflow(VerticalOverflow::Overflow); } },
-		{ "margin", [&]() { margin = Margin(); } },
-		{ "aabb", [&]() { aabb = sf::FloatRect(); } },
-		{ "m_normalWidth", [&]() { m_normalWidth = float(100.F); } },
+		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "sfText", [&]() { sfText = sf::Text(); }},
+		{ "rawText", [&]() { rawText = std::wstring(); }},
+		{ "modText", [&]() { modText = std::wstring(); }},
+		{ "m_font", [&]() { m_font = std::string("Fonts/times.ttf"); }},
+		{ "m_alig_H", [&]() { m_alig_H = AlignmentHorizontal(AlignmentHorizontal::Center); }},
+		{ "m_alig_V", [&]() { m_alig_V = AlignmentVertical(AlignmentVertical::Center); }},
+		{ "horizontalOverflow", [&]() { horizontalOverflow = HorizontalOverflow(HorizontalOverflow::Overflow); }},
+		{ "verticalOverflow", [&]() { verticalOverflow = VerticalOverflow(VerticalOverflow::Overflow); }},
+		{ "margin", [&]() { margin = Margin(); }},
+		{ "aabb", [&]() { aabb = sf::FloatRect(); }},
+		{ "m_normalWidth", [&]() { m_normalWidth = float(100.F); }},
 
-	} [name] ();
+    } [name] ();
 }
 
 std::vector<std::pair<const std::string, SVariable>> Text::GetFields()
 {
-	return
+    return 
 	{
 		{ "IsActive", SVariable(IsActive)},
 		{ "gameObject", SVariable(gameObject)},
@@ -892,32 +790,32 @@ std::vector<std::pair<const std::string, SVariable>> Text::GetFields()
 		{ "aabb", SVariable(aabb)},
 		{ "m_normalWidth", SVariable(m_normalWidth)},
 
-	};
+    };
 }
 SVariable Text::GetField(std::string_view const& name)
 {
-	return std::unordered_map<std::string_view, std::function<SVariable()>>
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
 	{
 		{ "IsActive", [&]() { return SVariable(IsActive); }},
-		{ "gameObject", [&]() { return SVariable(gameObject); } },
-		{ "sfText", [&]() { return SVariable(sfText); } },
-		{ "rawText", [&]() { return SVariable(rawText); } },
-		{ "modText", [&]() { return SVariable(modText); } },
-		{ "m_font", [&]() { return SVariable(m_font); } },
-		{ "m_alig_H", [&]() { return SVariable(m_alig_H); } },
-		{ "m_alig_V", [&]() { return SVariable(m_alig_V); } },
-		{ "horizontalOverflow", [&]() { return SVariable(horizontalOverflow); } },
-		{ "verticalOverflow", [&]() { return SVariable(verticalOverflow); } },
-		{ "margin", [&]() { return SVariable(margin); } },
-		{ "aabb", [&]() { return SVariable(aabb); } },
-		{ "m_normalWidth", [&]() { return SVariable(m_normalWidth); } },
+		{ "gameObject", [&]() { return SVariable(gameObject); }},
+		{ "sfText", [&]() { return SVariable(sfText); }},
+		{ "rawText", [&]() { return SVariable(rawText); }},
+		{ "modText", [&]() { return SVariable(modText); }},
+		{ "m_font", [&]() { return SVariable(m_font); }},
+		{ "m_alig_H", [&]() { return SVariable(m_alig_H); }},
+		{ "m_alig_V", [&]() { return SVariable(m_alig_V); }},
+		{ "horizontalOverflow", [&]() { return SVariable(horizontalOverflow); }},
+		{ "verticalOverflow", [&]() { return SVariable(verticalOverflow); }},
+		{ "margin", [&]() { return SVariable(margin); }},
+		{ "aabb", [&]() { return SVariable(aabb); }},
+		{ "m_normalWidth", [&]() { return SVariable(m_normalWidth); }},
 
-	} [name] ();
+    } [name] ();
 }
 
 std::vector<std::string> const& Text::GetFieldNames()
-{
-	static std::vector<std::string> v{
+{ 
+    static std::vector<std::string> v{ 
 		"IsActive",
 		"gameObject",
 		"sfText",
@@ -932,36 +830,36 @@ std::vector<std::string> const& Text::GetFieldNames()
 		"aabb",
 		"m_normalWidth",
 
-	};
-	return v;
+    };
+    return v;
 }
 
 bool Text::HasFieldName(std::string_view const& name) {
-	static std::unordered_set<std::string_view> v
-	{
-		 "IsActive",
-		 "gameObject",
-		 "sfText",
-		 "rawText",
-		 "modText",
-		 "m_font",
-		 "m_alig_H",
-		 "m_alig_V",
-		 "horizontalOverflow",
-		 "verticalOverflow",
-		 "margin",
-		 "aabb",
-		 "m_normalWidth",
-
-	};
-	return v.contains(name);
+    static std::unordered_set<std::string_view> v
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "sfText", 
+		 "rawText", 
+		 "modText", 
+		 "m_font", 
+		 "m_alig_H", 
+		 "m_alig_V", 
+		 "horizontalOverflow", 
+		 "verticalOverflow", 
+		 "margin", 
+		 "aabb", 
+		 "m_normalWidth", 
+  
+    };
+    return v.contains(name);
 }
 
 
 
 Json Text::Serialize()
 {
-	return "";
+    return "";
 }
 
 void Text::Deserialize(Json const& json)
@@ -969,28 +867,131 @@ void Text::Deserialize(Json const& json)
 }
 
 Text::_::_() {
-	Bridge::componentTable[typeid(Text).hash_code()].name = "Text";
-	Bridge::componentTable[typeid(Text).hash_code()].variables =
-	{
-		 "IsActive",
-		 "gameObject",
-		 "sfText",
-		 "rawText",
-		 "modText",
-		 "m_font",
-		 "m_alig_H",
-		 "m_alig_V",
-		 "horizontalOverflow",
-		 "verticalOverflow",
-		 "margin",
-		 "aabb",
-		 "m_normalWidth",
-
-	};
-	Bridge::componentTable[typeid(Text).hash_code()].get = []() { return std::make_shared<Text>(); };
+    Bridge::componentTable[typeid(Text).hash_code()].name = "Text";
+    Bridge::componentTable[typeid(Text).hash_code()].variables = 
+    {
+		 "IsActive", 
+		 "gameObject", 
+		 "sfText", 
+		 "rawText", 
+		 "modText", 
+		 "m_font", 
+		 "m_alig_H", 
+		 "m_alig_V", 
+		 "horizontalOverflow", 
+		 "verticalOverflow", 
+		 "margin", 
+		 "aabb", 
+		 "m_normalWidth", 
+  
+    };
+    Bridge::componentTable[typeid(Text).hash_code()].get = []() { return std::make_shared<Text>(); };
 }
 Text::_::~_() {
-	Bridge::componentTable.erase(typeid(Text).hash_code());
+    Bridge::componentTable.erase(typeid(Text).hash_code());
+}
+
+
+BasicClass* Text::Margin::New() { return new Text::Margin(); }      
+BasicClass* Text::Margin::Copy() { return new Text::Margin(*this); }
+
+std::string Text::Margin::GetName() { return "Text::Margin"; }
+size_t Text::Margin::GetHash() { return typeid(Text::Margin).hash_code(); }
+
+void Text::Margin::Reset(std::string_view const& name)
+{
+    if (name.empty()) 
+	{
+		left = float(0);
+		top = float(0);
+		right = float(0);
+		bottom = float(0);
+
+        return;
+    }
+
+    std::unordered_map<std::string_view, std::function<void()>>
+    {
+		{ "left", [&]() { left = float(0); }},
+		{ "top", [&]() { top = float(0); }},
+		{ "right", [&]() { right = float(0); }},
+		{ "bottom", [&]() { bottom = float(0); }},
+
+    } [name] ();
+}
+
+std::vector<std::pair<const std::string, SVariable>> Text::Margin::GetFields()
+{
+    return 
+	{
+		{ "left", SVariable(left)},
+		{ "top", SVariable(top)},
+		{ "right", SVariable(right)},
+		{ "bottom", SVariable(bottom)},
+
+    };
+}
+SVariable Text::Margin::GetField(std::string_view const& name)
+{
+    return std::unordered_map<std::string_view, std::function<SVariable()>>
+	{
+		{ "left", [&]() { return SVariable(left); }},
+		{ "top", [&]() { return SVariable(top); }},
+		{ "right", [&]() { return SVariable(right); }},
+		{ "bottom", [&]() { return SVariable(bottom); }},
+
+    } [name] ();
+}
+
+std::vector<std::string> const& Text::Margin::GetFieldNames()
+{ 
+    static std::vector<std::string> v{ 
+		"left",
+		"top",
+		"right",
+		"bottom",
+
+    };
+    return v;
+}
+
+bool Text::Margin::HasFieldName(std::string_view const& name) {
+    static std::unordered_set<std::string_view> v
+    {
+		 "left", 
+		 "top", 
+		 "right", 
+		 "bottom", 
+  
+    };
+    return v.contains(name);
+}
+
+
+
+Json Text::Margin::Serialize()
+{
+    return "";
+}
+
+void Text::Margin::Deserialize(Json const& json)
+{
+}
+
+Text::Margin::_::_() {
+    Bridge::componentTable[typeid(Text::Margin).hash_code()].name = "Text::Margin";
+    Bridge::componentTable[typeid(Text::Margin).hash_code()].variables = 
+    {
+		 "left", 
+		 "top", 
+		 "right", 
+		 "bottom", 
+  
+    };
+    Bridge::componentTable[typeid(Text::Margin).hash_code()].get = []() { return std::make_shared<Text::Margin>(); };
+}
+Text::Margin::_::~_() {
+    Bridge::componentTable.erase(typeid(Text::Margin).hash_code());
 }
 
 static inline struct __EnumInfoBase_Text__AlignmentHorizontal

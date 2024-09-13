@@ -254,7 +254,6 @@ void Sprite::upd()
 	this->var[3].texCoords = { c*w, r*h+h };
 }
 
-
 BasicClass* Image::New() { return new Image(); }      
 BasicClass* Image::Copy() { return new Image(*this); }
 

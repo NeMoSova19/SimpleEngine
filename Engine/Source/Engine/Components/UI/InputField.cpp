@@ -189,7 +189,6 @@ void InputField::SetCallbackOnTextSet(std::function<void(InputField*)> f)
 	FOnTextSet.push_back(f);
 }
 
-
 BasicClass* InputField::New() { return new InputField(); }      
 BasicClass* InputField::Copy() { return new InputField(*this); }
 

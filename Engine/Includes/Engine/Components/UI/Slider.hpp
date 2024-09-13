@@ -53,6 +53,7 @@ private:
 	void upd1();
 	void upd2();
 
+
 public:
     BasicClass* New() override; 
     BasicClass* Copy() override;

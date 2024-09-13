@@ -14,7 +14,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
-    <ClCompile Include="Source\Engine\Components\Main.cpp" />
+    <ClCompile Include="Source\Engine\Components\OnCloseWindow.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\DropDown.cpp" />
@@ -46,8 +46,8 @@
   <ItemGroup>
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Explorer.hpp" />
-    <ClInclude Include="includes\Engine\Components\Main.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Main.hpp" />
+    <ClInclude Include="Includes\Engine\Components\OnCloseWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\DropDown.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\InputField.hpp" />
@@ -58,25 +58,23 @@
     <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
     <ClInclude Include="Includes\Engine\MST\BasicClass.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Bridge.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
     <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
     <ClInclude Include="Includes\Engine\MST\MST.hpp" />
-    <ClInclude Include="Includes\Engine\MST\SVariable.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
-    <ClInclude Include="includes\Engine\System\Component.hpp" />
+    <ClInclude Include="Includes\Engine\System\Component.hpp" />
     <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
-    <ClInclude Include="includes\Engine\System\Events.hpp" />
+    <ClInclude Include="Includes\Engine\System\Events.hpp" />
     <ClInclude Include="Includes\Engine\System\FileManager.hpp" />
-    <ClInclude Include="includes\Engine\System\GameObject.hpp" />
-    <ClInclude Include="includes\Engine\System\Logger.hpp" />
-    <ClInclude Include="includes\Engine\System\ResourceManager.hpp" />
-    <ClInclude Include="includes\Engine\System\StandartTypes.hpp" />
+    <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
+    <ClInclude Include="Includes\Engine\System\Logger.hpp" />
+    <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
+    <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
     <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
-    <ClInclude Include="includes\Engine\System\SuperMouse.hpp" />
+    <ClInclude Include="Includes\Engine\System\SuperMouse.hpp" />
     <ClInclude Include="Includes\Engine\System\Time.hpp" />
-    <ClInclude Include="includes\Engine\Window\Windower.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -110,7 +108,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)Bin\</OutDir>
+    <OutDir>$(SolutionDir)Lib\</OutDir>
     <IntDir>$(SolutionDir)Temp\$(ProjectName)\$(Configuration)\</IntDir>
     <GenerateManifest>false</GenerateManifest>
   </PropertyGroup>
@@ -125,7 +123,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>false</SDLCheck>
-      <PreprocessorDefinitions>VISUALIZER_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
@@ -144,7 +142,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
-      <AdditionalLibraryDirectories>$(SolutionDir)Lib\clang-libs;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
@@ -168,13 +166,13 @@
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>VISUALIZER_EXPORTS;BRIDGE_EXPORTS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(SolutionDir)Lib\clang-libs;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Console</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>

@@ -7,7 +7,7 @@
 #include <Engine/Settings.hpp>
 
 
-struct VISUALIZER_DLL Image : public Component, public IEventOnEditable
+struct VISUALIZER_DLL Image :   public Component, public IEventOnEditable
 {
 	// Events
 	void OnCreate() override;
@@ -35,7 +35,7 @@ private:
 	sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
 };
 
-struct VISUALIZER_DLL Sprite : public Component, public IEventOnEditable
+struct VISUALIZER_DLL Sprite :   public Component, public IEventOnEditable
 {
 	// Events
 	void OnEditable(IEventOnEditable::State state) override;
@@ -74,6 +74,5 @@ private:
 	RenderStates rs{};
 	
 	void upd();
-
 };
 

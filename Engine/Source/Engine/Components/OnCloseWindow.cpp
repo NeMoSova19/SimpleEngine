@@ -1,4 +1,5 @@
-#include <Engine/Components/Main.hpp>
+#include <Engine/Components/OnCloseWindow.hpp>
+
 
 BasicClass* Main::New() { return new Main(); }      
 BasicClass* Main::Copy() { return new Main(*this); }

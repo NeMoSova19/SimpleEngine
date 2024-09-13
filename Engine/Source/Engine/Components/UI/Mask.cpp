@@ -63,7 +63,6 @@ sf::FloatRect Mask::Combine(sf::FloatRect fr1, sf::FloatRect fr2)
 	return { 0,0,0,0 };
 }
 
-
 BasicClass* Mask::New() { return new Mask(); }      
 BasicClass* Mask::Copy() { return new Mask(*this); }
 

@@ -173,7 +173,6 @@ void DropDown::OnMousePressOutObject(MouseButton)
 	//CollapseList();
 }
 
-
 BasicClass* DropDown::New() { return new DropDown(); }      
 BasicClass* DropDown::Copy() { return new DropDown(*this); }
 

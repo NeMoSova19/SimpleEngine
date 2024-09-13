@@ -90,6 +90,7 @@ namespace Analysis {
         std::list<Field>        fields;
         std::list<Function>     funcs;
         bool                    isComponent;
+        bool                    isAbstract{ false };
         bool                    isRewrite{ false };
 
 

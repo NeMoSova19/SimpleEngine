@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+#include <mutex>
 
 struct StackFrameSimple {
     std::string file{ "none" };
@@ -60,4 +61,5 @@ struct Logger final {
     static inline std::ostream* out = std::_Ptr_cout;
     static inline bool isConsole{ true };
     static inline LogLevel minLogLevel{ LogLevel::Debug };
+    static inline std::mutex threadSync;
 };

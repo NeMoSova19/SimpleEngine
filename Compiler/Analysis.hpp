@@ -18,6 +18,7 @@ struct UnitAnalyser {
     const LangOptions& _opts;
 
 private:
+    static inline std::mutex single;
 
     bool HasComponentInBasic(const CXXRecordDecl* Class) {
         if (!Class->hasDefinition()) {
@@ -32,6 +33,24 @@ private:
                 if (HasComponentInBasic(BaseDecl)) return true;
             }
         }
+        return false;
+    }
+
+    bool isAbstractClass(const CXXRecordDecl* c) {
+        //if (c->isAbstract()) {
+        //    return true;
+        //}
+        //
+        //for (const auto* m : c->methods()) {
+        //    // Получаем сигнатуру метода.
+        //    const clang::FunctionProtoType* proto = m->getType()->getAs<clang::FunctionProtoType>();
+        //
+        //    // Проверяем, есть ли в сигнатуре "= 0".
+        //    if (proto && proto->hasTrailingReturn()) {
+        //        return true;
+        //    }
+        //}
+
         return false;
     }
 
@@ -66,6 +85,8 @@ private:
         clang::FullSourceLoc FullLoc(Loc, *_sm);
         clang::PresumedLoc PLoc = FullLoc.getPresumedLoc();
 
+        _class.isAbstract = isAbstractClass(c);
+
         _class.name = c->getQualifiedNameAsString();
         _class.path = PLoc.getFilename();
         _class.line = PLoc.getLine();
@@ -79,7 +100,10 @@ private:
 
         for (auto& b : c->bases()) {
             auto acc = GetAccess(b.getAccessSpecifier());
-            auto name = b.getType()->getAsRecordDecl()->getQualifiedNameAsString();
+            auto rec = b.getType()->getAsRecordDecl();
+            std::string name;
+            if(rec)
+                name = rec->getQualifiedNameAsString();
             _class.bases.emplace_back(name, acc);
         }
 
@@ -111,8 +135,12 @@ private:
             //    
             //}
         }
-
-        Analysis::classes[_class.name] = _class;
+        if (!Analysis::classes.contains(_class.name) || (Analysis::classes.contains(_class.name) && (_sm->getFileID(c->getLocation()) == _sm->getMainFileID())))
+        {
+            single.lock();
+            Analysis::classes[_class.name] = _class;
+            single.unlock();
+        }
     }
 
 
@@ -289,12 +317,12 @@ public:
     }
 
     void Add(const CXXRecordDecl* ClassDecl) {
-
         const SourceManager& SM = Rewrite.getSourceMgr();
 
         if (SM.getFileID(ClassDecl->getLocation()) != SM.getMainFileID()) return;
 
         auto name = ClassDecl->getQualifiedNameAsString();
+        if (Analysis::classes[name].isAbstract) return;
         Analysis::classes[name].isRewrite = true;
 
         auto BeginLoc = ClassDecl->bases_begin();  // если есть базовые классы, то указывает на начало их
@@ -340,6 +368,8 @@ private:
     Rewriter& Rewrite;
 };
 
+#include <Engine/System/Logger.hpp>
+
 class CustomDiagnosticConsumer : public DiagnosticConsumer {
 public:
     void HandleDiagnostic(DiagnosticsEngine::Level DiagLevel, const Diagnostic& Info) override {
@@ -358,24 +388,16 @@ public:
 
         switch (DiagLevel) {
         case DiagnosticsEngine::Level::Warning:
-            {
-                std::string er = path + "(" + std::to_string(line) + "," + std::to_string(column) + ") Warning: " + OutStr.str().str();
-                llvm::outs() << er << '\n';
-            }
-            break;
-        case DiagnosticsEngine::Level::Error:
         {
-            std::string er = path + "(" + std::to_string(line) + "," + std::to_string(column) +") Error: " + OutStr.str().str();
-            //llvm::outs() << er << '\n';
-            throw std::exception(er.c_str());
+            Logger::LogWarn(OutStr.c_str());
         }
             break;
+        case DiagnosticsEngine::Level::Error:
         case DiagnosticsEngine::Level::Fatal:
-            {
-                std::string er = path + "(" + std::to_string(line) + "," + std::to_string(column) + ") Fatal error: " + OutStr.str().str();
-                //llvm::outs() << er << '\n';
-                throw std::exception(er.c_str());
-            }
+        {
+            Logger::LogErr(path + ' ' + OutStr.c_str());
+            throw std::exception();
+        }
             break;
         default:
             break;

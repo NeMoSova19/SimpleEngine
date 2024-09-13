@@ -52,4 +52,5 @@ private:
 
 	void upd1();
 	void upd2();
+
 };

@@ -189,7 +189,6 @@ void ToggleGroup::Del(Toggle* t)
 	toggles.erase(t);
 }
 
-
 BasicClass* Toggle::New() { return new Toggle(); }      
 BasicClass* Toggle::Copy() { return new Toggle(*this); }
 
@@ -311,7 +310,7 @@ bool Toggle::HasFieldName(std::string_view const& name) {
 		 "users", 
 		 "now_user", 
 		 "selected_user", 
-		 "grabData", 
+		 "grabData",
 		 "HoverColor", 
 		 "TouchColor", 
 		 "NormalColor", 

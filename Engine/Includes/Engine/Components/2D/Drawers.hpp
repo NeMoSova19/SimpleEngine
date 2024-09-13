@@ -7,7 +7,7 @@
 #include <Engine/Settings.hpp>
 
 
-struct VISUALIZER_DLL Image :  public virtual BasicClass, public Component, public IEventOnEditable
+struct VISUALIZER_DLL Image :    public virtual BasicClass, public Component, public IEventOnEditable
 {
 	// Events
 	void OnCreate() override;
@@ -58,7 +58,7 @@ private:
 	} __init_class__;
 };
 
-struct VISUALIZER_DLL Sprite :  public virtual BasicClass, public Component, public IEventOnEditable
+struct VISUALIZER_DLL Sprite :    public virtual BasicClass, public Component, public IEventOnEditable
 {
 	// Events
 	void OnEditable(IEventOnEditable::State state) override;
@@ -97,7 +97,6 @@ private:
 	RenderStates rs{};
 	
 	void upd();
-
 
 public:
     BasicClass* New() override; 
