@@ -1,7 +1,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/Events.hpp>
 
 
 GameObject::GameObject(GameObject* _parent, const std::wstring& objectName) 
@@ -95,8 +95,8 @@ std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(Bridge::componentTable[hash].get());
 	comp->gameObject = this;
 	//IEvent::Init();
-	comp->OnCreate();
-	comp->OnPostCreate();
+	//comp->OnCreate();
+	//comp->OnPostCreate();
 	return comp;
 }
 std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> comp, size_t hash)
@@ -114,8 +114,8 @@ std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> c
 	components[hash] = comp;
 	comp->gameObject = this;
 	//IEvent::Init();
-	comp->OnCreate();
-	comp->OnPostCreate();
+	//comp->OnCreate();
+	//comp->OnPostCreate();
 	return components[hash];
 }
 
@@ -148,6 +148,11 @@ std::vector<std::shared_ptr<Component>> GameObject::GetComponents()
 		comp.push_back(i.second);
 	}
 	return comp;
+}
+
+const std::map<size_t, std::shared_ptr<Component>>& GameObject::GetComponentsRef()
+{
+	return components;
 }
 
 

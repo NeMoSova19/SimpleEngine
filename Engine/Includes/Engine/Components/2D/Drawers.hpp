@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/Events.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>

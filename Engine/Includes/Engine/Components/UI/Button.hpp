@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/System/SuperMouse.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/Events.hpp>
 #include <functional>
 #include <Engine/Settings.hpp>
 

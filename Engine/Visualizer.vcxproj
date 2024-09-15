@@ -27,12 +27,13 @@
     <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Events\IEventOnEditable.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
     <ClCompile Include="Source\Engine\MST\Iterator.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
     <ClCompile Include="Source\Engine\System\Color.cpp" />
     <ClCompile Include="Source\Engine\System\Component.cpp" />
-    <ClCompile Include="Source\Engine\System\Events.cpp" />
+    <ClCompile Include="Source\Engine\Events\Events.cpp" />
     <ClCompile Include="Source\Engine\System\FileManager.cpp" />
     <ClCompile Include="Source\Engine\System\GameObject.cpp" />
     <ClCompile Include="Source\Engine\System\Logger.cpp" />
@@ -57,6 +58,7 @@
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
     <ClInclude Include="Includes\Engine\MST\BasicClass.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
@@ -65,7 +67,7 @@
     <ClInclude Include="Includes\Engine\Settings.hpp" />
     <ClInclude Include="Includes\Engine\System\Component.hpp" />
     <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
-    <ClInclude Include="Includes\Engine\System\Events.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Events.hpp" />
     <ClInclude Include="Includes\Engine\System\FileManager.hpp" />
     <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
     <ClInclude Include="Includes\Engine\System\Logger.hpp" />

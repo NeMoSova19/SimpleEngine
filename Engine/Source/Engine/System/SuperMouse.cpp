@@ -1,6 +1,6 @@
 #include <Engine/System/SuperMouse.hpp>
 #include <Engine/Window/Windower.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/Events.hpp>
 #include <SFML/Window/Event.hpp>
 
 void SuperMouse::Init()

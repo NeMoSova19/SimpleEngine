@@ -140,6 +140,7 @@ struct VISUALIZER_DLL GameObject
 		return std::dynamic_pointer_cast<T>(components[hash]);
 	}
 	std::vector<std::shared_ptr<Component>>	GetComponents();
+	const std::map<size_t, std::shared_ptr<Component>>& GetComponentsRef();
 
 
 
