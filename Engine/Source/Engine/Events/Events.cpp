@@ -1,6 +1,5 @@
 #include <Engine/Events/Events.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/GameObject.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
 

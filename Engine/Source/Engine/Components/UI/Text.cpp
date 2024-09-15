@@ -736,8 +736,8 @@ void Text::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		sfText = sf::Text();
 		rawText = std::wstring();
 		modText = std::wstring();
@@ -755,8 +755,8 @@ void Text::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "sfText", [&]() { sfText = sf::Text(); }},
 		{ "rawText", [&]() { rawText = std::wstring(); }},
 		{ "modText", [&]() { modText = std::wstring(); }},

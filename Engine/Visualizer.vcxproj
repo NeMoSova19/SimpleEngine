@@ -27,7 +27,8 @@
     <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\Events\IEventOnEditable.cpp" />
+    <ClCompile Include="Source\Engine\Events\IEventMouse.cpp" />
+    <ClCompile Include="Source\Engine\Events\IEventStandard.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
     <ClCompile Include="Source\Engine\MST\Iterator.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
@@ -58,7 +59,10 @@
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventStandard.hpp" />
     <ClInclude Include="Includes\Engine\MST\BasicClass.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />

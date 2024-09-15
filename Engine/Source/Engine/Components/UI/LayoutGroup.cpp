@@ -71,8 +71,8 @@ void ColumnGridLayoutGroup::Reset(std::string_view const& name)
 		adaptive_width = bool(false);
 		adaptive_height = bool(false);
 		cell_size = Vector2(50, 50);
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		percents_row = std::vector<float>(1.F);
 		percents_column = std::vector<float>(1.F);
 		rowSettings = CellSettings(CellSettings::ACFS);
@@ -91,8 +91,8 @@ void ColumnGridLayoutGroup::Reset(std::string_view const& name)
 		{ "adaptive_width", [&]() { adaptive_width = bool(false); }},
 		{ "adaptive_height", [&]() { adaptive_height = bool(false); }},
 		{ "cell_size", [&]() { cell_size = Vector2(50, 50); }},
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "percents_row", [&]() { percents_row = std::vector<float>(1.F); }},
 		{ "percents_column", [&]() { percents_column = std::vector<float>(1.F); }},
 		{ "rowSettings", [&]() { rowSettings = CellSettings(CellSettings::ACFS); }},
@@ -244,8 +244,8 @@ void HorizontalLayoutGroup::Reset(std::string_view const& name)
 		adaptive_width = bool(false);
 		adaptive_height = bool(false);
 		cell_size = Vector2(50, 50);
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		percents = std::vector<float>(1.F);
 		settings = CellSettings(CellSettings::ACFS);
 		cell_shift = float(0);
@@ -262,8 +262,8 @@ void HorizontalLayoutGroup::Reset(std::string_view const& name)
 		{ "adaptive_width", [&]() { adaptive_width = bool(false); }},
 		{ "adaptive_height", [&]() { adaptive_height = bool(false); }},
 		{ "cell_size", [&]() { cell_size = Vector2(50, 50); }},
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "percents", [&]() { percents = std::vector<float>(1.F); }},
 		{ "settings", [&]() { settings = CellSettings(CellSettings::ACFS); }},
 		{ "cell_shift", [&]() { cell_shift = float(0); }},
@@ -520,8 +520,8 @@ void VerticalLayoutGroup::Reset(std::string_view const& name)
 		adaptive_width = bool(false);
 		adaptive_height = bool(false);
 		cell_size = Vector2(50, 50);
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		percents = std::vector<float>(1.F);
 		settings = CellSettings(CellSettings::ACFS);
 		cell_shift = float(0);
@@ -538,8 +538,8 @@ void VerticalLayoutGroup::Reset(std::string_view const& name)
 		{ "adaptive_width", [&]() { adaptive_width = bool(false); }},
 		{ "adaptive_height", [&]() { adaptive_height = bool(false); }},
 		{ "cell_size", [&]() { cell_size = Vector2(50, 50); }},
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "percents", [&]() { percents = std::vector<float>(1.F); }},
 		{ "settings", [&]() { settings = CellSettings(CellSettings::ACFS); }},
 		{ "cell_shift", [&]() { cell_shift = float(0); }},

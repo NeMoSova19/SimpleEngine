@@ -199,12 +199,12 @@ void Toggle::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
-		users = std::vector<GameObject *>();
-		now_user = size_t(0);
-		selected_user = size_t(0);
-		grabData = GrabData();
+		
+		
+		
+		
+		
+		
 		HoverColor = RGBA(0, 0, 0, 40);
 		TouchColor = RGBA(0, 0, 0, 80);
 		NormalColor = RGBA(RGBA::White);
@@ -219,12 +219,12 @@ void Toggle::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
-		{ "users", [&]() { users = std::vector<GameObject *>(); }},
-		{ "now_user", [&]() { now_user = size_t(0); }},
-		{ "selected_user", [&]() { selected_user = size_t(0); }},
-		{ "grabData", [&]() { grabData = GrabData(); }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
+		{ "users", [&]() {  }},
+		{ "now_user", [&]() {  }},
+		{ "selected_user", [&]() {  }},
+		{ "grabData", [&]() {  }},
 		{ "HoverColor", [&]() { HoverColor = RGBA(0, 0, 0, 40); }},
 		{ "TouchColor", [&]() { TouchColor = RGBA(0, 0, 0, 80); }},
 		{ "NormalColor", [&]() { NormalColor = RGBA(RGBA::White); }},
@@ -372,8 +372,8 @@ void ToggleGroup::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		toggles = std::set<Toggle *>();
 		allowSwithOff = bool(false);
 
@@ -382,8 +382,8 @@ void ToggleGroup::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "toggles", [&]() { toggles = std::set<Toggle *>(); }},
 		{ "allowSwithOff", [&]() { allowSwithOff = bool(false); }},
 

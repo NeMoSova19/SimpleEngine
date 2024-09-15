@@ -73,8 +73,8 @@ void Mask::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		left_p = float(0);
 		top_p = float(0);
 		right_p = float(0);
@@ -85,8 +85,8 @@ void Mask::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "left_p", [&]() { left_p = float(0); }},
 		{ "top_p", [&]() { top_p = float(0); }},
 		{ "right_p", [&]() { right_p = float(0); }},

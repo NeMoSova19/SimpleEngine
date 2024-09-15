@@ -190,12 +190,12 @@ void Slider::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
-		users = std::vector<GameObject *>();
-		now_user = size_t(0);
-		selected_user = size_t(0);
-		grabData = GrabData();
+		
+		
+		
+		
+		
+		
 		cursor = nullptr;
 		fill = nullptr;
 		clicked = bool(false);
@@ -211,12 +211,12 @@ void Slider::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
-		{ "users", [&]() { users = std::vector<GameObject *>(); }},
-		{ "now_user", [&]() { now_user = size_t(0); }},
-		{ "selected_user", [&]() { selected_user = size_t(0); }},
-		{ "grabData", [&]() { grabData = GrabData(); }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
+		{ "users", [&]() {  }},
+		{ "now_user", [&]() {  }},
+		{ "selected_user", [&]() {  }},
+		{ "grabData", [&]() {  }},
 		{ "cursor", [&]() { cursor = nullptr; }},
 		{ "fill", [&]() { fill = nullptr; }},
 		{ "clicked", [&]() { clicked = bool(false); }},

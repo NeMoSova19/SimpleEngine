@@ -1,7 +1,8 @@
 #pragma once
 #include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
+#include <Engine/Events/IEventMouse.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/Events/Events.hpp>
 
 class Scroll :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
 {

@@ -3,12 +3,12 @@
 //#include <Engine/MST/Bridge.hpp>
 //#include <Engine/MST/Iterator.hpp>
 #include <Engine/MST/MST.hpp>
-#include <Engine/Events/Events.hpp>
+#include <Engine/Events/IEventStandard.hpp>
 
 struct GameObject;
 
 
-struct Component : IEventStandart
+struct Component : IEventStandard
 {
 	//Component(const Component&) = delete;
 	//Component& operator=(const Component&) = delete;

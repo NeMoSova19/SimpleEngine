@@ -264,8 +264,8 @@ void Image::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		rs = RenderStates();
 		go = nullptr;
 		t = nullptr;
@@ -278,8 +278,8 @@ void Image::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "rs", [&]() { rs = RenderStates(); }},
 		{ "go", [&]() { go = nullptr; }},
 		{ "t", [&]() { t = nullptr; }},
@@ -395,8 +395,8 @@ void Sprite::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		column_count = size_t(1);
 		row_count = size_t(1);
 		number = size_t(0);
@@ -412,8 +412,8 @@ void Sprite::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "column_count", [&]() { column_count = size_t(1); }},
 		{ "row_count", [&]() { row_count = size_t(1); }},
 		{ "number", [&]() { number = size_t(0); }},

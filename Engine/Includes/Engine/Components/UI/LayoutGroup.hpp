@@ -1,6 +1,6 @@
 #pragma once
 #include <Engine/System/Component.hpp>
-#include <Engine/Events/Events.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
 struct LayoutGroup  : public virtual BasicClass {

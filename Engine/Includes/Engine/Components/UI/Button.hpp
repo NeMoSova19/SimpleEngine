@@ -1,9 +1,11 @@
 #pragma once
 #include <Engine/System/SuperMouse.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/Events/Events.hpp>
 #include <functional>
 #include <Engine/Settings.hpp>
+#include <Engine/Events/IEventMouse.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
+
 
 struct VISUALIZER_DLL Button :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
 {

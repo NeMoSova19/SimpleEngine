@@ -716,8 +716,8 @@ void Transform::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		pos = Vector2();
 		size = Vector2();
 		anchor = Anchor();
@@ -727,8 +727,8 @@ void Transform::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "pos", [&]() { pos = Vector2(); }},
 		{ "size", [&]() { size = Vector2(); }},
 		{ "anchor", [&]() { anchor = Anchor(); }},

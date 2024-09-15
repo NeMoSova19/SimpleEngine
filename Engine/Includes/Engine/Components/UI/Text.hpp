@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/Events/Events.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>

@@ -199,8 +199,8 @@ void InputField::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		IsActive = bool(true);
-		gameObject = nullptr;
+		
+		
 		sfText = sf::Text();
 		rawText = std::wstring();
 		modText = std::wstring();
@@ -212,10 +212,10 @@ void InputField::Reset(std::string_view const& name)
 		margin = Margin();
 		aabb = sf::FloatRect();
 		m_normalWidth = float(100.F);
-		users = std::vector<GameObject *>();
-		now_user = size_t(0);
-		selected_user = size_t(0);
-		grabData = GrabData();
+		
+		
+		
+		
 		m_selected = bool(false);
 		m_blink = bool(true);
 		m_canInput = bool(true);
@@ -231,8 +231,8 @@ void InputField::Reset(std::string_view const& name)
 
     std::unordered_map<std::string_view, std::function<void()>>
     {
-		{ "IsActive", [&]() { IsActive = bool(true); }},
-		{ "gameObject", [&]() { gameObject = nullptr; }},
+		{ "IsActive", [&]() {  }},
+		{ "gameObject", [&]() {  }},
 		{ "sfText", [&]() { sfText = sf::Text(); }},
 		{ "rawText", [&]() { rawText = std::wstring(); }},
 		{ "modText", [&]() { modText = std::wstring(); }},
@@ -244,10 +244,10 @@ void InputField::Reset(std::string_view const& name)
 		{ "margin", [&]() { margin = Margin(); }},
 		{ "aabb", [&]() { aabb = sf::FloatRect(); }},
 		{ "m_normalWidth", [&]() { m_normalWidth = float(100.F); }},
-		{ "users", [&]() { users = std::vector<GameObject *>(); }},
-		{ "now_user", [&]() { now_user = size_t(0); }},
-		{ "selected_user", [&]() { selected_user = size_t(0); }},
-		{ "grabData", [&]() { grabData = GrabData(); }},
+		{ "users", [&]() {  }},
+		{ "now_user", [&]() {  }},
+		{ "selected_user", [&]() {  }},
+		{ "grabData", [&]() {  }},
 		{ "m_selected", [&]() { m_selected = bool(false); }},
 		{ "m_blink", [&]() { m_blink = bool(true); }},
 		{ "m_canInput", [&]() { m_canInput = bool(true); }},
