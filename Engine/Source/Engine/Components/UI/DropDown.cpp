@@ -6,18 +6,18 @@
 
 void DropDown::OnCreate()
 {
-	gameObject->transform->SetSize({ 120,h });
+	GetGameObject()->transform->SetSize({ 120,h });
 
-	gameObject->AddComponent<Image>()->SetColor(RGBA::Azure);
-	auto cglg = gameObject->AddComponent<VerticalLayoutGroup>();
+	GetGameObject()->AddComponent<Image>()->SetColor(RGBA::Azure);
+	auto cglg = GetGameObject()->AddComponent<VerticalLayoutGroup>();
 	cglg->SetSettings(VerticalLayoutGroup::ACAS);
 	cglg->SetAlignment(Transform::Point::LU);
 	cglg->SetAdaptiveHeight(true);
 
-	main = &GameObject::Create();
+	main = GameObject::Create();
 	main->SetParent(gameObject);
 	main->transform->SetLocalPosition({ 0,0 }, Transform::Point::LU, Transform::Point::LU);
-	main->transform->SetWidth(gameObject->transform->GetWidth(), Transform::Point::LU);
+	main->transform->SetWidth(GetGameObject()->transform->GetWidth(), Transform::Point::LU);
 	main->transform->SetHeight(h, Transform::Point::LU);
 	main->transform->SetAnchor(0, 0, 1, 0);
 
@@ -33,7 +33,7 @@ void DropDown::OnCreate()
 			else {
 				this->ExpandList();
 			}
-			IEventOnEditable::CallOnEditable(gameObject, false, IEventOnEditable::State::Both);
+			IEventOnEditable::CallOnEditable(gameObject.lock(), false, IEventOnEditable::State::Both);
 		}
 	);
 	img->SetColor(RGBA::Amber);
@@ -145,17 +145,17 @@ void DropDown::SetCallbackOnSelect(std::function<void(DropDown*, size_t)> f)
 	FOnSelect.push_back(f);
 }
 
-GameObject* DropDown::__Create(size_t n, std::wstring str)
+std::shared_ptr<GameObject> DropDown::__Create(size_t n, std::wstring str)
 {
-	auto& l = GameObject::Create();
-	l.SetParent(gameObject);
-	l.transform->SetSize({ gameObject->transform->GetWidth(), h });
-	l.transform->SetAnchor(0, 0, 1, 0);
-	auto img = l.AddComponent<Image>();
+	auto l = GameObject::Create();
+	l->SetParent(gameObject);
+	l->transform->SetSize({ GetGameObject()->transform->GetWidth(), h });
+	l->transform->SetAnchor(0, 0, 1, 0);
+	auto img = l->AddComponent<Image>();
 	img->SetColor(RGBA::Cyan);
-	auto txt = l.AddComponent<Text>();
+	auto txt = l->AddComponent<Text>();
 	txt->SetText(str);
-	auto btn = l.AddComponent<Button>();
+	auto btn = l->AddComponent<Button>();
 	btn->SetNormalColor(RGBA::Cyan);
 	btn->SetCallbackOnPress(
 		[this, n](Button*, MouseButton)
@@ -164,8 +164,8 @@ GameObject* DropDown::__Create(size_t n, std::wstring str)
 			this->CollapseList();
 		}
 	);
-	l.SetActive(false);
-	return &l;
+	l->SetActive(false);
+	return l;
 }
 
 void DropDown::OnMousePressOutObject(MouseButton)
@@ -194,7 +194,7 @@ void DropDown::Reset(std::string_view const& name)
 		selected = size_t((size_t)-1);
 		h = float(30);
 		isOpen = bool(false);
-		lists = std::map<size_t, GameObject *>();
+		lists = {};
 		FOnSelect = std::vector<std::function<void (DropDown *, size_t)>>();
 
         return;
@@ -213,7 +213,7 @@ void DropDown::Reset(std::string_view const& name)
 		{ "selected", [&]() { selected = size_t((size_t)-1); }},
 		{ "h", [&]() { h = float(30); }},
 		{ "isOpen", [&]() { isOpen = bool(false); }},
-		{ "lists", [&]() { lists = std::map<size_t, GameObject *>(); }},
+		{ "lists", [&]() { lists = {}; } },
 		{ "FOnSelect", [&]() { FOnSelect = std::vector<std::function<void (DropDown *, size_t)>>(); }},
 
     } [name] ();

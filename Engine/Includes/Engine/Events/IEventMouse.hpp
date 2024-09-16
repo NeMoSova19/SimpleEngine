@@ -8,7 +8,7 @@ struct VISUALIZER_DLL IEventMouse : virtual IEvent {
 	static void CallOnMouseMove(); // Mmove, MenterObject, MleaveObject
 
 	static void CallOnMouseWheel(Vector2 __arg1__);
-	static bool NotInUsers(GameObject* go);
+	static bool NotInUsers(std::shared_ptr<GameObject> go);
 	static void CallOnMousePress(MouseButton __arg1__);
 	static void CallOnMouseRelease(MouseButton __arg1__);
 

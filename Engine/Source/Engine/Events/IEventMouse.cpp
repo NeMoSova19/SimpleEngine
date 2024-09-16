@@ -26,7 +26,7 @@ void IEventMouse::CallOnMouseMove()
 	Call<IEventMouse>(
 		GameObject::GetRoot(),
 		true,
-		[&](GameObject* e) { // выполняется первым
+		[&](std::shared_ptr<GameObject> e) { // выполняется первым
 			if (e->HasComponent<Mask>()) {
 				if (mask_stack.empty()) {
 					mask_stack.push(e->GetComponent<Mask>()->GetRect());
@@ -36,7 +36,7 @@ void IEventMouse::CallOnMouseMove()
 				}
 			}
 		},
-		[&](GameObject* e) {
+		[&](std::shared_ptr<GameObject> e) {
 			if (e->HasComponent<Mask>()) {
 				mask_stack.pop();
 			}
@@ -48,9 +48,9 @@ void IEventMouse::CallOnMouseMove()
 				e->OnMouseMove();
 			}
 
-			if (comp->gameObject->transform->Contains(SuperMouse::MappedPos()) && (!mask_stack.empty() && RContains(mask_stack.top(), SuperMouse::MappedPos()) || mask_stack.empty()))
+			if (comp->GetGameObject()->transform->Contains(SuperMouse::MappedPos()) && (!mask_stack.empty() && RContains(mask_stack.top(), SuperMouse::MappedPos()) || mask_stack.empty()))
 			{
-				if (comp->gameObject->GetActive()) {
+				if (comp->GetGameObject()->GetActive()) {
 					//firstend_user = std::make_shared<GameObject>(comp->gameObject);
 					//users.emplace_back(firstend_user);
 				}
@@ -61,11 +61,11 @@ void IEventMouse::CallOnMouseMove()
 
 	//if (now_user != firstend_user) {
 	//	if (AnyPointer::FindById(now_user)) {
-	//		Call<IEventMouse>(dynamic_cast<GameObject*>(AnyPointer::FindById(now_user)), false, [](IEventMouse* e) {e->OnMouseLeaveObject(); });
+	//		Call<IEventMouse>(dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(now_user)), false, [](IEventMouse* e) {e->OnMouseLeaveObject(); });
 	//	}
 	//	now_user = firstend_user->GetId();
 	//	if (AnyPointer::FindById(now_user)) {
-	//		Call<IEventMouse>(dynamic_cast<GameObject*>(AnyPointer::FindById(now_user)), false, [](IEventMouse* e) {e->OnMouseEnterObject(); });
+	//		Call<IEventMouse>(dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(now_user)), false, [](IEventMouse* e) {e->OnMouseEnterObject(); });
 	//	}
 	//}
 	
@@ -82,7 +82,7 @@ void IEventMouse::CallOnMouseMove()
 	//	grabData.now_pos = pos;
 	//
 	//	Call<IEventMouse>(
-	//		dynamic_cast<GameObject*>(AnyPointer::FindById(selected_user)),
+	//		dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(selected_user)),
 	//		false,
 	//		[](IEventMouse* comp)
 	//		{
@@ -113,7 +113,7 @@ void IEventMouse::CallOnMouseWheel(Vector2 __arg1__) { // Mwheel, MwheelObject
 	//	}
 	//}
 }
-bool IEventMouse::NotInUsers(GameObject* go) {
+bool IEventMouse::NotInUsers(std::shared_ptr<GameObject> go) {
 	//for (auto& u : users) {
 	//	if (u == go) {
 	//		return false;
@@ -138,7 +138,7 @@ void IEventMouse::CallOnMousePress(MouseButton __arg1__) { // Mpress, MpressObje
 	//
 	//selected_user = now_user;
 	////if (AnyPointer::FindById(now_user)) {
-	////	Call<IEventMouse>(dynamic_cast<GameObject*>(AnyPointer::FindById(now_user)), false, [&](IEventMouse* e) {e->OnMousePressObject(__arg1__); });
+	////	Call<IEventMouse>(dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(now_user)), false, [&](IEventMouse* e) {e->OnMousePressObject(__arg1__); });
 	////}
 }
 void IEventMouse::CallOnMouseRelease(MouseButton __arg1__) { // Mrelease, MreleaseObject
@@ -153,6 +153,6 @@ void IEventMouse::CallOnMouseRelease(MouseButton __arg1__) { // Mrelease, Mrelea
 	//
 	//selected_user = 0;
 	////if (AnyPointer::FindById(now_user)) {
-	////	Call<IEventMouse>(dynamic_cast<GameObject*>(AnyPointer::FindById(now_user)), false, [&](IEventMouse* e) {e->OnMouseReleaseObject(__arg1__); });
+	////	Call<IEventMouse>(dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(now_user)), false, [&](IEventMouse* e) {e->OnMouseReleaseObject(__arg1__); });
 	////}
 }

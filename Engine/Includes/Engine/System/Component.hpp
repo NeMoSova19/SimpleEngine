@@ -15,10 +15,11 @@ struct Component : IEventStandard
 	//Component() = default;
 
 	bool IsActive{ true };
-	GameObject* gameObject{nullptr};
+	std::weak_ptr<GameObject> gameObject;
 	friend struct GameObject;
 
 	virtual ~Component() {}; 
+	std::shared_ptr<GameObject> GetGameObject();
 	bool GetActive() { return IsActive; }
 	void SetActive(bool b) { IsActive = b; }
 

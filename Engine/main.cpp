@@ -89,11 +89,11 @@ int main(int argc, char* argv[]) {
 void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Main>();
 
-	GameObject& block = GameObject::Create(L"block");
-	block.AddComponent<Image>()->SetColor(RGBA::Amber);
+	auto block = GameObject::Create(L"block");
+	block->AddComponent<Image>()->SetColor(RGBA::Amber);
 
-	block.transform->SetLocalPosition({ 0,0 });
-	block.transform->SetSize({ 300,300 });
+	block->transform->SetLocalPosition({ 0,0 });
+	block->transform->SetSize({ 300,300 });
 	
 }
 

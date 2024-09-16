@@ -27,7 +27,7 @@ struct VISUALIZER_DLL Image :    public virtual BasicClass, public Component, pu
 	Vector2 GetImageSize();
 
 	RenderStates rs{};
-	GameObject* go{ nullptr };
+	std::shared_ptr<GameObject> go{ nullptr };
 	Transform* t{ nullptr };
 private:
 	RGBA col{ 255, 255, 255 };

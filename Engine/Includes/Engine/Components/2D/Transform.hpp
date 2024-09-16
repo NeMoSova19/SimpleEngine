@@ -74,7 +74,7 @@ private:
 };
 
 struct VISUALIZER_DLL Transform :  public virtual BasicClass, public Component, public IEventOnEditable
-{ 
+{   
 	enum class Type : uint8_t { Local, Global };
 	enum class Point : uint8_t { LU, CU, RU, LC, CC, RC, LD, CD, RD };
 
@@ -142,6 +142,11 @@ struct VISUALIZER_DLL Transform :  public virtual BasicClass, public Component, 
 
 	template<class T>
 	operator sf::Rect<T>() {
+		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
+	}
+
+	template<class T>
+	sf::Rect<T> GetRect() {
 		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
 	}
 

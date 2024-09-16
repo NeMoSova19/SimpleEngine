@@ -5,26 +5,26 @@
 
 void Image::OnCreate()
 {
-	var[0].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	var[1].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	var[2].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
+	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
+	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
+	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
 }
 
 void Image::OnEditable(IEventOnEditable::State state)
 {
-	var[0].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	var[1].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	var[2].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
+	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
+	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
+	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
 }
 
 void Image::OnDraw()
 {
-	var[0].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	var[1].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	var[2].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
+	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
+	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
+	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
 	Windower::Draw(var, rs);
 }
 
@@ -108,10 +108,10 @@ Vector2 Image::GetImageSize()
 
 void Sprite::OnEditable(IEventOnEditable::State state)
 {
-	var[0].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	var[1].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	var[2].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
+	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
+	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
+	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
 }
 
 void Sprite::OnDraw()

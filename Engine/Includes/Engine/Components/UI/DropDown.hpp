@@ -24,15 +24,15 @@ public:
 	void SetCallbackOnSelect(std::function<void(DropDown*, size_t)>);
 
 private:
-	GameObject* __Create(size_t, std::wstring);
+	std::shared_ptr<GameObject> __Create(size_t, std::wstring);
 	void OnMousePressOutObject(MouseButton) override;
 
-	GameObject* main{ nullptr };
-	GameObject* list{ nullptr };
+	std::shared_ptr<GameObject> main{ nullptr };
+	std::shared_ptr<GameObject> list{ nullptr };
 	size_t selected{ (size_t) - 1};
 	float h{ 30 };
 	bool isOpen{ false };
-	std::map<size_t, GameObject*> lists;
+	std::map<size_t, std::shared_ptr<GameObject>> lists;
 
 	std::vector<std::function<void(DropDown*, size_t)>> FOnSelect;
 

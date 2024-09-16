@@ -6,14 +6,14 @@ void IEventStandard::CallUpdate()
 	CallGameObjects<IEventStandard>(
 		GameObject::GetRoot(),
 		true,
-		[&](GameObject* e)
+		[&](std::shared_ptr<GameObject> e)
 		{
 			for (auto& [hash, component] : e->GetComponentsRef()) {
 				if (component->GetActive())
 					dynamic_cast<IEventStandard*>(component.get())->Update();
 			}
 		},
-		[&](GameObject* e)
+		[&](std::shared_ptr<GameObject> e)
 		{
 			for (auto& [hash, component] : e->GetComponentsRef()) {
 				if (component->GetActive())

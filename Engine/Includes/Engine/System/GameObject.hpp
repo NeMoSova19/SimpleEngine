@@ -14,11 +14,11 @@ struct VISUALIZER_DLL GameObject
 	GameObject(const GameObject&) = delete;
 	GameObject& operator=(const GameObject&) = delete;
 
+	GameObject(std::wstring name = L"GameObject");
+	virtual ~GameObject();
 
-	std::shared_ptr<Transform> transform;
-	
-
-	static GameObject* GetRoot() { return _Root; }
+	static std::shared_ptr<GameObject> Create(std::wstring name = L"GameObject");
+	/*
 	static GameObject& Create() {
 		return *(new GameObject);
 	}
@@ -31,55 +31,17 @@ struct VISUALIZER_DLL GameObject
 	GameObject& CreateChild(std::wstring objectName) {
 		return *(new GameObject(this, objectName));
 	}
+	*/
 
+	void UnParent();
+	void SetParent(std::shared_ptr<GameObject> newParentLock);
+	void SetParent(std::weak_ptr<GameObject> newParentWeak);
+	std::weak_ptr<GameObject> GetParent() const { return parent; }
+	std::shared_ptr<GameObject> GetParentLock() const { return parent.lock(); }
+	bool HasParent() const { return !parent.expired(); }
 
-
-
-	void Delete();
-	void DeleteChildrens();
-
-
-
-
-	void SetActive(bool);
-	bool GetActive();
-	std::wstring GetName() { return this->name; }
-	void SetName(std::wstring name) { this->name = name; }
-	GameObject* GetParent() const { return parent; }
-	std::vector<GameObject*>& GetChildrens() { return children; }
-
-
-
-
-	void UnParent()
-	{
-		if (parent)
-		{
-			for (size_t i = 0; i < parent->children.size(); i++)
-			{
-				if (parent->children[i] == this)
-				{
-					parent->children.erase(parent->children.begin() + i);
-					break;
-				}
-			}
-		}
-		parent = nullptr;
-	}
-	void SetParent(GameObject* go)
-	{
-		if (!go) return;
-
-		UnParent();
-
-		parent = go;
-		parent->children.push_back(this);
-	}
-	void SetParent(GameObject& go)
-	{
-		SetParent(&go);
-	}
-	void SetChildren(GameObject* go)
+	/*
+	void SetChildren(std::shared_ptr<GameObject> go)
 	{
 		if (!go) return;
 
@@ -89,29 +51,21 @@ struct VISUALIZER_DLL GameObject
 	{
 		SetChildren(&go);
 	}
+	*/
 
+	void Delete();
 
+	static void PrintHierarchy(int depth = 0, std::shared_ptr<GameObject> go = _Root);
 
+	std::shared_ptr<GameObject> GetSharedPtr();
+	static std::shared_ptr<GameObject> GetRoot();
 
-	static void PrintHierarchy(int depth = 0, GameObject* go = _Root) {
-		for (int i = 0; i < depth; ++i)
-			std::cout << "  ";
-		std::wcout << L"- " << go->name << '\n';
-		for (const auto& child : go->children) {
-			PrintHierarchy(depth + 1, child);
-		}
-	}
-	//static GameObject& Copy(GameObject* const go);
-
-
-
+	///////////////////////////////////////////////
 
 	std::shared_ptr<Component>				AddComponent(size_t hash);
 	template<class T> std::shared_ptr<T>	AddComponent() {
 		return std::dynamic_pointer_cast<T>(AddComponent(std::make_shared<T>(), typeid(T).hash_code()));
 	}
-
-
 
 
 	bool					HasComponent(size_t hash);
@@ -122,8 +76,6 @@ struct VISUALIZER_DLL GameObject
 		size_t hash = typeid(T).hash_code();
 		return components.contains(hash);
 	}
-
-
 
 
 	std::shared_ptr<Component>				GetComponent(size_t hash);
@@ -143,58 +95,45 @@ struct VISUALIZER_DLL GameObject
 	const std::map<size_t, std::shared_ptr<Component>>& GetComponentsRef();
 
 
-
-
 	void DeleteComponent(std::shared_ptr<Component> comp);
 	void DeleteComponent(size_t hash);
-
-
 
 
 	std::vector<size_t> DeleteComponents();
 	void RestoreComponents(std::vector<size_t>);
 
 
+	static std::shared_ptr<GameObject> FindByName(std::wstring name);
 
+	///////////////////////////////////////////////
+private:
+	static std::shared_ptr<GameObject> _Root_Init_();
+public:
 
-	static GameObject* FindByName(std::wstring name);
+	std::shared_ptr<Transform> transform;
+	std::wstring name{ L"GameObject" };
+	static inline std::shared_ptr<GameObject> _Root{ _Root_Init_() };
+	std::weak_ptr<GameObject> parent;
+	std::vector<std::shared_ptr<GameObject>> children;
 
-
+	void SetActive(bool);
+	bool GetActive();
+	std::wstring GetName() { return this->name; }
+	void SetName(std::wstring name) { this->name = name; }
+	
+	std::vector<std::shared_ptr<GameObject>>& GetChildrens() { return children; }
 
 
 private:
 	bool isActive{ true };
-	std::wstring name{ L"GameObject" };
-
-
-
-
-	static GameObject* _Root;
-	GameObject* parent{ nullptr };
-	std::vector<GameObject*> children;
 	std::map<size_t, std::shared_ptr<Component>> components;
 
-
-
-
-	GameObject(GameObject* _parent, const std::wstring& objectName);
-	GameObject(GameObject* _parent);
-
-
-
-
-	GameObject(const std::wstring& objectName);
-	GameObject();
-
-
-
-
-	virtual ~GameObject() = default;
-
-	static void DeleteR(GameObject*);
+	static void DeleteR(std::shared_ptr<GameObject>);
 
 	std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
+
+	static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, std::wstring);
+	//static bool RecursiveFind(std::shared_ptr<GameObject>, std::wstring);
 	
-	static bool RecursiveFind(GameObject*&, GameObject*, std::wstring);
-	//static bool RecursiveFind(GameObject*, std::wstring);
+	bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
 };

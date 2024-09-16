@@ -142,9 +142,9 @@ std::string LogLevel2String(Logger::LogLevel logLevel) {
     case Logger::Debug:
         return "Debug";
     case Logger::Info:
-        return "Info";
+        return " Info";
     case Logger::Warning:
-        return "Warning";
+        return " Warn";
     case Logger::Error:
         return "Error";
     }
@@ -154,7 +154,7 @@ std::string LogLevel2Color(Logger::LogLevel logLevel) {
     switch (logLevel)
     {
     case Logger::Debug:
-        return "\033[37m";
+        return "\033[34m";
     case Logger::Info:
         return "\033[32m";
     case Logger::Warning:
@@ -165,6 +165,17 @@ std::string LogLevel2Color(Logger::LogLevel logLevel) {
     return "";
 }
 
+std::string GetDateTime(Logger::LogLevel logLevel) {
+    std::time_t t = std::time(nullptr);
+    std::tm* now = std::localtime(&t);
+    auto now_c = std::chrono::system_clock::now();
+
+    std::ostringstream oss;
+    oss << "[" << std::put_time(now, "%d.%m.%Y %H:%M:%S.") << (std::chrono::duration_cast<std::chrono::milliseconds>(now_c.time_since_epoch()).count() % 1000)/100 << ' ' << LogLevel2String(logLevel) << "]: ";
+
+    return oss.str();
+}
+
 void Logger::Log(LogLevel logError, std::string_view msg) {
     if (logError < minLogLevel) return;
     if (!out) SetOutput(std::cout);
@@ -172,18 +183,22 @@ void Logger::Log(LogLevel logError, std::string_view msg) {
     auto u = GetCallingFunction();
 
     threadSync.lock();
-    if (isConsole)
-    {
-        (*out) << LogLevel2Color(logError);
-    }
-    std::filesystem::path p = u.file;
-    if(logError == LogLevel::Error)
-        (*out) << p.filename().string() << '(' << u.line << "): ";
-    (*out) << msg << '\n';
-    if (isConsole)
-    {
-        (*out) << "\033[0m";
-    }
+    std::cout << LogLevel2Color(logError);
+    std::cout << GetDateTime(logError);
+    std::cout << msg;
+    std::cout << "\033[0m\n";
+    //if (isConsole)
+    //{
+    //    (*out) << LogLevel2Color(logError);
+    //}
+    //std::filesystem::path p = u.file;
+    //if(logError == LogLevel::Error)
+    //    (*out) << p.filename().string() << '(' << u.line << "): ";
+    //(*out) << msg << '\n';
+    //if (isConsole)
+    //{
+    //    (*out) << "\033[0m";
+    //}
     threadSync.unlock();
 
 }
@@ -195,9 +210,12 @@ void Logger::Log(LogLevel logError, std::wstring_view msg)
 
     auto u = GetCallingFunction();
 
+    threadSync.lock();
     std::cout << LogLevel2Color(logError);
+    std::cout << GetDateTime(logError);
     std::wcout << msg;
     std::cout << "\033[0m\n";
+    threadSync.unlock();
 }
 
 void Logger::SetLogLevel(LogLevel logLevel) {

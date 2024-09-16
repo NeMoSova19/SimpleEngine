@@ -56,26 +56,26 @@ void Text::OnEditable(IEventOnEditable::State)
 	{
 	case AlignmentHorizontal::Left:
 	case AlignmentHorizontal::Width:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::LU) + margin.left;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::LU) + margin.left;
 		break;
 	case AlignmentHorizontal::Center:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::CU) - aabb.width / 2 + (margin.left-margin.right)/2;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::CU) - aabb.width / 2 + (margin.left-margin.right)/2;
 		break;
 	case AlignmentHorizontal::Right:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::RU) - aabb.width - margin.right;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::RU) - aabb.width - margin.right;
 		break;
 	}
 
 	switch (m_alig_V)
 	{
 	case AlignmentVertical::Top:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LU) + margin.top;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LU) + margin.top;
 		break;
 	case AlignmentVertical::Center:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LC) - aabb.height / 2 + (margin.top - margin.bottom) / 2;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LC) - aabb.height / 2 + (margin.top - margin.bottom) / 2;
 		break;
 	case AlignmentVertical::Bottom:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LD) - aabb.height - margin.bottom;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LD) - aabb.height - margin.bottom;
 		break;
 	}
 
@@ -303,7 +303,7 @@ void Text::RestructText_HorWrapping()
 		empty_line = true;
 		for (auto word : line.words) {
 			line_size += word.size;
-			if (line_size > gameObject->transform->GetWidth() - margin.left - margin.right) {
+			if (line_size > GetGameObject()->transform->GetWidth() - margin.left - margin.right) {
 				if (!newText.empty() && newText.back() != '\n') {
 					while (newText.back() == ' ') {
 						newText.pop_back();
@@ -370,7 +370,7 @@ void Text::RestructText_VerEllipses()
 
 	for (auto& line : lines) {
 		size += line.size;
-		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+		if (size > GetGameObject()->transform->GetHeight() - margin.top - margin.bottom) {
 			goto RestructText_VerCropping_point;
 		}
 
@@ -392,9 +392,9 @@ RestructText_VerCropping_point:
 
 	if (last_line) {
 		size = last_line->width;
-		if ((last_line == &lines.back()) && (size > gameObject->transform->GetWidth() - margin.left - margin.right) || (last_line != &lines.back())) {
+		if ((last_line == &lines.back()) && (size > GetGameObject()->transform->GetWidth() - margin.left - margin.right) || (last_line != &lines.back())) {
 
-			while (size > 0 && (size + ellipses_size > gameObject->transform->GetWidth() - margin.left - margin.right)) {
+			while (size > 0 && (size + ellipses_size > GetGameObject()->transform->GetWidth() - margin.left - margin.right)) {
 				sfText.setString(modText.back());
 				sf::FloatRect fr = sfText.getLocalBounds();
 				size -= fr.width + fr.left;
@@ -445,7 +445,7 @@ void Text::RestructText_VerCropping()
 
 	for (auto line : lines) {
 		size += line.size;
-		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+		if (size > GetGameObject()->transform->GetHeight() - margin.top - margin.bottom) {
 			goto RestructText_VerCropping_point;
 		}
 
@@ -481,19 +481,19 @@ void Text::RestructText_WidthNormal()
 //		switch (m_alig_H)
 //		{
 //		case AlignmentHorizontal::Center:
-//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 3.f);
+//			GetGameObject()->transform->SetWidth(w + sfText.getCharacterSize() / 3.f);
 //			break;
 //		case AlignmentHorizontal::Left:
 //		case AlignmentHorizontal::Right:
-//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 6.f);
+//			GetGameObject()->transform->SetWidth(w + sfText.getCharacterSize() / 6.f);
 //			break;
 //		case AlignmentHorizontal::Width:
-//			gameObject->transform->SetWidth(w);
+//			GetGameObject()->transform->SetWidth(w);
 //			break;
 //		}
 //		return modText;
 //	}
-//	gameObject->transform->SetWidth(m_normalWidth);
+//	GetGameObject()->transform->SetWidth(m_normalWidth);
 //	return modText;
 //}
 //std::wstring Text::RestructText_InfiniteWrap() {
@@ -534,7 +534,7 @@ void Text::RestructText_WidthNormal()
 //			counter += sizes[i].x;
 //			now_height = std::max(now_height, sizes[i].y);
 //
-//			if (counter > gameObject->transform->GetWidth()) {
+//			if (counter > GetGameObject()->transform->GetWidth()) {
 //				wraps[i] = true;
 //				counter = sizes[i].x;
 //				continue;
@@ -602,11 +602,11 @@ void Text::RestructText_WidthNormal()
 //		switch (m_alig_V)
 //		{
 //		case AlignmentVertical::Center:
-//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 3.f);
+//			GetGameObject()->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 3.f);
 //			break;
 //		case AlignmentVertical::Top:
 //		case AlignmentVertical::Bottom:
-//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 6.f);
+//			GetGameObject()->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 6.f);
 //			break;
 //		}
 //		return modText;
@@ -655,7 +655,7 @@ void Text::RestructText_WidthNormal()
 //			counter += sizes[i].x;
 //			now_height = std::max(now_height, sizes[i].y);
 //
-//			if (counter > gameObject->transform->GetWidth()) {
+//			if (counter > GetGameObject()->transform->GetWidth()) {
 //				wraps[i] = true;
 //				counter = sizes[i].x;
 //				continue;
@@ -706,7 +706,7 @@ void Text::RestructText_WidthNormal()
 //		{
 //			T_text.setString(final_string + L'\n' + lines[i]);
 //			_aabb = T_text.getLocalBounds();
-//			if (_aabb.height > gameObject->transform->GetHeight()) {
+//			if (_aabb.height > GetGameObject()->transform->GetHeight()) {
 //				break;
 //			}
 //			final_string += L'\n' + lines[i];

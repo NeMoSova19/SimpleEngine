@@ -25,10 +25,10 @@ void InputField::Update()
 		Vector2 pos;
 		if (!sfText.getString().toWideString().empty()) {
 			pos = (Vector2)this->sfText.getPosition() + Vector2(this->aabb.left + this->aabb.width * ((float)this->cursor / this->rawText.size()), 0);
-			pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::CC) - GetCharacterSize() / 2.f;
+			pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::CC) - GetCharacterSize() / 2.f;
 		}
 		else
-			pos = gameObject->transform->GetPosition(Transform::Type::Global, Transform::Point::CC) - Vector2(0,GetCharacterSize()/2.f);
+			pos = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::CC) - Vector2(0,GetCharacterSize()/2.f);
 		rs.setPosition(pos);
 		Windower::Draw(rs);
 	}
@@ -53,8 +53,8 @@ void InputField::OnMousePressObject(MouseButton key)
 	//for (auto& u : FOnMousePress) {
 	//	u(this, key);
 	//}
-	//if (gameObject->GetComponent<Image>())
-	//	gameObject->GetComponent<Image>()->SetColor(RGBA::Green);
+	//if (GetGameObject()->GetComponent<Image>())
+	//	GetGameObject()->GetComponent<Image>()->SetColor(RGBA::Green);
 }
 
 void InputField::OnMousePressOutObject(MouseButton)

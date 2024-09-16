@@ -5,27 +5,27 @@
 
 struct VISUALIZER_DLL IEventKeyboard : virtual IEvent {
 
-	static void CallOnKeyPress(GameObject* go, bool and_childs, sf::Event::KeyEvent __arg1__) {
+	static void CallOnKeyPress(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::KeyEvent __arg1__) {
 		//GameObject::NeedDraw = true;
 		Call<IEventKeyboard>(go, true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventKeyboard> e) {e->OnKeyPress(__arg1__); }
 		);
 	}
-	static void CallOnKeyRelease(GameObject* go, bool and_childs, sf::Event::KeyEvent __arg1__) {
+	static void CallOnKeyRelease(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::KeyEvent __arg1__) {
 		//GameObject::NeedDraw = true;
 		Call<IEventKeyboard>(go, true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventKeyboard> e) {e->OnKeyRelease(__arg1__); }
 		);
 	}
-	static void CallOnTextEnter(GameObject* go, bool and_childs, sf::Event::TextEvent __arg1__) {
+	static void CallOnTextEnter(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::TextEvent __arg1__) {
 		//GameObject::NeedDraw = true;
 		Call<IEventKeyboard>(go, true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventKeyboard> e) {e->OnTextEnter(__arg1__); }
 		);
 	}

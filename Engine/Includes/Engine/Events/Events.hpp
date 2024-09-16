@@ -5,7 +5,7 @@
 struct Component;
 
 struct EditorData {
-	static inline GameObject* selectedGO{ nullptr };
+	static inline std::shared_ptr<GameObject> selectedGO{ nullptr };
 };
 
 struct VISUALIZER_DLL IEvent {
@@ -13,7 +13,7 @@ struct VISUALIZER_DLL IEvent {
 	virtual ~IEvent() = default;
 
 	template<class T>
-	static void Call(GameObject* go, bool andChilds, std::function<void(GameObject*)> userFuncBefore, std::function<void(GameObject*)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+	static void Call(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
 		if (!go->GetActive()) return;
 		userFuncBefore(go);
 
@@ -36,7 +36,7 @@ struct VISUALIZER_DLL IEvent {
 	}
 
 	template<class T>
-	static void CallComponents(GameObject* go, bool andChilds, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+	static void CallComponents(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
 		if (!go->GetActive()) return;
 
 		for (auto& [hash, component] : go->GetComponentsRef()) {
@@ -57,7 +57,7 @@ struct VISUALIZER_DLL IEvent {
 	}
 
 	template<class T>
-	static void CallGameObjects(GameObject* go, bool andChilds, std::function<void(GameObject*)> userFuncBefore, std::function<void(GameObject*)> userFuncAfter) {
+	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter) {
 		if (!go->GetActive()) return;
 		userFuncBefore(go);
 
@@ -70,7 +70,7 @@ struct VISUALIZER_DLL IEvent {
 	}
 
 	template<class T>
-	static void CallReverce(GameObject* go, bool andChilds, std::function<void(GameObject*)> userFuncBefore, std::function<void(GameObject*)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+	static void CallReverce(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
 		if (!go->GetActive()) return;
 		userFuncBefore(go);
 
@@ -93,7 +93,7 @@ struct VISUALIZER_DLL IEvent {
 	}
 
 	template<class T>
-	static void CallParent(GameObject* go, std::function<void(GameObject*)> userFuncBefore, std::function<void(GameObject*)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+	static void CallParent(std::shared_ptr<GameObject> go, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
 		if (go->GetParent()) {
 			Call(go->GetParent(), false, userFuncAfter, userFuncBefore, userFuncComponent);
 		}

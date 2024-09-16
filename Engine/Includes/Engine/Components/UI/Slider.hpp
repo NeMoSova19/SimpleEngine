@@ -40,8 +40,8 @@ protected:
 
 
 private:
-	GameObject* cursor;
-	GameObject* fill;
+	std::shared_ptr<GameObject> cursor;
+	std::shared_ptr<GameObject> fill;
 	bool clicked{ false };
 	float value{ 0 }; // 0..1
 	bool whole{ false };

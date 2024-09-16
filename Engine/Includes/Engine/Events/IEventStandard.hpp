@@ -4,36 +4,36 @@
 struct IEventStandard : virtual IEvent {
 	static void CallFixedUpdate1FPS() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->FixedUpdate1FPS(); }
 		);
 	}
 	static void CallFixedUpdate2FPS() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->FixedUpdate2FPS(); }
 		);
 	}
 	static void CallFixedUpdate10FPS() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->FixedUpdate10FPS(); }
 		);
 	}
 	static void CallFixedUpdate15FPS() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->FixedUpdate15FPS(); }
 		);
 	}
 	static void CallFixedUpdate30FPS() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->FixedUpdate30FPS(); }
 		);
 	}
@@ -42,39 +42,39 @@ struct IEventStandard : virtual IEvent {
 
 	static void CallOnCreate() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->OnCreate(); }
 		);
 	}
 	static void CallOnPostCreate() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->OnPostCreate(); }
 		);
 	}
 
 	static void CallStart() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->Start(); }
 		);
 	}
 
-	static void CallOnDrawEditor(GameObject* go = GameObject::GetRoot()) {
+	static void CallOnDrawEditor(std::shared_ptr<GameObject> go = GameObject::GetRoot()) {
 		Call<IEventStandard>(go, true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->OnDrawEditor(); }
 		);
 	}
 
 	static void CallDraw() {
 		Call<IEventStandard>(GameObject::GetRoot(), true,
-			[](GameObject*) {},
-			[](GameObject*) {},
+			[](std::shared_ptr<GameObject>) {},
+			[](std::shared_ptr<GameObject>) {},
 			[&](std::shared_ptr<IEventStandard> e) {e->OnDraw(); }
 		);
 	}
