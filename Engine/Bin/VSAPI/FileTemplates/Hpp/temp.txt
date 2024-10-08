@@ -1,0 +1,13 @@
+
+
+class $safeitemname$
+{
+public:
+	$safeitemname$() = default; // Constructor
+	
+	void OnEnable();
+	
+	void OnUpdate();
+	
+	void OnDisable();
+};

@@ -54,6 +54,8 @@ struct VISUALIZER_DLL GameObject
 	*/
 
 	void Delete();
+	void DeleteChildren();
+	static void DestroyAll();
 
 	static void PrintHierarchy(int depth = 0, std::shared_ptr<GameObject> go = _Root);
 
@@ -99,8 +101,8 @@ struct VISUALIZER_DLL GameObject
 	void DeleteComponent(size_t hash);
 
 
-	std::vector<size_t> DeleteComponents();
-	void RestoreComponents(std::vector<size_t>);
+	//std::vector<size_t> DeleteComponents();
+	//void RestoreComponents(std::vector<size_t>);
 
 
 	static std::shared_ptr<GameObject> FindByName(std::wstring name);
@@ -121,7 +123,8 @@ public:
 	std::wstring GetName() { return this->name; }
 	void SetName(std::wstring name) { this->name = name; }
 	
-	std::vector<std::shared_ptr<GameObject>>& GetChildrens() { return children; }
+	std::vector<std::shared_ptr<GameObject>>& GetChildren() { return children; }
+	static inline bool programStarted{ false };
 
 
 private:

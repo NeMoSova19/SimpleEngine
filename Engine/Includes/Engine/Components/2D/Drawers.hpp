@@ -7,12 +7,13 @@
 #include <Engine/Settings.hpp>
 
 
-struct VISUALIZER_DLL Image :    public virtual BasicClass, public Component, public IEventOnEditable
+struct Image : public virtual BasicClass, public virtual Component, public virtual ITransformEditableHandler
 {
 	// Events
-	void OnCreate() override;
-	void OnEditable(IEventOnEditable::State state) override;
-	void OnDraw() override;
+	void Awake() override;
+	void OnEditable(EditData state) override;
+	virtual void OnDrawEditor(sf::VertexArray&);
+	virtual void OnDraw(sf::VertexArray&, RenderStates&);
 
 	// Setters
 	void SetImage(std::string path);
@@ -26,13 +27,13 @@ struct VISUALIZER_DLL Image :    public virtual BasicClass, public Component, pu
 	RGBA GetColor();
 	Vector2 GetImageSize();
 
-	RenderStates rs{};
-	std::shared_ptr<GameObject> go{ nullptr };
-	Transform* t{ nullptr };
+	//RenderStates rs{};
+	//std::shared_ptr<GameObject> go{ nullptr };
+	//Transform* t{ nullptr };
 private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
-	sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
+	//sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
 
 public:
     BasicClass* New() override; 
@@ -58,11 +59,12 @@ private:
 	} __init_class__;
 };
 
-struct VISUALIZER_DLL Sprite :    public virtual BasicClass, public Component, public IEventOnEditable
+struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, public ITransformEditableHandler
 {
 	// Events
-	void OnEditable(IEventOnEditable::State state) override;
-	void OnDraw() override;
+	void OnEditable(EditData state) override;
+	virtual void OnDrawEditor(sf::VertexArray&);
+	virtual void OnDraw(sf::VertexArray&);
 
 	// Setters
 	void SetColor(RGBA color);

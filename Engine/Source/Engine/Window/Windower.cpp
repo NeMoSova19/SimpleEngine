@@ -4,6 +4,10 @@
 #include <SFML/OpenGL.hpp>
 #include <Windows.h>
 
+#include <Engine/Events/MouseModule.hpp>
+#include <Engine/Events/KeyboardModule.hpp>
+#include <Engine/Events/WindowModule.hpp>
+
 void Windower::Create(Vector2 size, std::wstring name)
 {
 	sf::ContextSettings cs;
@@ -58,7 +62,7 @@ void Windower::Normal()
 	if (isFullScreen) {
 		rw.create(sf::VideoMode(size.x, size.y), title, sf::Style::Default);
 		isFullScreen = false;
-		CallResized();
+		//CallResized();
 	}
 	else {
 		::ShowWindow(rw.getSystemHandle(), SW_NORMAL);
@@ -85,7 +89,7 @@ void Windower::FullScreen()
 void Windower::SetSize(Vector2 const& s)
 {
 	rw.setSize(s);
-	CallResized();
+	//CallResized();
 }
 
 void Windower::SetPosition(Vector2 const& p)
@@ -129,16 +133,63 @@ void Windower::CheckEvents()
 {
 	sf::Event e;
 	while (rw.pollEvent(e)) {
-		if (e.type == sf::Event::EventType::Resized) {
-			sf::View v({ 0,0,(float)e.size.width, (float)e.size.height });
+		switch (e.type)
+		{
+		case sf::Event::EventType::Closed:  
+			WindowModule::CallClosed(e);
+			break;
+        case sf::Event::EventType::Resized:               
+			WindowModule::CallResized(e);
+		{
+			sf::View v({ -(float)e.size.width/2, -(float)e.size.height/2, (float)e.size.width, (float)e.size.height });
 			rw.setView(v);
-			glViewport(0, 0, e.size.width, e.size.height);
-
-			GameObject::GetRoot()->transform->SetSize({ (float)e.size.width, (float)e.size.height });
-			GameObject::GetRoot()->transform->SetGlobalPosition({ 0,0 }, Transform::Point::LU);
+			//glViewport(0, 0, e.size.width, e.size.height);
+			break;
 		}
-		if (e.type == sf::Event::EventType::KeyPressed) {
-			if (e.key.code == sf::Keyboard::F11) {
+        case sf::Event::EventType::LostFocus:             
+			WindowModule::CallLostFocus(e);
+			break;
+        case sf::Event::EventType::GainedFocus:  
+			WindowModule::CallGainedFocus(e);
+			break;
+        
+
+		case sf::Event::EventType::TextEntered:           
+			KeyboardModule::CallTextEntered(e);
+			break;
+        case sf::Event::EventType::KeyPressed:   
+			KeyboardModule::CallKeyPressed(e);
+			break;
+        case sf::Event::EventType::KeyReleased:        
+			KeyboardModule::CallKeyReleased(e);
+			break;
+
+
+        case sf::Event::EventType::MouseWheelMoved:       
+			MouseModule::CallMouseWheelMoved(e);
+			break;
+        case sf::Event::EventType::MouseWheelScrolled:    
+			MouseModule::CallMouseWheelScrolled(e);
+			break;
+        case sf::Event::EventType::MouseButtonPressed:    
+			MouseModule::CallMouseButtonPressed(e);
+			break;
+        case sf::Event::EventType::MouseButtonReleased:   
+			MouseModule::CallMouseButtonReleased(e);
+			break;
+        case sf::Event::EventType::MouseMoved:            
+			MouseModule::CallMouseMoved(e);
+			break;
+        case sf::Event::EventType::MouseEntered:          
+			MouseModule::CallMouseEntered(e);
+			break;
+        case sf::Event::EventType::MouseLeft:
+			MouseModule::CallMouseLeft(e);
+			break;
+		}
+	}
+	/*
+	if (e.key.code == sf::Keyboard::F11) {
 				if (isFullScreen) {
 					Normal();
 				}
@@ -155,11 +206,7 @@ void Windower::CheckEvents()
 			if (e.key.code == sf::Keyboard::F8) {
 				Normal();
 			}
-		}
-		for (auto& u : EventBinds[e.type]) {
-			u(e);
-		}
-	}
+	*/
 }
 
 Vector2 Windower::GetMousePosition()
@@ -244,11 +291,6 @@ void Windower::Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderSt
 {
 }
 
-void Windower::AddEventCallback(sf::Event::EventType type, std::function<void(sf::Event)> function)
-{
-	EventBinds[type].push_back(function);
-}
-
 void Windower::PushMask(sf::FloatRect const& m)
 {
 	if (MaskStack.empty()) {
@@ -262,15 +304,4 @@ void Windower::PushMask(sf::FloatRect const& m)
 void Windower::PopMask()
 {
 	MaskStack.pop();
-}
-
-void Windower::CallResized()
-{
-	sf::Event e;
-	auto s = rw.getSize();
-	for (auto u : EventBinds[sf::Event::EventType::Resized]) {
-		e.size.width = s.x;
-		e.size.height = s.y;
-		u(e);
-	}
 }

@@ -55,8 +55,8 @@ private:
 	} __init_class__;
 };
 	
-	void OnCreate() override;
-	void OnDraw() override;
+	void Awake() override;
+	void OnDraw();
 	void OnEditable(IEventOnEditable::State) override;
 
 	void SetText(std::wstring txt);

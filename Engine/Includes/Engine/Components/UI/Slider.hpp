@@ -32,7 +32,7 @@ public:
 
 protected:
 	// Events
-	void OnCreate() override;
+	void Awake() override;
 	void OnMousePressObject(MouseButton) override;
 	void OnMouseRelease(MouseButton) override;
 	void OnMouseMove() override;

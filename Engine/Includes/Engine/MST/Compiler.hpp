@@ -5,7 +5,7 @@
 
 namespace fs = std::filesystem;
 
-
+#include <nlohmann/json.hpp>
 
 class Compiler
 {

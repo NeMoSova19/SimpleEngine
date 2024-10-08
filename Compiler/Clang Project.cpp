@@ -191,8 +191,12 @@ int main(int argc, const char** argv) {
     argc = 4;
     argv = new const char* [4];
     argv[0] = "exe";
-    argv[1] = "Projects/Project1/Components/";
-    argv[2] = "Projects/Project1/Temp/Components/";
+    //argv[1] = "Projects/Project1/Components/";
+    //argv[2] = "Projects/Project1/Temp/Components/";
+    //argv[3] = "Engine/Includes/";
+
+    argv[1] = "external/local-path";
+    argv[2] = "external/local-path";
     argv[3] = "Engine/Includes/";
 
     if (argc < 3) {

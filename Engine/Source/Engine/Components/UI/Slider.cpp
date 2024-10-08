@@ -3,7 +3,7 @@
 #include <Engine/Components/UI/Slider.hpp>
 
 
-void Slider::OnCreate()
+void Slider::Awake()
 {
 	fill = GameObject::Create();
 	cursor = GameObject::Create();
@@ -213,10 +213,6 @@ void Slider::Reset(std::string_view const& name)
     {
 		{ "IsActive", [&]() {  }},
 		{ "gameObject", [&]() {  }},
-		{ "users", [&]() {  }},
-		{ "now_user", [&]() {  }},
-		{ "selected_user", [&]() {  }},
-		{ "grabData", [&]() {  }},
 		{ "cursor", [&]() { cursor = nullptr; }},
 		{ "fill", [&]() { fill = nullptr; }},
 		{ "clicked", [&]() { clicked = bool(false); }},
@@ -236,10 +232,6 @@ std::vector<std::pair<const std::string, SVariable>> Slider::GetFields()
 	{
 		{ "IsActive", SVariable(IsActive)},
 		{ "gameObject", SVariable(gameObject)},
-		{ "users", SVariable(users)},
-		{ "now_user", SVariable(now_user)},
-		{ "selected_user", SVariable(selected_user)},
-		{ "grabData", SVariable(grabData)},
 		{ "cursor", SVariable(cursor)},
 		{ "fill", SVariable(fill)},
 		{ "clicked", SVariable(clicked)},
@@ -258,10 +250,6 @@ SVariable Slider::GetField(std::string_view const& name)
 	{
 		{ "IsActive", [&]() { return SVariable(IsActive); }},
 		{ "gameObject", [&]() { return SVariable(gameObject); }},
-		{ "users", [&]() { return SVariable(users); }},
-		{ "now_user", [&]() { return SVariable(now_user); }},
-		{ "selected_user", [&]() { return SVariable(selected_user); }},
-		{ "grabData", [&]() { return SVariable(grabData); }},
 		{ "cursor", [&]() { return SVariable(cursor); }},
 		{ "fill", [&]() { return SVariable(fill); }},
 		{ "clicked", [&]() { return SVariable(clicked); }},
@@ -280,10 +268,6 @@ std::vector<std::string> const& Slider::GetFieldNames()
     static std::vector<std::string> v{ 
 		"IsActive",
 		"gameObject",
-		"users",
-		"now_user",
-		"selected_user",
-		"grabData",
 		"cursor",
 		"fill",
 		"clicked",
@@ -303,10 +287,6 @@ bool Slider::HasFieldName(std::string_view const& name) {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "cursor", 
 		 "fill", 
 		 "clicked", 
@@ -338,10 +318,6 @@ Slider::_::_() {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "cursor", 
 		 "fill", 
 		 "clicked", 

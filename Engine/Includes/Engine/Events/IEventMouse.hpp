@@ -3,36 +3,27 @@
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/SuperMouse.hpp>
 
-struct VISUALIZER_DLL IEventMouse : virtual IEvent {
+struct GrabData : IBaseEventData {
+	Vector2 start_pos;
+	Vector2 now_pos;
+	Vector2 delta_frame;
+};
 
-	static void CallOnMouseMove(); // Mmove, MenterObject, MleaveObject
+struct Vec2Data : IBaseEventData {
+	Vector2 pos;
+};
 
-	static void CallOnMouseWheel(Vector2 __arg1__);
-	static bool NotInUsers(std::shared_ptr<GameObject> go);
-	static void CallOnMousePress(MouseButton __arg1__);
-	static void CallOnMouseRelease(MouseButton __arg1__);
+struct MouseButtonData : IBaseEventData {
+	MouseButton but;
+};
 
+struct WheelOrderData : IBaseEventData {
+	Vector2 delta;
+	size_t order;
+};
 
-	static void CallOnMouseEnterWindow() {
-		//GameObject::NeedDraw = true;
-		//CallR<IEventMouse>(GameObject::GetRoot(), true, [](IEventMouse* e) {e->OnMouseEnterWindow(); });
-	}
-	static void CallOnMouseLeaveWindow() {
-		//GameObject::NeedDraw = true;
-		//CallR<IEventMouse>(GameObject::GetRoot(), true, [](IEventMouse* e) {e->OnMouseLeaveWindow(); });
-	}
+struct IEventMouse : virtual IBaseEventHandler {
 
-	struct GrabData {
-		Vector2 start_pos;
-		Vector2 now_pos;
-		Vector2 delta_frame;
-	};
-
-protected:
-	/*
-	PressOut
-	DoubleClick
-	*/
 	virtual void OnMouseMove() {};
 	virtual void OnMouseWheel(Vector2) {};
 	virtual void OnMousePress(MouseButton) {};
@@ -46,10 +37,57 @@ protected:
 	virtual void OnMouseLeaveObject() {};
 	virtual void OnMouseEnterWindow() {};
 	virtual void OnMouseLeaveWindow() {};
+};
 
-	static inline std::vector<std::weak_ptr<GameObject>> users;
-	static inline std::weak_ptr<GameObject> now_user;
-	static inline std::weak_ptr<GameObject> selected_user;
 
-	static inline GrabData grabData{};
+struct IMouseMoveHandler : virtual IBaseEventHandler {
+	virtual void OnMouseMove(std::shared_ptr<IBaseEventData>) {};
+};
+
+struct IMouseWheelHandler : virtual IBaseEventHandler {
+	virtual void OnMouseWheel(std::shared_ptr<Vec2Data>) {};
+};
+
+struct IMousePressHandler : virtual IBaseEventHandler {
+	virtual void OnMousePress(std::shared_ptr<Vec2Data>) {};
+};
+
+struct IMouseReleaseHandler : virtual IBaseEventHandler {
+	virtual void OnMouseRelease(std::shared_ptr<Vec2Data>) {};
+};
+
+struct IMouseGrabObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMouseGrabObject(std::shared_ptr<GrabData>) {};
+};
+
+struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMouseWheelObject(std::shared_ptr<WheelOrderData>) {};
+};
+
+struct IMousePressObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMousePressObject(std::shared_ptr<MouseButtonData>) {};
+};
+
+struct IMousePressOutObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMousePressOutObject(std::shared_ptr<MouseButtonData>) {};
+};
+
+struct IMouseReleaseObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMouseReleaseObject(std::shared_ptr<MouseButtonData>) {};
+};
+
+struct IMouseEnterObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMouseEnterObject(std::shared_ptr<IBaseEventData>) {};
+};
+
+struct IMouseLeaveObjectHandler : virtual IBaseEventHandler {
+	virtual void OnMouseLeaveObject(std::shared_ptr<IBaseEventData>) {};
+};
+
+struct IMouseEnterWindowHandler : virtual IBaseEventHandler {
+	virtual void OnMouseEnterWindow(std::shared_ptr<IBaseEventData>) {};
+};
+
+struct IMouseLeaveWindowHandler : virtual IBaseEventHandler {
+	virtual void OnMouseLeaveWindow(std::shared_ptr<IBaseEventData>) {};
 };

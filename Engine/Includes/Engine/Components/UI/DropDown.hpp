@@ -8,7 +8,7 @@
 class VISUALIZER_DLL DropDown :  public virtual BasicClass, public Component, public IEventMouse
 {
 public:
-	void OnCreate() override;
+	void Awake() override;
 	void Create(std::map<size_t, std::string>);
 	void Create(std::map<size_t, std::wstring>);
 	void Create(std::vector<std::string>);

@@ -1,14 +1,9 @@
 #pragma once
-//#include <Engine/System/GameObject.hpp>
-//#include <Engine/MST/Bridge.hpp>
-//#include <Engine/MST/Iterator.hpp>
 #include <Engine/MST/MST.hpp>
-#include <Engine/Events/IEventStandard.hpp>
-
 struct GameObject;
 
 
-struct Component : IEventStandard
+struct Component
 {
 	//Component(const Component&) = delete;
 	//Component& operator=(const Component&) = delete;
@@ -23,7 +18,20 @@ struct Component : IEventStandard
 	bool GetActive() { return IsActive; }
 	void SetActive(bool b) { IsActive = b; }
 
-protected:
-	virtual void OnDelete() {};
+																								   
+	virtual void Awake()		{}; // вызывается при добавлении скрипта к объекту				   | ok
+	virtual void Start()		{}; // вызывается при Старте программы							   | ok
+	virtual void Update()		{}; // вызывается каждый игровой цик							   | ok
+	virtual void LateUpdate()	{}; // вызывается после основного Update						   | ok
+	virtual void FixedUpdate()	{}; // вызывается 30 раз в секунду								   |
+	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
+	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
+	virtual void OnDraw()		{}; // вызывается для отрисовки сцены							   | RenderAll
+	virtual void OnDraft()		{}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
+	virtual void OnGUI()		{}; // вызывается для отрисовки интерфейса						   | RenderAll
+	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok
+
+	
+	//virtual void RUpdate() {};
 };
 

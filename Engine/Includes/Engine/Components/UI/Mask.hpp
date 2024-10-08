@@ -7,8 +7,8 @@ class VISUALIZER_DLL Mask :  public virtual BasicClass, public Component
 {
 public:
 	void SetPadding(float left, float top, float right, float bottom);
-	void Update() override;
-	void RUpdate() override;
+	//void Update() override;
+	//void RUpdate() override;
 	sf::FloatRect GetRect() const;
 	static sf::FloatRect Combine(sf::FloatRect fr1, sf::FloatRect fr2);
 private:

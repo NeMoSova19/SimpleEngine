@@ -8,8 +8,8 @@ void ColumnGridLayoutGroup::OnEditable(IEventOnEditable::State s)
 	if (gameObject.expired()) return;
 	//std::cout << "OnEditable2\n";
 	std::vector<std::shared_ptr<GameObject>> active_childrens;
-	active_childrens.reserve(GetGameObject()->GetChildrens().size());
-	for (auto u : GetGameObject()->GetChildrens()) {
+	active_childrens.reserve(GetGameObject()->GetChildren().size());
+	for (auto u : GetGameObject()->GetChildren()) {
 		if (u->GetActive()) {
 			active_childrens.push_back(u);
 		}

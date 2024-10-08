@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Item" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+	<TemplateData>
+		<Name>My Custom Class</Name>
+		<Description>A template for creating a new custom class</Description>
+		<ProjectType>CSharp</ProjectType>
+		<DefaultName>MyNewClass</DefaultName>
+		<SortOrder>10</SortOrder>
+		<Icon>Icon.ico</Icon>
+		<PreviewImage>Preview.png</PreviewImage>
+	</TemplateData>
+	<TemplateContent>
+		<ProjectItem ReplaceParameters="true">temp.txt</ProjectItem>
+	</TemplateContent>
+</VSTemplate>

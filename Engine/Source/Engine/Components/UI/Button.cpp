@@ -8,12 +8,12 @@ void Button::Start()
 	if (GetGameObject()->HasComponent<Text>()) {
 		GetGameObject()->GetComponent<Text>()->SetText(L"Button");
 	}
-	CallOnMouseMove();
+	//CallOnMouseMove();
 }
 
 void Button::OnEditable(IEventOnEditable::State)
 {
-	CallOnMouseMove();
+	//CallOnMouseMove();
 }
 
 void Button::SetCallbackOnPress(std::function<void(Button*, MouseButton)> f)

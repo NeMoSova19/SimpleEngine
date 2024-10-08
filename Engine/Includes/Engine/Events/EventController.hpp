@@ -1,0 +1,232 @@
+#pragma once
+#include <Engine/Events/Events.hpp>
+#include <Engine/System/GameObject.hpp>
+#include <Engine/System/Component.hpp>
+#include <Engine/System/Logger.hpp>
+
+template<typename T>
+concept IsIBaseEventData = std::is_base_of_v<IBaseEventData, T>;
+template<typename T>
+concept IsIBaseEventHandler = std::is_base_of_v<IBaseEventHandler, T>;
+//template<typename T>
+//concept IsIUserEventHandler = std::is_base_of_v<IUserEventHandler, T>;
+
+struct StringEventRegister;
+
+template<IsIBaseEventHandler T>
+struct TypeEventRegister;
+
+struct EventController {
+	friend struct StringEventRegister;
+
+	template<IsIBaseEventHandler T>
+	friend struct TypeEventRegister;
+
+	template<IsIBaseEventHandler T>
+	static void Execute(std::shared_ptr<GameObject> target, std::function<void(std::shared_ptr<T>)> func) {
+		for (auto& [hash, component] : target->GetComponentsRef()) {
+			auto handler = std::dynamic_pointer_cast<T>(component);
+			if (!handler) continue;
+			func(handler);
+		}
+	}
+
+	template<IsIBaseEventHandler T>
+	static void ExecuteHierarchy(std::shared_ptr<GameObject> root, std::function<void(std::shared_ptr<T>)> func) {
+		Execute<T>(root, func);
+
+		for (auto& child : root->GetChildren()) {
+			ExecuteHierarchy(child, func);
+		}
+	}
+
+	static void RaiseEvent(std::string eventName, std::shared_ptr<IBaseEventData> eventData = nullptr) {
+		for (auto& [hash, u] : sub[eventName]) {
+			u(eventData);
+		}
+	}
+
+	template<IsIBaseEventHandler T, class D>
+	static void RaiseEvent(std::shared_ptr<D> eventData = nullptr) {
+		auto hash = typeid(T).hash_code();
+		for (auto& [_, u] : sub2[hash]) {
+			u(eventData);
+		}
+	}
+
+	template<class T>
+	static void Call(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+		if (!go->GetActive()) return;
+		userFuncBefore(go);
+
+		for (auto& [hash, component] : go->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				userFuncComponent(componentT);
+			}
+		}
+
+		if (andChilds)
+			for (auto& i : go->GetChildren()) {
+				Call<T>(i, andChilds, userFuncBefore, userFuncAfter, userFuncComponent);
+			}
+
+		userFuncAfter(go);
+	}
+
+	template<class T>
+	static void CallComponents(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+		if (!go->GetActive()) return;
+
+		for (auto& [hash, component] : go->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				userFuncComponent(componentT);
+			}
+		}
+
+		if (andChilds)
+			for (auto& i : go->GetChildren()) {
+				CallComponents<T>(i, andChilds, userFuncComponent);
+			}
+
+	}
+
+	template<class T>
+	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter) {
+		if (!go->GetActive()) return;
+		userFuncBefore(go);
+
+		if (andChilds)
+			for (auto& i : go->GetChildren()) {
+				CallGameObjects<T>(i, andChilds, userFuncBefore, userFuncAfter);
+			}
+
+		userFuncAfter(go);
+	}
+
+	template<class T>
+	static void CallReverce(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+		if (!go->GetActive()) return;
+		userFuncBefore(go);
+
+		if (andChilds)
+			for (auto i : go->GetChildren()) {
+				CallReverce<T>(i, andChilds, userFuncAfter, userFuncBefore, userFuncComponent);
+			}
+
+		for (auto& [hash, component] : go->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				userFuncComponent(componentT);
+			}
+		}
+
+		userFuncAfter(go);
+	}
+
+	template<class T>
+	static void CallParent(std::shared_ptr<GameObject> go, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter, std::function<void(std::shared_ptr<T>)> userFuncComponent) {
+		if (!go->GetParent().expired()) {
+			Call(go->GetParent(), false, userFuncAfter, userFuncBefore, userFuncComponent);
+		}
+	}
+
+private:
+
+	static size_t Subscribe(std::string eventName, std::function<void(std::shared_ptr<IBaseEventData>)> f)
+	{
+		auto& eventContainer = sub[eventName];
+
+		if (eventContainer.empty()) {
+			eventContainer[0] = f;
+		}
+		else {
+			eventContainer[eventContainer.rbegin()->first + 1] = f;
+		}
+
+		return eventContainer.rbegin()->first;
+	}
+
+	template<IsIBaseEventHandler T>
+	static size_t Subscribe(std::function<void(std::shared_ptr<IBaseEventData>)> f)
+	{
+		auto hash = typeid(T).hash_code();
+		auto& eventContainer = sub2[hash];
+
+		if (eventContainer.empty()) {
+			eventContainer[0] = f;
+		}
+		else {
+			eventContainer[eventContainer.rbegin()->first + 1] = f;
+		}
+
+		Logger::LogDbg("Subscribe [ " + std::to_string(hash) + " " + std::to_string(eventContainer.rbegin()->first) + " ]");
+		return eventContainer.rbegin()->first;
+	}
+
+	static void Unsubscribe(std::string eventName, size_t hash) {
+		if (hash == (size_t)(-1)) return;
+		sub[eventName].erase(hash);
+	}
+
+	template<IsIBaseEventHandler T>
+	static void Unsubscribe(size_t hash) {
+		auto eventHash = typeid(T).hash_code();
+		Logger::LogDbg("Unsubscribe [ " + std::to_string(eventHash) + " " + std::to_string(hash) + " ]");
+		if (hash == (size_t)(-1)) return;
+		sub2[eventHash].erase(hash);
+	}
+
+	static std::map<std::string, std::map<size_t, std::function<void(std::shared_ptr<IBaseEventData>)>>> sub;
+	static std::map<size_t, std::map<size_t, std::function<void(std::shared_ptr<IBaseEventData>)>>> sub2;
+};
+
+
+struct StringEventRegister {
+	StringEventRegister(std::string eventName, auto func) : eventName(eventName) {
+		hash = EventController::Subscribe(eventName, func);
+	}
+
+	~StringEventRegister() {
+		EventController::Unsubscribe(eventName, hash);
+	}
+private:
+	std::string eventName;
+	size_t hash{ (size_t)-1 };
+};
+
+template<IsIBaseEventHandler T>
+struct TypeEventRegister {
+
+	TypeEventRegister(auto func) {
+		hash = EventController::Subscribe<T>(func);
+	}
+
+	template<IsMemberFunctionP FuncT, IsClassRef ClassT>
+	TypeEventRegister(FuncT cm, ClassT& c) {
+		auto binder = std::bind(cm, std::ref(c), std::placeholders::_1);
+		hash = EventController::Subscribe<T>(std::function<void(std::shared_ptr<IBaseEventData>)>(binder));
+	}
+
+	template<IsMemberFunctionP FuncT, IsClassPointer ClassT>
+	TypeEventRegister(FuncT cm, ClassT c) {
+		auto binder = std::bind(cm, std::ref(*c), std::placeholders::_1);
+		hash = EventController::Subscribe<T>(std::function<void(std::shared_ptr<IBaseEventData>)>(binder));
+	}
+
+	~TypeEventRegister() {
+		EventController::Unsubscribe<T>(hash);
+	}
+private:
+	size_t hash{ (size_t)-1 };
+};

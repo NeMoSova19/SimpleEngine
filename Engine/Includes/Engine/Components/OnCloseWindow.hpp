@@ -5,18 +5,18 @@
 
 struct Main :    public virtual BasicClass, public Component{
 	Main() {
-		Windower::AddEventCallback(sf::Event::EventType::Closed, [&](sf::Event) {CloseWindow(); });
-		Windower::AddEventCallback(sf::Event::EventType::KeyPressed, [](sf::Event e) 
-			{
-				if (!e.key.control) 
-					return; 
-				if (e.key.code == sf::Keyboard::Key::S) 
-				{ 
-					//Saver::Save(); 
-					std::cout << "Saved\n"; 
-				}
-			}
-		);
+		//Windower::AddEventCallback(sf::Event::EventType::Closed, [&](sf::Event) {CloseWindow(); });
+		//Windower::AddEventCallback(sf::Event::EventType::KeyPressed, [](sf::Event e) 
+		//	{
+		//		if (!e.key.control) 
+		//			return; 
+		//		if (e.key.code == sf::Keyboard::Key::S) 
+		//		{ 
+		//			//Saver::Save(); 
+		//			std::cout << "Saved\n"; 
+		//		}
+		//	}
+		//);
 	}
 	void CloseWindow() {
 		Windower::Close();

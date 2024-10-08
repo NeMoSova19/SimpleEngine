@@ -14,7 +14,14 @@ GameObject::GameObject(std::wstring name) : name(name) {
 		_Root->children.emplace_back(this);
 	}
 }
+
 GameObject::~GameObject() {
+	for (auto comp : components) {
+		comp.second->OnDestroy();
+	}
+	components.clear();
+	transform.reset();
+
 	Logger::LogDbg(name + L" destroyed");
 }
 
@@ -89,6 +96,16 @@ void GameObject::Delete() {
 			}
 		}
 	}
+}
+
+void GameObject::DeleteChildren()
+{
+	children.clear();
+}
+
+void GameObject::DestroyAll()
+{
+	_Root.reset();
 }
 
 void GameObject::PrintHierarchy(int depth, std::shared_ptr<GameObject> go) {
@@ -215,7 +232,7 @@ bool GameObject::GetActive()
 //	DeleteChildrens();
 //	
 //	for (auto& u : components) {
-//		u.second->OnDelete();
+//		u.second->OnDestroy();
 //	}
 //
 //	components.clear();
@@ -229,7 +246,7 @@ bool GameObject::GetActive()
 //	}
 //
 //	for (auto& u : go->components) {
-//		u.second->OnDelete();
+//		u.second->OnDestroy();
 //	}
 //	go->components.clear();
 //
@@ -246,31 +263,21 @@ bool GameObject::GetActive()
 
 std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 {
-	if (!this)
-	{
-		throw std::exception("AddComponent: using an uninitialized object");
-	}
-
 	if (components.contains(hash)) 
 	{
 		return components[hash];
 	}
 
-	//std::cout << GetClassDataf(hash).name << '\n';
-
 	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(Bridge::componentTable[hash].get());
 	comp->gameObject = GetSharedPtr();
-	comp->OnCreate();
-	comp->OnPostCreate();
+	comp->Awake();
+	if (programStarted)
+		comp->Start();
+
 	return comp;
 }
 std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> comp, size_t hash)
 {
-	if (!this)
-	{
-		throw std::exception("AddComponent: using an uninitialized object");
-	}
-
 	if (components.contains(hash))
 	{
 		return components[hash];
@@ -278,8 +285,10 @@ std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> c
 
 	components[hash] = comp;
 	comp->gameObject = GetSharedPtr();
-	comp->OnCreate();
-	comp->OnPostCreate();
+	comp->Awake();
+	if (programStarted)
+		comp->Start();
+
 	return components[hash];
 }
 
@@ -320,39 +329,39 @@ const std::map<size_t, std::shared_ptr<Component>>& GameObject::GetComponentsRef
 }
 
 
-void GameObject::DeleteComponent(std::shared_ptr<Component> comp)
+void GameObject::DeleteComponent(std::shared_ptr<Component> comp) // не логичная функция
 {
 	components.erase(std::dynamic_pointer_cast<BasicClass>(comp)->GetHash());
-	comp->OnDelete();
+	comp->OnDestroy();
 }
 
 
-void GameObject::DeleteComponent(size_t hash)
+void GameObject::DeleteComponent(size_t hash) // логичная функция
 {
 	if (!components.contains(hash)) return;
-	components[hash]->OnDelete();
+	components[hash]->OnDestroy();
 	components.erase(hash);
 }
 
-
-std::vector<size_t> GameObject::DeleteComponents()
-{
-	std::vector<size_t> c;
-	for (auto& u : components) {
-		if (u.first == transform->GetHash()) continue;
-		c.push_back(u.first);
-		u.second->OnDelete();
-	}
-	components.clear();
-	components[transform->GetHash()] = transform;
-	return c;
-}
-void GameObject::RestoreComponents(std::vector<size_t> c)
-{
-	for (auto u : c) {
-		AddComponent(u);
-	}
-}
+// не требуются
+//std::vector<size_t> GameObject::DeleteComponents()
+//{
+//	std::vector<size_t> c;
+//	for (auto& u : components) {
+//		if (u.first == transform->GetHash()) continue;
+//		c.push_back(u.first);
+//		u.second->OnDestroy();
+//	}
+//	components.clear();
+//	components[transform->GetHash()] = transform;
+//	return c;
+//}
+//void GameObject::RestoreComponents(std::vector<size_t> c)
+//{
+//	for (auto u : c) {
+//		AddComponent(u);
+//	}
+//}
 
 
 std::shared_ptr<GameObject> GameObject::FindByName(std::wstring name)
@@ -370,7 +379,7 @@ bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_p
 		return true;
 	}
 
-	for (auto i : _now->GetChildrens()) {
+	for (auto i : _now->GetChildren()) {
 		if (RecursiveFind(_find, i, _name)) return true;
 	}
 

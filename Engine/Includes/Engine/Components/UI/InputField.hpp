@@ -10,7 +10,7 @@ class InputField : public virtual BasicClass, public Text, public IEventMouse, p
 {
 // Events
 private:
-	void OnCreate() override;
+	void Awake() override;
 	void Update() override;
 	void OnEditable(IEventOnEditable::State) override;
 

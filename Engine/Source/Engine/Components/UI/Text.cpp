@@ -6,7 +6,7 @@
 #include <list>
 
 
-void Text::OnCreate()
+void Text::Awake()
 {
 	sfText.setFont(ResourceManager::GetFont(m_font));
 	sfText.setFillColor({ 255,255,255 });

@@ -50,18 +50,18 @@ struct VISUALIZER_DLL Windower
 	static void Draw(sf::VertexArray va, RenderStates rs = RenderStates());
 	static void Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs = sf::RenderStates::Default);
 
-	static void AddEventCallback(sf::Event::EventType type, std::function<void(sf::Event)> function);
-
 	static void PushMask(sf::FloatRect const&);
 	static void PopMask();
+
+	static sf::RenderTarget* GetRenderTarget() {
+		return &rw;
+	}
+
 private:
 	static inline std::wstring title;
 	static inline sf::Vector2u size;
 	static inline bool isFullScreen{ false };
-	static inline sf::Shader shader;
 	static inline sf::RenderWindow rw;
+	static inline sf::Shader shader;
 	static inline std::stack<sf::FloatRect> MaskStack;
-	static inline std::map<sf::Event::EventType, std::vector<std::function<void(sf::Event)>>> EventBinds;
-
-	static void CallResized();
 };

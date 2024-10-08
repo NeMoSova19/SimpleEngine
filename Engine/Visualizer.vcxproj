@@ -14,6 +14,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
+    <ClCompile Include="Source\Engine\Components\Camera.cpp" />
     <ClCompile Include="Source\Engine\Components\OnCloseWindow.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
@@ -27,8 +28,11 @@
     <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
+    <ClCompile Include="Source\Engine\Events\EventController.cpp" />
     <ClCompile Include="Source\Engine\Events\IEventMouse.cpp" />
-    <ClCompile Include="Source\Engine\Events\IEventStandard.cpp" />
+    <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
     <ClCompile Include="Source\Engine\MST\Iterator.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
@@ -38,6 +42,7 @@
     <ClCompile Include="Source\Engine\System\FileManager.cpp" />
     <ClCompile Include="Source\Engine\System\GameObject.cpp" />
     <ClCompile Include="Source\Engine\System\Logger.cpp" />
+    <ClCompile Include="Source\Engine\System\Scene.cpp" />
     <ClCompile Include="Source\Engine\System\StandartTypes.cpp" />
     <ClCompile Include="Source\Engine\System\SuperMouse.cpp" />
     <ClCompile Include="Source\Engine\System\Time.cpp" />
@@ -48,6 +53,8 @@
   <ItemGroup>
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Controller.hpp" />
     <ClInclude Include="Includes\Engine\Components\Main.hpp" />
     <ClInclude Include="Includes\Engine\Components\OnCloseWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
@@ -59,10 +66,13 @@
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
+    <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
-    <ClInclude Include="Includes\Engine\Events\IEventStandard.hpp" />
+    <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
+    <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
+    <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
     <ClInclude Include="Includes\Engine\MST\BasicClass.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
@@ -76,6 +86,7 @@
     <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
     <ClInclude Include="Includes\Engine\System\Logger.hpp" />
     <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
+    <ClInclude Include="Includes\Engine\System\Scene.hpp" />
     <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
     <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
     <ClInclude Include="Includes\Engine\System\SuperMouse.hpp" />

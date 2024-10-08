@@ -3,9 +3,9 @@
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/System/Time.hpp>
 
-void InputField::OnCreate()
+void InputField::Awake()
 {
-	Text::OnCreate();
+	Text::Awake();
 	//Text::SetHorizontalOverflow(HorizontalOverflow::Wrapping);
 	OnMouseMove();
 }
@@ -244,10 +244,6 @@ void InputField::Reset(std::string_view const& name)
 		{ "margin", [&]() { margin = Margin(); }},
 		{ "aabb", [&]() { aabb = sf::FloatRect(); }},
 		{ "m_normalWidth", [&]() { m_normalWidth = float(100.F); }},
-		{ "users", [&]() {  }},
-		{ "now_user", [&]() {  }},
-		{ "selected_user", [&]() {  }},
-		{ "grabData", [&]() {  }},
 		{ "m_selected", [&]() { m_selected = bool(false); }},
 		{ "m_blink", [&]() { m_blink = bool(true); }},
 		{ "m_canInput", [&]() { m_canInput = bool(true); }},
@@ -278,10 +274,6 @@ std::vector<std::pair<const std::string, SVariable>> InputField::GetFields()
 		{ "margin", SVariable(margin)},
 		{ "aabb", SVariable(aabb)},
 		{ "m_normalWidth", SVariable(m_normalWidth)},
-		{ "users", SVariable(users)},
-		{ "now_user", SVariable(now_user)},
-		{ "selected_user", SVariable(selected_user)},
-		{ "grabData", SVariable(grabData)},
 		{ "m_selected", SVariable(m_selected)},
 		{ "m_blink", SVariable(m_blink)},
 		{ "m_canInput", SVariable(m_canInput)},
@@ -311,10 +303,6 @@ SVariable InputField::GetField(std::string_view const& name)
 		{ "margin", [&]() { return SVariable(margin); }},
 		{ "aabb", [&]() { return SVariable(aabb); }},
 		{ "m_normalWidth", [&]() { return SVariable(m_normalWidth); }},
-		{ "users", [&]() { return SVariable(users); }},
-		{ "now_user", [&]() { return SVariable(now_user); }},
-		{ "selected_user", [&]() { return SVariable(selected_user); }},
-		{ "grabData", [&]() { return SVariable(grabData); }},
 		{ "m_selected", [&]() { return SVariable(m_selected); }},
 		{ "m_blink", [&]() { return SVariable(m_blink); }},
 		{ "m_canInput", [&]() { return SVariable(m_canInput); }},
@@ -344,10 +332,6 @@ std::vector<std::string> const& InputField::GetFieldNames()
 		"margin",
 		"aabb",
 		"m_normalWidth",
-		"users",
-		"now_user",
-		"selected_user",
-		"grabData",
 		"m_selected",
 		"m_blink",
 		"m_canInput",
@@ -378,10 +362,6 @@ bool InputField::HasFieldName(std::string_view const& name) {
 		 "margin", 
 		 "aabb", 
 		 "m_normalWidth", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "m_selected", 
 		 "m_blink", 
 		 "m_canInput", 
@@ -424,10 +404,6 @@ InputField::_::_() {
 		 "margin", 
 		 "aabb", 
 		 "m_normalWidth", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "m_selected", 
 		 "m_blink", 
 		 "m_canInput", 

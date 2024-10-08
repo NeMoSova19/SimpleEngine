@@ -1,9 +1,12 @@
+#define _CRT_SECURE_NO_WARNINGS true
 #include <Engine/System/Logger.hpp>
 #include <windows.h>
 #include <dbghelp.h>
 #include <filesystem>
 
 #pragma comment(lib, "dbghelp.lib")
+
+
 
 inline std::string basename(const std::string& file)
 {
@@ -96,7 +99,7 @@ inline StackFrame stack_trace()
 #endif
         char symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 255];
         PIMAGEHLP_SYMBOL symbol = (PIMAGEHLP_SYMBOL)symbolBuffer;
-        symbol->SizeOfStruct = (sizeof IMAGEHLP_SYMBOL) + 255;
+        symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL) + 255;
         symbol->MaxNameLength = 254;
 
         if (SymGetSymFromAddr(process, frame.AddrPC.Offset, &offset, symbol))
@@ -180,7 +183,7 @@ void Logger::Log(LogLevel logError, std::string_view msg) {
     if (logError < minLogLevel) return;
     if (!out) SetOutput(std::cout);
 
-    auto u = GetCallingFunction();
+    //auto u = GetCallingFunction();
 
     threadSync.lock();
     std::cout << LogLevel2Color(logError);
@@ -208,7 +211,7 @@ void Logger::Log(LogLevel logError, std::wstring_view msg)
     if (logError < minLogLevel) return;
     if (!out) SetOutput(std::cout);
 
-    auto u = GetCallingFunction();
+    //auto u = GetCallingFunction();
 
     threadSync.lock();
     std::cout << LogLevel2Color(logError);

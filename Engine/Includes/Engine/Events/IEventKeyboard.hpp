@@ -2,36 +2,28 @@
 #include <Engine/Events/Events.hpp>
 #include <SFML/Window/Event.hpp>
 
+struct KeyData : IBaseEventData {
+	sf::Event::KeyEvent key;
+};
 
-struct VISUALIZER_DLL IEventKeyboard : virtual IEvent {
+struct IEventKeyboard : virtual IBaseEventHandler {
 
-	static void CallOnKeyPress(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::KeyEvent __arg1__) {
-		//GameObject::NeedDraw = true;
-		Call<IEventKeyboard>(go, true,
-			[](std::shared_ptr<GameObject>) {},
-			[](std::shared_ptr<GameObject>) {},
-			[&](std::shared_ptr<IEventKeyboard> e) {e->OnKeyPress(__arg1__); }
-		);
-	}
-	static void CallOnKeyRelease(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::KeyEvent __arg1__) {
-		//GameObject::NeedDraw = true;
-		Call<IEventKeyboard>(go, true,
-			[](std::shared_ptr<GameObject>) {},
-			[](std::shared_ptr<GameObject>) {},
-			[&](std::shared_ptr<IEventKeyboard> e) {e->OnKeyRelease(__arg1__); }
-		);
-	}
-	static void CallOnTextEnter(std::shared_ptr<GameObject> go, bool and_childs, sf::Event::TextEvent __arg1__) {
-		//GameObject::NeedDraw = true;
-		Call<IEventKeyboard>(go, true,
-			[](std::shared_ptr<GameObject>) {},
-			[](std::shared_ptr<GameObject>) {},
-			[&](std::shared_ptr<IEventKeyboard> e) {e->OnTextEnter(__arg1__); }
-		);
-	}
 
-protected:
 	virtual void OnKeyPress(sf::Event::KeyEvent) {};
 	virtual void OnKeyRelease(sf::Event::KeyEvent) {};
 	virtual void OnTextEnter(sf::Event::TextEvent) {};
+};
+
+
+
+struct IKeyboardPressHandler : virtual IBaseEventHandler {
+	virtual void OnKeyPress(std::shared_ptr<IBaseEventData>) = 0;
+};
+
+struct IKeyboardReleaseHandler : virtual IBaseEventHandler {
+	virtual void OnKeyRelease(std::shared_ptr<KeyData>) = 0;
+};
+
+struct IKeyboardTextEnterHandler : virtual IBaseEventHandler {
+	virtual void OnTextEnter(std::shared_ptr<KeyData>) = 0;
 };

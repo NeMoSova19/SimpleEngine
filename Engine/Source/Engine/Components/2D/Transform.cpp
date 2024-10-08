@@ -1,4 +1,7 @@
 #include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Events/EventController.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
+
 
 void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point parent_point)
 {
@@ -49,8 +52,11 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
     
     if (!delta.is_zero()) {
         ShiftPoses(delta);
-        IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -98,8 +104,12 @@ void Transform::SetX(float x, Type type, Point across, Point parent_point)
 
     if (delta != 0){
         ShiftPoses({ delta, 0 });
-        IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -145,8 +155,12 @@ void Transform::SetY(float y, Type type, Point across, Point parent_point)
 
     if (delta != 0){
         ShiftPoses({ 0, delta });
-        IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -225,8 +239,12 @@ void Transform::SetSize(Vector2 const& NewSize, Point across)
 
     if (shift.left || shift.top || shift.right || shift.bottom) {
         Shift(shift);
-        IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Both);
-        IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Resize);
+        EditData data;
+        data.state = EditData::Both;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Both);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Resize);
     }
 }   
 
@@ -281,8 +299,12 @@ void Transform::Move(Vector2 const& p)
     pos += p;
     if (!p.is_zero()) {
         ShiftPoses(p);
-        IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -473,7 +495,7 @@ bool Transform::Contains(Vector2 const& p)
 
 void Transform::ShiftPoses(Vector2 d)
 {
-    for (auto i : GetGameObject()->GetChildrens()) {
+    for (auto i : GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);
     }
 }
@@ -482,14 +504,14 @@ void Transform::ShiftPoses(std::shared_ptr<Transform> t, Vector2 d)
 {
     if (d.is_zero()) return;
     t->pos += d;
-    for (auto i : t->GetGameObject()->GetChildrens()) {
+    for (auto i : t->GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);
     }
 }
 
 void Transform::Shift(Rect r)
 {
-    for (auto i : GetGameObject()->GetChildrens()) {
+    for (auto i : GetGameObject()->GetChildren()) {
         Shift(i->transform, r);
     }
 }
@@ -509,7 +531,7 @@ void Transform::Shift(std::shared_ptr<Transform> t, Rect r)
     t->size += size; 
     t->pos += delta;
 
-    for (auto i : t->GetGameObject()->GetChildrens()) {
+    for (auto i : t->GetGameObject()->GetChildren()) {
         Shift(i->transform, { delta, delta + size });
     }
 }

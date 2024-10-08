@@ -4,7 +4,7 @@
 #include <Engine/Components/UI/Button.hpp>
 #include <Engine/Components/UI/Text.hpp>
 
-void DropDown::OnCreate()
+void DropDown::Awake()
 {
 	GetGameObject()->transform->SetSize({ 120,h });
 
@@ -33,7 +33,7 @@ void DropDown::OnCreate()
 			else {
 				this->ExpandList();
 			}
-			IEventOnEditable::CallOnEditable(gameObject.lock(), false, IEventOnEditable::State::Both);
+			//IEventOnEditable::CallOnEditable(gameObject.lock(), false, IEventOnEditable::State::Both);
 		}
 	);
 	img->SetColor(RGBA::Amber);
@@ -101,7 +101,7 @@ void DropDown::Select(size_t n)
 	if (!lists.contains(n)) {
 		if (lists.empty()) {
 			selected = (size_t)-1;
-			main->GetComponent<Text>()->SetText(L"Выберите");
+			main->GetComponent<Text>()->SetText(L"Select"); //Выберите
 			//for (auto u : FOnDeselect) {
 			//	u(this, n);
 			//}
@@ -183,12 +183,6 @@ void DropDown::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		
-		
-		
-		
-		
-		
 		main = nullptr;
 		list = nullptr;
 		selected = size_t((size_t)-1);
@@ -204,10 +198,6 @@ void DropDown::Reset(std::string_view const& name)
     {
 		{ "IsActive", [&]() {  }},
 		{ "gameObject", [&]() {  }},
-		{ "users", [&]() {  }},
-		{ "now_user", [&]() {  }},
-		{ "selected_user", [&]() {  }},
-		{ "grabData", [&]() {  }},
 		{ "main", [&]() { main = nullptr; }},
 		{ "list", [&]() { list = nullptr; }},
 		{ "selected", [&]() { selected = size_t((size_t)-1); }},
@@ -225,10 +215,6 @@ std::vector<std::pair<const std::string, SVariable>> DropDown::GetFields()
 	{
 		{ "IsActive", SVariable(IsActive)},
 		{ "gameObject", SVariable(gameObject)},
-		{ "users", SVariable(users)},
-		{ "now_user", SVariable(now_user)},
-		{ "selected_user", SVariable(selected_user)},
-		{ "grabData", SVariable(grabData)},
 		{ "main", SVariable(main)},
 		{ "list", SVariable(list)},
 		{ "selected", SVariable(selected)},
@@ -245,10 +231,6 @@ SVariable DropDown::GetField(std::string_view const& name)
 	{
 		{ "IsActive", [&]() { return SVariable(IsActive); }},
 		{ "gameObject", [&]() { return SVariable(gameObject); }},
-		{ "users", [&]() { return SVariable(users); }},
-		{ "now_user", [&]() { return SVariable(now_user); }},
-		{ "selected_user", [&]() { return SVariable(selected_user); }},
-		{ "grabData", [&]() { return SVariable(grabData); }},
 		{ "main", [&]() { return SVariable(main); }},
 		{ "list", [&]() { return SVariable(list); }},
 		{ "selected", [&]() { return SVariable(selected); }},
@@ -265,10 +247,6 @@ std::vector<std::string> const& DropDown::GetFieldNames()
     static std::vector<std::string> v{ 
 		"IsActive",
 		"gameObject",
-		"users",
-		"now_user",
-		"selected_user",
-		"grabData",
 		"main",
 		"list",
 		"selected",
@@ -286,10 +264,6 @@ bool DropDown::HasFieldName(std::string_view const& name) {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "main", 
 		 "list", 
 		 "selected", 
@@ -319,10 +293,6 @@ DropDown::_::_() {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "main", 
 		 "list", 
 		 "selected", 

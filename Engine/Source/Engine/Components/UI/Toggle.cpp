@@ -44,7 +44,7 @@ void Toggle::OnMouseLeaveObject()
 
 void Toggle::Start()
 {
-	CallOnMouseMove();
+	//CallOnMouseMove();
 }
 
 void Toggle::SetCallbackOnValueChanged(std::function<void(Toggle*)> f)
@@ -199,12 +199,6 @@ void Toggle::Reset(std::string_view const& name)
 {
     if (name.empty()) 
 	{
-		
-		
-		
-		
-		
-		
 		HoverColor = RGBA(0, 0, 0, 40);
 		TouchColor = RGBA(0, 0, 0, 80);
 		NormalColor = RGBA(RGBA::White);
@@ -221,10 +215,6 @@ void Toggle::Reset(std::string_view const& name)
     {
 		{ "IsActive", [&]() {  }},
 		{ "gameObject", [&]() {  }},
-		{ "users", [&]() {  }},
-		{ "now_user", [&]() {  }},
-		{ "selected_user", [&]() {  }},
-		{ "grabData", [&]() {  }},
 		{ "HoverColor", [&]() { HoverColor = RGBA(0, 0, 0, 40); }},
 		{ "TouchColor", [&]() { TouchColor = RGBA(0, 0, 0, 80); }},
 		{ "NormalColor", [&]() { NormalColor = RGBA(RGBA::White); }},
@@ -243,10 +233,6 @@ std::vector<std::pair<const std::string, SVariable>> Toggle::GetFields()
 	{
 		{ "IsActive", SVariable(IsActive)},
 		{ "gameObject", SVariable(gameObject)},
-		{ "users", SVariable(users)},
-		{ "now_user", SVariable(now_user)},
-		{ "selected_user", SVariable(selected_user)},
-		{ "grabData", SVariable(grabData)},
 		{ "HoverColor", SVariable(HoverColor)},
 		{ "TouchColor", SVariable(TouchColor)},
 		{ "NormalColor", SVariable(NormalColor)},
@@ -264,10 +250,6 @@ SVariable Toggle::GetField(std::string_view const& name)
 	{
 		{ "IsActive", [&]() { return SVariable(IsActive); }},
 		{ "gameObject", [&]() { return SVariable(gameObject); }},
-		{ "users", [&]() { return SVariable(users); }},
-		{ "now_user", [&]() { return SVariable(now_user); }},
-		{ "selected_user", [&]() { return SVariable(selected_user); }},
-		{ "grabData", [&]() { return SVariable(grabData); }},
 		{ "HoverColor", [&]() { return SVariable(HoverColor); }},
 		{ "TouchColor", [&]() { return SVariable(TouchColor); }},
 		{ "NormalColor", [&]() { return SVariable(NormalColor); }},
@@ -285,10 +267,6 @@ std::vector<std::string> const& Toggle::GetFieldNames()
     static std::vector<std::string> v{ 
 		"IsActive",
 		"gameObject",
-		"users",
-		"now_user",
-		"selected_user",
-		"grabData",
 		"HoverColor",
 		"TouchColor",
 		"NormalColor",
@@ -307,10 +285,6 @@ bool Toggle::HasFieldName(std::string_view const& name) {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData",
 		 "HoverColor", 
 		 "TouchColor", 
 		 "NormalColor", 
@@ -341,10 +315,6 @@ Toggle::_::_() {
     {
 		 "IsActive", 
 		 "gameObject", 
-		 "users", 
-		 "now_user", 
-		 "selected_user", 
-		 "grabData", 
 		 "HoverColor", 
 		 "TouchColor", 
 		 "NormalColor", 
