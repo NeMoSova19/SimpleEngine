@@ -6,7 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include <Windows.h>
-#include "fileManager.hpp"
+#include <Engine/System/FileManager.hpp>
 
 
 
@@ -26,7 +26,7 @@ DirectoryWatcher::~DirectoryWatcher() {
 }
 
 void DirectoryWatcher::watchDirectory() {
-    HANDLE directoryHandle = CreateFile(
+    HANDLE directoryHandle = CreateFileW(
         rootPath_.c_str(),
         FILE_LIST_DIRECTORY,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
