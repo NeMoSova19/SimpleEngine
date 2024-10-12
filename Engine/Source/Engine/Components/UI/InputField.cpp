@@ -7,7 +7,6 @@ void InputField::Awake()
 {
 	Text::Awake();
 	//Text::SetHorizontalOverflow(HorizontalOverflow::Wrapping);
-	OnMouseMove();
 }
 
 void InputField::Update()
@@ -37,45 +36,44 @@ void InputField::Update()
 void InputField::OnEditable(IEventOnEditable::State s)
 {
 	Text::OnEditable(s);
-	OnMouseMove();
 }
 
-void InputField::OnMousePressObject(MouseButton key)
+void InputField::OnMousePressObject(MouseData)
 {
-	float dx = SuperMouse::MappedPos().x - sfText.getPosition().x;
-	int new_pos = static_cast<int>(dx / (sfText.getLocalBounds().width / rawText.size()));
-	if (new_pos < 0) new_pos = 0;
-	else if (new_pos > rawText.size()) new_pos = (int)rawText.size();
-	cursor = new_pos;
-	m_blink = true;
-	d_time = 0;
-	m_selected = true;
-	//for (auto& u : FOnMousePress) {
-	//	u(this, key);
-	//}
-	//if (GetGameObject()->GetComponent<Image>())
-	//	GetGameObject()->GetComponent<Image>()->SetColor(RGBA::Green);
+	// float dx = SuperMouse::MappedPos().x - sfText.getPosition().x;
+	// int new_pos = static_cast<int>(dx / (sfText.getLocalBounds().width / rawText.size()));
+	// if (new_pos < 0) new_pos = 0;
+	// else if (new_pos > rawText.size()) new_pos = (int)rawText.size();
+	// cursor = new_pos;
+	// m_blink = true;
+	// d_time = 0;
+	// m_selected = true;
+	// //for (auto& u : FOnMousePress) {
+	// //	u(this, key);
+	// //}
+	// //if (GetGameObject()->GetComponent<Image>())
+	// //	GetGameObject()->GetComponent<Image>()->SetColor(RGBA::Green);
 }
 
-void InputField::OnMousePressOutObject(MouseButton)
+void InputField::OnMousePressOutObject(MouseData)
 {
 	m_blink = false;
 	d_time = 0;
 	m_selected = false;
 }
 
-void InputField::OnMouseEnterObject()
+void InputField::OnMouseEnterObject(MouseData)
 {
 	Windower::SetMouseCursor(MouseCursor::Text);
 }
 
-void InputField::OnMouseLeaveObject()
+void InputField::OnMouseLeaveObject(MouseData)
 {
 	Windower::SetMouseCursor(MouseCursor::Default);
 }
 
 
-void InputField::OnKeyPress(sf::Event::KeyEvent key)
+void InputField::OnKeyPress(KeyData key)
 {
 	if (m_selected) {
 		if (key.code == sf::Keyboard::Enter) {
@@ -154,7 +152,7 @@ void InputField::OnKeyPress(sf::Event::KeyEvent key)
 	}
 }
 
-void InputField::OnTextEnter(sf::Event::TextEvent _te)
+void InputField::OnTextEnter(TextData _te)
 {
 	if (m_selected && m_canInput) {
 		//std::wcout << e.key.code << '\n';

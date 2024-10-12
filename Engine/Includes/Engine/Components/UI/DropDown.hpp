@@ -5,7 +5,8 @@
 #include <functional>
 #include <Engine/Settings.hpp>
 
-class VISUALIZER_DLL DropDown :  public virtual BasicClass, public Component, public IEventMouse
+class VISUALIZER_DLL DropDown :  public virtual BasicClass, public Component, 
+	public IMousePressOutObjectHandler
 {
 public:
 	void Awake() override;
@@ -25,7 +26,7 @@ public:
 
 private:
 	std::shared_ptr<GameObject> __Create(size_t, std::wstring);
-	void OnMousePressOutObject(MouseButton) override;
+	void OnMousePressOutObject(MouseData) override;
 
 	std::shared_ptr<GameObject> main{ nullptr };
 	std::shared_ptr<GameObject> list{ nullptr };

@@ -1,93 +1,88 @@
 #pragma once
+#include <array>
 #include <Engine/Events/Events.hpp>
 #include <Engine/System/StandartTypes.hpp>
-#include <Engine/System/SuperMouse.hpp>
 
-struct GrabData : IBaseEventData {
-	Vector2 start_pos;
-	Vector2 now_pos;
-	Vector2 delta_frame;
+struct MouseData {
+	enum class MouseButton : uint8_t // названия клавиш мыши
+	{
+		Left,
+		Right,
+		Middle,
+		Side1,
+		Side2,
+		Count
+	};
+	
+	enum class ButtonState : uint8_t // состояние клавиш мыши
+	{
+		NotPress,
+		Press,
+		Hold,
+		Grab,
+		Release
+	};
+
+	Vector2 screenPosition;		// система координат экрана
+	Vector2 windowPosition;		// система координат окна
+	Vector2 mappedPosition;		// система координат мира
+	Vector2 delta;				// смещение относительно предыдущего положения
+	Vector2 deltaFromGrabStart;	// смещение относительно места захвата
+
+	std::array<ButtonState, (size_t)MouseButton::Count> 
+			keys;				// 5 клавиш мыши
+
+	Vector2 wheel;				// смещение прокрутки
 };
-
-struct Vec2Data : IBaseEventData {
-	Vector2 pos;
-};
-
-struct MouseButtonData : IBaseEventData {
-	MouseButton but;
-};
-
-struct WheelOrderData : IBaseEventData {
-	Vector2 delta;
-	size_t order;
-};
-
-struct IEventMouse : virtual IBaseEventHandler {
-
-	virtual void OnMouseMove() {};
-	virtual void OnMouseWheel(Vector2) {};
-	virtual void OnMousePress(MouseButton) {};
-	virtual void OnMouseRelease(MouseButton) {};
-	virtual void OnMouseGrabObject(GrabData) {};
-	virtual void OnMouseWheelObject(Vector2, size_t order) {};
-	virtual void OnMousePressObject(MouseButton) {};
-	virtual void OnMousePressOutObject(MouseButton) {};
-	virtual void OnMouseReleaseObject(MouseButton) {};
-	virtual void OnMouseEnterObject() {};
-	virtual void OnMouseLeaveObject() {};
-	virtual void OnMouseEnterWindow() {};
-	virtual void OnMouseLeaveWindow() {};
-};
-
 
 struct IMouseMoveHandler : virtual IBaseEventHandler {
-	virtual void OnMouseMove(std::shared_ptr<IBaseEventData>) {};
+	virtual void OnMouseMove(MouseData) {};
 };
 
 struct IMouseWheelHandler : virtual IBaseEventHandler {
-	virtual void OnMouseWheel(std::shared_ptr<Vec2Data>) {};
+	virtual void OnMouseWheel(MouseData) {};
 };
 
 struct IMousePressHandler : virtual IBaseEventHandler {
-	virtual void OnMousePress(std::shared_ptr<Vec2Data>) {};
+	virtual void OnMousePress(MouseData) {};
 };
 
 struct IMouseReleaseHandler : virtual IBaseEventHandler {
-	virtual void OnMouseRelease(std::shared_ptr<Vec2Data>) {};
+	virtual void OnMouseRelease(MouseData) {};
 };
 
 struct IMouseGrabObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseGrabObject(std::shared_ptr<GrabData>) {};
+	virtual void OnMouseGrabObject(MouseData) {};
 };
 
 struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseWheelObject(std::shared_ptr<WheelOrderData>) {};
+	virtual void OnMouseWheelObject(MouseData) {};
 };
 
 struct IMousePressObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMousePressObject(std::shared_ptr<MouseButtonData>) {};
+	virtual void OnMousePressObject(MouseData) {};
 };
 
 struct IMousePressOutObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMousePressOutObject(std::shared_ptr<MouseButtonData>) {};
+	virtual void OnMousePressOutObject(MouseData) {};
 };
 
 struct IMouseReleaseObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseReleaseObject(std::shared_ptr<MouseButtonData>) {};
+	virtual void OnMouseReleaseObject(MouseData) {};
 };
 
 struct IMouseEnterObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseEnterObject(std::shared_ptr<IBaseEventData>) {};
+	virtual void OnMouseEnterObject(MouseData) {};
 };
 
 struct IMouseLeaveObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseLeaveObject(std::shared_ptr<IBaseEventData>) {};
+	virtual void OnMouseLeaveObject(MouseData) {};
 };
 
 struct IMouseEnterWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseEnterWindow(std::shared_ptr<IBaseEventData>) {};
+	virtual void OnMouseEnterWindow() {};
 };
 
 struct IMouseLeaveWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseLeaveWindow(std::shared_ptr<IBaseEventData>) {};
+	virtual void OnMouseLeaveWindow() {};
 };

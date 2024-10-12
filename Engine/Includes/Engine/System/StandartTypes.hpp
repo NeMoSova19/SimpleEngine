@@ -311,7 +311,3 @@ struct Vertex3 {
 	RGBA m_color;
 	Vector2 m_uv;
 };
-
-enum class MouseButton {
-	Left, Right, Middle, Side1, Side2, ButtonCount
-};

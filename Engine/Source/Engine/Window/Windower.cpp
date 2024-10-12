@@ -155,39 +155,38 @@ void Windower::CheckEvents()
         
 
 		case sf::Event::EventType::TextEntered:           
-			KeyboardModule::CallTextEntered(e);
+			KeyboardModule::CallTextEntered(e.text);
 			break;
         case sf::Event::EventType::KeyPressed:   
-			KeyboardModule::CallKeyPressed(e);
+			KeyboardModule::CallKeyPressed(e.key);
 			break;
         case sf::Event::EventType::KeyReleased:        
-			KeyboardModule::CallKeyReleased(e);
+			KeyboardModule::CallKeyReleased(e.key);
 			break;
 
 
-        case sf::Event::EventType::MouseWheelMoved:       
-			MouseModule::CallMouseWheelMoved(e);
-			break;
         case sf::Event::EventType::MouseWheelScrolled:    
-			MouseModule::CallMouseWheelScrolled(e);
+			MouseModule::CallMouseWheelScrolled(e.mouseWheelScroll);
 			break;
         case sf::Event::EventType::MouseButtonPressed:    
-			MouseModule::CallMouseButtonPressed(e);
+			MouseModule::CallMouseButtonPressed(e.mouseButton);
 			break;
         case sf::Event::EventType::MouseButtonReleased:   
-			MouseModule::CallMouseButtonReleased(e);
+			MouseModule::CallMouseButtonReleased(e.mouseButton);
 			break;
         case sf::Event::EventType::MouseMoved:            
-			MouseModule::CallMouseMoved(e);
+			MouseModule::CallMouseMoved(e.mouseMove);
 			break;
         case sf::Event::EventType::MouseEntered:          
-			MouseModule::CallMouseEntered(e);
+			MouseModule::CallMouseEntered();
 			break;
         case sf::Event::EventType::MouseLeft:
-			MouseModule::CallMouseLeft(e);
+			MouseModule::CallMouseLeft();
 			break;
 		}
 	}
+	MouseModule::UpdateLogic();
+	KeyboardModule::UpdateLogic();
 	/*
 	if (e.key.code == sf::Keyboard::F11) {
 				if (isFullScreen) {

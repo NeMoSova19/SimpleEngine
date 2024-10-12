@@ -4,56 +4,44 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 
-struct Controller : Component, IKeyboardPressHandler {
-
-	TypeEventRegister<IKeyboardPressHandler> e1{ &IKeyboardPressHandler::OnKeyPress, this };
-
-	// Унаследовано через IKeyboardPressHandler
-	void OnKeyPress(std::shared_ptr<IBaseEventData> data) override
+struct Controller : public Component,
+	public IKeyboardAnyKeysHandler 
+{
+	void OnAnyKeysPress(KeysData data) override
 	{
-		auto s = std::dynamic_pointer_cast<KeyData>(data);
 		auto go = GetGameObject();
-		switch (s->key.code)
-		{
-		case sf::Keyboard::W:
+		if (data.keys.contains(sf::Keyboard::W)) {
 			go->transform->MoveY(-5);
-			break;
-		case sf::Keyboard::A:
+		}
+		if (data.keys.contains(sf::Keyboard::A)) {
 			go->transform->MoveX(-5);
-			break;
-		case sf::Keyboard::S:
+		}
+		if (data.keys.contains(sf::Keyboard::S)) {
 			go->transform->MoveY(5);
-			break;
-		case sf::Keyboard::D:
+		}
+		if (data.keys.contains(sf::Keyboard::D)) {
 			go->transform->MoveX(5);
-			break;
 		}
 	}
 };
 
-struct Controller2 : Component, IKeyboardPressHandler {
-
-	TypeEventRegister<IKeyboardPressHandler> e1{ &IKeyboardPressHandler::OnKeyPress, this };
-
-	// Унаследовано через IKeyboardPressHandler
-	void OnKeyPress(std::shared_ptr<IBaseEventData> data) override
+struct Controller2 : public Component, 
+	public IKeyboardAnyKeysHandler 
+{
+	void OnAnyKeysPress(KeysData data) override
 	{
-		auto s = std::dynamic_pointer_cast<KeyData>(data);
 		auto go = GetGameObject();
-		switch (s->key.code)
-		{
-		case sf::Keyboard::Up:
+		if (data.keys.contains(sf::Keyboard::Up)) {
 			go->transform->MoveY(-5);
-			break;
-		case sf::Keyboard::Left:
+		}
+		if (data.keys.contains(sf::Keyboard::Left)) {
 			go->transform->MoveX(-5);
-			break;
-		case sf::Keyboard::Down:
+		}
+		if (data.keys.contains(sf::Keyboard::Down)) {
 			go->transform->MoveY(5);
-			break;
-		case sf::Keyboard::Right:
+		}
+		if (data.keys.contains(sf::Keyboard::Right)) {
 			go->transform->MoveX(5);
-			break;
 		}
 	}
 };

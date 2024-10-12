@@ -29,10 +29,10 @@ protected:
 	RGBA SelectedColor{ 125,255,125 };
 	RGBA DisabledColor{ 255,125,125 };
 
-	void OnMousePressObject(MouseButton) override;
-	void OnMouseReleaseObject(MouseButton) override;
-	void OnMouseEnterObject() override;
-	void OnMouseLeaveObject() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMouseReleaseObject(MouseData) override;
+	void OnMouseEnterObject(MouseData) override;
+	void OnMouseLeaveObject(MouseData) override;
 
 public:
     BasicClass* New() override; 

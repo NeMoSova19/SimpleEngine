@@ -3,7 +3,7 @@
 #include <Engine/Components/UI/Toggle.hpp>
 #include <Engine/Components/UI/Text.hpp>
 
-void Toggle::OnMousePressObject(MouseButton key)
+void Toggle::OnMousePressObject(MouseData) 
 {
 	if (_IsPressed) {
 		if (toggleGroup && toggleGroup->GetAllowSwithOff() || !toggleGroup) {
@@ -14,11 +14,11 @@ void Toggle::OnMousePressObject(MouseButton key)
 	SetSelect(true);
 }
 
-void Toggle::OnMouseReleaseObject(MouseButton key)
+void Toggle::OnMouseReleaseObject(MouseData) 
 {
 }
 
-void Toggle::OnMouseEnterObject()
+void Toggle::OnMouseEnterObject(MouseData) 
 {
 	if (GetGameObject()->HasComponent<Image>()) {
 		if (_IsPressed) {
@@ -30,7 +30,7 @@ void Toggle::OnMouseEnterObject()
 	}
 }
 
-void Toggle::OnMouseLeaveObject()
+void Toggle::OnMouseLeaveObject(MouseData) 
 {
 	if (GetGameObject()->HasComponent<Image>()) {
 		if (_IsPressed) {
@@ -79,24 +79,24 @@ void Toggle::SetSelect(bool b)
 	}
 	
 
-	if (GetGameObject()->HasComponent<Image>()) {
-		if (GetGameObject()->transform->Contains(SuperMouse::MappedPos())) {
-			if (_IsPressed) {
-				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
-			}
-			else {
-				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
-			}
-		}
-		else {
-			if (_IsPressed) {
-				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor);
-			}
-			else {
-				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor);
-			}
-		}
-	}
+	//	if (GetGameObject()->HasComponent<Image>()) {
+	//		if (GetGameObject()->transform->Contains(SuperMouse::MappedPos())) {
+	//			if (_IsPressed) {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
+	//			}
+	//			else {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
+	//			}
+	//		}
+	//		else {
+	//			if (_IsPressed) {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor);
+	//			}
+	//			else {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor);
+	//			}
+	//		}
+	//	}
 
 	//for (auto u : FOnValueChanged) { u(this); }
 }

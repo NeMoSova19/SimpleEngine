@@ -25,7 +25,7 @@ void DropDown::Awake()
 	auto txt = main->AddComponent<Text>();
 	auto btn = main->AddComponent<Button>();
 	btn->SetCallbackOnPress(
-		[this](Button*, MouseButton)
+		[this](Button*, MouseData)
 		{
 			if (isOpen) {
 				this->CollapseList();
@@ -158,7 +158,7 @@ std::shared_ptr<GameObject> DropDown::__Create(size_t n, std::wstring str)
 	auto btn = l->AddComponent<Button>();
 	btn->SetNormalColor(RGBA::Cyan);
 	btn->SetCallbackOnPress(
-		[this, n](Button*, MouseButton)
+		[this, n](Button*, MouseData)
 		{
 			this->Select(n);
 			this->CollapseList();
@@ -168,7 +168,7 @@ std::shared_ptr<GameObject> DropDown::__Create(size_t n, std::wstring str)
 	return l;
 }
 
-void DropDown::OnMousePressOutObject(MouseButton)
+void DropDown::OnMousePressOutObject(MouseData)
 {
 	//CollapseList();
 }

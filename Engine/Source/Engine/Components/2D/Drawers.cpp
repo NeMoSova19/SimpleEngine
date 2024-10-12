@@ -36,7 +36,7 @@ void Image::OnDraw(sf::VertexArray& va, RenderStates& rs)
 
 }
 
-void Image::OnDrawEditor(sf::VertexArray&) {}
+void Image::OnDraft(sf::VertexArray&, RenderStates&) {}
 
 void Image::SetImage(std::string path)
 {
@@ -124,7 +124,7 @@ void Sprite::OnEditable(EditData state)
 	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
 }
 
-void Sprite::OnDraw(sf::VertexArray& va)
+void Sprite::OnDraw(sf::VertexArray& va, RenderStates&)
 {
 	//if (anim_time != 0) {
 	//	total_anim_time += Time::GetElapsedTime();
@@ -136,7 +136,7 @@ void Sprite::OnDraw(sf::VertexArray& va)
 	//Windower::Draw(var, rs);
 }
 
-void Sprite::OnDrawEditor(sf::VertexArray&) {}
+void Sprite::OnDraft(sf::VertexArray&, RenderStates&) {}
 
 void Sprite::SetColor(RGBA color)
 {

@@ -98,17 +98,26 @@ struct EventController {
 
 	}
 
-	template<class T>
 	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter) {
 		if (!go->GetActive()) return;
 		userFuncBefore(go);
 
 		if (andChilds)
 			for (auto& i : go->GetChildren()) {
-				CallGameObjects<T>(i, andChilds, userFuncBefore, userFuncAfter);
+				CallGameObjects(i, andChilds, userFuncBefore, userFuncAfter);
 			}
 
 		userFuncAfter(go);
+	}
+
+	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFunc) {
+		if (!go->GetActive()) return;
+		userFunc(go);
+
+		if (andChilds)
+			for (auto& i : go->GetChildren()) {
+				CallGameObjects(i, andChilds, userFunc);
+			}
 	}
 
 	template<class T>

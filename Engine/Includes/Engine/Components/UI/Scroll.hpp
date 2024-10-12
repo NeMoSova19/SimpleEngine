@@ -4,11 +4,13 @@
 #include <Engine/Events/IEventMouse.hpp>
 #include <Engine/System/Component.hpp>
 
-class Scroll :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
+class Scroll :  public virtual BasicClass, public Component, 
+	public IEventOnEditable,
+	public IMouseWheelObjectHandler
 {
-	void OnMouseWheelObject(Vector2 d, size_t order) override {
+	void OnMouseWheelObject(MouseData data) override {
 		if (GetGameObject()->transform->GetHeight() > GetGameObject()->GetParentLock()->transform->GetHeight()) {
-			GetGameObject()->transform->MoveY(d.y * 10);
+			GetGameObject()->transform->MoveY(data.wheel.y * 10);
 		}
 	}
 	void OnEditable(IEventOnEditable::State) override {

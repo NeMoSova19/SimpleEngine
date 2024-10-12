@@ -10,78 +10,38 @@
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 
-struct Camera : virtual Component, virtual ITransformEditableHandler, Image{
-	
-
-	
-
-	void OnDrawEditor(sf::VertexArray&);
-	void OnDraw(sf::VertexArray&, RenderStates&);
-
+struct Camera : virtual Component, virtual ITransformEditableHandler
+{
 	// Инициализация камеры
-	void Awake() override {
-		//Image::Awake();
-
-		Logger::LogDbg("Camera Created");
-		auto go = gameObject.lock();
-
-		auto me = go->GetComponent<Camera>();
-		instances.push_back(me);
-		index = instances.size() - 1;
-
-		// Инициализация sf::View с размером камеры
-		
-		view.setSize(sf::Vector2f(renderTarget->getSize()));
-		view.setCenter(go->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
-		view.setViewport({0,0,1,1});  // Устанавливаем область экрана
-	}
+	void Awake() override;
 
 	// Удаление камеры из списка
-	void OnDestroy() override {
-		Logger::LogDbg("Component Camera Deleted");
+	void OnDestroy() override;
 
-		if (!instances.empty()) {
-			if (index != instances.size() - 1) {
-				instances[index] = instances.back();
-				instances[index].lock()->index = index;
-			}
-			instances.pop_back();
-		}
-	}
+	// Унаследовано через ITransformEditableHandler
+	void OnEditable(EditData) override;
+	
+	// отрисовка 1
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
+	
+	// отрисовка 2
+	void OnDraft(sf::VertexArray&, RenderStates&) override;
 
 
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
 	Vector2 WorldToScreen(const Vector2& worldPos) const {
-		// Получаем центр и размеры камеры
-		sf::Vector2f center = view.getCenter();
-		sf::Vector2f size = view.getSize();
-
-		// Получаем прямоугольную область просмотра
-		sf::FloatRect viewport = view.getViewport();
-
-		// Преобразуем мировые координаты в экранные
-		Vector2 screenPos;
-		screenPos.x = (worldPos.x - center.x) / size.x * viewport.width + viewport.left;
-		screenPos.y = (worldPos.y - center.y) / size.y * viewport.height + viewport.top;
-
-		return screenPos;
+		renderTarget->setView(view);
+		auto res = renderTarget->mapCoordsToPixel(worldPos);
+		renderTarget->setView(renderTarget->getDefaultView());
+		return res;
 	}
 
 	// Преобразуем экранные координаты в мировые с использованием sf::View напрямую
 	Vector2 ScreenToWorld(const Vector2& screenPos) const {
-		// Получаем центр и размеры камеры
-		sf::Vector2f center = view.getCenter();
-		sf::Vector2f size = view.getSize();
-
-		// Получаем прямоугольную область просмотра
-		sf::FloatRect viewport = view.getViewport();
-
-		// Преобразуем экранные координаты в мировые
-		Vector2 worldPos;
-		worldPos.x = (screenPos.x - viewport.left) / viewport.width * size.x + center.x;
-		worldPos.y = (screenPos.y - viewport.top) / viewport.height * size.y + center.y;
-
-		return worldPos;
+		renderTarget->setView(view);
+		auto res = renderTarget->mapPixelToCoords(screenPos);
+		renderTarget->setView(renderTarget->getDefaultView());
+		return res;
 	}
 
 	// Установка области экрана для камеры
@@ -124,20 +84,28 @@ struct Camera : virtual Component, virtual ITransformEditableHandler, Image{
 
 		renderTarget->setView(view);
 
-		EventController::CallComponents<Image>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Image> comp)
+		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<Component> comp)
 			{
 				sf::VertexArray va;
 				RenderStates rs;
 				comp->OnDraw(va, rs);
 				Draw(va, rs);
 			});
-		EventController::CallComponents<Image>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Image> comp)
+		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<Component> comp)
 			{
 				sf::VertexArray va;
 				RenderStates rs;
-				comp->OnDrawEditor(va);
+				comp->OnDraft(va, rs);
+				Draw(va, rs);
+			});
+		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<Component> comp)
+			{
+				sf::VertexArray va;
+				RenderStates rs;
+				comp->OnGUI(va, rs);
 				Draw(va, rs);
 			});
 
@@ -166,8 +134,9 @@ struct Camera : virtual Component, virtual ITransformEditableHandler, Image{
 
 	}
 
-	// Свойства камеры
-private:
+	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
+
+private: // Свойства камеры
 
 	// Свойство активности камеры: будет ли она использоваться для рендеринга
 	bool isActiveCamera = true;
@@ -195,9 +164,6 @@ private:
 
 	//
 	RGBA bgColor{ 80, 120, 177 };
-
-	// Унаследовано через ITransformEditableHandler
-	void OnEditable(EditData) override;
 
 private:
 	

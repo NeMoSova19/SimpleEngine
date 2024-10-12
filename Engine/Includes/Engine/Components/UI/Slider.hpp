@@ -4,7 +4,11 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <functional>
 
-struct Slider :  public virtual BasicClass, public Component, public IEventMouse, public IEventOnEditable
+struct Slider :  public virtual BasicClass, public Component,
+	public IMousePressObjectHandler,
+	public IMouseReleaseHandler,
+	public IMouseMoveHandler,
+	public IEventOnEditable
 {
 public:
 	// Setters
@@ -33,9 +37,9 @@ public:
 protected:
 	// Events
 	void Awake() override;
-	void OnMousePressObject(MouseButton) override;
-	void OnMouseRelease(MouseButton) override;
-	void OnMouseMove() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMouseRelease(MouseData) override;
+	void OnMouseMove(MouseData) override;
 	void OnEditable(IEventOnEditable::State) override;
 
 

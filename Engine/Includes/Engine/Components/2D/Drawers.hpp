@@ -12,8 +12,8 @@ struct Image : public virtual BasicClass, public virtual Component, public virtu
 	// Events
 	void Awake() override;
 	void OnEditable(EditData state) override;
-	virtual void OnDrawEditor(sf::VertexArray&);
-	virtual void OnDraw(sf::VertexArray&, RenderStates&);
+	void OnDraft(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
 	void SetImage(std::string path);
@@ -63,8 +63,8 @@ struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, publ
 {
 	// Events
 	void OnEditable(EditData state) override;
-	virtual void OnDrawEditor(sf::VertexArray&);
-	virtual void OnDraw(sf::VertexArray&);
+	void OnDraft(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);

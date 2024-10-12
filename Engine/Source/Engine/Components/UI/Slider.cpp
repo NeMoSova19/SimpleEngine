@@ -33,21 +33,21 @@ void Slider::Awake()
 	cursor->transform->SetLocalPosition({ 0, 0 }, Transform::Point::LC, Transform::Point::LC);
 }
 
-void Slider::OnMousePressObject(MouseButton)
+void Slider::OnMousePressObject(MouseData) 
 {
-	if (GetGameObject()->transform->Contains(SuperMouse::MappedPos())) {
-		clicked = true;
-		upd1();
-	}
+	// if (GetGameObject()->transform->Contains(SuperMouse::MappedPos())) {
+	// 	clicked = true;
+	// 	upd1();
+	// }
 
 }
 
-void Slider::OnMouseRelease(MouseButton)
+void Slider::OnMouseRelease(MouseData) 
 {
 	clicked = false;
 }
 
-void Slider::OnMouseMove()
+void Slider::OnMouseMove(MouseData) 
 {
 	if (clicked) {
 		upd1();
@@ -71,7 +71,7 @@ void Slider::OnEditable(IEventOnEditable::State)
 
 void Slider::upd1()
 {
-	float x = SuperMouse::MappedPos().x;
+	float x = 0;//SuperMouse::MappedPos().x;
 	float cursor_width = cursor->transform->GetWidth();
 	float saved_value = value;
 

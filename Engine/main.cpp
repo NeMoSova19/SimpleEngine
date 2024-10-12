@@ -2,7 +2,6 @@
 
 #include <Engine/System/ResourceManager.hpp>
 #include <Engine/System/GameObject.hpp>
-#include <Engine/System/SuperMouse.hpp>
 #include <Engine/System/Time.hpp>
 
 #include <Engine/Components/UI/LayoutGroup.hpp>
@@ -34,7 +33,7 @@ void SettingObjects();
 // cudart.lib
 
 // TODO:
-// SuperMouse -> MouseModule (IEventMouse)
+// KeyboardModule
 // доделать базовые эвенты
 // DeltaTime
 
@@ -45,7 +44,7 @@ int main(int argc, char* argv[]) {
 	srand(time(NULL));
 
 	Windower::Create({ 800,800 }, L"SimEngine");
-	SuperMouse::Init();
+	//SuperMouse::Init();
 	Time::Init();
 	CreateObjects();
 	SettingObjects();
@@ -94,6 +93,7 @@ void CreateObjects() {
 
 	auto block2 = GameObject::Create();
 	block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
+	block2->AddComponent<Button>();
 	block2->SetParent(block);
 
 	block->transform->SetLocalPosition({ 0,0 });

@@ -29,7 +29,6 @@
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Events\EventController.cpp" />
-    <ClCompile Include="Source\Engine\Events\IEventMouse.cpp" />
     <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
     <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
     <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
@@ -44,7 +43,6 @@
     <ClCompile Include="Source\Engine\System\Logger.cpp" />
     <ClCompile Include="Source\Engine\System\Scene.cpp" />
     <ClCompile Include="Source\Engine\System\StandartTypes.cpp" />
-    <ClCompile Include="Source\Engine\System\SuperMouse.cpp" />
     <ClCompile Include="Source\Engine\System\Time.cpp" />
     <ClCompile Include="Source\Engine\System\Vector2.cpp" />
     <ClCompile Include="Source\Engine\System\Vector3.cpp" />
@@ -89,7 +87,6 @@
     <ClInclude Include="Includes\Engine\System\Scene.hpp" />
     <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
     <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
-    <ClInclude Include="Includes\Engine\System\SuperMouse.hpp" />
     <ClInclude Include="Includes\Engine\System\Time.hpp" />
     <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
   </ItemGroup>

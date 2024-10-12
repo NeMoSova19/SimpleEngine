@@ -6,7 +6,13 @@
 #include <functional>
 #include <vector>
 
-class InputField : public virtual BasicClass, public Text, public IEventMouse, public IEventKeyboard
+class InputField : public virtual BasicClass, public Text, 
+	public IKeyboardPressHandler,
+	public IKeyboardTextEnterHandler,
+	public IMousePressObjectHandler,
+	public IMousePressOutObjectHandler,
+	public IMouseEnterObjectHandler,
+	public IMouseLeaveObjectHandler
 {
 // Events
 private:
@@ -14,13 +20,13 @@ private:
 	void Update() override;
 	void OnEditable(IEventOnEditable::State) override;
 
-	void OnMousePressObject(MouseButton) override;
-	void OnMousePressOutObject(MouseButton) override;
-	void OnMouseEnterObject() override;
-	void OnMouseLeaveObject() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMousePressOutObject(MouseData) override;
+	void OnMouseEnterObject(MouseData) override;
+	void OnMouseLeaveObject(MouseData) override;
 
-	void OnKeyPress(sf::Event::KeyEvent) override;
-	void OnTextEnter(sf::Event::TextEvent) override;
+	void OnKeyPress(KeyData) override;
+	void OnTextEnter(TextData) override;
 public:
 	bool IsSelected() const;
 	void UnSelect();
