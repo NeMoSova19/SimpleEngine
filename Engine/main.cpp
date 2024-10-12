@@ -82,7 +82,7 @@ void CreateObjects() {
 
 	cam2->SetCameraActive(true);
 	cam2->SetSize(400, 200);
-	cam2->SetViewport(0.6, 0, 0.4, 0.2);
+	cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
 	cam2->SetBgColor({ 80,177,120 });
 	
 	//auto camera2 = GameObject::Create(L"Camera2");

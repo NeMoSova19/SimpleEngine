@@ -14,10 +14,12 @@ struct MouseModule {
 	static void UpdateLogic();
 
 private:
+	static void UpdateMove();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);
 
 	static inline MouseData mouseData;
 	static inline bool outWindow;
+	static inline bool isUpdated{ false };
 	static inline std::unordered_map<MouseData::MouseButton, float> times; // отсчет для нажатых клавиш с момента нажатия
 
 	static inline std::vector<std::weak_ptr<GameObject>> users;

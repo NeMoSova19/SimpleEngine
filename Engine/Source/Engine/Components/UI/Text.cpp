@@ -8,7 +8,7 @@
 
 void Text::Awake()
 {
-	sfText.setFont(ResourceManager::GetFont(m_font));
+	//sfText.setFont(ResourceManager::GetFont(m_font));
 	sfText.setFillColor({ 255,255,255 });
 	OnEditable(IEventOnEditable::State::Both);
 }
@@ -107,7 +107,7 @@ void Text::SetFont(std::string font)
 {
 	if (m_font == font) return;
 	m_font = font;
-	sfText.setFont(ResourceManager::GetFont(font));
+	//sfText.setFont(ResourceManager::GetFont(font));
 	OnEditable(IEventOnEditable::State::Both);
 }
 void Text::SetCharacterSize(uint32_t size)

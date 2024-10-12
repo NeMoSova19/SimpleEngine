@@ -54,6 +54,108 @@ void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 	);
 }
 
+bool RContains(sf::FloatRect r, Vector2 p) {
+	Vector2 v = p - Vector2(r.left, r.top);
+	return v <= Vector2(r.width, r.height) && v >= Vector2(0, 0);
+}
+
+void MouseModule::UpdateMove()
+{
+	auto cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+
+	std::weak_ptr<GameObject> firstEndUser;
+	std::stack<sf::FloatRect> maskStack;
+	users.clear();
+
+	EventController::CallGameObjects(
+		GameObject::GetRoot(),
+		true,
+		[&](std::shared_ptr<GameObject> e) { // выполняется первым
+			if (e->HasComponent<Mask>()) {
+				if (maskStack.empty()) {
+					maskStack.push(e->GetComponent<Mask>()->GetRect());
+				}
+				else {
+					maskStack.push(Mask::Combine(maskStack.top(), e->GetComponent<Mask>()->GetRect()));
+				}
+			}
+
+			EventController::Execute<IMouseMoveHandler>( // OnMouseMove
+				e,
+				[](std::shared_ptr<IMouseMoveHandler> handler)
+				{
+					handler->OnMouseMove(mouseData);
+				}
+			);
+
+			if (e->transform->Contains(mouseData.mappedPosition) && (!maskStack.empty() && RContains(maskStack.top(), mouseData.mappedPosition) || maskStack.empty()))
+			{
+				if (e->GetActive()) {
+					firstEndUser = e;
+					users.emplace_back(firstEndUser);
+				}
+			}
+
+		},
+		[&](std::shared_ptr<GameObject> e) {
+			if (e->HasComponent<Mask>()) {
+				maskStack.pop();
+			}
+		}
+	);
+
+
+	if (now_user.expired() && !firstEndUser.expired() || now_user.lock() != firstEndUser.lock()) {
+		if (!now_user.expired())
+		{
+			EventController::Execute<IMouseLeaveObjectHandler>( // OnMouseMove
+				now_user.lock(),
+				[](std::shared_ptr<IMouseLeaveObjectHandler> handler)
+				{
+					handler->OnMouseLeaveObject(mouseData);
+				}
+			);
+		}
+		now_user = firstEndUser;
+		if (!now_user.expired())
+		{
+			EventController::Execute<IMouseEnterObjectHandler>( // OnMouseMove
+				now_user.lock(),
+				[](std::shared_ptr<IMouseEnterObjectHandler> handler)
+				{
+					handler->OnMouseEnterObject(mouseData);
+				}
+			);
+		}
+	}
+
+	//Vector2 pos = mouseData.mappedPosition;
+	//
+	//if (AnyPointer::FindById(selected_user)) {
+	//	if (SuperMouse::skip_move) {
+	//		grabData.delta_frame = { 0,0 };
+	//		SuperMouse::skip_move = false;
+	//	}
+	//	else {
+	//		grabData.delta_frame = pos - grabData.now_pos;
+	//	}
+	//	grabData.now_pos = pos;
+	//
+	//	Call<IEventMouse>(
+	//		dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(selected_user)),
+	//		false,
+	//		[](IEventMouse* comp)
+	//		{
+	//		comp->OnMouseGrabObject(grabData);
+	//		}
+	//		);
+	//}
+	//else {
+	//	grabData.start_pos = grabData.now_pos = pos; grabData.delta_frame = {0,0};
+	//}
+}
+
 bool MouseModule::NotInUsers(std::shared_ptr<GameObject> go) {
 	for (auto& u : users) {
 		if (!u.expired() && u.lock() == go) {
@@ -137,116 +239,16 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 	}
 }
 
-bool RContains(sf::FloatRect r, Vector2 p) {
-	Vector2 v = p - Vector2(r.left, r.top);
-	return v <= Vector2(r.width, r.height) && v >= Vector2(0, 0);
-}
 std::string Wide2String2(std::wstring const& ws) {
 	return std::string(ws.begin(), ws.end());
 }
 
 void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
 {
+	isUpdated = true;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
-	auto cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
-	mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
 
-	////////////////////////////////////////
-
-	std::weak_ptr<GameObject> firstEndUser;
-	std::stack<sf::FloatRect> maskStack;
-	users.clear();
-
-	EventController::CallGameObjects(
-		GameObject::GetRoot(),
-		true,
-		[&](std::shared_ptr<GameObject> e) { // выполняется первым
-			if (e->HasComponent<Mask>()) {
-				if (maskStack.empty()) {
-					maskStack.push(e->GetComponent<Mask>()->GetRect());
-				}
-				else {
-					maskStack.push(Mask::Combine(maskStack.top(), e->GetComponent<Mask>()->GetRect()));
-				}
-			}
-
-			EventController::Execute<IMouseMoveHandler>( // OnMouseMove
-				e,
-				[](std::shared_ptr<IMouseMoveHandler> handler)
-				{
-					handler->OnMouseMove(mouseData);
-				}
-			);
-
-			if (e->transform->Contains(mouseData.mappedPosition) && (!maskStack.empty() && RContains(maskStack.top(), mouseData.mappedPosition) || maskStack.empty()))
-			{
-				if (e->GetActive()) {
-					firstEndUser = e;
-					users.emplace_back(firstEndUser);
-				}
-			}
-
-		},
-		[&](std::shared_ptr<GameObject> e) {
-			if (e->HasComponent<Mask>()) {
-				maskStack.pop();
-			}
-		}
-	);
-
-	
-	if (now_user.expired() && !firstEndUser.expired() || now_user.lock() != firstEndUser.lock()) {
-		if (!now_user.expired())
-		{
-			EventController::Execute<IMouseLeaveObjectHandler>( // OnMouseMove
-				now_user.lock(),
-				[](std::shared_ptr<IMouseLeaveObjectHandler> handler)
-				{
-					handler->OnMouseLeaveObject(mouseData);
-				}
-			);
-		}
-		now_user = firstEndUser;
-		if (!now_user.expired())
-		{
-			EventController::Execute<IMouseEnterObjectHandler>( // OnMouseMove
-				now_user.lock(),
-				[](std::shared_ptr<IMouseEnterObjectHandler> handler)
-				{
-					handler->OnMouseEnterObject(mouseData);
-				}
-			);
-		}
-	}
-
-	//Vector2 pos = mouseData.mappedPosition;
-	//
-	//if (AnyPointer::FindById(selected_user)) {
-	//	if (SuperMouse::skip_move) {
-	//		grabData.delta_frame = { 0,0 };
-	//		SuperMouse::skip_move = false;
-	//	}
-	//	else {
-	//		grabData.delta_frame = pos - grabData.now_pos;
-	//	}
-	//	grabData.now_pos = pos;
-	//
-	//	Call<IEventMouse>(
-	//		dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(selected_user)),
-	//		false,
-	//		[](IEventMouse* comp)
-	//		{
-	//		comp->OnMouseGrabObject(grabData);
-	//		}
-	//		);
-	//}
-	//else {
-	//	grabData.start_pos = grabData.now_pos = pos; grabData.delta_frame = {0,0};
-	//}
-
-	/////////////////////////////////////////////////////////
-
-	
+	UpdateMove();
 }
 
 void MouseModule::CallMouseEntered()
@@ -275,6 +277,9 @@ void MouseModule::CallMouseLeft()
 
 void MouseModule::UpdateLogic()
 {
+	if (Transform::PopTransformUpdate() && !isUpdated) {
+		UpdateMove();
+	}
 	if (outWindow) {
 		Vector2 wPos = Windower::GetPosition();
 		Vector2 mPos = sf::Mouse::getPosition();
@@ -292,6 +297,7 @@ void MouseModule::UpdateLogic()
 	for (auto& [key, val] : times) {
 		// val += DeltaTime();
 	}
+	isUpdated = false;
 }
 
 MouseModule::_::_() {

@@ -150,7 +150,10 @@ struct VISUALIZER_DLL Transform :  public virtual BasicClass, public Component, 
 		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
 	}
 
+	static bool PopTransformUpdate();
+
 private:
+	static inline bool isTransformUpdated{ false };
 	Vector2 pos, size;
 	Anchor anchor;
 

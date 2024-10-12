@@ -159,7 +159,7 @@ void Sprite::SetImage(std::string path)
 		return;
 	}
 
-	this->rs.texture = &ResourceManager::GetTexture(path);
+	//this->rs.texture = &ResourceManager::GetTexture(path);
 	upd();
 }
 

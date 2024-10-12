@@ -493,11 +493,19 @@ bool Transform::Contains(Vector2 const& p)
     return v <= GetSize() && v >= Vector2(0, 0);
 }
 
+bool Transform::PopTransformUpdate()
+{   
+    if (!isTransformUpdated) return false;
+    isTransformUpdated = false;
+    return true;
+}
+
 void Transform::ShiftPoses(Vector2 d)
 {
     for (auto i : GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);
     }
+    isTransformUpdated = true;
 }
 
 void Transform::ShiftPoses(std::shared_ptr<Transform> t, Vector2 d)
@@ -514,6 +522,7 @@ void Transform::Shift(Rect r)
     for (auto i : GetGameObject()->GetChildren()) {
         Shift(i->transform, r);
     }
+    isTransformUpdated = true;
 }
 
 void Transform::Shift(std::shared_ptr<Transform> t, Rect r)
