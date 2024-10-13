@@ -22,6 +22,7 @@
 //#include <Engine/Components/Test.hpp>
 
 #include <Engine/Events/EventController.hpp>
+#include <Engine/Events/MouseModule.hpp>
 
 #include <filesystem>
 
@@ -42,9 +43,9 @@ int main(int argc, char* argv[]) {
 	std::setlocale(0, "ru");
 
 	srand(time(NULL));
-
+	ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
-	//SuperMouse::Init();
+	MouseModule::Init();
 	Time::Init();
 	CreateObjects();
 	SettingObjects();

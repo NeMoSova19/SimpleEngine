@@ -152,6 +152,10 @@ struct VISUALIZER_DLL Vector2
 	void print() const;
 	void println() const;
 	std::string to_string() const;
+
+	bool IsInvalid() const;
+
+	const static Vector2 invalid;
 };
 
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/Events/IEventMouse.hpp>
+#include <Engine/Components/Camera.hpp>
 
 
 
@@ -12,11 +13,13 @@ struct MouseModule {
 	static void CallMouseEntered ();
 	static void CallMouseLeft ();
 	static void UpdateLogic();
+	static void Init();
 
 private:
 	static void UpdateMove();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);
 
+	static inline std::shared_ptr<Camera> cam{ nullptr };
 	static inline MouseData mouseData;
 	static inline bool outWindow;
 	static inline bool isUpdated{ false };
@@ -25,10 +28,4 @@ private:
 	static inline std::vector<std::weak_ptr<GameObject>> users;
 	static inline std::weak_ptr<GameObject> now_user;
 	static inline std::weak_ptr<GameObject> selected_user;
-
-	static inline
-		struct _ {
-		_();
-		~_();
-	} __init_class__;
 };

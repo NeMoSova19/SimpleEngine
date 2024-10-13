@@ -2,16 +2,11 @@
 
 
 void Camera::Awake() {
-	//Image::Awake();
-
-	Logger::LogDbg("Camera Created");
 	auto go = gameObject.lock();
 
 	auto me = go->GetComponent<Camera>();
 	instances.push_back(me);
 	index = instances.size() - 1;
-
-	// Инициализация sf::View с размером камеры
 
 	view.setSize(sf::Vector2f(renderTarget->getSize()));
 	view.setCenter(go->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
@@ -19,8 +14,6 @@ void Camera::Awake() {
 }
 
 void Camera::OnDestroy() {
-	Logger::LogDbg("Component Camera Deleted");
-
 	if (!instances.empty()) {
 		if (index != instances.size() - 1) {
 			instances[index] = instances.back();

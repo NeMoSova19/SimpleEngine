@@ -152,3 +152,11 @@ std::string Vector2::to_string() const
 {
 	return "{ " + std::to_string(x) + ' ' + std::to_string(y) + " }";
 }
+
+bool Vector2::IsInvalid() const
+{
+	return this->x == invalid.x && this->y == invalid.y;
+}
+
+
+const Vector2 Vector2::invalid = Vector2(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());

@@ -1,6 +1,9 @@
+#include <Engine/FileManager/ResourceManager.hpp>
 #include <Engine/FileManager/DirectoryWatcher.hpp>
 #include <Windows.h>
 #include <iostream>
+#include <fstream>
+#include <filesystem>
 
 DirectoryWatcher::DirectoryWatcher(const std::filesystem::path& rootPath, Callback callback)
     : rootPath_(rootPath), callback_(callback)
@@ -10,6 +13,12 @@ DirectoryWatcher::DirectoryWatcher(const std::filesystem::path& rootPath, Callba
 
 DirectoryWatcher::~DirectoryWatcher() {
     stopWatching_ = true;
+
+    std::filesystem::path tempFilePath = rootPath_ / "temp_file_for_termination.txt";
+    std::ofstream tempFile(tempFilePath);
+    tempFile.close();
+    std::filesystem::remove(tempFilePath);
+
     if (watcherFuture_.valid()) {
         watcherFuture_.get();
     }
@@ -39,15 +48,15 @@ void DirectoryWatcher::watchDirectory() {
             directoryHandle,
             buffer,
             sizeof(buffer),
-            TRUE,  // Recursive monitoring of subdirectories
+            TRUE,
             FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE,
             &bytesReturned,
             nullptr,
             nullptr))
         {
+            if (stopWatching_) break;
             handleDirectoryChanges(buffer);
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
     CloseHandle(directoryHandle);
@@ -59,7 +68,8 @@ void DirectoryWatcher::handleDirectoryChanges(char* buffer) {
     DWORD action = fni->Action;
 
     do {
-        paths.push_back(fni->FileName);
+        std::wstring fileName(fni->FileName, fni->FileNameLength / sizeof(wchar_t));
+        paths.emplace_back(fileName);
 
         if (fni->NextEntryOffset == 0) break;
         fni = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(reinterpret_cast<BYTE*>(fni) + fni->NextEntryOffset);

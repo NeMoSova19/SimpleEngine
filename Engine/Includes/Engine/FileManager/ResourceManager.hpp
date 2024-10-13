@@ -6,29 +6,38 @@ namespace fs = std::filesystem;
 
 class ResourceManager {
 public:
-    // Нужно организовать директорию, в которой будет создаваться файл по умолчанию
-    // Директория по умолчанию - директория проекта
-    
-    // Если передался относительный путь, то соединять его с директорией по умолчанию
-    // Иначе использовать полный путь
 
-    // Создать файл
-    static bool CreateFile(const fs::path& path);
+    // Создаёт файл
+    // При относительном пути создаст файл относительно директории проекта
+    // Возвращает полный путь до созданного файла
+    // В случае невозможности создания файла вернет пустую строку
+    // Если файл существует то вернет полный путь до него
+    static fs::path CreateFile(fs::path path);
 
     // Удалить файл
-    static bool DeleteFile(const fs::path& path);
+    static bool DeleteFile(fs::path path);
 
     // Скопировать файл
-    static bool CopyFile(const fs::path& source, const fs::path& destination);
+    static bool CopyFile(fs::path source, fs::path destination);
+
+    // Скопировать директорию
+    static bool CopyDirectory(fs::path source, fs::path destination);
+
+    // Скопировать директории рекурсивно
+    static bool CopyDirectoryRecursive(fs::path source, fs::path destination);
 
     // Переместить файл
-    static bool MoveFile(const fs::path& source, const fs::path& destination);
+    static bool MoveFile(fs::path source, fs::path destination);
+
+    // Переименовать файл
+    static bool RenameFile(fs::path const& oldName, fs::path const& newName);
 
     // Запись текста в файл
-    static bool WriteTextToFile(const fs::path& path, const std::string_view& text);
+    static bool WriteTextToFile(fs::path path, const std::string_view& text, std::ios::openmode opMode = std::ios::trunc);
+    static bool WriteTextToFile(fs::path path, const std::wstring_view& text, std::ios::openmode opMode = std::ios::trunc);
 
     // Чтение текста из файла
-    static std::string ReadTextFromFile(const fs::path& path);
+    static std::string ReadTextFromFile(fs::path path);
 
     // Итерация по директории (обычная)
     static fs::directory_iterator DirectoryIterator(const fs::path& path);
@@ -36,12 +45,12 @@ public:
     // Итерация по директории (рекурсивная)
     static fs::recursive_directory_iterator DirectoryRecursiveIterator(const fs::path& path);
 
-    static inline fs::path projectPath;
-    static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
-
     static void SetProjectPath(const fs::path& path);
 
     static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
+    
+    static inline fs::path projectPath;
+    static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
 };
 
 

@@ -23,11 +23,11 @@ struct MouseData {
 		Release
 	};
 
-	Vector2 screenPosition;		// система координат экрана
-	Vector2 windowPosition;		// система координат окна
-	Vector2 mappedPosition;		// система координат мира
-	Vector2 delta;				// смещение относительно предыдущего положения
-	Vector2 deltaFromGrabStart;	// смещение относительно места захвата
+	//Vector2 screenPosition;		// система координат экрана
+	Vector2 windowPosition{ Vector2::invalid };	// система координат окна
+	Vector2 mappedPosition{ Vector2::invalid };	// система координат мира
+	Vector2 delta{ 0,0 };						// смещение относительно предыдущего положения
+	Vector2 deltaFromGrabStart{ 0,0 };			// смещение относительно места захвата
 
 	std::array<ButtonState, (size_t)MouseButton::Count> 
 			keys;				// 5 клавиш мыши

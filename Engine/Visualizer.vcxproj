@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
@@ -93,6 +94,7 @@
     <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
     <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
     <ClInclude Include="Includes\Engine\System\Time.hpp" />
+    <ClInclude Include="Includes\Engine\System\UniqueID.hpp" />
     <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
