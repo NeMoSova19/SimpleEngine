@@ -6,6 +6,8 @@
 
 struct MouseModule {
 
+	static Vector2 GetMouseWindowPos();
+	static Vector2 GetMappedWindowPos();
 	static void CallMouseWheelScrolled (sf::Event::MouseWheelScrollEvent e);
 	static void CallMouseButtonPressed (sf::Event::MouseButtonEvent e);
 	static void CallMouseButtonReleased (sf::Event::MouseButtonEvent e);

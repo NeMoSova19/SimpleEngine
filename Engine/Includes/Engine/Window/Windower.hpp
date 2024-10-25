@@ -40,18 +40,18 @@ struct VISUALIZER_DLL Windower
 	static Vector2 GetPosition();
 
 	static void CheckEvents();
-	static Vector2 GetMousePosition();
-	static Vector2 WinPosToCoords(Vector2 const& pos);
-	static Vector2 WinPosToGlobal(Vector2 const& pos);
+	//static Vector2 GetMousePosition();
+	//static Vector2 WinPosToCoords(Vector2 const& pos);
+	//static Vector2 WinPosToGlobal(Vector2 const& pos);
 	static void SetMouseCursor(MouseCursor mc);
 
-	static void Draw(sf::RectangleShape rect, sf::RenderStates rs = sf::RenderStates::Default);
-	static void Draw(sf::Text txt, RenderStates rs = RenderStates());
-	static void Draw(sf::VertexArray va, RenderStates rs = RenderStates());
-	static void Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs = sf::RenderStates::Default);
+	//static void Draw(sf::RectangleShape rect, sf::RenderStates rs = sf::RenderStates::Default);
+	//static void Draw(sf::Text txt, RenderStates rs = RenderStates());
+	//static void Draw(sf::VertexArray va, RenderStates rs = RenderStates());
+	//static void Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs = sf::RenderStates::Default);
 
-	static void PushMask(sf::FloatRect const&);
-	static void PopMask();
+	//static void PushMask(sf::FloatRect const&);
+	//static void PopMask();
 
 	static sf::RenderTarget* GetRenderTarget() {
 		return &rw;
@@ -62,6 +62,6 @@ private:
 	static inline sf::Vector2u size;
 	static inline bool isFullScreen{ false };
 	static inline sf::RenderWindow rw;
-	static inline sf::Shader shader;
-	static inline std::stack<sf::FloatRect> MaskStack;
+	//static inline sf::Shader shader;
+	//static inline std::stack<sf::FloatRect> MaskStack;
 };

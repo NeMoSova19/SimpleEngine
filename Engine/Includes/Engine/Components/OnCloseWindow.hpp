@@ -3,7 +3,7 @@
 #include <Engine/Window/Windower.hpp>
 //#include <Engine/Components/Test.hpp>
 
-struct Main :    public virtual BasicClass, public Component{
+struct Main : virtual public Base<Main>, public Component{
 	Main() {
 		//Windower::AddEventCallback(sf::Event::EventType::Closed, [&](sf::Event) {CloseWindow(); });
 		//Windower::AddEventCallback(sf::Event::EventType::KeyPressed, [](sf::Event e) 
@@ -22,27 +22,4 @@ struct Main :    public virtual BasicClass, public Component{
 		Windower::Close();
 		//Saver::Save();
 	}
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };

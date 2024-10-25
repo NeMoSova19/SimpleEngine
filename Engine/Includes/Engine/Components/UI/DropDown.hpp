@@ -5,7 +5,7 @@
 #include <functional>
 #include <Engine/Settings.hpp>
 
-class VISUALIZER_DLL DropDown :  public virtual BasicClass, public Component, 
+class VISUALIZER_DLL DropDown :  public virtual Object, public Component, 
 	public IMousePressOutObjectHandler
 {
 public:
@@ -37,26 +37,5 @@ private:
 
 	std::vector<std::function<void(DropDown*, size_t)>> FOnSelect;
 
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
+	AUTOCOMPLITEDCODE(DropDown)
 };

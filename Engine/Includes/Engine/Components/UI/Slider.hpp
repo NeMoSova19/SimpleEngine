@@ -4,7 +4,7 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <functional>
 
-struct Slider :  public virtual BasicClass, public Component,
+struct Slider :  public virtual Object, public Component,
 	public IMousePressObjectHandler,
 	public IMouseReleaseHandler,
 	public IMouseMoveHandler,
@@ -58,27 +58,5 @@ private:
 	void upd1();
 	void upd2();
 
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
+	AUTOCOMPLITEDCODE(Slider)
 };

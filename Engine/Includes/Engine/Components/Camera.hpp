@@ -2,15 +2,12 @@
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/System/Logger.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
-#include <Engine/Events/IEventKeyboard.hpp>
-#include <Engine/Events/EventController.hpp>
 #include <set>
 #include <Engine/Window/Windower.hpp>
-#include <Engine/Components/2D/Drawers.hpp>
 
-struct Camera : virtual Component, virtual ITransformEditableHandler
+struct Camera : public virtual Base<Camera>, virtual Component, 
+	virtual ITransformEditableHandler
 {
 	// Инициализация камеры
 	void Awake() override;
@@ -21,11 +18,8 @@ struct Camera : virtual Component, virtual ITransformEditableHandler
 	// Унаследовано через ITransformEditableHandler
 	void OnEditable(EditData) override;
 	
-	// отрисовка 1
-	void OnDraw(sf::VertexArray&, RenderStates&) override;
-	
-	// отрисовка 2
-	void OnDraft(sf::VertexArray&, RenderStates&) override;
+	// отрисовка
+	void OnDraft(Draft&) override;
 
 
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
@@ -64,53 +58,7 @@ struct Camera : virtual Component, virtual ITransformEditableHandler
 	}
 
 	// Рендер сцены через текущую камеру
-	void Render() {
-		if (!isActiveCamera) return;
-		sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
-
-		sf::VertexArray vba(sf::PrimitiveType::TriangleFan, 4);
-
-		vba[0].position = { rect.left, rect.top };
-		vba[1].position = { rect.left + rect.width,rect.top };
-		vba[2].position = { rect.left + rect.width,rect.top + rect.height };
-		vba[3].position = { rect.left, rect.top + rect.height };
-
-		vba[0].color = bgColor;
-		vba[1].color = bgColor;
-		vba[2].color = bgColor;
-		vba[3].color = bgColor;
-
-		Draw(vba);
-
-		renderTarget->setView(view);
-
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
-			{
-				sf::VertexArray va;
-				RenderStates rs;
-				comp->OnDraw(va, rs);
-				Draw(va, rs);
-			});
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
-			{
-				sf::VertexArray va;
-				RenderStates rs;
-				comp->OnDraft(va, rs);
-				Draw(va, rs);
-			});
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
-			{
-				sf::VertexArray va;
-				RenderStates rs;
-				comp->OnGUI(va, rs);
-				Draw(va, rs);
-			});
-
-		renderTarget->setView(renderTarget->getDefaultView());
-	}
+	void Render();
 
 	static void RenderAll() {
 		std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
@@ -165,13 +113,15 @@ private: // Свойства камеры
 	//
 	RGBA bgColor{ 80, 120, 177 };
 
+	bool isShaderLoaded{ false };
+
 private:
 	
 	void Draw(sf::VertexArray va, RenderStates rs = RenderStates())
 	{
-		if (!rs.shader) {
+		//if (!rs.shader) {
 			rs.shader = &shader;
-		}
+		//}
 
 		rs.shader->setUniform("hasTexture", (bool)rs.texture);
 
@@ -190,6 +140,23 @@ private:
 		_rs.texture = rs.texture;
 		_rs.shader = rs.shader;
 		renderTarget->draw(va, _rs);
+	}
+
+	void DrawDraft(Draft const& draft)
+	{
+		sf::RenderStates _rs;
+		_rs.shader = sf::RenderStates::Default.shader;
+
+		for (auto& frame : draft.Iterate()) {
+			if (frame.texture) {
+				_rs.texture = frame.texture;
+			}
+			else {
+				_rs.texture = sf::RenderStates::Default.texture;
+			}
+
+			renderTarget->draw(frame.va, _rs);
+		}
 	}
 
 	static inline sf::Shader shader;

@@ -54,7 +54,7 @@ int main(int argc, char* argv[]) {
 
 
 	while (Windower::IsOpen()) {
-
+		Windower::Clear();
 		Windower::CheckEvents();
 
 		EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });

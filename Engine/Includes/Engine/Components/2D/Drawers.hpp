@@ -7,12 +7,12 @@
 #include <Engine/Settings.hpp>
 
 
-struct Image : public virtual BasicClass, public virtual Component, public virtual ITransformEditableHandler
+struct Image : virtual public Base<Image>, public virtual Component, 
+	public virtual ITransformEditableHandler
 {
 	// Events
 	void Awake() override;
 	void OnEditable(EditData state) override;
-	void OnDraft(sf::VertexArray&, RenderStates&) override;
 	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
@@ -34,36 +34,13 @@ private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
 	//sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };
 
-struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, public ITransformEditableHandler
+struct VISUALIZER_DLL Sprite : virtual public Base<Sprite>, public Component, 
+	public ITransformEditableHandler
 {
 	// Events
 	void OnEditable(EditData state) override;
-	void OnDraft(sf::VertexArray&, RenderStates&) override;
 	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
@@ -99,28 +76,5 @@ private:
 	RenderStates rs{};
 	
 	void upd();
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };
 

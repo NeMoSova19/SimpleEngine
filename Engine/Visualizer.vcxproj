@@ -11,6 +11,8 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\MST\Type.cpp" />
+    <ClCompile Include="Source\Engine\System\Draft.cpp" />
     <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
@@ -79,10 +81,13 @@
     <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
     <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
     <ClInclude Include="Includes\Engine\MST\MST.hpp" />
+    <ClInclude Include="Includes\Engine\MST\Object.hpp" />
+    <ClInclude Include="Includes\Engine\MST\Type.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
     <ClInclude Include="Includes\Engine\System\Component.hpp" />
     <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
     <ClInclude Include="Includes\Engine\Events\Events.hpp" />
+    <ClInclude Include="Includes\Engine\System\Draft.hpp" />
     <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
     <ClInclude Include="Includes\Engine\Resources\Resource.hpp" />

@@ -6,7 +6,7 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 
 
-struct VISUALIZER_DLL Button :  public virtual BasicClass, public Component, 
+struct VISUALIZER_DLL Button : public virtual Object, public Component, 
 	public IEventOnEditable,
 	public IMousePressObjectHandler,
 	public IMouseReleaseObjectHandler,
@@ -53,26 +53,5 @@ protected:
 	
 	bool _IsPressed { false };
 
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
+	AUTOCOMPLITEDCODE(Button)
 };

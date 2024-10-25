@@ -64,7 +64,7 @@ struct VISUALIZER_DLL GameObject
 
 	///////////////////////////////////////////////
 
-	std::shared_ptr<Component>				AddComponent(size_t hash);
+	//std::shared_ptr<Component>				AddComponent(size_t hash);
 	template<class T> std::shared_ptr<T>	AddComponent() {
 		return std::dynamic_pointer_cast<T>(AddComponent(std::make_shared<T>(), typeid(T).hash_code()));
 	}

@@ -2,8 +2,9 @@
 #include <Engine/MST/MST.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/System/StandartTypes.hpp>
-struct GameObject;
+#include <Engine/System/Draft.hpp>
 
+struct GameObject;
 
 struct Component
 {
@@ -19,7 +20,6 @@ struct Component
 	std::shared_ptr<GameObject> GetGameObject();
 	bool GetActive() { return IsActive; }
 	void SetActive(bool b) { IsActive = b; }
-
 																								   
 	virtual void Awake()		{}; // вызывается при добавлении скрипта к объекту				   | ok
 	virtual void Start()		{}; // вызывается при Старте программы							   | ok
@@ -29,11 +29,8 @@ struct Component
 	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
 	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
 	virtual void OnDraw(sf::VertexArray&, RenderStates&)		{}; // вызывается для отрисовки сцены							   | RenderAll
-	virtual void OnDraft(sf::VertexArray&, RenderStates&)		{}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
+	virtual void OnDraft(Draft&)		{}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
 	virtual void OnGUI(sf::VertexArray&, RenderStates&)		{}; // вызывается для отрисовки интерфейса						   | RenderAll
 	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok
-
-	
-	//virtual void RUpdate() {};
 };
 

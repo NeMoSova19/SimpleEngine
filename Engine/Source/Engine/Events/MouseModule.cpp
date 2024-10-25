@@ -8,6 +8,16 @@
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
+Vector2 MouseModule::GetMouseWindowPos()
+{
+	return mouseData.windowPosition;
+}
+
+Vector2 MouseModule::GetMappedWindowPos()
+{
+	return mouseData.mappedPosition;
+}
+
 void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 {
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
@@ -55,21 +65,17 @@ void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 }
 
 bool RContains(sf::FloatRect r, Vector2 p) {
+	//return (p.x >= r.left && p.x <= r.left + r.width) && (p.y >= r.top && p.y <= r.top + r.height);
+
 	Vector2 v = p - Vector2(r.left, r.top);
 	return v <= Vector2(r.width, r.height) && v >= Vector2(0, 0);
+
+	// Проверить что быстрее
 }
 
 void MouseModule::UpdateMove()
 {
-	
-	// если просто курсор вышел за границу камер, то его mappedPos должен быть невалидным
-	// если курсор при перетаскивании вышел за границу камер, то его mappedPos должен продолжать обновляться относительно камеры в которой произошел захват (просто последняя камера)
-	// во всех случаях windowPos должен быть обновлен
-	// ScreenPos не нашел применение на данный момент, он должен быть закомментирован
-	// Добавить события перетаскивания и удержания
-
-	auto _cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
-	cam = _cam;
+	cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
 
 	if (cam) {
 		if (outWindow) {
@@ -82,6 +88,9 @@ void MouseModule::UpdateMove()
 	else {
 		mouseData.mappedPosition = Vector2::invalid;
 	}
+
+	isUpdated = true;
+
 	//Logger::LogInfoF("WPos: [x: {}, y: {}]", mouseData.windowPosition.x, mouseData.windowPosition.y);
 	//Logger::LogInfoF("MPos: [x: {}, y: {}]", mouseData.mappedPosition.x, mouseData.mappedPosition.y);
 
@@ -190,7 +199,13 @@ void MouseModule::CallMouseButtonPressed(sf::Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Press;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
-	mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+	if (cam) {
+		mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+	}
+	else {
+		mouseData.mappedPosition = Vector2::invalid;
+	}
+
 
 	EventController::CallGameObjects(
 		GameObject::GetRoot(),
@@ -231,7 +246,13 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Release;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
-	mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+	if (cam) {
+		mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+	}
+	else {
+		mouseData.mappedPosition = Vector2::invalid;
+	}
+
 
 	EventController::CallGameObjects(
 		GameObject::GetRoot(),
@@ -264,7 +285,6 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 
 void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
 {
-	isUpdated = true;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
 
 	UpdateMove();
@@ -309,20 +329,10 @@ void MouseModule::UpdateLogic()
 	
 			UpdateMove();
 		}
-	
-		//
-		//if (!dPos.is_zero()) {
-		//	mouseData.windowPosition += dPos;
-		//	mouseData.mappedPosition += dPos;
-		//	mouseData.delta = dPos;
-		//
-		//	// вызов move
-		//}
-	
 	}
-	for (auto& [key, val] : times) {
-		// val += DeltaTime();
-	}
+	//for (auto& [key, val] : times) {
+	//	// val += DeltaTime();
+	//}
 	isUpdated = false;
 }
 

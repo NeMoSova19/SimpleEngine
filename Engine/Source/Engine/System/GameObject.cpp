@@ -261,21 +261,21 @@ bool GameObject::GetActive()
 //}
 
 
-std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
-{
-	if (components.contains(hash)) 
-	{
-		return components[hash];
-	}
-
-	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(Bridge::componentTable[hash].get());
-	comp->gameObject = GetSharedPtr();
-	comp->Awake();
-	if (programStarted)
-		comp->Start();
-
-	return comp;
-}
+//std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
+//{
+//	if (components.contains(hash)) 
+//	{
+//		return components[hash];
+//	}
+//
+//	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(Bridge::componentTable[hash].get());
+//	comp->gameObject = GetSharedPtr();
+//	comp->Awake();
+//	if (programStarted)
+//		comp->Start();
+//
+//	return comp;
+//}
 std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> comp, size_t hash)
 {
 	if (components.contains(hash))
@@ -331,7 +331,7 @@ const std::map<size_t, std::shared_ptr<Component>>& GameObject::GetComponentsRef
 
 void GameObject::DeleteComponent(std::shared_ptr<Component> comp) // не логичная функция
 {
-	components.erase(std::dynamic_pointer_cast<BasicClass>(comp)->GetHash());
+	components.erase(std::dynamic_pointer_cast<Object>(comp)->GetHashCode());
 	comp->OnDestroy();
 }
 

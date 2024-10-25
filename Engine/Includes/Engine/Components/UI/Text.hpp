@@ -6,7 +6,7 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
 
-struct VISUALIZER_DLL Text :  public virtual BasicClass, public Component, public IEventOnEditable
+struct VISUALIZER_DLL Text :  public virtual Object, public Component, public IEventOnEditable
 {
 	enum class AlignmentHorizontal
 	{
@@ -26,37 +26,16 @@ struct VISUALIZER_DLL Text :  public virtual BasicClass, public Component, publi
 		Overflow, Ellipses, Cropping
 	};
 
-	struct Margin  : public virtual BasicClass {
+	struct Margin : public virtual Object {
 		Margin() = default;
 		Margin(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 		float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
 
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
-};
+		AUTOCOMPLITEDCODE(Margin)
+	};
 	
 	void Awake() override;
-	void OnDraw();
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 	void OnEditable(IEventOnEditable::State) override;
 
 	void SetText(std::wstring txt);
@@ -122,26 +101,5 @@ private:
 	void RestructText_VerCropping();
 	void RestructText_WidthNormal();
 
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
+	AUTOCOMPLITEDCODE(Text)
 };

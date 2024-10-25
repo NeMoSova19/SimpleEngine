@@ -4,7 +4,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 
-struct Controller : public Component,
+struct Controller : virtual public Base<Controller>, public Component,
 	public IKeyboardAnyKeysHandler 
 {
 	void OnAnyKeysPress(KeysData data) override
@@ -25,7 +25,7 @@ struct Controller : public Component,
 	}
 };
 
-struct Controller2 : public Component, 
+struct Controller2 : virtual public Base<Controller2>, public Component,
 	public IKeyboardAnyKeysHandler 
 {
 	void OnAnyKeysPress(KeysData data) override

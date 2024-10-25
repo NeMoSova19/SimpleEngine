@@ -36,53 +36,65 @@ struct MouseData {
 };
 
 struct IMouseMoveHandler : virtual IBaseEventHandler {
-	virtual void OnMouseMove(MouseData) {};
+	virtual void OnMouseMove(MouseData) = 0;
 };
 
 struct IMouseWheelHandler : virtual IBaseEventHandler {
-	virtual void OnMouseWheel(MouseData) {};
+	virtual void OnMouseWheel(MouseData) = 0;
 };
 
 struct IMousePressHandler : virtual IBaseEventHandler {
-	virtual void OnMousePress(MouseData) {};
+	virtual void OnMousePress(MouseData) = 0;
 };
 
 struct IMouseReleaseHandler : virtual IBaseEventHandler {
-	virtual void OnMouseRelease(MouseData) {};
+	virtual void OnMouseRelease(MouseData) = 0;
 };
 
 struct IMouseGrabObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseGrabObject(MouseData) {};
+	virtual void OnMouseGrabObject(MouseData) = 0;
 };
 
 struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseWheelObject(MouseData) {};
+	virtual void OnMouseWheelObject(MouseData) = 0;
 };
 
 struct IMousePressObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMousePressObject(MouseData) {};
+	virtual void OnMousePressObject(MouseData) = 0;
 };
 
 struct IMousePressOutObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMousePressOutObject(MouseData) {};
+	virtual void OnMousePressOutObject(MouseData) = 0;
 };
 
 struct IMouseReleaseObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseReleaseObject(MouseData) {};
+	virtual void OnMouseReleaseObject(MouseData) = 0;
 };
 
 struct IMouseEnterObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseEnterObject(MouseData) {};
+	virtual void OnMouseEnterObject(MouseData) = 0;
 };
 
 struct IMouseLeaveObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseLeaveObject(MouseData) {};
+	virtual void OnMouseLeaveObject(MouseData) = 0;
 };
 
 struct IMouseEnterWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseEnterWindow() {};
+	virtual void OnMouseEnterWindow() = 0;
 };
 
 struct IMouseLeaveWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseLeaveWindow() {};
+	virtual void OnMouseLeaveWindow() = 0;
+};
+
+struct IMouseHoldHandler : virtual IBaseEventHandler {
+	virtual void CallMouseHoldStart() {}
+	virtual void CallMouseHoldUpdate() {}
+	virtual void CallMouseHoldStop() {}
+};
+
+struct IMouseGrabHandler : virtual IBaseEventHandler {
+	virtual void CallMouseGrabStart() {}
+	virtual void CallMouseGrabUpdate() {}
+	virtual void CallMouseGrabStop() {}
 };

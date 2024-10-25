@@ -6,7 +6,8 @@
 #include <set>
 #include <Engine/Settings.hpp>
 
-struct Rect  : public virtual BasicClass {
+struct Rect : virtual public Base<Rect>
+{
 	Rect() = default;
 	Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 	Rect(Vector2 left_top, Vector2 right_bottom): left(left_top.x), top(left_top.y), right(right_bottom.x), bottom(right_bottom.y) {}
@@ -16,64 +17,20 @@ struct Rect  : public virtual BasicClass {
 	Vector2 Minus() const { return { right-left, bottom-top }; }
 	bool IsZero() const { return !(left || top || right || bottom); }
 	float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };
 
-struct Anchor  : public virtual BasicClass {
+struct Anchor : virtual public Base<Anchor>
+{
 	Anchor() = default;
 	Anchor(float min_x, float min_y, float max_x, float max_y) : Minimum(min_x, min_y), Maximum(max_x, max_y) {}
 	Anchor(Vector2 minimum, Vector2 maximum) : Minimum(minimum), Maximum(maximum) {}
 	Vector2 Plus() const { return Maximum+Minimum; }
 	Vector2 Minus() const { return Maximum-Minimum; }
 	Vector2 Minimum{ 0.5f,0.5f }, Maximum{0.5f,0.5f};
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };
 
-struct VISUALIZER_DLL Transform :  public virtual BasicClass, public Component, public IEventOnEditable
+struct VISUALIZER_DLL Transform : virtual public Base<Transform>, public Component, 
+	public IEventOnEditable
 {   
 	enum class Type : uint8_t { Local, Global };
 	enum class Point : uint8_t { LU, CU, RU, LC, CC, RC, LD, CD, RD };
@@ -162,27 +119,4 @@ private:
 
 	void Shift(Rect);
 	static void Shift(std::shared_ptr<Transform>, Rect);
-
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
 };

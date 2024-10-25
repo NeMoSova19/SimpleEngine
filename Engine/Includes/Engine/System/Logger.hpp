@@ -32,7 +32,7 @@ struct Logger final {
     }
     template<typename ...T>
     static void LogInfoF(std::string_view formatString, T ...args) {
-        Log(LogLevel::Info, std::vformat(formatString.data(), std::make_format_args(args...)));
+        //Log(LogLevel::Info, std::vformat(formatString.data(), std::make_format_args(args...)));
     }
     static void LogWarn (std::string_view msg) {
         Log(LogLevel::Warning, msg);

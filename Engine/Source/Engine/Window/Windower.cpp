@@ -20,10 +20,6 @@ void Windower::Create(Vector2 size, std::wstring name)
 	rw.setFramerateLimit(60);
 	rw.setActive(true);
 	glEnable(GL_TEXTURE_2D);
-	
-	if (!shader.loadFromFile("Shaders/1.vert", "Shaders/1.frag")) {
-		std::cout << "Error loading shader\n";
-	}
 
 	title = name;
 }
@@ -208,19 +204,19 @@ void Windower::CheckEvents()
 	*/
 }
 
-Vector2 Windower::GetMousePosition()
-{
-	return sf::Mouse::getPosition(rw);
-}
-
-Vector2 Windower::WinPosToCoords(Vector2 const& pos)
-{
-	return rw.mapPixelToCoords(pos);
-}
-Vector2 Windower::WinPosToGlobal(Vector2 const& pos)
-{
-	return pos + rw.getPosition();
-}
+//Vector2 Windower::GetMousePosition()
+//{
+//	return sf::Mouse::getPosition(rw);
+//}
+//
+//Vector2 Windower::WinPosToCoords(Vector2 const& pos)
+//{
+//	return rw.mapPixelToCoords(pos);
+//}
+//Vector2 Windower::WinPosToGlobal(Vector2 const& pos)
+//{
+//	return pos + rw.getPosition();
+//}
 
 void Windower::SetMouseCursor(MouseCursor mc)
 {
@@ -230,77 +226,78 @@ void Windower::SetMouseCursor(MouseCursor mc)
 }
 
 
-void Windower::Draw(sf::RectangleShape rect, sf::RenderStates rs)
-{
-	rw.draw(rect, rs);
-}
-
-void Windower::Draw(sf::VertexArray va, RenderStates rs)
-{
-	if (!rs.shader) {
-		rs.shader = &shader;
-	}
-	
-	rs.shader->setUniform("hasTexture", (bool)rs.texture);
-	
-	if (MaskStack.empty()) {
-		rs.shader->setUniform("useMask", false);
-	}
-	else {
-		rs.shader->setUniform("useMask", true);
-		sf::FloatRect ir(MaskStack.top());
-		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
-		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
-		rs.shader->setUniform("mask", vec4);
-	}
-
-	sf::RenderStates _rs;
-	_rs.texture = rs.texture;
-	_rs.shader = rs.shader;
-	rw.draw(va, _rs);
-}
-
-void Windower::Draw(sf::Text txt, RenderStates rs)
-{
-	if (!rs.shader) {
-		rs.shader = &shader;
-	}
-
-	rs.shader->setUniform("hasTexture", true);
-
-	if (MaskStack.empty()) {
-		rs.shader->setUniform("useMask", false);
-	}
-	else {
-		rs.shader->setUniform("useMask", true);
-		sf::FloatRect ir(MaskStack.top());
-		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
-		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
-		rs.shader->setUniform("mask", vec4);
-	}
-
-	sf::RenderStates _rs;
-	_rs.texture = rs.texture;
-	_rs.shader = rs.shader;
-	rw.draw(txt, _rs);
-}
-
-
-void Windower::Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs)
-{
-}
-
-void Windower::PushMask(sf::FloatRect const& m)
-{
-	if (MaskStack.empty()) {
-		MaskStack.push(m);
-	}
-	else {
-		MaskStack.push(Mask::Combine(MaskStack.top(), m));
-	}
-}
-
-void Windower::PopMask()
-{
-	MaskStack.pop();
-}
+//void Windower::Draw(sf::RectangleShape rect, sf::RenderStates rs)
+//{
+//	rw.draw(rect, rs);
+//}
+//
+//void Windower::Draw(sf::VertexArray va, RenderStates rs)
+//{
+//	if (!rs.shader) {
+//		rs.shader = &shader;
+//	}
+//	
+//	rs.shader->setUniform("hasTexture", (bool)rs.texture);
+//	
+//	if (MaskStack.empty()) {
+//		rs.shader->setUniform("useMask", false);
+//	}
+//	else {
+//		rs.shader->setUniform("useMask", true);
+//		sf::FloatRect ir(MaskStack.top());
+//		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
+//		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
+//		rs.shader->setUniform("mask", vec4);
+//	}
+//
+//	sf::RenderStates _rs;
+//	_rs.texture = rs.texture;
+//	_rs.shader = rs.shader;
+//	rw.draw(va, _rs);
+//}
+//
+//void Windower::Draw(sf::Text txt, RenderStates rs)
+//{
+//	if (!rs.shader) {
+//		rs.shader = &shader;
+//	}
+//
+//	rs.shader->setUniform("hasTexture", true);
+//
+//	if (MaskStack.empty()) {
+//		rs.shader->setUniform("useMask", false);
+//	}
+//	else {
+//		rs.shader->setUniform("useMask", true);
+//		sf::FloatRect ir(MaskStack.top());
+//		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
+//		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
+//		rs.shader->setUniform("mask", vec4);
+//	}
+//
+//	sf::RenderStates _rs;
+//	_rs.texture = rs.texture;
+//	_rs.shader = rs.shader;
+//	rw.draw(txt, _rs);
+//}
+//
+//
+//void Windower::Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs)
+//{
+//}
+//
+//void Windower::PushMask(sf::FloatRect const& m)
+//{
+//	if (MaskStack.empty()) {
+//		MaskStack.push(m);
+//	}
+//	else {
+//		MaskStack.push(Mask::Combine(MaskStack.top(), m));
+//	}
+//}
+//
+//void Windower::PopMask()
+//{
+//	MaskStack.pop();
+//}
+//
