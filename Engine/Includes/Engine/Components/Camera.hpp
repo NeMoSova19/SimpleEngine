@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/System/GameObject.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/Logger.hpp>
@@ -10,7 +11,7 @@
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 
-struct Camera : virtual Component, virtual ITransformEditableHandler
+struct Camera : virtual Component, virtual ITransformEditableHandler, public virtual GraphicBase
 {
 	// Инициализация камеры
 	void Awake() override;
@@ -65,6 +66,7 @@ struct Camera : virtual Component, virtual ITransformEditableHandler
 
 	// Рендер сцены через текущую камеру
 	void Render() {
+		PerformanceProfiler prof("Camera::Render");
 		if (!isActiveCamera) return;
 		sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
 
@@ -80,34 +82,32 @@ struct Camera : virtual Component, virtual ITransformEditableHandler
 		vba[2].color = bgColor;
 		vba[3].color = bgColor;
 
-		Draw(vba);
+		Draw(vba, RenderStates());
 
 		renderTarget->setView(view);
 
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
+		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicBase> gb)
 			{
-				sf::VertexArray va;
-				RenderStates rs;
-				comp->OnDraw(va, rs);
-				Draw(va, rs);
+				gb->GraphicUpdate();
+				Draw(gb->va, gb->rs);
 			});
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
+		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicBase> comp)
 			{
 				sf::VertexArray va;
 				RenderStates rs;
 				comp->OnDraft(va, rs);
 				Draw(va, rs);
 			});
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<Component> comp)
-			{
-				sf::VertexArray va;
-				RenderStates rs;
-				comp->OnGUI(va, rs);
-				Draw(va, rs);
-			});
+		//EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+		//	[this](std::shared_ptr<GraphicBase> comp)
+		//	{
+		//		sf::VertexArray va;
+		//		RenderStates rs;
+		//		comp->OnGUI(va, rs);
+		//		Draw(va, rs);
+		//	});
 
 		renderTarget->setView(renderTarget->getDefaultView());
 	}
@@ -167,7 +167,7 @@ private: // Свойства камеры
 
 private:
 	
-	void Draw(sf::VertexArray va, RenderStates rs = RenderStates())
+	void Draw(sf::VertexArray const& va, RenderStates rs)
 	{
 		if (!rs.shader) {
 			rs.shader = &shader;

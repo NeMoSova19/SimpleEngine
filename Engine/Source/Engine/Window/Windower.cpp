@@ -7,6 +7,7 @@
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Events/WindowModule.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 
 void Windower::Create(Vector2 size, std::wstring name)
 {
@@ -30,13 +31,14 @@ void Windower::Create(Vector2 size, std::wstring name)
 
 void Windower::Clear(RGBA const& col)
 {
-	//rw.clear(col);
+	rw.clear(col);
 	glClearColor(col.r/255.f, col.g/255.f, col.b/255.f, col.a/255.f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 void Windower::Display()
 {
+	PerformanceProfiler prof("Windower::Display");
 	rw.display();
 }
 
@@ -131,6 +133,7 @@ Vector2 Windower::GetPosition()
 
 void Windower::CheckEvents()
 {
+	PerformanceProfiler prof("Windower::CheckEvents");
 	sf::Event e;
 	while (rw.pollEvent(e)) {
 		switch (e.type)

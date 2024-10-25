@@ -25,6 +25,7 @@
 #include <Engine/Events/MouseModule.hpp>
 
 #include <filesystem>
+#include <Engine/System/PerformanceProfiler.hpp>
 
 void CreateObjects();
 void SettingObjects();
@@ -43,7 +44,7 @@ int main(int argc, char* argv[]) {
 	std::setlocale(0, "ru");
 
 	srand(time(NULL));
-	ResourceManager::SetProjectPath(LR"(external\local-path)");
+	//ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
 	MouseModule::Init();
 	Time::Init();
@@ -54,7 +55,8 @@ int main(int argc, char* argv[]) {
 
 
 	while (Windower::IsOpen()) {
-
+		Windower::Clear();
+		PerformanceProfiler prof("game cycle");
 		Windower::CheckEvents();
 
 		EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
@@ -67,6 +69,9 @@ int main(int argc, char* argv[]) {
 	}
 	GameObject::DestroyAll();
 	Windower::Close();
+
+	PerformanceProfiler::Print();
+
 	return 0;
 }
 

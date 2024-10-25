@@ -6,8 +6,27 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
+struct Camera;
 
-struct Image : public virtual BasicClass, public virtual Component, public virtual ITransformEditableHandler
+struct GraphicBase {
+public:
+	friend struct Camera;
+
+	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены							   | RenderAll
+	virtual void OnDraft(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
+	virtual void OnGUI(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки интерфейса						   | RenderAll
+
+private:
+	void GraphicUpdate() {
+		OnDraw(va, rs);
+	}
+
+	RenderStates rs;
+	sf::VertexArray va;
+};
+
+
+struct Image : public virtual BasicClass, public virtual Component, public virtual ITransformEditableHandler, public virtual GraphicBase
 {
 	// Events
 	void Awake() override;
@@ -59,7 +78,7 @@ private:
 	} __init_class__;
 };
 
-struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, public ITransformEditableHandler
+struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, public ITransformEditableHandler, public virtual GraphicBase
 {
 	// Events
 	void OnEditable(EditData state) override;
