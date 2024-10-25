@@ -88,6 +88,7 @@
     <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
     <ClInclude Include="Includes\Engine\Events\Events.hpp" />
     <ClInclude Include="Includes\Engine\System\Draft.hpp" />
+    <ClInclude Include="Includes\Engine\System\PerformanceProfiler.hpp" />
     <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
     <ClInclude Include="Includes\Engine\Resources\Resource.hpp" />

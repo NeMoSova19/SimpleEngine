@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/System/GameObject.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
@@ -117,11 +118,11 @@ private: // Свойства камеры
 
 private:
 	
-	void Draw(sf::VertexArray va, RenderStates rs = RenderStates())
+	void Draw(sf::VertexArray const& va, RenderStates rs)
 	{
-		//if (!rs.shader) {
+		if (!rs.shader) {
 			rs.shader = &shader;
-		//}
+		}
 
 		rs.shader->setUniform("hasTexture", (bool)rs.texture);
 

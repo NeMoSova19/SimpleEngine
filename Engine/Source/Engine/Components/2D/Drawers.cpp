@@ -2,6 +2,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/System/Time.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 
 void Image::Awake()
 {

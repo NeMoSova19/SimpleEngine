@@ -72,9 +72,6 @@ struct VISUALIZER_DLL GameObject
 
 	bool					HasComponent(size_t hash);
 	template<class T> bool	HasComponent() {
-		//if (!this) {													// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
-		//	throw std::exception("HasComponent<T>: using an uninitialized object");
-		//}
 		size_t hash = typeid(T).hash_code();
 		return components.contains(hash);
 	}
