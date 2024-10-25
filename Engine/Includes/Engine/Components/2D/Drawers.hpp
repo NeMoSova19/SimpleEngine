@@ -13,7 +13,7 @@ public:
 	friend struct Camera;
 
 	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены							   | RenderAll
-	virtual void OnDraft(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
+	virtual void OnDraft(Draft&) {}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
 	virtual void OnGUI(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки интерфейса						   | RenderAll
 
 private:
@@ -26,7 +26,7 @@ private:
 };
 
 
-struct Image : public virtual BasicClass, public virtual Component, public virtual ITransformEditableHandler, public virtual GraphicBase
+struct Image : public virtual Object, public virtual Component, public virtual ITransformEditableHandler, public virtual GraphicBase
 {
 	// Events
 	void Awake() override;
@@ -52,9 +52,11 @@ private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
 	//sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
+
+	AUTOCOMPLITEDCODE(Image)
 };
 
-struct VISUALIZER_DLL Sprite : public virtual BasicClass, public Component, public ITransformEditableHandler, public virtual GraphicBase
+struct VISUALIZER_DLL Sprite : public virtual Object, public Component, public ITransformEditableHandler, public virtual GraphicBase
 {
 	// Events
 	void OnEditable(EditData state) override;
@@ -93,5 +95,7 @@ private:
 	RenderStates rs{};
 	
 	void upd();
+
+	AUTOCOMPLITEDCODE(Sprite)
 };
 

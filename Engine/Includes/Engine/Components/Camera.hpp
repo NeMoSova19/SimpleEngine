@@ -6,8 +6,9 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <set>
 #include <Engine/Window/Windower.hpp>
+#include <Engine/Components/2D/Drawers.hpp>
 
-struct Camera : public virtual Base<Camera>, virtual Component, 
+struct Camera : public virtual Object, public virtual GraphicBase, virtual Component, 
 	virtual ITransformEditableHandler
 {
 	// Инициализация камеры
@@ -162,4 +163,6 @@ private:
 
 	static inline sf::Shader shader;
 	static inline std::stack<sf::FloatRect> MaskStack;
+
+	AUTOCOMPLITEDCODE(Camera)
 };

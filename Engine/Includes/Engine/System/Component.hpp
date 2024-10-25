@@ -28,9 +28,6 @@ struct Component
 	virtual void FixedUpdate()	{}; // вызывается 30 раз в секунду								   |
 	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
 	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
-	virtual void OnDraw(sf::VertexArray&, RenderStates&)		{}; // вызывается для отрисовки сцены							   | RenderAll
-	virtual void OnDraft(Draft&)		{}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
-	virtual void OnGUI(sf::VertexArray&, RenderStates&)		{}; // вызывается для отрисовки интерфейса						   | RenderAll
 	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok
 };
 
