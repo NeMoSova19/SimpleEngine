@@ -37,7 +37,7 @@ void SettingObjects();
 // TODO:
 // —делать FixedUpdate дл€ физики
 // √енераци€ фалов дл€ сериализуемых классов
-// ¬ернутьс€ к EventController когда он действительно понадобитс€
+// ¬ернутьс€ к EventController когда он действительно понадобитс€ 
 
 int main(int argc, char* argv[]) {
 
