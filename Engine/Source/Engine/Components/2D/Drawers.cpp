@@ -126,7 +126,7 @@ void Sprite::OnEditable(EditData state)
 void Sprite::OnDraw(sf::VertexArray& va, RenderStates&)
 {
 	//if (anim_time != 0) {
-	//	total_anim_time += Time::GetElapsedTime();
+	//	total_anim_time += Time::GetDeltaTime();
 	//	if (total_anim_time >= anim_time) {
 	//		total_anim_time -= anim_time;
 	//		NextNumber();

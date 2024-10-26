@@ -10,18 +10,12 @@ struct Controller : virtual public Base<Controller>, public Component,
 	void OnAnyKeysPress(KeysData data) override
 	{
 		auto go = GetGameObject();
-		if (data.keys.contains(sf::Keyboard::W)) {
-			go->transform->MoveY(-5);
-		}
-		if (data.keys.contains(sf::Keyboard::A)) {
-			go->transform->MoveX(-5);
-		}
-		if (data.keys.contains(sf::Keyboard::S)) {
-			go->transform->MoveY(5);
-		}
-		if (data.keys.contains(sf::Keyboard::D)) {
-			go->transform->MoveX(5);
-		}
+		Vector2 dir = { -1.f * data.keys.contains(sf::Keyboard::A) + 1.f * data.keys.contains(sf::Keyboard::D), -1.f * data.keys.contains(sf::Keyboard::W) + 1.f * data.keys.contains(sf::Keyboard::S) };
+		if (dir.is_zero()) return;
+
+		dir.normalize();
+		dir *= 5;
+		go->transform->Move(dir);
 	}
 };
 
@@ -31,17 +25,11 @@ struct Controller2 : virtual public Base<Controller2>, public Component,
 	void OnAnyKeysPress(KeysData data) override
 	{
 		auto go = GetGameObject();
-		if (data.keys.contains(sf::Keyboard::Up)) {
-			go->transform->MoveY(-5);
-		}
-		if (data.keys.contains(sf::Keyboard::Left)) {
-			go->transform->MoveX(-5);
-		}
-		if (data.keys.contains(sf::Keyboard::Down)) {
-			go->transform->MoveY(5);
-		}
-		if (data.keys.contains(sf::Keyboard::Right)) {
-			go->transform->MoveX(5);
-		}
+		Vector2 dir = { -1.f * data.keys.contains(sf::Keyboard::Left) + 1.f * data.keys.contains(sf::Keyboard::Right), -1.f * data.keys.contains(sf::Keyboard::Up) + 1.f * data.keys.contains(sf::Keyboard::Down) };
+		if (dir.is_zero()) return;
+
+		dir.normalize();
+		dir *= 5;
+		go->transform->Move(dir);
 	}
 };

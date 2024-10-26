@@ -18,7 +18,6 @@
     <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
     <ClCompile Include="Source\Engine\Components\Camera.cpp" />
-    <ClCompile Include="Source\Engine\Components\OnCloseWindow.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\DropDown.cpp" />
@@ -59,7 +58,7 @@
     <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
     <ClInclude Include="Includes\Engine\Components\Controller.hpp" />
     <ClInclude Include="Includes\Engine\Components\Main.hpp" />
-    <ClInclude Include="Includes\Engine\Components\OnCloseWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Components\MainWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\DropDown.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\InputField.hpp" />
@@ -73,6 +72,7 @@
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventWindow.hpp" />
     <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />

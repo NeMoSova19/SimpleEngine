@@ -4,12 +4,14 @@
 #include <Engine/System/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
+#include <Engine/Events/IEventWindow.hpp>
 #include <set>
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 
 struct Camera : public virtual Object, public virtual GraphicBase, virtual Component, 
-	virtual ITransformEditableHandler
+	virtual ITransformEditableHandler,
+	virtual IWindowResizedHandler
 {
 	// Инициализация камеры
 	void Awake() override;
@@ -22,6 +24,9 @@ struct Camera : public virtual Object, public virtual GraphicBase, virtual Compo
 	
 	// отрисовка
 	void OnDraft(Draft&) override;
+
+	// Унаследовано через IWindowResizedHandler
+	void OnWindowResized(Vector2 prevSize, Vector2 newSize) override;
 
 
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую

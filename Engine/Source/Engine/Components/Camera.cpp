@@ -56,16 +56,17 @@ void Camera::Render()
 {
 	PerformanceProfiler prof("Camera::Render");
 	if (!isActiveCamera) return;
-	sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
+	//sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
 
-	{
+	renderTarget->setView(view);
+
+	{ 
 		Draft draft;
 		draft.SetColor(bgColor);
-		draft.DrawRect(rect.left, rect.top, rect.left + rect.width, rect.top + rect.height);
+		draft.DrawRect(GetGameObject()->transform->GetGlobalPosition(), { (float)width+1, (float)height+1 });
 		DrawDraft(draft);
 	}
 
-	renderTarget->setView(view);
 
 	EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
 		[this](std::shared_ptr<GraphicBase> comp)
@@ -118,4 +119,30 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 	}
 
 	return selectedCamera;
+}
+
+void Camera::OnWindowResized(Vector2 prevSize, Vector2 newSize)
+{
+	int
+		dx = newSize.x - prevSize.x,
+		dy = newSize.y - prevSize.y;
+	Rect r{ -dx / 2.f, -dy / 2.f, dx / 2.f, dy / 2.f };
+	auto vp = view.getViewport();
+	Anchor anchor{ vp.left,vp.top,vp.left + vp.width,vp.top + vp.height };
+
+	if (r.IsZero()) return;
+
+	Vector2 size{ r.Minus().MultiplyTermWise(anchor.Minus()) };
+
+	r.left *= 1 - anchor.Minimum.x;
+	r.top *= 1 - anchor.Minimum.y;
+	r.right *= anchor.Minimum.x;
+	r.bottom *= anchor.Minimum.y;
+	Vector2 delta = { r.left + r.right, r.top + r.bottom };
+
+	this->width += size.x;
+	this->height += size.y;
+	view.setSize(width, height);
+
+	//t->pos += delta;
 }

@@ -1,7 +1,7 @@
 #include <Engine/System/Time.hpp>
 #include <cmath>
 
-float Time::GetElapsedTime()
+float Time::GetDeltaTime()
 {
     return time.asSeconds();
 }
@@ -13,7 +13,7 @@ float Time::GetTotalTime()
 
 size_t Time::GetFPS()
 {
-    return std::llround(total);
+    return (size_t)std::llround(total/history.size());
 }
 
 void Time::Init()
@@ -31,14 +31,10 @@ void Time::Update()
 
 	if (f < 0)f = 0;
 
-	total = (total * deq.size() + f) / (deq.size() + 1.);
-	deq.push_back(f);
-
-	if (deq.size() > max_cnt) {
-		int n = deq.front();
-
-		total = (total * deq.size() - n) / (deq.size() - 1.);
-
-		deq.pop_front();
+	history.emplace_back(f);
+	total += f;
+	if (history.size() > max_cnt) {
+		total -= history.front();
+		history.pop_front();
 	}
 }

@@ -27,7 +27,6 @@ struct MouseData {
 	Vector2 windowPosition{ Vector2::invalid };	// система координат окна
 	Vector2 mappedPosition{ Vector2::invalid };	// система координат мира
 	Vector2 delta{ 0,0 };						// смещение относительно предыдущего положения
-	Vector2 deltaFromGrabStart{ 0,0 };			// смещение относительно места захвата
 
 	std::array<ButtonState, (size_t)MouseButton::Count> 
 			keys;				// 5 клавиш мыши
@@ -49,10 +48,6 @@ struct IMousePressHandler : virtual IBaseEventHandler {
 
 struct IMouseReleaseHandler : virtual IBaseEventHandler {
 	virtual void OnMouseRelease(MouseData) = 0;
-};
-
-struct IMouseGrabObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMouseGrabObject(MouseData) = 0;
 };
 
 struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
@@ -85,16 +80,4 @@ struct IMouseEnterWindowHandler : virtual IBaseEventHandler {
 
 struct IMouseLeaveWindowHandler : virtual IBaseEventHandler {
 	virtual void OnMouseLeaveWindow() = 0;
-};
-
-struct IMouseHoldHandler : virtual IBaseEventHandler {
-	virtual void CallMouseHoldStart() {}
-	virtual void CallMouseHoldUpdate() {}
-	virtual void CallMouseHoldStop() {}
-};
-
-struct IMouseGrabHandler : virtual IBaseEventHandler {
-	virtual void CallMouseGrabStart() {}
-	virtual void CallMouseGrabUpdate() {}
-	virtual void CallMouseGrabStop() {}
 };

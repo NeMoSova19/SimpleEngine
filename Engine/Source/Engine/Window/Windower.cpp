@@ -9,6 +9,123 @@
 #include <Engine/Events/WindowModule.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
 
+
+class DropTarget : public IDropTarget {
+public:
+	DropTarget(HWND hwnd) : m_hWnd(hwnd), m_refCount(1) {
+		std::cout << "Constructor\n";
+		dropArea = { 0, 0, 400, 400 }; // Определим область для перетаскивания
+	}
+
+	// IUnknown methods
+	HRESULT __stdcall QueryInterface(REFIID riid, void** ppvObject) override {
+		std::cout << "QueryInterface\n";
+		if (riid == IID_IUnknown || riid == IID_IDropTarget) {
+			*ppvObject = this;
+			AddRef();
+			return S_OK;
+		}
+		*ppvObject = nullptr;
+		return E_NOINTERFACE;
+	}
+
+	ULONG __stdcall AddRef() override {
+		std::cout << "AddRef\n";
+		return ++m_refCount;
+	}
+
+	ULONG __stdcall Release() override {
+		std::cout << "Release\n";
+		if (--m_refCount == 0) {
+			delete this;
+			return 0;
+		}
+		return m_refCount;
+	}
+
+	// IDropTarget methods
+	HRESULT __stdcall DragEnter(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+		std::cout << "DragEnter\n";
+		if (IsInDropArea(pt)) {
+			*pdwEffect = DROPEFFECT_COPY; // Разрешаем перетаскивание
+			SetCursor(LoadCursor(NULL, IDC_HAND)); // Изменяем курсор
+		}
+		else {
+			*pdwEffect = DROPEFFECT_NONE; // Отклоняем перетаскивание
+			SetCursor(LoadCursor(NULL, IDC_NO)); // Курсор "запрещено"
+		}
+		return S_OK;
+	}
+
+	HRESULT __stdcall DragOver(DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+		if (IsInDropArea(pt)) {
+			*pdwEffect = DROPEFFECT_COPY;
+			SetCursor(LoadCursor(NULL, IDC_HAND));
+		}
+		else {
+			*pdwEffect = DROPEFFECT_NONE;
+			SetCursor(LoadCursor(NULL, IDC_NO));
+		}
+		return S_OK;
+	}
+
+	HRESULT __stdcall DragLeave() override {
+		std::cout << "DragLeave\n";
+		SetCursor(LoadCursor(NULL, IDC_ARROW)); // Возвращаем курсор по умолчанию
+		return S_OK;
+	}
+
+	HRESULT __stdcall Drop(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+		std::cout << "Drop\n";
+		if (IsInDropArea(pt)) {
+			STGMEDIUM medium;
+			FORMATETC format = { CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
+
+			if (SUCCEEDED(pDataObj->GetData(&format, &medium))) {
+				HDROP hDrop = (HDROP)medium.hGlobal;
+				UINT fileCount = DragQueryFileA(hDrop, 0xFFFFFFFF, NULL, 0);
+
+				if (fileCount > 0) {
+					char filePath[MAX_PATH];
+					DragQueryFileA(hDrop, 0, filePath, MAX_PATH);
+					std::cout << "File dropped: " << filePath << std::endl;
+				}
+
+				DragFinish(hDrop);
+				ReleaseStgMedium(&medium);
+				*pdwEffect = DROPEFFECT_COPY;
+			}
+			else {
+				*pdwEffect = DROPEFFECT_NONE;
+			}
+		}
+		else {
+			*pdwEffect = DROPEFFECT_NONE;
+		}
+		return S_OK;
+	}
+
+private:
+	HWND m_hWnd;
+	LONG m_refCount;
+	RECT dropArea;
+
+	bool IsInDropArea(POINTL pt) {
+		POINT cursorPos = { pt.x, pt.y };
+		ScreenToClient(m_hWnd, &cursorPos);
+		return PtInRect(&dropArea, cursorPos);
+	}
+};
+
+void InitializeDragAndDrop(HWND hwnd) {
+	// Инициализируем OLE
+	OleInitialize(NULL);
+
+	// Создаем и регистрируем наш DropTarget
+	DropTarget* dropTarget = new DropTarget(hwnd);
+	RegisterDragDrop(hwnd, dropTarget);
+}
+
 void Windower::Create(Vector2 size, std::wstring name)
 {
 	sf::ContextSettings cs;
@@ -22,6 +139,10 @@ void Windower::Create(Vector2 size, std::wstring name)
 	rw.setActive(true);
 	glEnable(GL_TEXTURE_2D);
 
+	//InitializeDragAndDrop(rw.getSystemHandle()); // Инициализация OLE Drag-and-Drop
+	
+
+	Windower::size = { (uint32_t)size.x, (uint32_t)size.y };
 	title = name;
 }
 
@@ -40,6 +161,10 @@ void Windower::Display()
 
 void Windower::Close()
 {
+	//RevokeDragDrop(rw.getSystemHandle()); // Отмена регистрации Drag-and-Drop
+	//OleUninitialize(); // Деинициализация OLE
+	//PostQuitMessage(0);
+
 	rw.close();
 }
 
@@ -84,10 +209,21 @@ void Windower::FullScreen()
 	}
 }
 
+void Windower::SetFrameRate(size_t fps)
+{
+	rw.setFramerateLimit(fps);
+}
+
+void Windower::SetVerticalSync(bool b)
+{
+	rw.setVerticalSyncEnabled(b);
+}
+
 void Windower::SetSize(Vector2 const& s)
 {
 	rw.setSize(s);
-	//CallResized();
+	WindowModule::CallResized({ (float)size.x, (float)size.y }, { s.x, s.y });
+	size = { (uint32_t)s.x, (uint32_t)s.y };
 }
 
 void Windower::SetPosition(Vector2 const& p)
@@ -138,13 +274,15 @@ void Windower::CheckEvents()
 			WindowModule::CallClosed(e);
 			break;
         case sf::Event::EventType::Resized:               
-			WindowModule::CallResized(e);
-		{
-			sf::View v({ -(float)e.size.width/2, -(float)e.size.height/2, (float)e.size.width, (float)e.size.height });
-			rw.setView(v);
-			//glViewport(0, 0, e.size.width, e.size.height);
+			WindowModule::CallResized({ (float)size.x, (float)size.y }, { (float)e.size.width, (float)e.size.height });
+			size = { (uint32_t)e.size.width, (uint32_t)e.size.height };
 			break;
-		}
+		//{
+		//	sf::View v({ -(float)e.size.width/2, -(float)e.size.height/2, (float)e.size.width, (float)e.size.height });
+		//	rw.setView(v);
+		//	//glViewport(0, 0, e.size.width, e.size.height);
+		//	break;
+		//}
         case sf::Event::EventType::LostFocus:             
 			WindowModule::CallLostFocus(e);
 			break;

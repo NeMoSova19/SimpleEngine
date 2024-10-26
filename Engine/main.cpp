@@ -6,7 +6,7 @@
 
 #include <Engine/Components/UI/LayoutGroup.hpp>
 #include <Engine/Components/UI/InputField.hpp>
-#include <Engine/Components/OnCloseWindow.hpp>
+#include <Engine/Components/MainWindow.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/UI/DropDown.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
@@ -35,9 +35,9 @@ void SettingObjects();
 // cudart.lib
 
 // TODO:
-// KeyboardModule
-// доделать базовые эвенты
-// DeltaTime
+// Сделать FixedUpdate для физики
+// Генерация фалов для сериализуемых классов
+// Вернуться к EventController когда он действительно понадобится
 
 int main(int argc, char* argv[]) {
 
@@ -66,9 +66,9 @@ int main(int argc, char* argv[]) {
 		Windower::Display();
 
 		Time::Update();
+		//Logger::LogWarn(std::format("{}", Time::GetFPS()));
 	}
 	GameObject::DestroyAll();
-	Windower::Close();
 
 	PerformanceProfiler::Print();
 
@@ -76,7 +76,7 @@ int main(int argc, char* argv[]) {
 }
 
 void CreateObjects() {
-	GameObject::GetRoot()->AddComponent<Main>();
+	GameObject::GetRoot()->AddComponent<MainWindow>();
 
 	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
@@ -85,17 +85,15 @@ void CreateObjects() {
 	auto camera2 = GameObject::Create(L"Camera2");
 	auto cam2 = camera2->AddComponent<Camera>();
 	camera2->AddComponent<Controller2>();
-
+	
 	cam2->SetCameraActive(true);
 	cam2->SetSize(400, 200);
 	cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
 	cam2->SetBgColor({ 80,177,120 });
 	
-	//auto camera2 = GameObject::Create(L"Camera2");
-	//camera2->AddComponent<Camera>();
-
 	auto block = GameObject::Create(L"block");
 	block->AddComponent<Image>()->SetColor(RGBA::Amber);
+	block->AddComponent<Button>();
 
 	auto block2 = GameObject::Create();
 	block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));

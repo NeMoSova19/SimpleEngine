@@ -28,6 +28,9 @@ struct VISUALIZER_DLL Windower
 	static void Minimize();
 	static void FullScreen();
 
+	static void SetFrameRate(size_t fps);
+	static void SetVerticalSync(bool b);
+
 	static void SetTitle(std::wstring title);
 	static std::wstring GetTitle();
 
@@ -40,15 +43,7 @@ struct VISUALIZER_DLL Windower
 	static Vector2 GetPosition();
 
 	static void CheckEvents();
-	//static Vector2 GetMousePosition();
-	//static Vector2 WinPosToCoords(Vector2 const& pos);
-	//static Vector2 WinPosToGlobal(Vector2 const& pos);
 	static void SetMouseCursor(MouseCursor mc);
-
-	//static void Draw(sf::RectangleShape rect, sf::RenderStates rs = sf::RenderStates::Default);
-	//static void Draw(sf::Text txt, RenderStates rs = RenderStates());
-	//static void Draw(sf::VertexArray va, RenderStates rs = RenderStates());
-	//static void Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs = sf::RenderStates::Default);
 
 	//static void PushMask(sf::FloatRect const&);
 	//static void PopMask();

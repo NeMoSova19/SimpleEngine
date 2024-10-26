@@ -12,7 +12,7 @@ void InputField::Awake()
 void InputField::Update()
 {
 	Text::Update();
-	d_time += Time::GetElapsedTime();
+	d_time += Time::GetDeltaTime();
 	if (d_time >= 0.5f) {
 		d_time -= 0.5f;
 		m_blink ^= 1;

@@ -64,13 +64,8 @@ void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 	);
 }
 
-bool RContains(sf::FloatRect r, Vector2 p) {
-	//return (p.x >= r.left && p.x <= r.left + r.width) && (p.y >= r.top && p.y <= r.top + r.height);
-
-	Vector2 v = p - Vector2(r.left, r.top);
-	return v <= Vector2(r.width, r.height) && v >= Vector2(0, 0);
-
-	// Проверить что быстрее
+bool RContains(sf::FloatRect const& r, Vector2 const& p) {
+	return p.x >= r.left && p.x <= r.left + r.width && p.y >= r.top && p.y <= r.top + r.height;
 }
 
 void MouseModule::UpdateMove()
@@ -159,31 +154,6 @@ void MouseModule::UpdateMove()
 			);
 		}
 	}
-
-	//Vector2 pos = mouseData.mappedPosition;
-	//
-	//if (AnyPointer::FindById(selected_user)) {
-	//	if (SuperMouse::skip_move) {
-	//		grabData.delta_frame = { 0,0 };
-	//		SuperMouse::skip_move = false;
-	//	}
-	//	else {
-	//		grabData.delta_frame = pos - grabData.now_pos;
-	//	}
-	//	grabData.now_pos = pos;
-	//
-	//	Call<IEventMouse>(
-	//		dynamic_cast<std::shared_ptr<GameObject>>(AnyPointer::FindById(selected_user)),
-	//		false,
-	//		[](IEventMouse* comp)
-	//		{
-	//		comp->OnMouseGrabObject(grabData);
-	//		}
-	//		);
-	//}
-	//else {
-	//	grabData.start_pos = grabData.now_pos = pos; grabData.delta_frame = {0,0};
-	//}
 }
 
 bool MouseModule::NotInUsers(std::shared_ptr<GameObject> go) {
@@ -279,10 +249,6 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 	}
 }
 
-//std::string Wide2String2(std::wstring const& ws) {
-//	return std::string(ws.begin(), ws.end());
-//}
-
 void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
 {
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
@@ -330,9 +296,6 @@ void MouseModule::UpdateLogic()
 			UpdateMove();
 		}
 	}
-	//for (auto& [key, val] : times) {
-	//	// val += DeltaTime();
-	//}
 	isUpdated = false;
 }
 

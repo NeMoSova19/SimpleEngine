@@ -96,9 +96,6 @@
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Components\OnCloseWindow.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\MST\Iterator.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
@@ -227,7 +224,7 @@
     <ClInclude Include="Includes\Engine\Settings.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\OnCloseWindow.hpp">
+    <ClInclude Include="Includes\Engine\Components\MainWindow.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp">
@@ -279,6 +276,12 @@
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\MST\Type.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Engine\System\PerformanceProfiler.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Engine\Events\IEventWindow.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

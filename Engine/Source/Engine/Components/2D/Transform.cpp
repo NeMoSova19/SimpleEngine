@@ -489,8 +489,7 @@ float Transform::GetAnchorMaxY() const
 
 bool Transform::Contains(Vector2 const& p)
 {
-    Vector2 v = p - GetGlobalPosition(Point::LU);
-    return v <= GetSize() && v >= Vector2(0, 0);
+    return p.x >= pos.x && p.y >= pos.y && p.x <= pos.x + size.x && p.y <= pos.y + size.y;
 }
 
 bool Transform::PopTransformUpdate()

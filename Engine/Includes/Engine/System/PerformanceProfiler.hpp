@@ -21,7 +21,7 @@ struct PerformanceProfiler {
 		void Pull(float time) {
 			history.emplace_back(time);
 			summ += time;
-			while (history.size() > 100) {
+			if (history.size() > 100) {
 				summ -= history.front();
 				history.pop_front();
 			}
