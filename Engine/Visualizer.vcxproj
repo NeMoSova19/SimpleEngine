@@ -20,6 +20,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Includes\INI\ini.c" />
     <ClCompile Include="Includes\INI\INIReader.cpp" />
+    <ClCompile Include="Source\Engine\Audio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
     <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
@@ -62,6 +63,7 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Engine\Audio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
     <ClInclude Include="Includes\Engine\Components\Camera.hpp" />

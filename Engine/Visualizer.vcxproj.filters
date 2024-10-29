@@ -162,6 +162,9 @@
     <ClCompile Include="Includes\INI\INIReader.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Audio\miniaudio.c">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp">
@@ -357,6 +360,9 @@
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Yaml\Example.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Engine\Audio\miniaudio.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

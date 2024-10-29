@@ -28,7 +28,6 @@
 #include <Engine/System/PerformanceProfiler.hpp>
 
 
-
 void CreateObjects();
 void SettingObjects();
 
@@ -37,8 +36,10 @@ void SettingObjects();
 // cudart.lib
 
 // TODO:
-// Добавить сохранения
+// Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
+// Добавить пониженный update фпс при выходе окна из фокуса
 // Генерация фалов для сериализуемых классов
+// Добавить сохранения
 // Вернуться к EventController когда он действительно понадобится 
 
 
@@ -86,9 +87,9 @@ int main(int argc, char* argv[]) {
 			Windower::Display();
 		}
 
-		//auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
-		//if (m > 2ms)
-		//	std::this_thread::sleep_for(m-2ms);
+		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
+		if (m > 2ms)
+			std::this_thread::sleep_for(m-2ms);
 	}
 	GameObject::DestroyAll();
 

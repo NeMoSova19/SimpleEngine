@@ -3,14 +3,42 @@
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Events/IEventWindow.hpp>
 #include <Engine/System/Logger.hpp>
+#include <Engine/System/Time.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
-
+#include <Engine/Audio/miniaudio.h>
 
 struct MainWindow : virtual public Object, public Component, 
 	public virtual GraphicBase, 
 	public virtual IWindowClosedHandler, 
-	public virtual IKeyboardPressHandler
+	public virtual IKeyboardPressHandler,
+	public virtual IWindowGainedFocusHandler,
+	public virtual IWindowLostFocusHandler
 {
+	ma_engine engine;
+
+	void OnWindowLostFocus() override {
+		updateTime.SetFps(30);
+	}
+
+	void OnWindowGainedFocus() override {
+		updateTime.SetFps(144);
+	}
+
+	void Awake() override {
+		ma_result result;
+
+		result = ma_engine_init(NULL, &engine);
+		if (result != MA_SUCCESS) {
+			Logger::LogErr("MiniAudio engine not init");
+			return;
+		}
+
+		ma_engine_play_sound(&engine, "Audio/music.mp3", NULL);
+	}
+
+	void OnDestroy() override {
+		ma_engine_uninit(&engine);
+	}
 
 	void OnGUI() override {
 		ImGuiIO& io = ImGui::GetIO();
@@ -19,23 +47,15 @@ struct MainWindow : virtual public Object, public Component,
 		static int r = 0;
 		static int counter = 0;
 
-		ImGui::Begin("Statistics", 0, ImGuiWindowFlags_::ImGuiWindowFlags_NoMove | ImGuiWindowFlags_::ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_::ImGuiWindowFlags_NoResize);                          // Create a window called "Hello, world!" and append into it.
+		ImGui::Begin("Statistics", 0, ImGuiWindowFlags_::ImGuiWindowFlags_NoMove | ImGuiWindowFlags_::ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_::ImGuiWindowFlags_NoResize | ImGuiWindowFlags_::ImGuiWindowFlags_AlwaysAutoResize);                          // Create a window called "Hello, world!" and append into it.
 
 		ImGui::SetWindowPos(ImVec2(0.f, 0.f));
-
-		//ImGui::Text("This is some useful text.");
-		//
-		//ImGui::SliderFloat("float", &f, 0.0f, 1.0f);          
-		//ImGui::SliderInt("Integer", &r, 0, 10);
-		//
-		//if (ImGui::Button("Button"))
-		//	counter++;
-		//
-		//ImGui::SameLine();
-		//ImGui::Text("counter = %d", counter);
 		
-		ImGui::Text(std::format("Update average {:.3} ms/frame ({} FPS)", updateTime.GetUpdateTimeNow().count()/1000000.f, updateTime.GetFpsNow()).c_str());
-		ImGui::Text(std::format("Fixed  average {:.3} ms/frame ({} FPS)", fixedUpdateTime.GetUpdateTimeNow().count()/1000000.f, fixedUpdateTime.GetFpsNow()).c_str());
+		ImGui::Text(std::format("Update average {:.3} ms/frame", updateTime.GetUpdateTimeNow().count()/1000000.f).c_str());
+		ImGui::Text(std::format("Update average {} FPS", updateTime.GetFpsNow()).c_str());
+		ImGui::NewLine();
+		ImGui::Text(std::format("Fixed  average {:.3} ms/frame", fixedUpdateTime.GetUpdateTimeNow().count()/1000000.f).c_str());
+		ImGui::Text(std::format("Fixed  average {} FPS", fixedUpdateTime.GetFpsNow()).c_str());
 
 		ImGui::End();
 	}
