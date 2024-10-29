@@ -67,27 +67,7 @@ struct Camera : public virtual Object, public virtual GraphicBase, virtual Compo
 	// Рендер сцены через текущую камеру
 	void Render();
 
-	static void RenderAll() {
-		std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
-
-		for (auto& u : instances) {
-			if (u.expired()) continue;
-
-			auto lock = u.lock();
-
-			if (dynamic_cast<sf::RenderWindow*>(lock.get())) {
-				lock->Render();
-				continue;
-			}
-
-			sortedCameras.insert({ lock->depth, lock });
-		}
-
-		for (auto& [key, value] : sortedCameras) {
-			value->Render();
-		}
-
-	}
+	static void RenderAll();
 
 	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
 

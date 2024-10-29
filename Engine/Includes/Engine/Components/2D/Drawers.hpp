@@ -6,6 +6,10 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
+#include <ImGui/imgui.h>
+#include <ImGui/imgui_impl_opengl3.h>
+#include <ImGui/imgui_impl_win32.h>
+
 struct Camera;
 
 struct GraphicBase {
@@ -14,7 +18,7 @@ public:
 
 	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены							   | RenderAll
 	virtual void OnDraft(Draft&) {}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
-	virtual void OnGUI(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки интерфейса						   | RenderAll
+	virtual void OnGUI() {}; // вызывается для отрисовки интерфейса						   | Render
 
 private:
 	void GraphicUpdate() {

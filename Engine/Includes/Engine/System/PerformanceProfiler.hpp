@@ -7,33 +7,33 @@
 
 struct PerformanceProfiler {
 	std::string event;
-	float start;
+	std::chrono::steady_clock::time_point start;
 	PerformanceProfiler(std::string event) : event(event) {
-		start = Time::GetTotalTime();
+		start = Time::GetNowTime();
 	}
 
 	~PerformanceProfiler()
 	{
-		data[event].Pull(Time::GetTotalTime() - start);
+		data[event].Pull(Time::GetNowTime() - start);
 	}
 
 	struct Data {
-		void Pull(float time) {
+		void Pull(std::chrono::nanoseconds time) {
 			history.emplace_back(time);
-			summ += time;
+			sum += time;
 			if (history.size() > 100) {
-				summ -= history.front();
+				sum -= history.front();
 				history.pop_front();
 			}
 		}
 
 		float GetAvrTime() {
 			if (history.empty()) return 0;
-			return summ / history.size();
+			return sum.count() / history.size() / 1000000000.f;
 		}
 
-		float summ{ 0.f };
-		std::list<float> history;
+		std::chrono::nanoseconds sum{ 0ms };
+		std::list<std::chrono::nanoseconds> history;
 	};
 
 	static void Print() {

@@ -156,6 +156,7 @@ struct VISUALIZER_DLL Vector2
 	bool IsInvalid() const;
 
 	const static Vector2 invalid;
+	const static Vector2 zero;
 };
 
 

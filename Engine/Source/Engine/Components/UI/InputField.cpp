@@ -12,11 +12,11 @@ void InputField::Awake()
 void InputField::Update()
 {
 	Text::Update();
-	d_time += Time::GetDeltaTime();
-	if (d_time >= 0.5f) {
-		d_time -= 0.5f;
-		m_blink ^= 1;
-	}
+	//d_time += Time::GetDeltaTime();
+	//if (d_time >= 0.5f) {
+	//	d_time -= 0.5f;
+	//	m_blink ^= 1;
+	//}
 	
 	if (m_blink && m_selected) {
 		sf::RectangleShape rs({ 3.f,(float)GetCharacterSize() });

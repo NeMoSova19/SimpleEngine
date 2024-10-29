@@ -3,23 +3,42 @@
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Events/IEventWindow.hpp>
 #include <Engine/System/Logger.hpp>
+#include <Engine/Components/2D/Drawers.hpp>
 
-struct MainWindow : virtual public Object, public Component, public IWindowClosedHandler, public IKeyboardPressHandler
+
+struct MainWindow : virtual public Object, public Component, 
+	public virtual GraphicBase, 
+	public virtual IWindowClosedHandler, 
+	public virtual IKeyboardPressHandler
 {
-	//Main() {
-	//	//Windower::AddEventCallback(sf::Event::EventType::Closed, [&](sf::Event) {CloseWindow(); });
-	//	//Windower::AddEventCallback(sf::Event::EventType::KeyPressed, [](sf::Event e) 
-	//	//	{
-	//	//		if (!e.key.control) 
-	//	//			return; 
-	//	//		if (e.key.code == sf::Keyboard::Key::S) 
-	//	//		{ 
-	//	//			//Saver::Save(); 
-	//	//			std::cout << "Saved\n"; 
-	//	//		}
-	//	//	}
-	//	//);
-	//}
+
+	void OnGUI() override {
+		ImGuiIO& io = ImGui::GetIO();
+
+		static float f = 0.0f;
+		static int r = 0;
+		static int counter = 0;
+
+		ImGui::Begin("Statistics", 0, ImGuiWindowFlags_::ImGuiWindowFlags_NoMove | ImGuiWindowFlags_::ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_::ImGuiWindowFlags_NoResize);                          // Create a window called "Hello, world!" and append into it.
+
+		ImGui::SetWindowPos(ImVec2(0.f, 0.f));
+
+		//ImGui::Text("This is some useful text.");
+		//
+		//ImGui::SliderFloat("float", &f, 0.0f, 1.0f);          
+		//ImGui::SliderInt("Integer", &r, 0, 10);
+		//
+		//if (ImGui::Button("Button"))
+		//	counter++;
+		//
+		//ImGui::SameLine();
+		//ImGui::Text("counter = %d", counter);
+		
+		ImGui::Text(std::format("Update average {:.3} ms/frame ({} FPS)", updateTime.GetUpdateTimeNow().count()/1000000.f, updateTime.GetFpsNow()).c_str());
+		ImGui::Text(std::format("Fixed  average {:.3} ms/frame ({} FPS)", fixedUpdateTime.GetUpdateTimeNow().count()/1000000.f, fixedUpdateTime.GetFpsNow()).c_str());
+
+		ImGui::End();
+	}
 
 	// Унаследовано через IKeyboardPressHandler
 	void OnKeyPress(KeyData kd) override

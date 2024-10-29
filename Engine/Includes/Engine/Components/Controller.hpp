@@ -5,31 +5,72 @@
 #include <Engine/Events/KeyboardModule.hpp>
 
 struct Controller : virtual public Base<Controller>, public Component,
-	public IKeyboardAnyKeysHandler 
+	public IKeyboardPressHandler,
+	public IKeyboardReleaseHandler
 {
-	void OnAnyKeysPress(KeysData data) override
-	{
+	void FixedUpdate() override {
 		auto go = GetGameObject();
-		Vector2 dir = { -1.f * data.keys.contains(sf::Keyboard::A) + 1.f * data.keys.contains(sf::Keyboard::D), -1.f * data.keys.contains(sf::Keyboard::W) + 1.f * data.keys.contains(sf::Keyboard::S) };
-		if (dir.is_zero()) return;
+		Vector2 dir{ dirs[2] * (-1.f) + dirs[3] * 1.f,dirs[0] * (-1.f) + dirs[1] * 1.f };
 
-		dir.normalize();
-		dir *= 5;
-		go->transform->Move(dir);
+		if (dir == Vector2::zero) return;
+
+		go->transform->Move(dir.normalize() * (fixedUpdateTime.GetUpdateTimeNow().count() / 1000000000.f) * speed);
+
 	}
+
+	void OnKeyPress(KeyData kd) override {
+
+		switch (kd.code)
+		{
+		case sf::Keyboard::W: dirs[0] = true; break;
+		case sf::Keyboard::S: dirs[1] = true; break;
+		case sf::Keyboard::A: dirs[2] = true; break;
+		case sf::Keyboard::D: dirs[3] = true; break;
+		}
+
+	}
+
+	void OnKeyRelease(KeyData kd) override {
+		switch (kd.code)
+		{
+		case sf::Keyboard::W: dirs[0] = false; break;
+		case sf::Keyboard::S: dirs[1] = false; break;
+		case sf::Keyboard::A: dirs[2] = false; break;
+		case sf::Keyboard::D: dirs[3] = false; break;
+		}
+	}
+
+	bool dirs[4] = {0, 0, 0, 0};
+	float speed = 500.f;
+	
 };
 
-struct Controller2 : virtual public Base<Controller2>, public Component,
-	public IKeyboardAnyKeysHandler 
+struct Controller2 : Controller
 {
-	void OnAnyKeysPress(KeysData data) override
-	{
-		auto go = GetGameObject();
-		Vector2 dir = { -1.f * data.keys.contains(sf::Keyboard::Left) + 1.f * data.keys.contains(sf::Keyboard::Right), -1.f * data.keys.contains(sf::Keyboard::Up) + 1.f * data.keys.contains(sf::Keyboard::Down) };
-		if (dir.is_zero()) return;
-
-		dir.normalize();
-		dir *= 5;
-		go->transform->Move(dir);
+	void Awake() override {
+		speed = 700.f;
 	}
+
+	void OnKeyPress(KeyData kd) override {
+
+		switch (kd.code)
+		{
+		case sf::Keyboard::Up: dirs[0] = true; break;
+		case sf::Keyboard::Down: dirs[1] = true; break;
+		case sf::Keyboard::Left: dirs[2] = true; break;
+		case sf::Keyboard::Right: dirs[3] = true; break;
+		}
+
+	}
+
+	void OnKeyRelease(KeyData kd) override {
+		switch (kd.code)
+		{
+		case sf::Keyboard::Up: dirs[0] = false; break;
+		case sf::Keyboard::Down: dirs[1] = false; break;
+		case sf::Keyboard::Left: dirs[2] = false; break;
+		case sf::Keyboard::Right: dirs[3] = false; break;
+		}
+	}
+
 };

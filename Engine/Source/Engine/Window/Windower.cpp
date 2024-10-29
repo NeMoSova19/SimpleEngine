@@ -10,6 +10,13 @@
 #include <Engine/System/PerformanceProfiler.hpp>
 
 
+
+#include <ImGui/imgui.h>
+#include <ImGui/imgui_impl_opengl3.h>
+#include <ImGui/imgui_impl_win32.h>
+
+WNDPROC originalWindowProc = nullptr;
+
 class DropTarget : public IDropTarget {
 public:
 	DropTarget(HWND hwnd) : m_hWnd(hwnd), m_refCount(1) {
@@ -126,6 +133,17 @@ void InitializeDragAndDrop(HWND hwnd) {
 	RegisterDragDrop(hwnd, dropTarget);
 }
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+// Новый обработчик оконных сообщений
+LRESULT CALLBACK CustomWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	if (ImGui_ImplWin32_WndProcHandler(hwnd, uMsg, wParam, lParam)) return true;
+
+	// Вызываем оригинальный обработчик сообщений для остальных событий
+	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
+}
+
 void Windower::Create(Vector2 size, std::wstring name)
 {
 	sf::ContextSettings cs;
@@ -141,21 +159,47 @@ void Windower::Create(Vector2 size, std::wstring name)
 
 	//InitializeDragAndDrop(rw.getSystemHandle()); // Инициализация OLE Drag-and-Drop
 	
+	originalWindowProc = (WNDPROC)SetWindowLongPtr(rw.getSystemHandle(), GWLP_WNDPROC, (LONG_PTR)CustomWindowProc);
+
 
 	Windower::size = { (uint32_t)size.x, (uint32_t)size.y };
 	title = name;
+
+
+	// Setup Dear ImGui context
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
+
+	// Setup Dear ImGui style
+	ImGui::StyleColorsDark();
+	//ImGui::StyleColorsClassic();
+
+	// Setup Platform/Renderer backends
+	ImGui_ImplWin32_InitForOpenGL(rw.getSystemHandle());
+	ImGui_ImplOpenGL3_Init();
 }
 
 void Windower::Clear(RGBA const& col)
 {
 	rw.clear(col);
-	glClearColor(col.r/255.f, col.g/255.f, col.b/255.f, col.a/255.f);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	//glClearColor(col.r/255.f, col.g/255.f, col.b/255.f, col.a/255.f);
+	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
+
+bool show_demo_window = true;
+bool show_another_window = false;
 
 void Windower::Display()
 {
 	PerformanceProfiler prof("Windower::Display");
+
+	ImGui::Render();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+	// Present
 	rw.display();
 }
 
@@ -164,6 +208,10 @@ void Windower::Close()
 	//RevokeDragDrop(rw.getSystemHandle()); // Отмена регистрации Drag-and-Drop
 	//OleUninitialize(); // Деинициализация OLE
 	//PostQuitMessage(0);
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
 
 	rw.close();
 }

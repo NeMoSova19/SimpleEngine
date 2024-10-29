@@ -83,16 +83,39 @@ void Camera::Render()
 			DrawDraft(draft);
 		});
 
-	//EventController::CallComponents<Component>(GameObject::GetRoot(), true,
-	//	[this](std::shared_ptr<Component> comp)
-	//	{
-	//		sf::VertexArray va;
-	//		RenderStates rs;
-	//		comp->OnGUI(va, rs);
-	//		Draw(va, rs);
-	//	});
-
 	renderTarget->setView(renderTarget->getDefaultView());
+}
+
+void Camera::RenderAll()
+{
+	std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
+
+	for (auto& u : instances) {
+		if (u.expired()) continue;
+
+		auto lock = u.lock();
+
+		if (dynamic_cast<sf::RenderWindow*>(lock.get())) {
+			lock->Render();
+			continue;
+		}
+
+		sortedCameras.insert({ lock->depth, lock });
+	}
+
+	for (auto& [key, value] : sortedCameras) {
+		value->Render();
+	}
+
+	ImGui_ImplOpenGL3_NewFrame();
+	ImGui_ImplWin32_NewFrame();
+	ImGui::NewFrame();
+
+	EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+		[](std::shared_ptr<GraphicBase> comp)
+		{
+			comp->OnGUI();
+		});
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)

@@ -11,6 +11,15 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\ImGUI\imgui.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_draw.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
+    <ClCompile Include="Includes\INI\ini.c" />
+    <ClCompile Include="Includes\INI\INIReader.cpp" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
     <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
@@ -102,6 +111,22 @@
     <ClInclude Include="Includes\Engine\System\Time.hpp" />
     <ClInclude Include="Includes\Engine\System\UniqueID.hpp" />
     <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
+    <ClInclude Include="Includes\ImGUI\imconfig.h" />
+    <ClInclude Include="Includes\ImGUI\imgui.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_metal.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_opengl3.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_osx.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_win32.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_internal.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_rectpack.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_textedit.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_truetype.h" />
+    <ClInclude Include="Includes\INI\example.hpp" />
+    <ClInclude Include="Includes\INI\ini.h" />
+    <ClInclude Include="Includes\INI\INIReader.h" />
+    <ClInclude Include="Includes\Yaml\Example.hpp" />
+    <ClInclude Include="Includes\Yaml\node.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

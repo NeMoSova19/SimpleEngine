@@ -25,7 +25,7 @@ struct Component
 	virtual void Start()		{}; // вызывается при Старте программы							   | ok
 	virtual void Update()		{}; // вызывается каждый игровой цик							   | ok
 	virtual void LateUpdate()	{}; // вызывается после основного Update						   | ok
-	virtual void FixedUpdate()	{}; // вызывается 30 раз в секунду								   |
+	virtual void FixedUpdate()	{}; // вызывается 50 раз в секунду								   |
 	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
 	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
 	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok

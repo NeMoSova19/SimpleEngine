@@ -1,26 +1,58 @@
 #pragma once
 #include <list>
-#include <SFML/System/Clock.hpp>
-#include <SFML/System/Time.hpp>
-#include <Engine/Settings.hpp>
+#include <chrono>
 
-class VISUALIZER_DLL Time
+using namespace std::chrono_literals;
+
+struct Time 
 {
-public:
-	static float GetDeltaTime();
-	static float GetTotalTime();
-	static size_t GetFPS();
-	
-	static void Init();
-	static void Update();
+	void Update();
+	void UpdateFrameTime();
+	void Reset();
+
+	bool NeedUpdate() const;
+	bool NeedUpdateForNow() const;
+
+	std::chrono::nanoseconds DeltaTimeForNow() const;
+	std::chrono::nanoseconds DeltaTime() const;
+
+	bool GetUpperLimit() const;
+	size_t GetSampleSize() const;
+	size_t GetFpsNow() const;
+	std::chrono::nanoseconds GetUpdateTime() const;
+	std::chrono::nanoseconds GetUpdateTimeNow() const;
+
+	std::chrono::nanoseconds GetSleepTime() const;
+
+	void SetUpperLimit(bool _b);
+	void SetSampleSize(size_t _ull);
+	void SetFps(size_t fps);
+	void SetUpdateTime(std::chrono::nanoseconds time);
+
+	static std::chrono::steady_clock::time_point GetNowTime();
 
 private:
-	static inline sf::Clock clock;
-	static inline sf::Time time;
-	static inline sf::Clock total_clock;
+	std::chrono::steady_clock::time_point ddd{ GetNowTime() };
+	std::chrono::steady_clock::time_point now{ GetNowTime() };
+	std::chrono::nanoseconds _delta{ 0s };
 
-	static inline double total{ 0 };
-	static inline const int max_cnt{ 300 };
-	static inline std::list<int> history;
+	std::chrono::steady_clock::time_point prevTime  { GetNowTime() };
+	std::chrono::steady_clock::time_point frameStart{ GetNowTime() };
+	std::chrono::nanoseconds delta{ 0s };
+
+	std::list<std::chrono::nanoseconds> history{};
+	std::chrono::nanoseconds total{ 0 };
+	std::chrono::nanoseconds dt{ 16500000ns };
+
+	bool isUpperLimit{ true };
+	size_t sampleHistory{ 100 };
+
+	static inline
+		struct _ {
+		_();
+		~_();
+	} __init_class__;
 };
 
+
+extern Time updateTime, fixedUpdateTime;

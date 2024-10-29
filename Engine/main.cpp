@@ -27,6 +27,8 @@
 #include <filesystem>
 #include <Engine/System/PerformanceProfiler.hpp>
 
+
+
 void CreateObjects();
 void SettingObjects();
 
@@ -35,9 +37,11 @@ void SettingObjects();
 // cudart.lib
 
 // TODO:
-// Сделать FixedUpdate для физики
+// Добавить сохранения
 // Генерация фалов для сериализуемых классов
 // Вернуться к EventController когда он действительно понадобится 
+
+
 
 int main(int argc, char* argv[]) {
 
@@ -46,27 +50,45 @@ int main(int argc, char* argv[]) {
 	srand(time(NULL));
 	//ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
+	Windower::SetFrameRate(0);
 	MouseModule::Init();
-	Time::Init();
+	fixedUpdateTime.SetUpperLimit(false);
+	updateTime.SetFps(144);
+	fixedUpdateTime.SetFps(50);
+
 	CreateObjects();
 	SettingObjects();
 	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
+	while (true) {
+		fixedUpdateTime.Update();
+		if (fixedUpdateTime.NeedUpdate()) {
+			fixedUpdateTime.UpdateFrameTime();
+			fixedUpdateTime.Reset();
 
-	while (Windower::IsOpen()) {
-		Windower::Clear();
-		PerformanceProfiler prof("game cycle");
-		Windower::CheckEvents();
+			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
+		}
 
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
-		EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
+		updateTime.Update();
+		if (updateTime.NeedUpdate()) {
+			updateTime.UpdateFrameTime();
+			updateTime.Reset();
 
-		Camera::RenderAll();
-		Windower::Display();
+			Windower::Clear();
+			Windower::CheckEvents();
+			if (!Windower::IsOpen()) break;
 
-		Time::Update();
-		//Logger::LogWarn(std::format("{}", Time::GetFPS()));
+			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
+			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
+
+			Camera::RenderAll();
+			Windower::Display();
+		}
+
+		//auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
+		//if (m > 2ms)
+		//	std::this_thread::sleep_for(m-2ms);
 	}
 	GameObject::DestroyAll();
 
@@ -93,7 +115,6 @@ void CreateObjects() {
 	
 	auto block = GameObject::Create(L"block");
 	block->AddComponent<Image>()->SetColor(RGBA::Amber);
-	block->AddComponent<Button>();
 
 	auto block2 = GameObject::Create();
 	block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));

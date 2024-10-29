@@ -135,6 +135,9 @@ Vector2& Vector2::set_inverse()
 Vector2& Vector2::normalize()
 {
 	*this /= length();
+	if (std::isinf(x) || std::isinf(y)) {
+		x = y = 0;
+	}
 	return *this;
 }
 
@@ -160,3 +163,4 @@ bool Vector2::IsInvalid() const
 
 
 const Vector2 Vector2::invalid = Vector2(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());
+const Vector2 Vector2::zero = Vector2(0.f, 0.f);
