@@ -21,6 +21,7 @@
     <ClCompile Include="Source\Engine\Audio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
+    <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
     <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
@@ -95,6 +96,7 @@
     <ClInclude Include="Includes\Engine\MST\Object.hpp" />
     <ClInclude Include="Includes\Engine\MST\Type.hpp" />
     <ClInclude Include="Includes\Engine\Resources\AudioResource.hpp" />
+    <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
     <ClInclude Include="Includes\Engine\System\Component.hpp" />

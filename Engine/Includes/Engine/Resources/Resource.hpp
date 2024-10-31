@@ -12,7 +12,7 @@ public:
 
     virtual void Release() = 0;
 
-    virtual std::shared_ptr<Resource> Clone() const = 0; 
+    //virtual std::shared_ptr<Resource> Clone() const = 0; 
 
     static inline std::unordered_map<std::filesystem::path, std::weak_ptr<Resource>> resourceStorage;
 
