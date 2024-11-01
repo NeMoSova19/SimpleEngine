@@ -397,3 +397,6 @@ FodyWeavers.xsd
 *.sln.iml
 /Compiler2
 *.exp
+/Engine/Bin/Bridge.dll
+/Engine/Bin/Engine.exe
+/Engine/Lib/Bridge.lib
