@@ -34,6 +34,22 @@ struct MainWindow : virtual public Object, public Component,
 		}
 
 		ma_engine_play_sound(&engine, "Audio/music.mp3", NULL);
+
+		//ma_result result;
+		//ma_engine engine;
+
+		//result = ma_engine_init(NULL, &engine);
+		//if (result != MA_SUCCESS) {
+		//	return;
+		//}
+
+		//ma_engine_play_sound(&engine, "Audio/music.mp3", NULL);
+
+		//printf("Press Enter to quit...");
+		//getchar();
+
+		//ma_engine_uninit(&engine);
+
 	}
 
 	void OnDestroy() override {
