@@ -107,22 +107,22 @@ void AudioResource::PlayLowLevel() {
     ma_decoder_uninit(&decoder);
 }
 
-int main1() {
-
-    std::setlocale(0, "ru");
-
-
-    std::filesystem::path audioPath = "Engine\\Bin\\Audio\\music.mp3"; 
-
-    try {
-        auto audio = Resource::Create<AudioResource>(audioPath);
-
-        audio->PlayHighLevel();
-    }
-    catch (const std::runtime_error& e) {
-        std::cerr << "Îøèáêà: " << e.what() << "\n";
-        return -1;
-    }
-
-    return 0;
-}
+//int main1() {
+//
+//    std::setlocale(0, "ru");
+//
+//
+//    std::filesystem::path audioPath = "Engine\\Bin\\Audio\\music.mp3"; 
+//
+//    try {
+//        auto audio = Resource::Create<AudioResource>(audioPath);
+//
+//        audio->PlayHighLevel();
+//    }
+//    catch (const std::runtime_error& e) {
+//        std::cerr << "Îøèáêà: " << e.what() << "\n";
+//        return -1;
+//    }
+//
+//    return 0;
+//}
