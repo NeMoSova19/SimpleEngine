@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <dbghelp.h>
 #include <filesystem>
+#include <SFML/System/Err.hpp>
+//#include <Engine/Components/Console.hpp>
 
 #pragma comment(lib, "dbghelp.lib")
 
@@ -138,7 +140,6 @@ StackFrameSimple GetCallingFunction()
     return stack_trace();
 }
 
-
 std::string LogLevel2String(Logger::LogLevel logLevel) {
     switch (logLevel)
     {
@@ -153,19 +154,20 @@ std::string LogLevel2String(Logger::LogLevel logLevel) {
     }
     return "";
 }
-std::string LogLevel2Color(Logger::LogLevel logLevel) {
+
+RGBA LogLevel2Color(Logger::LogLevel logLevel) {
     switch (logLevel)
     {
     case Logger::Debug:
-        return "\033[34m";
+        return RGBA::Azure;
     case Logger::Info:
-        return "\033[32m";
+        return RGBA::Amber;
     case Logger::Warning:
-        return "\033[33m";
+        return RGBA::Magenta;
     case Logger::Error:
-        return "\033[31m";
+        return RGBA::Red;
     }
-    return "";
+    return RGBA::White;
 }
 
 std::string GetDateTime(Logger::LogLevel logLevel) {
@@ -173,63 +175,105 @@ std::string GetDateTime(Logger::LogLevel logLevel) {
     std::tm* now = std::localtime(&t);
     auto now_c = std::chrono::system_clock::now();
 
-    std::ostringstream oss;
-    oss << "[" << std::put_time(now, "%d.%m.%Y %H:%M:%S.") << (std::chrono::duration_cast<std::chrono::milliseconds>(now_c.time_since_epoch()).count() % 1000)/100 << ' ' << LogLevel2String(logLevel) << "]: ";
+    std::ostringstream wss;
+    wss << "[" << std::put_time(now, "%d.%m.%Y %H:%M:%S.") << (std::chrono::duration_cast<std::chrono::milliseconds>(now_c.time_since_epoch()).count() % 1000)/100 << ' ' << LogLevel2String(logLevel) << "]: ";
 
-    return oss.str();
+    return wss.str();
 }
 
 void Logger::Log(LogLevel logError, std::string_view msg) {
     if (logError < minLogLevel) return;
-    if (!out) SetOutput(std::cout);
 
     //auto u = GetCallingFunction();
 
+    LogData ld;
+    ld.text = GetDateTime(logError) + std::string(msg);
+    ld.color = LogLevel2Color(logError);
     threadSync.lock();
-    std::cout << LogLevel2Color(logError);
-    std::cout << GetDateTime(logError);
-    std::cout << msg;
-    std::cout << "\033[0m\n";
-    //if (isConsole)
-    //{
-    //    (*out) << LogLevel2Color(logError);
-    //}
-    //std::filesystem::path p = u.file;
-    //if(logError == LogLevel::Error)
-    //    (*out) << p.filename().string() << '(' << u.line << "): ";
-    //(*out) << msg << '\n';
-    //if (isConsole)
-    //{
-    //    (*out) << "\033[0m";
-    //}
+    history.push_back(ld);
     threadSync.unlock();
-
 }
 
 void Logger::Log(LogLevel logError, std::wstring_view msg)
 {
     if (logError < minLogLevel) return;
-    if (!out) SetOutput(std::cout);
 
-    //auto u = GetCallingFunction();
-
-    threadSync.lock();
-    std::cout << LogLevel2Color(logError);
-    std::cout << GetDateTime(logError);
-    std::wcout << msg;
-    std::cout << "\033[0m\n";
-    threadSync.unlock();
+   //auto u = GetCallingFunction();
+   std::wstring _msg = msg.data();
+   LogData ld;
+   ld.text = GetDateTime(logError) + std::string(_msg.begin(), _msg.end());
+   ld.color = LogLevel2Color(logError);
+   threadSync.lock();
+   history.push_back(ld);
+   threadSync.unlock();
 }
 
 void Logger::SetLogLevel(LogLevel logLevel) {
     minLogLevel = logLevel;
 }
 
-void Logger::SetOutput(std::ostream& _out) {
-    out = &_out;
 
-    isConsole =
-        out == std::_Ptr_cout ||
-        out == std::_Ptr_cerr ||
-        out == std::_Ptr_clog;
+
+struct LoggerStreambuf : public std::streambuf {
+    LoggerStreambuf(Logger::LogLevel ll) : ll(ll) {}
+
+    // Переопределяем функцию для обработки одного символа
+    virtual int_type overflow(int_type c = EOF) override {
+        if (c != EOF) {
+            // Добавляем символ к буферу строки
+            buffer_ += static_cast<char>(c);
+            // Когда встречаем конец строки, отправляем её в логгер
+            if (c == '\n') {
+                Logger::Log(ll, "! " + buffer_);
+                buffer_.clear();
+            }
+        }
+        return c;
+    }
+
+    Logger::LogLevel ll;
+    std::string buffer_;
+};
+
+
+
+struct LoggerWstreambuf : public std::wstreambuf {
+    LoggerWstreambuf(Logger::LogLevel ll) : ll(ll) {}
+    // Переопределяем функцию для обработки одного символа
+    virtual int_type overflow(int_type c = WEOF) override {
+        if (c != WEOF) {
+            // Добавляем символ к буферу строки
+            buffer_ += static_cast<wchar_t>(c);
+            // Когда встречаем конец строки, отправляем её в логгер
+            if (c == L'\n') {
+                Logger::Log(ll, L"! " + buffer_);
+                buffer_.clear();
+            }
+        }
+        return c;
+    }
+
+    Logger::LogLevel ll;
+    std::wstring buffer_;
+};
+
+
+LoggerStreambuf logBufI{Logger::Info};
+LoggerStreambuf logBufE{Logger::Error};
+
+LoggerWstreambuf wlogBufI{Logger::Info};
+LoggerWstreambuf wlogBufE{Logger::Error};
+
+
+
+void Logger::Init()
+{
+    std::cout.rdbuf(&logBufI);
+    std::cerr.rdbuf(&logBufE);
+    std::clog.rdbuf(&logBufI);
+    sf::err().rdbuf(&logBufE);
+
+    std::wcout.rdbuf(&wlogBufI);
+    std::wcerr.rdbuf(&wlogBufE);
+    std::wclog.rdbuf(&wlogBufI);
 }

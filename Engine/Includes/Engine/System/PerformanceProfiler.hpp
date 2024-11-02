@@ -8,6 +8,7 @@
 struct PerformanceProfiler {
 	std::string event;
 	std::chrono::steady_clock::time_point start;
+	
 	PerformanceProfiler(std::string event) : event(event) {
 		start = Time::GetNowTime();
 	}

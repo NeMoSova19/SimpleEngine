@@ -17,8 +17,9 @@ void Camera::Awake() {
 
 	//if (isShaderLoaded) return;
 	//isShaderLoaded = true;
-	//if (!shader.loadFromFile("Shaders/1.vert", "Shaders/1.frag")) {
-	//	Logger::LogErr("Loading shader abort");
+	//if (!shader.loadFromFile("Shaders/3.vert", "Shaders/3.frag")) 
+	//{
+	//
 	//}
 }
 
@@ -67,21 +68,26 @@ void Camera::Render()
 		DrawDraft(draft);
 	}
 
+	{
+		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::Draw");
+		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicBase> comp)
+			{
+				comp->GraphicUpdate();
+				Draw(comp->va, comp->rs);
+			});
+	}
 
-	EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-		[this](std::shared_ptr<GraphicBase> comp)
-		{
-			comp->GraphicUpdate();
-			Draw(comp->va, comp->rs);
-		});
-
-	EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-		[this](std::shared_ptr<GraphicBase> comp)
-		{
-			Draft draft;
-			comp->OnDraft(draft);
-			DrawDraft(draft);
-		});
+	{
+		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::OnDraft");
+		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicBase> comp)
+			{
+				Draft draft;
+				comp->OnDraft(draft);
+				DrawDraft(draft);
+			});
+	}
 
 	renderTarget->setView(renderTarget->getDefaultView());
 }
@@ -107,15 +113,18 @@ void Camera::RenderAll()
 		value->Render();
 	}
 
-	ImGui_ImplOpenGL3_NewFrame();
-	ImGui_ImplWin32_NewFrame();
-	ImGui::NewFrame();
+	{
+		PerformanceProfiler prof("OnGUI");
+		ImGui_ImplOpenGL3_NewFrame();
+		ImGui_ImplWin32_NewFrame();
+		ImGui::NewFrame();
 
-	EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-		[](std::shared_ptr<GraphicBase> comp)
-		{
-			comp->OnGUI();
-		});
+		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
+			[](std::shared_ptr<GraphicBase> comp)
+			{
+				comp->OnGUI();
+			});
+	}
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)

@@ -1,8 +1,7 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/Events/Events.hpp>
-#include <SFML/Graphics/RenderStates.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
@@ -12,7 +11,8 @@
 
 struct Camera;
 
-struct GraphicBase {
+// Заменить на GraphicComponent
+struct GraphicBase { 
 public:
 	friend struct Camera;
 
@@ -49,13 +49,9 @@ struct Image : public virtual Object, public virtual Component, public virtual I
 	RGBA GetColor();
 	Vector2 GetImageSize();
 
-	//RenderStates rs{};
-	//std::shared_ptr<GameObject> go{ nullptr };
-	//Transform* t{ nullptr };
 private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
-	//sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
 
 	AUTOCOMPLITEDCODE(Image)
 };
@@ -95,8 +91,6 @@ private:
 
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
-	sf::VertexArray var{ sf::PrimitiveType::TriangleFan, 4 };
-	RenderStates rs{};
 	
 	void upd();
 

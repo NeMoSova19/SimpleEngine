@@ -21,13 +21,12 @@ struct Camera : public virtual Object, public virtual GraphicBase, virtual Compo
 
 	// Унаследовано через ITransformEditableHandler
 	void OnEditable(EditData) override;
-	
+
 	// отрисовка
 	void OnDraft(Draft&) override;
 
 	// Унаследовано через IWindowResizedHandler
 	void OnWindowResized(Vector2 prevSize, Vector2 newSize) override;
-
 
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
 	Vector2 WorldToScreen(const Vector2& worldPos) const {

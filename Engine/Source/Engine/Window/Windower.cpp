@@ -172,6 +172,7 @@ void Windower::Create(Vector2 size, std::wstring name)
 	ImGuiIO& io = ImGui::GetIO(); (void)io;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
+	io.ConfigDebugHighlightIdConflicts = false;
 
 	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
@@ -259,7 +260,7 @@ void Windower::FullScreen()
 
 void Windower::SetFrameRate(size_t fps)
 {
-	rw.setFramerateLimit(fps);
+	rw.setFramerateLimit((uint32_t)fps);
 }
 
 void Windower::SetVerticalSync(bool b)

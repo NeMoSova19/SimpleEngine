@@ -28,6 +28,7 @@ public:
 		#endif
 	};
 
+	static void Init();
 private:
 	static inline std::string Normalize(fs::path path) {
 		return path.string();
@@ -50,6 +51,4 @@ private:
 	static inline std::string WindowsSDK_IncludePath_um;
 	static inline std::string WindowsSDK_IncludePath_shared;
 
-	static const char __init_function__();
-	static inline char __init_variable__{ __init_function__() };
 };

@@ -28,6 +28,13 @@
 #include <Engine/System/PerformanceProfiler.hpp>
 
 
+#include <Engine/Components/Editor/Console.hpp>
+#include <Engine/Components/Editor/Hierarchy.hpp>
+#include <Engine/Components/Editor/ProfilerGUI.hpp>
+#include <Engine/Components/Editor/Statistics.hpp>
+
+
+
 void CreateObjects();
 void SettingObjects();
 
@@ -44,15 +51,20 @@ void SettingObjects();
 
 
 
-int main(int argc, char* argv[]) {
+int WinMain(int argc, char* argv[]) {
 
 	std::setlocale(0, "ru");
-
 	srand(time(NULL));
+	
+	Logger::Init();
+	GameObject::Init();
+	Compiler::Init();
+
 	//ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
 	Windower::SetFrameRate(0);
 	MouseModule::Init();
+	
 	fixedUpdateTime.SetUpperLimit(false);
 	updateTime.SetFps(144);
 	fixedUpdateTime.SetFps(50);
@@ -93,13 +105,17 @@ int main(int argc, char* argv[]) {
 	}
 	GameObject::DestroyAll();
 
-	PerformanceProfiler::Print();
-
 	return 0;
 }
 
+
+
 void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<MainWindow>();
+	GameObject::GetRoot()->AddComponent<Statistics>();
+	GameObject::GetRoot()->AddComponent<Console>();
+	GameObject::GetRoot()->AddComponent<Hierarchy>();
+	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
 
 	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();

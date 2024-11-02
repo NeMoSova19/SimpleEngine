@@ -46,6 +46,7 @@ private:
 
 	bool isUpperLimit{ true };
 	size_t sampleHistory{ 100 };
+	bool disabled{ false };
 
 	static inline
 		struct _ {

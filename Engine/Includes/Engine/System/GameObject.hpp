@@ -18,6 +18,7 @@ struct VISUALIZER_DLL GameObject
 	virtual ~GameObject();
 
 	static std::shared_ptr<GameObject> Create(std::wstring name = L"GameObject");
+	static std::shared_ptr<GameObject> Create(std::string name);
 	/*
 	static GameObject& Create() {
 		return *(new GameObject);
@@ -35,6 +36,7 @@ struct VISUALIZER_DLL GameObject
 
 	void UnParent();
 	void SetParent(std::shared_ptr<GameObject> newParentLock);
+	void MoveInParentAfter(std::shared_ptr<GameObject> after);
 	void SetParent(std::weak_ptr<GameObject> newParentWeak);
 	std::weak_ptr<GameObject> GetParent() const { return parent; }
 	std::shared_ptr<GameObject> GetParentLock() const { return parent.lock(); }
@@ -106,18 +108,19 @@ struct VISUALIZER_DLL GameObject
 
 	///////////////////////////////////////////////
 private:
-	static std::shared_ptr<GameObject> _Root_Init_();
 public:
+	static void Init();
 
 	std::shared_ptr<Transform> transform;
 	std::wstring name{ L"GameObject" };
-	static inline std::shared_ptr<GameObject> _Root{ _Root_Init_() };
+	static inline std::shared_ptr<GameObject> _Root{};
 	std::weak_ptr<GameObject> parent;
 	std::vector<std::shared_ptr<GameObject>> children;
 
 	void SetActive(bool);
 	bool GetActive();
 	std::wstring GetName() { return this->name; }
+	std::string GetName1() { return std::string{ this->name.begin(), this->name.end() }; }
 	void SetName(std::wstring name) { this->name = name; }
 	
 	std::vector<std::shared_ptr<GameObject>>& GetChildren() { return children; }

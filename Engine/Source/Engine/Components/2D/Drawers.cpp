@@ -117,10 +117,10 @@ Vector2 Image::GetImageSize()
 
 void Sprite::OnEditable(EditData state)
 {
-	var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
+	/*var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
 	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
 	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);*/
 }
 
 void Sprite::OnDraw(sf::VertexArray& va, RenderStates&)
@@ -137,27 +137,27 @@ void Sprite::OnDraw(sf::VertexArray& va, RenderStates&)
 
 void Sprite::SetColor(RGBA color)
 {
-	//GameObject::NeedDraw = true;
-	if (RGBA::RGBA_equals(this->col, color)) return;
-	this->col = color;
-	var[0].color = col;
-	var[1].color = col;
-	var[2].color = col;
-	var[3].color = col;
+	////GameObject::NeedDraw = true;
+	//if (RGBA::RGBA_equals(this->col, color)) return;
+	//this->col = color;
+	//var[0].color = col;
+	//var[1].color = col;
+	//var[2].color = col;
+	//var[3].color = col;
 }
 
 void Sprite::SetImage(std::string path)
 {
-	if (path == this->image_path) return;
-	this->image_path = path;
+	//if (path == this->image_path) return;
+	//this->image_path = path;
 
-	if (path.empty()) {
-		this->rs.texture = nullptr;
-		return;
-	}
+	//if (path.empty()) {
+	//	this->rs.texture = nullptr;
+	//	return;
+	//}
 
-	//this->rs.texture = &ResourceManager::GetTexture(path);
-	upd();
+	////this->rs.texture = &ResourceManager::GetTexture(path);
+	//upd();
 }
 
 void Sprite::SetRowCount(size_t cnt)
@@ -248,17 +248,17 @@ float Sprite::GetAnimationTime()
 
 void Sprite::upd()
 {
-	//GameObject::NeedDraw = true;
-	auto [width, height] = this->rs.texture->getSize();
-	float w, h;
-	w = (float)width / column_count;
-	h = (float)height / row_count;
-	size_t r, c;
-	r = GetRow();
-	c = GetColumn();
-	
-	this->var[0].texCoords = { c*w, r*h };
-	this->var[1].texCoords = { c*w+w, r*h };
-	this->var[2].texCoords = { c*w+w, r*h+h };
-	this->var[3].texCoords = { c*w, r*h+h };
+	////GameObject::NeedDraw = true;
+	//auto [width, height] = this->rs.texture->getSize();
+	//float w, h;
+	//w = (float)width / column_count;
+	//h = (float)height / row_count;
+	//size_t r, c;
+	//r = GetRow();
+	//c = GetColumn();
+	//
+	//this->var[0].texCoords = { c*w, r*h };
+	//this->var[1].texCoords = { c*w+w, r*h };
+	//this->var[2].texCoords = { c*w+w, r*h+h };
+	//this->var[3].texCoords = { c*w, r*h+h };
 }

@@ -11,6 +11,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\Engine\Components\Editor\Console.cpp" />
+    <ClCompile Include="Includes\Engine\Components\Editor\Hierarchy.cpp" />
+    <ClCompile Include="Includes\Engine\Components\Editor\Statistics.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_draw.cpp" />
@@ -20,6 +23,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Includes\INI\ini.c" />
     <ClCompile Include="Includes\INI\INIReader.cpp" />
+    <ClCompile Include="Includes\Engine\Components\Editor\ProfilerGUI.cpp" />
     <ClCompile Include="Source\Engine\Audio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
@@ -66,8 +70,12 @@
     <ClInclude Include="Includes\Engine\Audio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\AudioSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Editor\Console.hpp" />
     <ClInclude Include="Includes\Engine\Components\Controller.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Editor\Hierarchy.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Editor\Statistics.hpp" />
     <ClInclude Include="Includes\Engine\Components\Main.hpp" />
     <ClInclude Include="Includes\Engine\Components\MainWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
@@ -129,6 +137,7 @@
     <ClInclude Include="Includes\INI\INIReader.h" />
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Editor\ProfilerGUI.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -191,7 +200,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -227,7 +236,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>

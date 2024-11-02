@@ -30,6 +30,11 @@ std::shared_ptr<GameObject> GameObject::Create(std::wstring name) {
 	go->transform = go->AddComponent<Transform>();
 	return go->GetSharedPtr();
 }
+std::shared_ptr<GameObject> GameObject::Create(std::string name) {
+	auto go = new GameObject(std::wstring(name.begin(), name.end()));
+	go->transform = go->AddComponent<Transform>();
+	return go->GetSharedPtr();
+}
 
 void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 	if (parent.expired()) return;
@@ -72,6 +77,38 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 	}
 
 }
+void GameObject::MoveInParentAfter(std::shared_ptr<GameObject> after) {
+	if (parent.expired()) return;
+
+	auto parentLock = parent.lock();
+
+	size_t mypos = size_t(-1);
+	for (size_t i = 0; i < parentLock->children.size(); i++) {
+		if (parentLock->children[i].get() == this) {
+			mypos = i;
+			break;
+		}
+	}
+	if (mypos == size_t(-1)) return;
+	auto save = parentLock->children[mypos];
+	parentLock->children.erase(parentLock->children.begin() + mypos);
+
+	size_t pos = size_t(-1);
+	for (size_t i = 0; i < parentLock->children.size(); i++) {
+		if (parentLock->children[i] == after) {
+			pos = i;
+			break;
+		}
+	}
+
+	if (pos == size_t(-1)) {
+		parentLock->children.push_back(save);
+		return;
+	}
+
+	parentLock->children.insert(parentLock->children.begin() + pos + 1, save);
+}
+
 void GameObject::SetParent(std::weak_ptr<GameObject> newParentWeak) {
 	if (newParentWeak.expired()) return;
 
@@ -146,11 +183,11 @@ bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_pt
 	return false;
 }
 
-std::shared_ptr<GameObject> GameObject::_Root_Init_()
+void GameObject::Init()
 {
 	auto go = std::make_shared<GameObject>(L"__Root_GameObject__");
 	go->transform = go->AddComponent<Transform>();
-	return go;
+	_Root = go;
 }
 
 

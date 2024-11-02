@@ -3,6 +3,7 @@
 #include <Engine/System/GameObject.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
+#include <Engine/System/Time.hpp>
 
 struct Controller : virtual public Base<Controller>, public Component,
 	public IKeyboardPressHandler,

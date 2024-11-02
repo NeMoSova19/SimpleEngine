@@ -2,6 +2,8 @@
 #include <string>
 #include <iostream>
 #include <mutex>
+#include <list>
+#include <Engine/System/StandartTypes.hpp>
 
 struct StackFrameSimple {
     std::string file{ "none" };
@@ -22,6 +24,10 @@ struct Logger final {
         None      // Для отключения вывода ошибок
     };
 
+    struct LogData {
+        std::string text;
+        RGBA color;
+    };
 
     static void Log     (LogLevel logError, std::string_view msg);
     static void LogDbg  (std::string_view msg) {
@@ -56,14 +62,14 @@ struct Logger final {
     }
 
     static void SetLogLevel (LogLevel logLevel);
-    static void SetOutput   (std::ostream& _out);
 
     Logger() = delete;
     Logger(Logger&&) = delete;
     ~Logger() = delete;
 
-    static inline std::ostream* out = std::_Ptr_cout;
-    static inline bool isConsole{ true };
+    static void Init();
+
+    static inline std::list<LogData> history;
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;
 };

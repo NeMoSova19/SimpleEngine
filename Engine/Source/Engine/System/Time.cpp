@@ -30,15 +30,16 @@ void Time::UpdateFrameTime() {
 }
 
 std::chrono::nanoseconds Time::GetSleepTime() const {
+	if (disabled) return 0s;
 	return dt - (GetNowTime() - prevTime);
 }
 
 bool Time::NeedUpdate() const {
-	return delta >= dt;
+	return disabled || delta >= dt;
 }
 
 bool Time::NeedUpdateForNow() const {
-	return GetNowTime() - prevTime >= dt;
+	return disabled || GetNowTime() - prevTime >= dt;
 }
 
 std::chrono::nanoseconds Time::DeltaTimeForNow() const {
@@ -66,7 +67,12 @@ void Time::SetSampleSize(size_t _ull) {
 }
 
 void Time::SetFps(size_t fps) {
-	if (!fps) return;
+	if (!fps)
+	{
+		disabled = true;
+		return;
+	}
+	disabled = false;
 
 	dt = 1000000000ns / fps;
 }
@@ -86,8 +92,9 @@ std::chrono::nanoseconds Time::GetUpdateTime() const {
 
 size_t Time::GetFpsNow() const {
 	if (history.empty()) return 0;
-
-	return 1000 * history.size() / std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
+	auto total_ms = std::chrono::duration_cast<std::chrono::milliseconds>(total).count();
+	if (total_ms == 0) return 0;
+	return 1000 * history.size() / total_ms;
 }
 std::chrono::nanoseconds Time::GetUpdateTimeNow() const {
 	return total / history.size();
@@ -97,11 +104,9 @@ std::chrono::nanoseconds Time::GetUpdateTimeNow() const {
 #pragma comment(lib, "winmm.lib")
 
 Time::_::_() {
-	std::cout << "Timer updated on 1kHz\n";
 	timeBeginPeriod(1);
 }
 Time::_::~_() {
-	std::cout << "Timer updated on 64Hz\n";
 	timeEndPeriod(1);
 }
 

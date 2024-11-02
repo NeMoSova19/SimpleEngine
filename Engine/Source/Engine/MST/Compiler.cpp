@@ -215,7 +215,7 @@ std::string TryGetLastVersion(std::string_view path) {
 	return last_vers.toString();
 }
 
-const char Compiler::__init_function__() {
+void Compiler::Init() {
 	std::string MSVC_Ver;
 	std::string WinK_ver;
 
@@ -250,6 +250,4 @@ const char Compiler::__init_function__() {
 
 	Logger::LogInfo("MSVC version = " + MSVC_Ver);
 	Logger::LogInfo("Windows kits version = " + WinK_ver);
-
-	return 0;
 };
