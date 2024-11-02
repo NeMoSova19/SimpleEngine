@@ -21,11 +21,11 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Includes\INI\ini.c" />
-    <ClCompile Include="Includes\INI\INIReader.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Editor\ProfilerGUI.cpp" />
     <ClCompile Include="Source\Engine\Audio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
+    <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
+    <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
+    <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
     <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
     <ClCompile Include="main.cpp" />
@@ -102,6 +102,9 @@
     <ClInclude Include="Includes\Engine\MST\MST.hpp" />
     <ClInclude Include="Includes\Engine\MST\Object.hpp" />
     <ClInclude Include="Includes\Engine\MST\Type.hpp" />
+    <ClInclude Include="Includes\Engine\Resources\AudioResource.hpp" />
+    <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
+    <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
     <ClInclude Include="Includes\Engine\System\Component.hpp" />
     <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
@@ -132,9 +135,7 @@
     <ClInclude Include="Includes\ImGUI\imstb_rectpack.h" />
     <ClInclude Include="Includes\ImGUI\imstb_textedit.h" />
     <ClInclude Include="Includes\ImGUI\imstb_truetype.h" />
-    <ClInclude Include="Includes\INI\example.hpp" />
     <ClInclude Include="Includes\INI\ini.h" />
-    <ClInclude Include="Includes\INI\INIReader.h" />
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
     <ClInclude Include="Includes\Engine\Components\Editor\ProfilerGUI.hpp" />
