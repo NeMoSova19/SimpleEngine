@@ -13,6 +13,7 @@
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Editor\Console.cpp" />
     <ClCompile Include="Includes\Engine\Components\Editor\Hierarchy.cpp" />
+    <ClCompile Include="Includes\Engine\Components\Editor\ProfilerGUI.cpp" />
     <ClCompile Include="Includes\Engine\Components\Editor\Statistics.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />

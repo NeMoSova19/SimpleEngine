@@ -400,3 +400,4 @@ FodyWeavers.xsd
 /Engine/Bin/Bridge.dll
 /Engine/Bin/Engine.exe
 /Engine/Lib/Bridge.lib
+/Engine/Bin/imgui.ini
