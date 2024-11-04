@@ -7,10 +7,10 @@ public:
     virtual ~Resource() = default;
 
     // сделать чтобы Load возвращал bool - прошла ли загрузка успешно
-    virtual void Load(const std::filesystem::path& path) = 0;
+    virtual bool Load(const std::filesystem::path& path) = 0;
 
     // сделать чтобы Save возвращал bool - прошло ли сохранение успешно
-    virtual void Save(const std::filesystem::path& path) = 0;
+    virtual bool Save(const std::filesystem::path& path) = 0;
 
     virtual void Release() = 0;
 

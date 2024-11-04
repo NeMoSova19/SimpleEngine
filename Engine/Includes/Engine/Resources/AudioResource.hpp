@@ -1,12 +1,20 @@
 #pragma once
 #include <Engine/Resources/Resource.hpp>
 #include <Miniaudio/miniaudio.h>
+#include <iostream>
 
 class AudioResource : public Resource {
 public:
+    ma_engine  engine;     
+    ma_decoder decoder;   
+    ma_uint8* audioData;  
+    size_t audioDataSize;  
+    ma_uint64 frameCount;  
+    ma_device device;     
+    ma_result result;      
 
-    void Load(const std::filesystem::path& path) override; // изменить возвращаемый тип
-    void Save(const std::filesystem::path& path) override; // изменить возвращаемый тип
+    bool Load(const std::filesystem::path& path) override; 
+    bool Save(const std::filesystem::path& path) override; 
     void Release() override;
 
     /*
@@ -16,12 +24,6 @@ public:
     */
 
 private:
-    ma_engine  engine;     // 
-    ma_decoder decoder;    // 
-    ma_uint8* audioData;   // 
-    size_t audioDataSize;  // хранимые ресурсы должны быть public
-    ma_uint64 frameCount;  // 
-    ma_device device;      // 
-    ma_result result;      // 
+
     static void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount);
 };

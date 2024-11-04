@@ -1,27 +1,33 @@
 #pragma once
 #include <Engine/Resources/AudioResource.hpp>
 #include <Miniaudio/miniaudio.h>
+#include <Engine/System/Logger.hpp>
 
 
-void AudioResource::Load(const std::filesystem::path& path) {
+bool AudioResource::Load(const std::filesystem::path& path) {
     result = ma_decoder_init_file(path.string().c_str(), NULL, &decoder);
     if (result != MA_SUCCESS) {
-        throw std::runtime_error("Не удалось инициализировать декодер: " + std::to_string(result));
+        Logger::LogErrF("Loading audio file: {}", path.string());
+        return false;
     }
 
     result = ma_decoder_get_length_in_pcm_frames(&decoder, &frameCount);
     if (result != MA_SUCCESS) {
         ma_decoder_uninit(&decoder);
-        throw std::runtime_error("Не удалось получить длину аудио.");
+        Logger::LogErrF("Getting audio length."); 
+        return false;
     }
 
     audioDataSize = static_cast<size_t>(frameCount * ma_get_bytes_per_frame(decoder.outputFormat, decoder.outputChannels));
     audioData = new uint8_t[audioDataSize];
 
     //isLoaded = true;
+    return true;
 }
 
-void AudioResource::Save(const std::filesystem::path& path) {}
+bool AudioResource::Save(const std::filesystem::path& path) {
+    return false;
+}
 
 void AudioResource::Release() {
     //if (isLoaded) {

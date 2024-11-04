@@ -1,11 +1,20 @@
 #include <Engine/Resources/FontResource.hpp>
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <Engine/System/Logger.hpp>
 
-void FontResource::Load(const std::filesystem::path& path) {
+
+bool FontResource::Load(const std::filesystem::path& path) {
     if (!font.loadFromFile(path.string())) {
-        throw std::runtime_error("Failed to load font from " + path.string());
+        Logger::LogErrF("Failed to load font from: {}", path.string());
+        return false;
     }
+    return true;
+}
+
+bool FontResource::Save(const std::filesystem::path& path)
+{
+    return false;
 }
 
 void FontResource::Release() {

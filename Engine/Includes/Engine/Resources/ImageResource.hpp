@@ -6,9 +6,8 @@ class ImageResource : public Resource {
 public:
     
     sf::Texture texture;  // Текстура для изображения
-    sf::Image image;
 
-    void Load(const std::filesystem::path& path) override;
-    void Save(const std::filesystem::path& path) override; 
+    bool Load(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override; 
     void Release() override;
 };

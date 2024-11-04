@@ -1,12 +1,16 @@
 #include <Engine/FileManager/ResourceManager.hpp>
 #include <Engine/Resources/TextResource.hpp>
 #include <fstream>
-void TextResource::Load(const std::filesystem::path& path) {
+bool TextResource::Load(const std::filesystem::path& path) {
     data = ResourceManager::ReadTextFromFile(path);
+    if (data.empty()) {
+        return false;
+    }
+    return true;
 }
 
-void TextResource::Save(const std::filesystem::path& path) {
-    ResourceManager::WriteTextToFile(path, data);
+bool TextResource::Save(const std::filesystem::path& path) {
+    return ResourceManager::WriteTextToFile(path, data);
 }
 
 void TextResource::Release() {
@@ -19,40 +23,54 @@ void TextResource::Release() {
 //    return clone;
 //}
 
-void JsonResource::Load(const std::filesystem::path& path) {
+bool JsonResource::Load(const std::filesystem::path& path) {
     std::string fileContent = ResourceManager::ReadTextFromFile(path);
     data = nlohmann::json::parse(fileContent);
+    if (data.empty()) {
+        return false;
+    }
+    return true;
 }
 
-void JsonResource::Save(const std::filesystem::path& path) {
+bool JsonResource::Save(const std::filesystem::path& path) {
     std::string fileContent = data.dump(4);  
-    ResourceManager::WriteTextToFile(path, fileContent);
+    return ResourceManager::WriteTextToFile(path, fileContent);
 }
 
 void JsonResource::Release() {
     data.clear();
 }
 
-void YamlResource::Load(const std::filesystem::path& path) {
+bool YamlResource::Load(const std::filesystem::path& path) {
     std::ifstream ifs("test.yaml");
     data = fkyaml::node::deserialize(ifs);
+    if (data.empty()) {
+        return false;
+    }
+    return true;
 }
 
-void YamlResource::Save(const std::filesystem::path& path) {
+bool YamlResource::Save(const std::filesystem::path& path) {
     std::string fileContent = fkyaml::node::serialize(data);
-    ResourceManager::WriteTextToFile(path, fileContent);
+    return ResourceManager::WriteTextToFile(path, fileContent);
 }
 
 void YamlResource::Release() {
     data = fkyaml::node();  
 }
 
-void IniResource::Load(const std::filesystem::path& path) {
+bool IniResource::Load(const std::filesystem::path& path) {
     data = ini::open(path);
+    if (data.empty()) {
+        return false;
+    }
+    return true;
 }
 
-void IniResource::Save(const std::filesystem::path& path) {
-    data.write(path);
+bool IniResource::Save(const std::filesystem::path& path) {
+    data.write(path); // Исправить внутреннюю функцию
+    return true;
+
 }
 
 void IniResource::Release() {

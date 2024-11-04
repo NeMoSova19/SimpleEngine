@@ -1,27 +1,25 @@
 #include <Engine/Resources/ImageResource.hpp>
 #include <SFML/Graphics.hpp>
-#include <iostream>
+#include <Engine/System/Logger.hpp>
 
-void ImageResource::Load(const std::filesystem::path& path) {
+bool ImageResource::Load(const std::filesystem::path& path) {
     if (!texture.loadFromFile(path.string())) {
-        throw std::runtime_error("Failed to load image from " + path.string());
+        Logger::LogErrF("Failed to load image from: {}", path.string());
+        return false;
     }
-
-    image = texture.copyToImage();
-
-    std::cout << "Image loaded successfully from " << path << "\n";
+    return true;
 }
 
-void ImageResource::Save(const std::filesystem::path& path) {
-    if (!image.saveToFile(path.string())) {
-        throw std::runtime_error("Failed to save image to " + path.string());
+bool ImageResource::Save(const std::filesystem::path& path) {
+    if (!texture.copyToImage().saveToFile(path.string())) {
+        Logger::LogErrF("Failed to save image to: {}", path.string());
+        return false;
     }
-    std::cout << "Image saved successfully to " << path << "\n";
+    return true;
 }
 
 void ImageResource::Release() {
     texture = sf::Texture(); 
-    image = sf::Image();
 }
 
 //int main() {

@@ -9,9 +9,9 @@ class TextResource : public Resource {
 public:
     std::string data;
 
-    void Load(const std::filesystem::path& path) override;
+    bool Load(const std::filesystem::path& path) override;
 
-    void Save(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override;
 
     void Release() override;
 
@@ -23,9 +23,9 @@ class JsonResource : public Resource {
 public:
     nlohmann::json data;
 
-    void Load(const std::filesystem::path& path) override;
+    bool Load(const std::filesystem::path& path) override;
 
-    void Save(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override;
 
     void Release() override;
 
@@ -37,9 +37,9 @@ class YamlResource : public Resource {
 public:
     fkyaml::node data;
 
-    void Load(const std::filesystem::path& path) override;
+    bool Load(const std::filesystem::path& path) override;
 
-    void Save(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override;
 
     void Release() override;
 
@@ -51,9 +51,9 @@ class IniResource : public Resource {
 public:
     ini::File data;
 
-    void Load(const std::filesystem::path& path) override;
+    bool Load(const std::filesystem::path& path) override;
 
-    void Save(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override;
 
     void Release() override;
 

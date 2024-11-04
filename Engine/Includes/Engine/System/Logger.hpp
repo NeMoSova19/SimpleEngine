@@ -32,6 +32,10 @@ struct Logger final {
     };
 
     static void Log     (LogLevel logError, std::string_view msg);
+    template<typename ...T>
+    static void LogDbgF(std::string_view formatString, T ...args) {
+        Log(LogLevel::Debug, std::vformat(formatString.data(), std::make_format_args(args...)));
+    }
     static void LogDbg  (std::string_view msg) {
         Log(LogLevel::Debug, msg);
     }
@@ -42,17 +46,29 @@ struct Logger final {
     static void LogInfoF(std::string_view formatString, T ...args) {
         Log(LogLevel::Info, std::vformat(formatString.data(), std::make_format_args(args...)));
     }
+    template<typename ...T>
+    static void LogErrF(std::string_view formatString, T ...args) {
+        Log(LogLevel::Error, std::vformat(formatString.data(), std::make_format_args(args...)));
+    }
+    template<typename ...T>
+    static void LogWarnF(std::string_view formatString, T ...args) {
+        Log(LogLevel::Warning, std::vformat(formatString.data(), std::make_format_args(args...)));
+    }
     static void LogWarn (std::string_view msg) {
         Log(LogLevel::Warning, msg);
     }
+
     static void LogErr  (std::string_view msg) {
         Log(LogLevel::Error, msg);
     }
+
+
 
     static void Log     (LogLevel logError, std::wstring_view msg);
     static void LogDbg(std::wstring_view msg) {
         Log(LogLevel::Debug, msg);
     }
+
     static void LogInfo(std::wstring_view msg) {
         Log(LogLevel::Info, msg);
     }
