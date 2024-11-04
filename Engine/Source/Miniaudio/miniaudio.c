@@ -8,7 +8,7 @@ Website:       https://miniaud.io
 Documentation: https://miniaud.io/docs
 GitHub:        https://github.com/mackron/miniaudio
 */
-#include <Engine/Audio/miniaudio.h>
+#include <Miniaudio/miniaudio.h>
 
 #ifndef miniaudio_c
 #define miniaudio_c

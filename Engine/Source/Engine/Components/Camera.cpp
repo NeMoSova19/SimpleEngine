@@ -3,6 +3,7 @@
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
+#include <ImGUI/ImGUI.hpp>
 
 void Camera::Awake() {
 	auto go = gameObject.lock();
@@ -70,8 +71,8 @@ void Camera::Render()
 
 	{
 		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::Draw");
-		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<GraphicBase> comp)
+		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->GraphicUpdate();
 				Draw(comp->va, comp->rs);
@@ -80,8 +81,8 @@ void Camera::Render()
 
 	{
 		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::OnDraft");
-		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-			[this](std::shared_ptr<GraphicBase> comp)
+		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+			[this](std::shared_ptr<GraphicComponent> comp)
 			{
 				Draft draft;
 				comp->OnDraft(draft);
@@ -119,8 +120,8 @@ void Camera::RenderAll()
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
 
-		EventController::CallComponents<GraphicBase>(GameObject::GetRoot(), true,
-			[](std::shared_ptr<GraphicBase> comp)
+		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+			[](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->OnGUI();
 			});

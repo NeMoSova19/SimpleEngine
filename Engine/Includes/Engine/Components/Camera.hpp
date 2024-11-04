@@ -1,15 +1,14 @@
 #pragma once
-#include <Engine/System/GameObject.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
-#include <Engine/System/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Events/IEventWindow.hpp>
-#include <set>
+#include <Engine/System/GameObject.hpp>
+#include <Engine/System/Component.hpp>
 #include <Engine/Window/Windower.hpp>
-#include <Engine/Components/2D/Drawers.hpp>
+#include <set>
 
-struct Camera : public virtual Object, public virtual GraphicBase, virtual Component, 
+struct Camera : public virtual Object, public virtual GraphicComponent,
 	virtual ITransformEditableHandler,
 	virtual IWindowResizedHandler
 {

@@ -5,32 +5,7 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
-#include <ImGui/imgui.h>
-#include <ImGui/imgui_impl_opengl3.h>
-#include <ImGui/imgui_impl_win32.h>
-
-struct Camera;
-
-// Заменить на GraphicComponent
-struct GraphicBase { 
-public:
-	friend struct Camera;
-
-	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены							   | RenderAll
-	virtual void OnDraft(Draft&) {}; // вызывается для отрисовки в редакторе без запуска программы  | RenderAll
-	virtual void OnGUI() {}; // вызывается для отрисовки интерфейса						   | Render
-
-private:
-	void GraphicUpdate() {
-		OnDraw(va, rs);
-	}
-
-	RenderStates rs;
-	sf::VertexArray va;
-};
-
-
-struct Image : public virtual Object, public virtual Component, public virtual ITransformEditableHandler, public virtual GraphicBase
+struct Image : public virtual Object, public virtual GraphicComponent, public virtual ITransformEditableHandler
 {
 	// Events
 	void Awake() override;
@@ -56,7 +31,7 @@ private:
 	AUTOCOMPLITEDCODE(Image)
 };
 
-struct VISUALIZER_DLL Sprite : public virtual Object, public Component, public ITransformEditableHandler, public virtual GraphicBase
+struct Sprite : public virtual Object, public virtual GraphicComponent, public ITransformEditableHandler
 {
 	// Events
 	void OnEditable(EditData state) override;

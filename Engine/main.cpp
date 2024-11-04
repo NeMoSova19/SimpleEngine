@@ -28,10 +28,10 @@
 #include <Engine/System/PerformanceProfiler.hpp>
 
 
-#include <Engine/Components/Editor/Console.hpp>
-#include <Engine/Components/Editor/Hierarchy.hpp>
-#include <Engine/Components/Editor/ProfilerGUI.hpp>
-#include <Engine/Components/Editor/Statistics.hpp>
+#include <Editor/Components/Console.hpp>
+#include <Editor/Components/Hierarchy.hpp>
+#include <Editor/Components/ProfilerGUI.hpp>
+#include <Editor/Components/Statistics.hpp>
 
 
 
@@ -43,11 +43,18 @@ void SettingObjects();
 // cudart.lib
 
 // TODO:
+// Придумать как эффективно хранить текст с поддержкой мультиязыка
+// Вертикальная синхронизация
+// Полноэкранный режим / Окно без рамок во весь экран и т.д.
 // Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
 // Добавить пониженный update фпс при выходе окна из фокуса
 // Генерация фалов для сериализуемых классов
 // Добавить сохранения
 // Вернуться к EventController когда он действительно понадобится 
+
+// добавить для компонентов 
+// [RequireComponent(typeof(CanvasRenderer))]
+// [AddComponentMenu("UI/Image", 11)]
 
 
 

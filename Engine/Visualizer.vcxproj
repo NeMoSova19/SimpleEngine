@@ -11,10 +11,10 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Includes\Engine\Components\Editor\Console.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Editor\Hierarchy.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Editor\ProfilerGUI.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Editor\Statistics.cpp" />
+    <ClCompile Include="Source\Editor\Components\Console.cpp" />
+    <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
+    <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\Statistics.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_draw.cpp" />
@@ -22,7 +22,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Engine\Audio\miniaudio.c" />
+    <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
@@ -68,15 +68,16 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Engine\Audio\miniaudio.h" />
+    <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
+    <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
     <ClInclude Include="Includes\Engine\Components\AudioSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Editor\Console.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Console.hpp" />
     <ClInclude Include="Includes\Engine\Components\Controller.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Editor\Hierarchy.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Editor\Statistics.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Hierarchy.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Statistics.hpp" />
     <ClInclude Include="Includes\Engine\Components\Main.hpp" />
     <ClInclude Include="Includes\Engine\Components\MainWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
@@ -139,7 +140,7 @@
     <ClInclude Include="Includes\INI\ini.h" />
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Editor\ProfilerGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -211,7 +212,7 @@
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>BridgeR.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -240,7 +241,7 @@
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>BridgeD.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
     <Xdcmake>

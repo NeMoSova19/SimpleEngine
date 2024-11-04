@@ -29,7 +29,7 @@ struct StackFrame : StackFrameSimple
     std::string module;
 };
 
-inline StackFrame stack_trace()
+inline std::vector<StackFrameSimple> GetStackTrace()
 {
 #if _WIN64
     DWORD machine = IMAGE_FILE_MACHINE_AMD64;
@@ -41,7 +41,7 @@ inline StackFrame stack_trace()
 
     if (SymInitialize(process, NULL, TRUE) == FALSE)
     {
-        return StackFrame();
+        return {};
     }
 
     SymSetOptions(SYMOPT_LOAD_LINES);
@@ -68,32 +68,18 @@ inline StackFrame stack_trace()
     frame.AddrStack.Mode = AddrModeFlat;
 #endif
 
+    std::vector<StackFrameSimple> frames;
+    int i{ 0 };
 
-    char i = 0;
-    StackFrame f;
     while (StackWalk(machine, process, thread, &frame, &context, NULL, SymFunctionTableAccess, SymGetModuleBase, NULL))
     {
-        if (i == 5) break;
-
-        f.address = frame.AddrPC.Offset;
-
-#if _WIN64
-        DWORD64 moduleBase = 0;
-#else
-        DWORD moduleBase = 0;
-#endif
-
-        moduleBase = SymGetModuleBase(process, frame.AddrPC.Offset);
-
-        char moduelBuff[MAX_PATH];
-        if (moduleBase && GetModuleFileNameA((HINSTANCE)moduleBase, moduelBuff, MAX_PATH))
-        {
-            f.module = basename(moduelBuff);
+        if (i < 3) {
+            i++;
+            continue;
         }
-        else
-        {
-            f.module = "Unknown Module";
-        }
+
+        frames.emplace_back();
+
 #if _WIN64
         DWORD64 offset = 0;
 #else
@@ -106,11 +92,16 @@ inline StackFrame stack_trace()
 
         if (SymGetSymFromAddr(process, frame.AddrPC.Offset, &offset, symbol))
         {
-            f.name = symbol->Name;
+            frames.back().name = symbol->Name;
         }
         else
         {
-            f.name = "Unknown Function";
+            frames.back().name = "Unknown Function";
+        }
+
+        if (frames.back().name == "invoke_main") {
+            frames.pop_back();
+            break;
         }
 
         IMAGEHLP_LINE line;
@@ -119,25 +110,18 @@ inline StackFrame stack_trace()
         DWORD offset_ln = 0;
         if (SymGetLineFromAddr(process, frame.AddrPC.Offset, &offset_ln, &line))
         {
-            f.file = line.FileName;
-            f.line = line.LineNumber;
+            frames.back().file = line.FileName;
+            frames.back().line = line.LineNumber;
         }
         else
         {
-            f.line = 0;
+            frames.back().line = 0;
         }
-
-        i++;
     }
 
     SymCleanup(process);
 
-    return f;
-}
-
-StackFrameSimple GetCallingFunction()
-{
-    return stack_trace();
+    return frames;
 }
 
 std::string LogLevel2String(Logger::LogLevel logLevel) {
@@ -181,16 +165,42 @@ std::string GetDateTime(Logger::LogLevel logLevel) {
     return wss.str();
 }
 
+std::string GetTimedFileName() {
+    std::time_t t = std::time(nullptr);
+    std::tm* now = std::localtime(&t);
+
+    std::ostringstream wss;
+    wss << "Log " << std::put_time(now, "%d.%m.%Y %H.%M.%S") << " .txt";
+
+return wss.str();
+}
+
 void Logger::Log(LogLevel logError, std::string_view msg) {
     if (logError < minLogLevel) return;
-
-    //auto u = GetCallingFunction();
 
     LogData ld;
     ld.text = GetDateTime(logError) + std::string(msg);
     ld.color = LogLevel2Color(logError);
+
+#ifdef _DEBUG
+    if (logError >= LogLevel::Warning) {
+        ld.stackTrace = GetStackTrace();
+    }
+#endif
+
     threadSync.lock();
     history.push_back(ld);
+
+    file << ld.text << std::endl;
+
+#ifdef _DEBUG
+    if (logError >= LogLevel::Warning) {
+    file << "\tStack trace:" << std::endl;
+        for (auto& u : ld.stackTrace) {
+            file << "\t\t" << u.file << ' ' << u.line << ' ' << u.name << std::endl;
+        }
+    }
+#endif
     threadSync.unlock();
 }
 
@@ -198,14 +208,31 @@ void Logger::Log(LogLevel logError, std::wstring_view msg)
 {
     if (logError < minLogLevel) return;
 
-   //auto u = GetCallingFunction();
-   std::wstring _msg = msg.data();
-   LogData ld;
-   ld.text = GetDateTime(logError) + std::string(_msg.begin(), _msg.end());
-   ld.color = LogLevel2Color(logError);
-   threadSync.lock();
-   history.push_back(ld);
-   threadSync.unlock();
+    std::wstring _msg = msg.data();
+    LogData ld;
+    ld.text = GetDateTime(logError) + std::string(_msg.begin(), _msg.end());
+    ld.color = LogLevel2Color(logError);
+
+#ifdef _DEBUG
+    if (logError >= LogLevel::Warning) {
+        ld.stackTrace = GetStackTrace();
+    }
+#endif
+
+    threadSync.lock();
+    history.push_back(ld);
+
+    file << ld.text << std::endl;
+
+#ifdef _DEBUG
+    if (logError >= LogLevel::Warning) {
+        file << "\tStack trace:" << std::endl;
+        for (auto& u : ld.stackTrace) {
+            file << "\t\t" << u.file << ' ' << u.line << ' ' << u.name << std::endl;
+        }
+    }
+#endif
+    threadSync.unlock();
 }
 
 void Logger::SetLogLevel(LogLevel logLevel) {
@@ -258,13 +285,13 @@ struct LoggerWstreambuf : public std::wstreambuf {
 };
 
 
-LoggerStreambuf logBufI{Logger::Info};
-LoggerStreambuf logBufE{Logger::Error};
+LoggerStreambuf logBufI{ Logger::Info };
+LoggerStreambuf logBufE{ Logger::Error };
 
-LoggerWstreambuf wlogBufI{Logger::Info};
-LoggerWstreambuf wlogBufE{Logger::Error};
+LoggerWstreambuf wlogBufI{ Logger::Info };
+LoggerWstreambuf wlogBufE{ Logger::Error };
 
-
+#include <Engine/FileManager/ResourceManager.hpp>
 
 void Logger::Init()
 {
@@ -276,4 +303,14 @@ void Logger::Init()
     std::wcout.rdbuf(&wlogBufI);
     std::wcerr.rdbuf(&wlogBufE);
     std::wclog.rdbuf(&wlogBufI);
+
+    auto raw = "Logs/" + GetTimedFileName();
+    auto path = ResourceManager::CreateFile(raw);
+    
+    if(path.empty()){
+        std::cerr << "Can't create log file by name: " << raw << std::endl;
+    }
+    else {
+        file.open(path);
+    }
 }

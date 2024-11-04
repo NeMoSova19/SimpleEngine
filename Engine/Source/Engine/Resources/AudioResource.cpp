@@ -1,8 +1,6 @@
 #pragma once
 #include <Engine/Resources/AudioResource.hpp>
-#include <Engine/Audio/miniaudio.h>
-#include <iostream>
-
+#include <Miniaudio/miniaudio.h>
 
 
 void AudioResource::Load(const std::filesystem::path& path) {
@@ -20,20 +18,19 @@ void AudioResource::Load(const std::filesystem::path& path) {
     audioDataSize = static_cast<size_t>(frameCount * ma_get_bytes_per_frame(decoder.outputFormat, decoder.outputChannels));
     audioData = new uint8_t[audioDataSize];
 
-
-    isLoaded = true;
+    //isLoaded = true;
 }
 
 void AudioResource::Save(const std::filesystem::path& path) {}
 
 void AudioResource::Release() {
-    if (isLoaded) {
+    //if (isLoaded) {
         delete[] audioData;
         audioData = nullptr;
         audioDataSize = 0;
-        isLoaded = false;
+        //isLoaded = false;
         ma_decoder_uninit(&decoder);
-    }
+    //}
 }
 
 void AudioResource::data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
@@ -43,6 +40,8 @@ void AudioResource::data_callback(ma_device* pDevice, void* pOutput, const void*
     ma_decoder_read_pcm_frames(pDecoder, pOutput, frameCount, NULL);
     (void)pInput;
 }
+
+/*
 
 void AudioResource::PlayHighLevel() {
     if (!isLoaded) {
@@ -126,3 +125,5 @@ void AudioResource::PlayLowLevel() {
 //
 //    return 0;
 //}
+
+*/

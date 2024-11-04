@@ -1,6 +1,7 @@
-#include <Engine/Components/Editor/Console.hpp>
+#include <Editor/Components/Console.hpp>
 #include <Engine/System/Logger.hpp>
 #include <Engine/Window/Windower.hpp>
+#include <ImGUI/ImGUI.hpp>
 
 
 void Console::OnGUI() {

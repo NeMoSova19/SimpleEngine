@@ -1,8 +1,10 @@
-#include <Engine/Components/Editor/Hierarchy.hpp>
+#include <Editor/Components/Hierarchy.hpp>
 #include <Engine/System/UniqueID.hpp>
 #include <Engine/Components/UI/Button.hpp>
 #include <Engine/Components/Controller.hpp>
 #include <Engine/Components/Camera.hpp>
+#include <Engine/Components/2D/Drawers.hpp>
+#include <ImGUI/ImGUI.hpp>
 
 void Hierarchy::Awake() {
 	IsActive = false;

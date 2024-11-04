@@ -1,5 +1,6 @@
-#include <Engine/Components/Editor/ProfilerGUI.hpp>
+#include <Editor/Components/ProfilerGUI.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
+#include <ImGUI/ImGUI.hpp>
 
 void ProfilerGUI::Awake() {
 	IsActive = false;

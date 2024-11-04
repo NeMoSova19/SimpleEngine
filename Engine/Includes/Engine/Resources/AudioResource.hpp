@@ -1,7 +1,6 @@
 #pragma once
-#include "Resource.hpp" // полный путь от Engine
-#include <Engine/Audio/miniaudio.h> // перенести в другую папку
-// #include <iostream>
+#include <Engine/Resources/Resource.hpp>
+#include <Miniaudio/miniaudio.h>
 
 class AudioResource : public Resource {
 public:
@@ -10,9 +9,11 @@ public:
     void Save(const std::filesystem::path& path) override; // изменить возвращаемый тип
     void Release() override;
 
+    /*
     void PlayHighLevel();  // удалить
     void PlayLowLevel();   // удалить
     bool isLoaded = false; // удалить
+    */
 
 private:
     ma_engine  engine;     // 

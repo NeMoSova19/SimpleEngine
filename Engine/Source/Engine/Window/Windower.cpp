@@ -2,18 +2,13 @@
 #include <Engine/Window/Windower.hpp>
 #include <Engine/Components/UI/Mask.hpp>
 #include <SFML/OpenGL.hpp>
-#include <Windows.h>
 
-#include <Engine/Events/MouseModule.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Events/WindowModule.hpp>
-#include <Engine/System/PerformanceProfiler.hpp>
-
-
-
-#include <ImGui/imgui.h>
-#include <ImGui/imgui_impl_opengl3.h>
-#include <ImGui/imgui_impl_win32.h>
+#include <Engine/Events/MouseModule.hpp>
+#include <ImGUI/ImGUI.hpp>
+#include <Windows.h>
 
 WNDPROC originalWindowProc = nullptr;
 

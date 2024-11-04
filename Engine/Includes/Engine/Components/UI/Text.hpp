@@ -5,9 +5,8 @@
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
-#include <Engine/Components/2D/Drawers.hpp>
 
-struct VISUALIZER_DLL Text : public virtual Object, public Component, public IEventOnEditable, public virtual GraphicBase
+struct VISUALIZER_DLL Text : public virtual Object, public virtual GraphicComponent, public IEventOnEditable
 {
 	enum class AlignmentHorizontal
 	{

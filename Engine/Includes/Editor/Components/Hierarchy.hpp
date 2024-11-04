@@ -1,7 +1,7 @@
 #pragma once
-#include <Engine/Components/2D/Drawers.hpp>
+#include <Engine/System/Component.hpp>
 
-struct Hierarchy : Component, GraphicBase {
+struct Hierarchy : public virtual GraphicComponent {
 
 	std::weak_ptr<GameObject> selectedObject;
 

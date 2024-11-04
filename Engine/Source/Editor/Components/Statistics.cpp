@@ -1,8 +1,10 @@
-#include <Engine/Components/Editor/Statistics.hpp>
-#include <Engine/Components/Editor/Console.hpp>
-#include <Engine/Components/Editor/Hierarchy.hpp>
-#include <Engine/Components/Editor/ProfilerGUI.hpp>
+#include <Editor/Components/ProfilerGUI.hpp>
+#include <Editor/Components/Statistics.hpp>
+#include <Editor/Components/Hierarchy.hpp>
+#include <Editor/Components/Console.hpp>
+#include <Engine/System/GameObject.hpp>
 #include <Engine/System/Time.hpp>
+#include <ImGUI/ImGUI.hpp>
 #include <format>
 
 

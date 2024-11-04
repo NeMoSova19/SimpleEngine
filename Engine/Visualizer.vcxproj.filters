@@ -156,7 +156,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Audio\miniaudio.c">
+    <ClCompile Include="Source\Miniaudio\miniaudio.c">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp">
@@ -168,16 +168,16 @@
     <ClCompile Include="Source\Engine\Resources\FontResource.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\Engine\Components\Editor\Console.cpp">
+    <ClCompile Include="Source\Editor\Components\Console.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\Engine\Components\Editor\Hierarchy.cpp">
+    <ClCompile Include="Source\Editor\Components\Hierarchy.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\Engine\Components\Editor\Statistics.cpp">
+    <ClCompile Include="Source\Editor\Components\Statistics.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\Engine\Components\Editor\ProfilerGUI.cpp">
+    <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
@@ -371,7 +371,7 @@
     <ClInclude Include="Includes\Yaml\Example.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Audio\miniaudio.h">
+    <ClInclude Include="Includes\Miniaudio\miniaudio.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\Resources\AudioResource.hpp">
@@ -386,16 +386,19 @@
     <ClInclude Include="Includes\Engine\Components\AudioSource.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Editor\Console.hpp">
+    <ClInclude Include="Includes\Editor\Components\Console.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Editor\Hierarchy.hpp">
+    <ClInclude Include="Includes\Editor\Components\Hierarchy.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Editor\Statistics.hpp">
+    <ClInclude Include="Includes\Editor\Components\Statistics.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Editor\ProfilerGUI.hpp">
+    <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\ImGUI\ImGUI.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

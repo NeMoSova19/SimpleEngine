@@ -1,9 +1,10 @@
 #pragma once
-#include <string>
+#include <Engine/System/StandartTypes.hpp>
 #include <iostream>
+#include <fstream>
+#include <string>
 #include <mutex>
 #include <list>
-#include <Engine/System/StandartTypes.hpp>
 
 struct StackFrameSimple {
     std::string file{ "none" };
@@ -11,7 +12,7 @@ struct StackFrameSimple {
     unsigned int line{ 0 };
 };
 
-StackFrameSimple GetCallingFunction();
+//StackFrameSimple GetCallingFunction();
 
 
 struct Logger final {
@@ -25,6 +26,7 @@ struct Logger final {
     };
 
     struct LogData {
+        std::vector<StackFrameSimple> stackTrace;
         std::string text;
         RGBA color;
     };
@@ -70,6 +72,9 @@ struct Logger final {
     static void Init();
 
     static inline std::list<LogData> history;
+
+private:
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;
+    static inline std::ofstream file;
 };

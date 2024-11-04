@@ -8,9 +8,9 @@ struct GameObject;
 
 struct Component
 {
-	//Component(const Component&) = delete;
-	//Component& operator=(const Component&) = delete;
-	//Component() = default;
+	Component(const Component&) = delete;
+	Component& operator=(const Component&) = delete;
+	Component() = default;
 
 	bool IsActive{ true };
 	std::weak_ptr<GameObject> gameObject;
@@ -25,9 +25,27 @@ struct Component
 	virtual void Start()		{}; // вызывается при Старте программы							   | ok
 	virtual void Update()		{}; // вызывается каждый игровой цик							   | ok
 	virtual void LateUpdate()	{}; // вызывается после основного Update						   | ok
-	virtual void FixedUpdate()	{}; // вызывается 50 раз в секунду								   |
+	virtual void FixedUpdate()	{}; // вызывается 50 раз в секунду								   | ok
 	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
 	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
 	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok
 };
 
+struct Camera;
+
+struct GraphicComponent : public virtual Component
+{
+	friend struct Camera;
+
+	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены								| RenderAll
+	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	| RenderAll
+	virtual void OnGUI() {};								 // вызывается для отрисовки интерфейса ImGui					| Render
+
+private:
+	void GraphicUpdate() {
+		OnDraw(va, rs);
+	}
+
+	RenderStates rs;
+	sf::VertexArray va;
+};

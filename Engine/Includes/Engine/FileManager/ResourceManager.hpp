@@ -1,6 +1,21 @@
 #pragma once
 #include <Engine/FileManager/DirectoryWatcher.hpp>
 
+#ifdef CreateFile
+#undef CreateFile
+#endif
+
+#ifdef DeleteFile
+#undef DeleteFile
+#endif
+
+#ifdef CopyFile
+#undef CopyFile
+#endif
+
+#ifdef MoveFile
+#undef MoveFile
+#endif
 
 namespace fs = std::filesystem;
 
