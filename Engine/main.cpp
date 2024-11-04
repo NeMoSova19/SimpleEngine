@@ -52,7 +52,7 @@ void SettingObjects();
 // Добавить сохранения
 // Вернуться к EventController когда он действительно понадобится 
 
-// добавить для компонентов 
+// добавить для компонентов  
 // [RequireComponent(typeof(CanvasRenderer))] 
 // [AddComponentMenu("UI/Image", 11)]
 
