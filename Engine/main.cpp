@@ -34,6 +34,9 @@
 #include <Editor/Components/Statistics.hpp>
 
 
+#include <Engine/Components/Physics/Intersections.hpp>
+
+
 
 void CreateObjects();
 void SettingObjects();
@@ -123,32 +126,46 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-
+	
 	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
-	camera1->AddComponent<Controller>();
-
-	auto camera2 = GameObject::Create(L"Camera2");
-	auto cam2 = camera2->AddComponent<Camera>();
-	camera2->AddComponent<Controller2>();
 	
-	cam2->SetCameraActive(true);
-	cam2->SetSize(400, 200);
-	cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
-	cam2->SetBgColor({ 80,177,120 });
-	
-	auto block = GameObject::Create(L"block");
-	block->AddComponent<Image>()->SetColor(RGBA::Amber);
+	//auto camera2 = GameObject::Create(L"Camera2");
+	//auto cam2 = camera2->AddComponent<Camera>();
+	//camera2->AddComponent<Controller2>();
+	//
+	//cam2->SetCameraActive(true);
+	//cam2->SetSize(400, 200);
+	//cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
+	//cam2->SetBgColor({ 80,177,120 });
+	//
+	//auto block = GameObject::Create(L"block");
+	//block->AddComponent<Image>()->SetColor(RGBA::Amber);
+	//
+	//auto block2 = GameObject::Create();
+	//block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
+	//block2->AddComponent<Button>();
+	//block2->SetParent(block);
+	//
+	//block->transform->SetLocalPosition({ 0,0 });
+	//block->transform->SetSize({ 300,300 });
+	//
+	//block2->transform->SetSize({ 150,150 });
 
-	auto block2 = GameObject::Create();
-	block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
-	block2->AddComponent<Button>();
-	block2->SetParent(block);
+	auto aabb = GameObject::Create(L"AABB");
+	auto comp_aabb = aabb->AddComponent<AABB>();
+	comp_aabb->Init({ 0, 0 }, { 100, 200 });
+	aabb->AddComponent<Controller>();
 
-	block->transform->SetLocalPosition({ 0,0 });
-	block->transform->SetSize({ 300,300 });
+	auto circle = GameObject::Create(L"Circle");
+	auto comp_circle = circle->AddComponent<Circle>();
+	comp_circle->Init({ 150, 200 }, 100);
 
-	block2->transform->SetSize({ 150,150 });
+	//auto info = findIntersection(comp_aabb, comp_circle);
+	//if (info.intersection) Logger::LogInfo("Yes");
+	//else Logger::LogInfo("No");
+
+	Collider::Calculate();
 }
 
 void SettingObjects()

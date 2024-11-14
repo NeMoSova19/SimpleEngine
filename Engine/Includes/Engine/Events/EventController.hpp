@@ -98,6 +98,78 @@ struct EventController {
 
 	}
 
+	template<class T>
+	static void CallComponentsPairEx(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go1, std::shared_ptr<GameObject> go2)
+	{
+		if (go1 == go2) return;
+
+		std::shared_ptr<T> comp1, comp2;
+
+		for (auto& [hash, component] : go1->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				comp1 = componentT;
+				break;
+			}
+		}
+
+		for (auto& [hash, component] : go2->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				comp2 = componentT;
+				break;
+			}
+		}
+
+		if (comp1 && comp2) {
+			userFuncComponent(comp1, comp2);
+		}
+	}
+	template<class T>
+	static void CallComponentsPair(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go1 = GameObject::_Root, std::shared_ptr<GameObject> go2 = GameObject::_Root) {
+		if (!go1->GetActive()) return;
+		if (!go2->GetActive()) return;
+	
+		CallComponentsPairEx<T>(userFuncComponent, go1, go2);
+	
+		for (auto& i : go1->GetChildren()) {
+			CallComponentsPair<T>(userFuncComponent, i, i);
+		}
+	
+		for (auto& i : go2->GetChildren()) {
+			CallComponentsPair<T>(userFuncComponent, go1, i);
+		}
+	
+		//for (auto& [hash, component] : go1->GetComponentsRef()) {
+		//	if (!component->GetActive()) continue;
+		//
+		//	auto componentT = std::dynamic_pointer_cast<T>(component);
+		//
+		//	if (componentT) {
+		//		//userFuncComponent(componentT);
+		//
+		//		for (auto& [hash1, component1] : go2->GetComponentsRef()) {
+		//			auto componentT1 = std::dynamic_pointer_cast<T>(component1);
+		//
+		//			if (componentT1) {
+		//				userFuncComponent(componentT);
+		//			}
+		//		}
+		//	}
+		//}
+		//
+		//for (auto& i : go->GetChildren()) {
+		//	CallComponentsPair<T>(i, userFuncComponent);
+		//}
+	
+	}
+
 	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter) {
 		if (!go->GetActive()) return;
 		userFuncBefore(go);
