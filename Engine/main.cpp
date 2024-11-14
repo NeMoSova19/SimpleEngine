@@ -32,6 +32,7 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
+#include <Editor/Components/FileManagerGUI.hpp>
 
 
 #include <Engine/Components/Physics/Intersections.hpp>
@@ -126,6 +127,7 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
+	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
 	
 	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();

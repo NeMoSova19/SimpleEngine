@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
     <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
@@ -73,6 +74,7 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
