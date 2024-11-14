@@ -13,11 +13,11 @@ struct CollisionInfo {
 
 };
 
-CollisionInfo findIntersection(const Line& line1, const Line& line2);
+CollisionInfo findIntersection(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2);
 
-CollisionInfo findIntersection(const Line& line, const AABB& aabb);
+CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb);
 
-CollisionInfo findIntersection(const Line& line, Circle& circle);
+CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle);
 
 CollisionInfo findIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle);
 

@@ -2,15 +2,15 @@
 
 CollisionInfo::CollisionInfo(const Vector2& a, const Vector2& b, const bool inters) : pointA(a), pointB(b), intersection(inters) {};
 
-CollisionInfo findIntersection(const Line& line1, const Line& line2)
+CollisionInfo findIntersection(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2)
 {
     // Получение направляющих и нормалей для обеих линий
-    const Vector2 line1Normal = line1.getNormal();
+    const Vector2 line1Normal = line1->getNormal();
 
-    const Vector2 line2Vector = line2.getVector();
-    const Vector2 line2Normal = line2.getNormal();
+    const Vector2 line2Vector = line2->getVector();
+    const Vector2 line2Normal = line2->getNormal();
 
-    const Vector2 l2pA_l1pA = line1.pointA - line2.pointA;
+    const Vector2 l2pA_l1pA = line1->pointA - line2->pointA;
 
     // Проверка, параллельны ли линии
     const float d = line2Vector.dot_product(line1Normal);
@@ -23,21 +23,21 @@ CollisionInfo findIntersection(const Line& line1, const Line& line2)
     const float u = l2pA_l1pA.dot_product(line2Normal) / d;
 
     // Проверка для отрезков
-    if (!line1.infA && !line1.infB && !line2.infA && !line2.infB) {
+    if (!line1->infA && !line1->infB && !line2->infA && !line2->infB) {
         if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
-            Vector2 point = line2.pointA + (line2Vector * t);
+            Vector2 point = line2->pointA + (line2Vector * t);
             return CollisionInfo(point, point, true);
         }
         return CollisionInfo();
     }
 
     // Проверка для линии и лучей
-    const bool t_in_bounds = (line1.infA || t >= 0) && (line1.infB || t <= 1);
-    const bool u_in_bounds = (line2.infA || u >= 0) && (line2.infB || u <= 1);
+    const bool t_in_bounds = (line1->infA || t >= 0) && (line1->infB || t <= 1);
+    const bool u_in_bounds = (line2->infA || u >= 0) && (line2->infB || u <= 1);
 
     // Если пересечение лежит в допустимых пределах для обоих направлений
     if (t_in_bounds && u_in_bounds) {
-        Vector2 point = line2.pointA + (line2Vector * t);
+        Vector2 point = line2->pointA + (line2Vector * t);
         return CollisionInfo(point, point, true);
     }
 
@@ -45,18 +45,18 @@ CollisionInfo findIntersection(const Line& line1, const Line& line2)
 }
 
 //Доделать
-CollisionInfo findIntersection(const Line& line, const AABB& aabb) {
+CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) {
     // Центр и вершины прямоугольника AABB
-    const Vector2 rect_center = (aabb.position + aabb.end) * 0.5f;
+    const Vector2 rect_center = (aabb->position + aabb->end) * 0.5f;
     Vector2 vertices[4] = {
-        aabb.position,  // левая верхняя
-        Vector2(aabb.end.x, aabb.position.y), // правая верхняя
-        aabb.end, // правая нижняя
-        Vector2(aabb.position.x, aabb.end.y) // левая нижняя
+        aabb->position,  // левая верхняя
+        Vector2(aabb->end.x, aabb->position.y), // правая верхняя
+        aabb->end, // правая нижняя
+        Vector2(aabb->position.x, aabb->end.y) // левая нижняя
     };
 
     // Вектор направления линии и нормаль к линии
-    Vector2 line_dir = line.getVector();
+    Vector2 line_dir = line->getVector();
     line_dir.normalize();
     Vector2 normal(-line_dir.y, line_dir.x); // Перпендикулярный вектор (нормаль к линии)
 
@@ -86,14 +86,14 @@ CollisionInfo findIntersection(const Line& line, const AABB& aabb) {
     }
 
     // Находим проекции концов линии на направление line_dir
-    float proj_lineA = line.pointA.dot_product(line_dir);
-    float proj_lineB = line.pointB.dot_product(line_dir);
+    float proj_lineA = line->pointA.dot_product(line_dir);
+    float proj_lineB = line->pointB.dot_product(line_dir);
 
     // Если линия бесконечна с одной стороны, расширяем диапазон проекций
-    if (line.infA) {
+    if (line->infA) {
         proj_lineA = -std::numeric_limits<float>::infinity();
     }
-    if (line.infB) {
+    if (line->infB) {
         proj_lineB = std::numeric_limits<float>::infinity();
     }
 
@@ -105,7 +105,7 @@ CollisionInfo findIntersection(const Line& line, const AABB& aabb) {
     }
 
     // Находим точку пересечения на линии, ближайшую к центру AABB
-    Vector2 closest_point = line.pointA + line_dir * ((rect_center - line.pointA).dot_product(line_dir));
+    Vector2 closest_point = line->pointA + line_dir * ((rect_center - line->pointA).dot_product(line_dir));
 
     // Находим точку `point2` на AABB, которая максимально удалена от линии
     Vector2 farthest_point;
@@ -128,7 +128,7 @@ CollisionInfo findIntersection(const Line& line, const AABB& aabb) {
 
 
 //Доделать
-CollisionInfo findIntersection(const Line& line, Circle& circle) {
+CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle) {
 
 
     return CollisionInfo();
@@ -171,27 +171,27 @@ CollisionInfo findIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Circl
     return CollisionInfo(point1, point2); // Пересечения нет
 }
 
-CollisionInfo findIntersection(const Circle& circle, const Ellipse& ellipse) {
+CollisionInfo findIntersection(std::shared_ptr<Circle> circle, std::shared_ptr<Ellipse> ellipse) {
     // Смещение от центра эллипса до центра окружности
-    float dx = circle.center.x - ellipse.center.x;
-    float dy = circle.center.y - ellipse.center.y;
+    float dx = circle->center.x - ellipse->center.x;
+    float dy = circle->center.y - ellipse->center.y;
 
     // Угол от центра эллипса к центру окружности
     float angle = std::atan2(-dy, dx);
 
     // Находим точку на границе эллипса под этим углом
-    Vector2 point2 = ellipse.pointFromAngle(angle);
+    Vector2 point2 = ellipse->pointFromAngle(angle);
 
     // Рассчитываем расстояние от центра окружности до найденной точки на эллипсе
-    float distance = (point2 - circle.center).length();
+    float distance = (point2 - circle->center).length();
 
     // Определяем точку на окружности, ближайшую к эллипсу
-    Vector2 offset = point2 - circle.center;
+    Vector2 offset = point2 - circle->center;
     offset.normalize();
-    Vector2 point1 = circle.center + offset * circle.radius;
+    Vector2 point1 = circle->center + offset * circle->radius;
 
     // Возвращаем информацию о пересечении
-    return CollisionInfo(point1, point2, distance <= circle.radius);
+    return CollisionInfo(point1, point2, distance <= circle->radius);
 }
 
 
