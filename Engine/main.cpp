@@ -32,6 +32,8 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
+#include <Engine/Components/SoundSource.hpp>
+#include <Engine/Components/MusicSource.hpp>
 
 
 
@@ -81,6 +83,9 @@ int WinMain(int argc, char* argv[]) {
 	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
+
+	//TestSoundSource();
+
 	while (true) {
 		fixedUpdateTime.Update();
 		if (fixedUpdateTime.NeedUpdate()) {
@@ -109,6 +114,7 @@ int WinMain(int argc, char* argv[]) {
 		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
 		if (m > 2ms)
 			std::this_thread::sleep_for(m-2ms);
+
 	}
 	GameObject::DestroyAll();
 
