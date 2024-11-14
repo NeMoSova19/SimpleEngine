@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
     <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
@@ -22,8 +23,11 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Engine\Components\MusicSource.cpp" />
-    <ClCompile Include="Source\Engine\Components\SoundSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
@@ -70,12 +74,18 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Engine\Components\MusicSource.hpp" />
-    <ClInclude Include="Includes\Engine\Components\SoundSource.hpp" />
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
     <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\AudioSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
     <ClInclude Include="Includes\Editor\Components\Console.hpp" />
     <ClInclude Include="Includes\Engine\Components\Controller.hpp" />

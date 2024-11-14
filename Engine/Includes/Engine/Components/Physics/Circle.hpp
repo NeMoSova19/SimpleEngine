@@ -1,0 +1,14 @@
+#pragma once
+#include <Engine/System/StandartTypes.hpp>
+#include <Engine/Components/Physics/Collider.hpp>
+
+struct Circle : Collider
+{
+	Vector2 center{ Vector2::zero };
+	float radius{ 0 };
+	
+	void Init(const Vector2& center, const float& radius);
+	void OnDraft(Draft&) override;
+
+};
+
