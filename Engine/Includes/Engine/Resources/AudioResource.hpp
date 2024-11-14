@@ -5,25 +5,14 @@
 
 class AudioResource : public Resource {
 public:
-    ma_engine  engine;     
-    ma_decoder decoder;   
-    ma_uint8* audioData;  
-    size_t audioDataSize;  
-    ma_uint64 frameCount;  
-    ma_device device;     
-    ma_result result;      
+    ma_decoder decoder;          // Декодер для аудио ресурса
+    ma_uint8* audioData = nullptr;  // Указатель на аудио данные
+    size_t audioDataSize = 0;       // Размер аудио данных
+    ma_uint64 frameCount = 0;       // Количество кадров
+    std::string filePath;
 
-    bool Load(const std::filesystem::path& path) override; 
-    bool Save(const std::filesystem::path& path) override; 
+    bool Load(const std::filesystem::path& path) override;
+    bool Save(const std::filesystem::path& path) override;
     void Release() override;
-
-    /*
-    void PlayHighLevel();  // удалить
-    void PlayLowLevel();   // удалить
-    bool isLoaded = false; // удалить
-    */
-
-private:
-
-    static void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount);
+    const std::string& GetPath() const;
 };

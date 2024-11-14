@@ -195,10 +195,7 @@
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp">
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
@@ -440,7 +437,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp">
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
