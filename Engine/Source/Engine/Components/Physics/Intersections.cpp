@@ -1,6 +1,51 @@
 #include <Engine/Components/Physics/Intersections.hpp>
+#include <Engine/Components/Physics/AABB.hpp>
+#include <Engine/Components/Physics/Circle.hpp>
+#include <Engine/Components/Physics/Ellipse.hpp>
+#include <Engine/Components/Physics/Line.hpp>
 
-CollisionInfo::CollisionInfo(const Vector2& a, const Vector2& b, const bool inters) : pointA(a), pointB(b), intersection(inters) {};
+#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/System/GameObject.hpp>
+
+//#include <numbers>
+
+
+CollisionInfo findIntersection(Vector2 point1, Vector2 point2) {
+    if (point1 == point2) return CollisionInfo(point1, point2, true);
+    return CollisionInfo();
+};
+
+//Сделать
+CollisionInfo findIntersection(Vector2 point, std::shared_ptr<Line> line) {
+
+
+    return CollisionInfo();
+};
+
+//Сделать
+CollisionInfo findIntersection(Vector2 point, std::shared_ptr<AABB> aabb) {
+
+
+    return CollisionInfo();
+};
+
+//Сделать
+CollisionInfo findIntersection(Vector2 point, std::shared_ptr<Circle> circle) {
+
+
+    return CollisionInfo();
+};
+
+//Сделать
+CollisionInfo findIntersection(Vector2 point, std::shared_ptr<Ellipse> ellipse) {
+
+
+    return CollisionInfo();
+};
+
+
+
+
 
 CollisionInfo findIntersection(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2)
 {
@@ -126,9 +171,24 @@ CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<AABB>
     return CollisionInfo(closest_point, closest_point, true);
 }
 
-
-//Доделать
+//Сделать
 CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle) {
+
+
+    return CollisionInfo();
+};
+
+//Сделать
+CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<Ellipse> ellipse) {
+
+
+    return CollisionInfo();
+};
+
+
+
+//Сделать
+CollisionInfo findIntersection(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
 
 
     return CollisionInfo();
@@ -137,61 +197,263 @@ CollisionInfo findIntersection(std::shared_ptr<Line> line, std::shared_ptr<Circl
 
 CollisionInfo findIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
     // Находим центр прямоугольника на основе его верхней левой и нижней правой точки
-    const Vector2 rect_center = (aabb->position + aabb->end) * 0.5f;
+    const Vector2 aabbPos = aabb->GetGlobalPosition();
+    const Vector2 aabbCenter = aabb->GetGlobalCenter();
+    const Vector2 circleCenter = circle->GetGlobalCenter();
 
-    // Смещение центра окружности относительно центра прямоугольника
-    Vector2 offset = circle->center - rect_center;
+    // Начальные значения для ближайшей точки на границе AABB к центру окружности
+    float testX = circleCenter.x;
+    float testY = circleCenter.y;
 
-    // Определяем минимальное соотношение для корректировки точки пересечения
+    // Проверяем, какая граница AABB ближе к центру окружности
+    if (circleCenter.x < aabbPos.x) {
+        testX = aabbPos.x;  // Левый край
+    }
+    else if (circleCenter.x > aabbPos.x + aabb->size.x) {
+        testX = aabbPos.x + aabb->size.x;  // Правый край
+    }
+
+    if (circleCenter.y < aabbPos.y) {
+        testY = aabbPos.y;  // Верхний край
+    }
+    else if (circleCenter.y > aabbPos.y + aabb->size.y) {
+        testY = aabbPos.y + aabb->size.y;  // Нижний край
+    }
+
+    // Вычисляем расстояние от центра окружности до ближайшей точки на границе AABB
+    float distX = circleCenter.x - testX;
+    float distY = circleCenter.y - testY;
+    float distance = distX * distX + distY * distY;
+
+    Vector2 offset = circleCenter - aabbCenter;
     float ratio;
     if (offset.x == 0) {
-        ratio = (aabb->end.y - aabb->position.y) / 2.0f / abs(offset.y);
+        ratio = aabb->size.y / abs(offset.y);
     }
     else if (offset.y == 0) {
-        ratio = (aabb->end.x - aabb->position.x) / 2.0f / abs(offset.x);
+        ratio = aabb->size.x / abs(offset.x);
     }
     else {
-        ratio = std::min((aabb->end.x - aabb->position.x) / 2.0f / abs(offset.x),
-                         (aabb->end.y - aabb->position.y) / 2.0f / abs(offset.y));
+        ratio = std::min(aabb->size.x / abs(offset.x), aabb->size.y / abs(offset.y));
     }
+    ratio *= 0.5f;
 
-    // Вычисляем ближайшую точку на границе прямоугольника (point1)
-    const Vector2 point1 = rect_center + (offset * ratio);
-
-    // Масштабируем вектор до длины радиуса окружности и находим точку на окружности (point2)
+    const Vector2 point1 = aabbCenter + offset * ratio;
     offset.normalize();
-    const Vector2 point2 = circle->center - offset * circle->radius;
+    const Vector2 point2 = circleCenter - offset * circle->radius;
 
-    // Проверка на пересечение
-    const float distance = (point1 - point2).length();
-    if (distance <= circle->radius) {
-        return CollisionInfo(point1, point2, true); // Есть пересечение
+    return CollisionInfo(point1, point2, distance <= circle->radius * circle->radius);
+}
+
+
+CollisionInfo findIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Ellipse> ellipse) {
+    // Получаем глобальные позиции центров AABB и эллипса
+    const Vector2 aabbPos = aabb->GetGlobalPosition();
+    const Vector2 aabbCenter = aabb->GetGlobalCenter();
+    const Vector2 ellipseCenter = ellipse->GetGlobalCenter();
+
+    // Инициализируем ближайшую точку как центр эллипса
+    float testX = ellipseCenter.x;
+    float testY = ellipseCenter.y;
+
+    // Определяем ближайшую точку на границе AABB к центру эллипса
+    if (ellipseCenter.x < aabbPos.x) {
+        testX = aabbPos.x; // Левый край
+    }
+    else if (ellipseCenter.x > aabbPos.x + aabb->size.x) {
+        testX = aabbPos.x + aabb->size.x; // Правый край
     }
 
-    return CollisionInfo(point1, point2); // Пересечения нет
+    if (ellipseCenter.y < aabbPos.y) {
+        testY = aabbPos.y; // Верхний край
+    }
+    else if (ellipseCenter.y > aabbPos.y + aabb->size.y) {
+        testY = aabbPos.y + aabb->size.y; // Нижний край
+    }
+
+    // Вычисляем расстояние от центра эллипса до ближайшей точки на границе AABB
+    Vector2 closestPoint(testX, testY);
+    Vector2 offset = closestPoint - ellipseCenter;
+    float distanceSquared = offset.length_squared();
+
+    // Определяем угол от центра эллипса к ближайшей точке на границе AABB
+    float angle = std::atan2(offset.y, offset.x);
+
+    // Получаем радиус эллипса под этим углом
+    float ellipseRadiusSquared = ellipse->GetSquaredRadius(angle);
+
+    // Определяем точки для возврата
+    Vector2 point1 = closestPoint;
+    Vector2 point2 = ellipse->GetPointFromAngle(-angle);
+
+    return CollisionInfo(point1, point2, distanceSquared <= ellipseRadiusSquared);
 }
+
+
+
+
+CollisionInfo findIntersection(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circle2) {
+    // Вычисляем квадрат евклидова расстояния между центрами
+    float dist_squared = (circle1->center - circle2->center).length_squared();
+    float radius_sum = circle1->radius + circle2->radius;
+
+    // Проверяем условие столкновения (сравнение квадратов для оптимизации)
+    if (dist_squared < radius_sum * radius_sum) {
+        // Определяем направление от центра первой окружности ко второй окружности
+        Vector2 direction = (circle2->center - circle1->center).normalize();
+
+        // Находим точку на окружности 1, ближайшую к центру окружности 2
+        Vector2 point1 = circle1->center + direction * circle1->radius;
+
+        // Находим точку на окружности 2, ближайшую к центру окружности 1
+        Vector2 point2 = circle2->center - direction * circle2->radius;
+
+        // Возвращаем информацию о столкновении
+        return CollisionInfo(point1, point2, true);
+    }
+
+    // Если окружности не пересекаются, возвращаем информацию о столкновении с collided = false
+    return CollisionInfo();
+};
+
 
 CollisionInfo findIntersection(std::shared_ptr<Circle> circle, std::shared_ptr<Ellipse> ellipse) {
     // Смещение от центра эллипса до центра окружности
-    float dx = circle->center.x - ellipse->center.x;
-    float dy = circle->center.y - ellipse->center.y;
+    const Vector2 circleCenter = circle->GetGlobalCenter();
+    const Vector2 ellipseCenter = ellipse->GetGlobalCenter();
 
     // Угол от центра эллипса к центру окружности
-    float angle = std::atan2(-dy, dx);
+    const float angle = std::atan2(ellipseCenter.y - circleCenter.y, circleCenter.x - ellipseCenter.x);
 
     // Находим точку на границе эллипса под этим углом
-    Vector2 point2 = ellipse->pointFromAngle(angle);
+    const Vector2 point2 = ellipse->GetPointFromAngle(angle);
 
     // Рассчитываем расстояние от центра окружности до найденной точки на эллипсе
-    float distance = (point2 - circle->center).length();
+    const float distance = (point2 - circleCenter).length_squared();
 
     // Определяем точку на окружности, ближайшую к эллипсу
-    Vector2 offset = point2 - circle->center;
+    Vector2 offset = ellipseCenter - circleCenter;
     offset.normalize();
-    Vector2 point1 = circle->center + offset * circle->radius;
+    Vector2 point1 = circleCenter + offset * circle->radius;
 
     // Возвращаем информацию о пересечении
-    return CollisionInfo(point1, point2, distance <= circle->radius);
+    return CollisionInfo(point1, point2, distance <= circle->GetSquaredRadius());
 }
 
 
+
+CollisionInfo findIntersection(std::shared_ptr<Ellipse> ellipse1, std::shared_ptr<Ellipse> ellipse2) {
+    // Смещение от центра эллипса до центра другого
+    const Vector2 ellipse1Center = ellipse1->GetGlobalCenter();
+    const Vector2 ellipse2Center = ellipse2->GetGlobalCenter();
+
+    // Угол от центра эллипса к центру другого
+    const float angle1 = std::atan2(ellipse1Center.y - ellipse2Center.y, ellipse2Center.x - ellipse1Center.x);
+    const float angle2 = std::atan2(ellipse2Center.y - ellipse1Center.y, ellipse1Center.x - ellipse2Center.x);
+
+    // Находим точку на границе эллипса под этим углом
+    const Vector2 point1 = ellipse1->GetPointFromAngle(angle1);
+    const Vector2 point2 = ellipse2->GetPointFromAngle(angle2);
+
+    // Рассчитываем расстояние от центра окружности до найденной точки на эллипсе
+    const float distance = (point1 - ellipse2Center).length_squared();
+
+    // Возвращаем информацию о пересечении
+    return CollisionInfo(point1, point2, distance <= ellipse1->GetSquaredRadius(angle1) + ellipse2->GetSquaredRadius(angle2));
+};
+
+
+
+bool AndOrCompare(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hashType1, size_t hashType2, std::function<void(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
+    if (coll1->GetHashCode() == hashType1 && coll2->GetHashCode() == hashType2) {
+        func(coll1, coll2);
+        return true; 
+    }
+    if (coll1->GetHashCode() == hashType2 && coll2->GetHashCode() == hashType1) {
+        func(coll2, coll1);
+        return true;
+    }
+    return false;
+}
+
+
+
+CollisionInfo FindIntersection(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
+    CollisionInfo colisionInfo;
+
+
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Line::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        colisionInfo = findIntersection(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+    //    })) return colisionInfo;
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        colisionInfo = findIntersection(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+    //    })) return colisionInfo;
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        colisionInfo = findIntersection(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+    //    })) return colisionInfo;
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Ellipse::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        colisionInfo = findIntersection(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Ellipse>(coll2));
+    //    })) return colisionInfo;
+
+
+
+    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        colisionInfo = findIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+    //    })) return colisionInfo;
+
+
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return colisionInfo;
+
+
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Ellipse::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Ellipse>(coll2));
+        })) return colisionInfo;
+
+
+
+    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return colisionInfo;
+    
+    
+    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Ellipse::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Ellipse>(coll2));
+        })) return colisionInfo;
+    
+    
+    
+    if (AndOrCompare(coll1, coll2, Ellipse::GetHashCode_(), Ellipse::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findIntersection(std::dynamic_pointer_cast<Ellipse>(coll1), std::dynamic_pointer_cast<Ellipse>(coll2));
+        })) return colisionInfo;
+
+
+    return CollisionInfo();
+}

@@ -12,3 +12,15 @@ void Circle::OnDraft(Draft& draft) {
 	draft.SetColor(RGBA::Green);
 	draft.DrawCircle(GetGameObject()->transform->GetGlobalPosition() + center, radius);
 };
+
+Vector2 Circle::GetGlobalCenter() const {
+	return GetGameObject()->transform->GetGlobalPosition() + center;
+}
+
+float Circle::GetRadius() const {
+	return radius;
+}
+
+float Circle::GetSquaredRadius() const {
+	return radius * radius;
+}

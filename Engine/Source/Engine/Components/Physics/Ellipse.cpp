@@ -13,18 +13,35 @@ void Ellipse::OnDraft(Draft& draft) {
     draft.DrawEllipse(GetGameObject()->transform->GetGlobalPosition() + center, radius.x, radius.y);
 };
 
-Vector2 Ellipse::pointFromAngle(float angle) const {
+Vector2 Ellipse::GetGlobalCenter() const {
+    return GetGameObject()->transform->GetGlobalPosition() + center;
+}
+
+Vector2 Ellipse::GetPointFromAngle(float angle) const {
+    const Vector2 ellipseCenter = GetGlobalCenter();
+    
     const float cos_a = std::cos(angle);
     const float sin_a = std::sin(angle);
 
     // Расчет параметров касательной и итоговой точки
-    const float tan_a = sin_a / cos_a;
-    const float tan_t = tan_a * (this->radius.x / this->radius.y);
+    const float tan_t = sin_a / cos_a * (this->radius.x / this->radius.y);
     const float distance_ratio = 1.0f / std::sqrt(1.0f + tan_t * tan_t);
 
     // Нахождение координат точки
-    const float x = this->center.x + std::copysign(this->radius.x * distance_ratio, cos_a);
-    const float y = this->center.y - std::copysign(this->radius.y * tan_t * distance_ratio, sin_a);
+    return Vector2(ellipseCenter.x + std::copysign(radius.x * distance_ratio, cos_a), 
+                   ellipseCenter.y - std::copysign(radius.y * tan_t * distance_ratio, sin_a));
+}
 
-    return Vector2(x, y);
+float Ellipse::GetRadius(float angle) const {
+    const float sqradius = GetSquaredRadius(angle);
+    return std::sqrt(sqradius);
+}
+
+float Ellipse::GetSquaredRadius(float angle) const {
+    // Извлекаем косинус и синус угла
+    const float cos_a = std::cos(angle);
+    const float sin_a = std::sin(angle);
+
+    // Применяем формулу для нахождения радиуса эллипса на заданном угле
+    return (radius.x * radius.y) * (radius.x * radius.y) / ((radius.x * sin_a) * (radius.x * sin_a) + (radius.y * cos_a) * (radius.y * cos_a));
 }
