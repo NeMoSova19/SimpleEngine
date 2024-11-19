@@ -10,7 +10,7 @@ void Ellipse::Init(const Vector2& center, const Vector2& radius)
 
 void Ellipse::OnDraft(Draft& draft) {
     draft.SetColor(RGBA::Magenta);
-    draft.DrawEllipse(GetGameObject()->transform->GetGlobalPosition() + center, radius.x, radius.y);
+    draft.DrawEllipse(GetGlobalCenter(), radius.x, radius.y);
 };
 
 Vector2 Ellipse::GetGlobalCenter() const {

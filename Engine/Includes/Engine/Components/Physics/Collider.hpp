@@ -7,6 +7,8 @@
 
 struct Collider : GraphicComponent, virtual Object
 {
+	bool isTrigger{ false };
+
 	static inline std::queue<CollisionInfo> collisionQueue;
 
 	static void Calculate();

@@ -41,6 +41,7 @@
 #include <Engine/Components/Physics/AABB.hpp>
 #include <Engine/Components/Physics/Circle.hpp>
 #include <Engine/Components/Physics/Ellipse.hpp>
+#include <Engine/Components/Physics/Line.hpp>
 
 
 
@@ -137,7 +138,7 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	//GameObject::GetRoot()->AddComponent<FileManagerGUI>();
 	
 	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
@@ -187,8 +188,9 @@ void CreateObjects() {
 	auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
 	comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
 	
-
-
+	auto line = GameObject::Create(L"Line");
+	auto comp_line = line->AddComponent<Line>();
+	comp_line->Init({-100, -100}, { -400, -600 }, false, false);
 	
 }
 

@@ -5,19 +5,27 @@ void Collider::Calculate() {
 	EventController::CallComponentsPair<Collider>(
 		[](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
 		{
-			CollisionInfo collisionInfo = FindIntersection(coll1, coll2);
+			if (!coll1->isTrigger && !coll2->isTrigger) {
+				CollisionInfo collisionInfo = FindCollision(coll1, coll2);
+				if (collisionInfo.intersection) {
 
+					// Из CollisionInfo получить CollisionInfoMore (рабочее название)
+					// Там просчитывать направление, силу и т.д.
+					// Отправлять в OnCollision
 
-
-			if (collisionInfo.intersection) {
-				coll1->OnCollision(collisionInfo);
-				coll2->OnCollision(collisionInfo);
-				//Logger::LogErrF("point1: ({}, {}) col2: {}", collisionInfo.pointA.x, collisionInfo.pointA.y, coll2->GetGameObject()->GetName1());
-				collisionQueue.push(collisionInfo);
+					coll1->OnCollision(collisionInfo);
+					coll2->OnCollision(collisionInfo);
+					
+					// Временное отображение WIP
+					collisionQueue.push(collisionInfo);
+				}
 			}
-
-
-
+			else {
+				if (IsIntersection(coll1, coll2)) {
+					coll1->OnTrigger();
+					coll2->OnTrigger();
+				}
+			}
 		});
 
 }
@@ -25,6 +33,7 @@ void Collider::Calculate() {
 void Collider::OnDraft(Draft& draft) {
 	draft.SetColor(RGBA::Red);
 
+	// Временное отображение WIP
 	while (!collisionQueue.empty()) {
 		auto info = collisionQueue.front();
 		collisionQueue.pop();
