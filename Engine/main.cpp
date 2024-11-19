@@ -14,7 +14,7 @@
 #include <Engine/Components/UI/Toggle.hpp>
 #include <Engine/Components/UI/Button.hpp>
 #include <Engine/Components/UI/Slider.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Components/Camera.hpp>
 #include <Engine/Components/Controller.hpp>
@@ -32,8 +32,7 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
-
-
+#include <Engine/System/Exception.hpp>
 
 void CreateObjects();
 void SettingObjects();
@@ -58,14 +57,18 @@ void SettingObjects();
 
 
 
-int WinMain(int argc, char* argv[]) {
+int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow) {
 
-	std::setlocale(0, "ru");
 	srand(time(NULL));
-	
+	std::ios_base::sync_with_stdio(false);
+	std::locale::global(std::locale(".UTF8"));
+	//SetConsoleOutputCP(CP_UTF8);
+	//setlocale(LC_ALL, ".UTF8");
+
 	Logger::Init();
 	GameObject::Init();
 	Compiler::Init();
+
 
 	//ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
@@ -77,7 +80,14 @@ int WinMain(int argc, char* argv[]) {
 	fixedUpdateTime.SetFps(50);
 
 	CreateObjects();
-	SettingObjects();
+	try
+	{
+		SettingObjects();
+	}
+	catch (const Exception& e)
+	{
+		Logger::LogErr("Error: {}\n\tStack trace:\n{}", e.what(), StackTraceToString(e.GetStackTrace()));
+	}
 	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
@@ -115,8 +125,6 @@ int WinMain(int argc, char* argv[]) {
 	return 0;
 }
 
-
-
 void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<MainWindow>();
 	GameObject::GetRoot()->AddComponent<Statistics>();
@@ -124,11 +132,17 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
 
-	auto camera1 = GameObject::Create(L"Camera1");
+	Logger::LogInfo("Привет мир!");
+	Logger::LogInfo(Text("Привет мир!"));
+	Logger::LogInfo(Text(u8"Привет мир!"));
+	Logger::LogInfo(Text(L"Привет мир!"));
+	Logger::LogInfo("Hello world!");
+
+	auto camera1 = GameObject::Create("Моя Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
 	camera1->AddComponent<Controller>();
 
-	auto camera2 = GameObject::Create(L"Camera2");
+	auto camera2 = GameObject::Create("Camera2");
 	auto cam2 = camera2->AddComponent<Camera>();
 	camera2->AddComponent<Controller2>();
 	
@@ -137,7 +151,7 @@ void CreateObjects() {
 	cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
 	cam2->SetBgColor({ 80,177,120 });
 	
-	auto block = GameObject::Create(L"block");
+	auto block = GameObject::Create("block");
 	block->AddComponent<Image>()->SetColor(RGBA::Amber);
 
 	auto block2 = GameObject::Create();
@@ -153,5 +167,5 @@ void CreateObjects() {
 
 void SettingObjects()
 {
-
+	throw Exception("hello world!");
 }

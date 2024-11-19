@@ -4,7 +4,7 @@
 
 bool ImageResource::Load(const std::filesystem::path& path) {
     if (!texture.loadFromFile(path.string())) {
-        Logger::LogErrF("Failed to load image from: {}", path.string());
+        Logger::LogErr("Failed to load image from: {}", path.string());
         return false;
     }
     return true;
@@ -12,7 +12,7 @@ bool ImageResource::Load(const std::filesystem::path& path) {
 
 bool ImageResource::Save(const std::filesystem::path& path) {
     if (!texture.copyToImage().saveToFile(path.string())) {
-        Logger::LogErrF("Failed to save image to: {}", path.string());
+        Logger::LogErr("Failed to save image to: {}", path.string());
         return false;
     }
     return true;

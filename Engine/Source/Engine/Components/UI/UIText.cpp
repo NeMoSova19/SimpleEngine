@@ -1,45 +1,45 @@
 #include <Engine/System/ResourceManager.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 #include <Engine/Window/Windower.hpp>
 #include "sstream"
 #include <list>
 
 
-void Text::Awake()
+void TextComponent::Awake()
 {
 	//sfText.setFont(ResourceManager::GetFont(m_font));
 	sfText.setFillColor({ 255,255,255 });
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::OnDraw(sf::VertexArray&, RenderStates&)
+void TextComponent::OnDraw(sf::VertexArray&, RenderStates&)
 {
 	//OnEditable(IEventOnEditable::Both);
 	//Windower::Draw(sfText);
 }
 
-void Text::OnEditable(IEventOnEditable::State)
+void TextComponent::OnEditable(IEventOnEditable::State)
 {
 	modText = rawText;
 	switch (horizontalOverflow)
 	{
-	case Text::HorizontalOverflow::Overflow:
+	case TextComponent::HorizontalOverflow::Overflow:
 		// без изменений
 		break;
-	case Text::HorizontalOverflow::Wrapping:
+	case TextComponent::HorizontalOverflow::Wrapping:
 		RestructText_HorWrapping();
 		break;
 	}
 
 	switch (verticalOverflow)
 	{
-	case Text::VerticalOverflow::Overflow:
+	case TextComponent::VerticalOverflow::Overflow:
 		// без изменений
 		break;
-	case Text::VerticalOverflow::Ellipses:
+	case TextComponent::VerticalOverflow::Ellipses:
 		RestructText_VerEllipses();
 		break;
-	case Text::VerticalOverflow::Cropping:
+	case TextComponent::VerticalOverflow::Cropping:
 		RestructText_VerCropping();
 		break;
 	}
@@ -84,146 +84,146 @@ void Text::OnEditable(IEventOnEditable::State)
 }
 
 
-void Text::SetText(std::wstring txt) {
+void TextComponent::SetText(std::wstring txt) {
 	rawText = txt;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetStyle(uint32_t style)
+void TextComponent::SetStyle(uint32_t style)
 {
 	sfText.setStyle(style);
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetTextFillColor(RGBA c)
+void TextComponent::SetTextFillColor(RGBA c)
 {
 	sfText.setFillColor(c);
 }
-void Text::SetTextOutlineColor(RGBA c) {
+void TextComponent::SetTextOutlineColor(RGBA c) {
 	sfText.setOutlineColor(c);
 }
-void Text::SetOutlineThickness(float thickness) {
+void TextComponent::SetOutlineThickness(float thickness) {
 	sfText.setOutlineThickness(thickness);
 }
-void Text::SetFont(std::string font)
+void TextComponent::SetFont(std::string font)
 {
 	if (m_font == font) return;
 	m_font = font;
 	//sfText.setFont(ResourceManager::GetFont(font));
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetCharacterSize(uint32_t size)
+void TextComponent::SetCharacterSize(uint32_t size)
 {
 	sfText.setCharacterSize(size);
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetAlignment(AlignmentHorizontal alig)
+void TextComponent::SetAlignment(AlignmentHorizontal alig)
 {
 	m_alig_H = alig;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetAlignment(AlignmentVertical alig)
+void TextComponent::SetAlignment(AlignmentVertical alig)
 {
 	m_alig_V = alig;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetHorizontalOverflow(HorizontalOverflow ho)
+void TextComponent::SetHorizontalOverflow(HorizontalOverflow ho)
 {
 	horizontalOverflow = ho;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetVerticalOverflow(VerticalOverflow vo)
+void TextComponent::SetVerticalOverflow(VerticalOverflow vo)
 {
 	verticalOverflow = vo;
 	OnEditable(IEventOnEditable::State::Both);
 }
 
-void Text::SetMargin(float left, float top, float right, float bottom)
+void TextComponent::SetMargin(float left, float top, float right, float bottom)
 {
 	margin = { left, top, right, bottom };
 }
 
-void Text::SetMarginLeft(float m)
+void TextComponent::SetMarginLeft(float m)
 {
 	margin.left = m;
 }
 
-void Text::SetMarginTop(float m)
+void TextComponent::SetMarginTop(float m)
 {
 	margin.top = m;
 }
 
-void Text::SetMarginRight(float m)
+void TextComponent::SetMarginRight(float m)
 {
 	margin.right = m;
 }
 
-void Text::SetMarginBottom(float m)
+void TextComponent::SetMarginBottom(float m)
 {
 	margin.bottom = m;
 }
 
 
 
-std::wstring Text::GetText() {
+std::wstring TextComponent::GetText() {
 	return rawText;
 }
-uint32_t Text::GetStyle() {
+uint32_t TextComponent::GetStyle() {
 	return sfText.getStyle();
 }
-RGBA Text::GetTextFillColor() {
+RGBA TextComponent::GetTextFillColor() {
 	return sfText.getFillColor();
 }
-RGBA Text::GetTextOutlineColor() {
+RGBA TextComponent::GetTextOutlineColor() {
 	return sfText.getOutlineColor();
 }
-float Text::GetOutlineThickness() {
+float TextComponent::GetOutlineThickness() {
 	return sfText.getOutlineThickness();
 }
-std::string Text::GetFont()
+std::string TextComponent::GetFont()
 {
 	return m_font;
 }
-uint32_t Text::GetCharacterSize()
+uint32_t TextComponent::GetCharacterSize()
 {
 	return sfText.getCharacterSize();
 }
-Text::AlignmentHorizontal Text::getAlignmentH()
+TextComponent::AlignmentHorizontal TextComponent::getAlignmentH()
 {
 	return m_alig_H;
 }
-Text::AlignmentVertical Text::getAlignmentV()
+TextComponent::AlignmentVertical TextComponent::getAlignmentV()
 {
 	return m_alig_V;
 }
-Text::HorizontalOverflow Text::GetHorizontalOverflow()
+TextComponent::HorizontalOverflow TextComponent::GetHorizontalOverflow()
 {
 	return horizontalOverflow;
 }
-Text::VerticalOverflow Text::GetVerticalOverflow()
+TextComponent::VerticalOverflow TextComponent::GetVerticalOverflow()
 {
 	return verticalOverflow;
 }
 
-Text::Margin Text::GetMargin()
+TextComponent::Margin TextComponent::GetMargin()
 {
 	return margin;
 }
 
-float Text::GetMarginLeft()
+float TextComponent::GetMarginLeft()
 {
 	return margin.left;
 }
 
-float Text::GetMarginTop()
+float TextComponent::GetMarginTop()
 {
 	return margin.top;
 }
 
-float Text::GetMarginRight()
+float TextComponent::GetMarginRight()
 {
 	return margin.right;
 }
 
-float Text::GetMarginBottom()
+float TextComponent::GetMarginBottom()
 {
 	return margin.bottom;
 }
@@ -241,7 +241,7 @@ struct TextLine2 {
 	float size{ 0 };
 	float width{ 0 };
 };
-std::pair<std::wstring, std::wstring> Text::Split(std::wstring text, float width) {
+std::pair<std::wstring, std::wstring> TextComponent::Split(std::wstring text, float width) {
 	float line_size{ 0 }, cnt{ 0 };
 	for (auto u : text) {
 		sfText.setString(u);
@@ -254,7 +254,7 @@ std::pair<std::wstring, std::wstring> Text::Split(std::wstring text, float width
 	}
 	return { text, L""};
 }
-void Text::RestructText_HorWrapping()
+void TextComponent::RestructText_HorWrapping()
 {
 	wchar_t symbol; 
 	std::list<TextLine> lines(1);
@@ -329,7 +329,7 @@ void Text::RestructText_HorWrapping()
 	modText = newText;
 }
 
-void Text::RestructText_VerEllipses()
+void TextComponent::RestructText_VerEllipses()
 {
 	wchar_t symbol;
 	std::list<TextLine2> lines(1);
@@ -409,7 +409,7 @@ RestructText_VerCropping_point:
 	}
 }
 
-void Text::RestructText_VerCropping()
+void TextComponent::RestructText_VerCropping()
 {
 	wchar_t symbol;
 	std::list<TextLine2> lines(1);
@@ -460,7 +460,7 @@ RestructText_VerCropping_point:
 
 }
 
-void Text::RestructText_WidthNormal()
+void TextComponent::RestructText_WidthNormal()
 {
 }
 
@@ -730,25 +730,25 @@ static inline struct __EnumInfoBase_Text__AlignmentHorizontal
 {
 	__EnumInfoBase_Text__AlignmentHorizontal()
 	{
-		Bridge::enumTable[typeid(Text::AlignmentHorizontal).hash_code()].name = "Text__AlignmentHorizontal";
-		Bridge::enumTable[typeid(Text::AlignmentHorizontal).hash_code()].GetKeyValueMap =
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].name = "Text__AlignmentHorizontal";
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].GetKeyValueMap =
 		{
-			{(size_t)Text::AlignmentHorizontal::Left, "Left"},
-			{(size_t)Text::AlignmentHorizontal::Center, "Center"},
-			{(size_t)Text::AlignmentHorizontal::Right, "Right"},
-			{(size_t)Text::AlignmentHorizontal::Width, "Width"},
+			{(size_t)TextComponent::AlignmentHorizontal::Left, "Left"},
+			{(size_t)TextComponent::AlignmentHorizontal::Center, "Center"},
+			{(size_t)TextComponent::AlignmentHorizontal::Right, "Right"},
+			{(size_t)TextComponent::AlignmentHorizontal::Width, "Width"},
 		};
-		Bridge::enumTable[typeid(Text::AlignmentHorizontal).hash_code()].GetValueKeyMap =
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].GetValueKeyMap =
 		{
-			{"Left", (size_t)Text::AlignmentHorizontal::Left}, 
-			{"Center", (size_t)Text::AlignmentHorizontal::Center}, 
-			{"Right", (size_t)Text::AlignmentHorizontal::Right}, 
-			{"Width", (size_t)Text::AlignmentHorizontal::Width}, 
+			{"Left", (size_t)TextComponent::AlignmentHorizontal::Left}, 
+			{"Center", (size_t)TextComponent::AlignmentHorizontal::Center}, 
+			{"Right", (size_t)TextComponent::AlignmentHorizontal::Right}, 
+			{"Width", (size_t)TextComponent::AlignmentHorizontal::Width}, 
        };
 	}
 	~__EnumInfoBase_Text__AlignmentHorizontal()
 	{
-		Bridge::enumTable.erase(typeid(Text::AlignmentHorizontal).hash_code());
+		Bridge::enumTable.erase(typeid(TextComponent::AlignmentHorizontal).hash_code());
 	}
 } __enumInfoBase_Text__AlignmentHorizontal;
 
@@ -756,23 +756,23 @@ static inline struct __EnumInfoBase_Text__AlignmentVertical
 {
 	__EnumInfoBase_Text__AlignmentVertical()
 	{
-		Bridge::enumTable[typeid(Text::AlignmentVertical).hash_code()].name = "Text__AlignmentVertical";
-		Bridge::enumTable[typeid(Text::AlignmentVertical).hash_code()].GetKeyValueMap =
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].name = "Text__AlignmentVertical";
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].GetKeyValueMap =
 		{
-			{(size_t)Text::AlignmentVertical::Top, "Top"},
-			{(size_t)Text::AlignmentVertical::Center, "Center"},
-			{(size_t)Text::AlignmentVertical::Bottom, "Bottom"},
+			{(size_t)TextComponent::AlignmentVertical::Top, "Top"},
+			{(size_t)TextComponent::AlignmentVertical::Center, "Center"},
+			{(size_t)TextComponent::AlignmentVertical::Bottom, "Bottom"},
 		};
-		Bridge::enumTable[typeid(Text::AlignmentVertical).hash_code()].GetValueKeyMap =
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].GetValueKeyMap =
 		{
-			{"Top", (size_t)Text::AlignmentVertical::Top}, 
-			{"Center", (size_t)Text::AlignmentVertical::Center}, 
-			{"Bottom", (size_t)Text::AlignmentVertical::Bottom}, 
+			{"Top", (size_t)TextComponent::AlignmentVertical::Top}, 
+			{"Center", (size_t)TextComponent::AlignmentVertical::Center}, 
+			{"Bottom", (size_t)TextComponent::AlignmentVertical::Bottom}, 
        };
 	}
 	~__EnumInfoBase_Text__AlignmentVertical()
 	{
-		Bridge::enumTable.erase(typeid(Text::AlignmentVertical).hash_code());
+		Bridge::enumTable.erase(typeid(TextComponent::AlignmentVertical).hash_code());
 	}
 } __enumInfoBase_Text__AlignmentVertical;
 
@@ -780,21 +780,21 @@ static inline struct __EnumInfoBase_Text__HorizontalOverflow
 {
 	__EnumInfoBase_Text__HorizontalOverflow()
 	{
-		Bridge::enumTable[typeid(Text::HorizontalOverflow).hash_code()].name = "Text__HorizontalOverflow";
-		Bridge::enumTable[typeid(Text::HorizontalOverflow).hash_code()].GetKeyValueMap =
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].name = "Text__HorizontalOverflow";
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].GetKeyValueMap =
 		{
-			{(size_t)Text::HorizontalOverflow::Overflow, "Overflow"},
-			{(size_t)Text::HorizontalOverflow::Wrapping, "Wrapping"},
+			{(size_t)TextComponent::HorizontalOverflow::Overflow, "Overflow"},
+			{(size_t)TextComponent::HorizontalOverflow::Wrapping, "Wrapping"},
 		};
-		Bridge::enumTable[typeid(Text::HorizontalOverflow).hash_code()].GetValueKeyMap =
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].GetValueKeyMap =
 		{
-			{"Overflow", (size_t)Text::HorizontalOverflow::Overflow}, 
-			{"Wrapping", (size_t)Text::HorizontalOverflow::Wrapping}, 
+			{"Overflow", (size_t)TextComponent::HorizontalOverflow::Overflow}, 
+			{"Wrapping", (size_t)TextComponent::HorizontalOverflow::Wrapping}, 
        };
 	}
 	~__EnumInfoBase_Text__HorizontalOverflow()
 	{
-		Bridge::enumTable.erase(typeid(Text::HorizontalOverflow).hash_code());
+		Bridge::enumTable.erase(typeid(TextComponent::HorizontalOverflow).hash_code());
 	}
 } __enumInfoBase_Text__HorizontalOverflow;
 
@@ -802,22 +802,22 @@ static inline struct __EnumInfoBase_Text__VerticalOverflow
 {
 	__EnumInfoBase_Text__VerticalOverflow()
 	{
-		Bridge::enumTable[typeid(Text::VerticalOverflow).hash_code()].name = "Text__VerticalOverflow";
-		Bridge::enumTable[typeid(Text::VerticalOverflow).hash_code()].GetKeyValueMap =
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].name = "Text__VerticalOverflow";
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].GetKeyValueMap =
 		{
-			{(size_t)Text::VerticalOverflow::Overflow, "Overflow"},
-			{(size_t)Text::VerticalOverflow::Ellipses, "Ellipses"},
-			{(size_t)Text::VerticalOverflow::Cropping, "Cropping"},
+			{(size_t)TextComponent::VerticalOverflow::Overflow, "Overflow"},
+			{(size_t)TextComponent::VerticalOverflow::Ellipses, "Ellipses"},
+			{(size_t)TextComponent::VerticalOverflow::Cropping, "Cropping"},
 		};
-		Bridge::enumTable[typeid(Text::VerticalOverflow).hash_code()].GetValueKeyMap =
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].GetValueKeyMap =
 		{
-			{"Overflow", (size_t)Text::VerticalOverflow::Overflow}, 
-			{"Ellipses", (size_t)Text::VerticalOverflow::Ellipses}, 
-			{"Cropping", (size_t)Text::VerticalOverflow::Cropping}, 
+			{"Overflow", (size_t)TextComponent::VerticalOverflow::Overflow}, 
+			{"Ellipses", (size_t)TextComponent::VerticalOverflow::Ellipses}, 
+			{"Cropping", (size_t)TextComponent::VerticalOverflow::Cropping}, 
        };
 	}
 	~__EnumInfoBase_Text__VerticalOverflow()
 	{
-		Bridge::enumTable.erase(typeid(Text::VerticalOverflow).hash_code());
+		Bridge::enumTable.erase(typeid(TextComponent::VerticalOverflow).hash_code());
 	}
 } __enumInfoBase_Text__VerticalOverflow;

@@ -21,7 +21,7 @@ void Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go, size_t spacesCnt)
 	std::string spaces(spacesCnt, ' ');
 	for (const auto& u : go->children) {
 		// Создаем строку с именем для отображения
-		std::string nameWithIndent = spaces + W2S(u->name);
+		std::string nameWithIndent = spaces + (std::string)u->name;
 
 		if (ImGui::Selectable(nameWithIndent.c_str(), !selectedObject.expired() && selectedObject.lock() == u)) {
 			selectedObject = u;  // Запоминаем выбранный объект

@@ -1,7 +1,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Toggle.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
 void Toggle::OnMousePressObject(MouseData) 
 {

@@ -1,12 +1,12 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
 void Button::Start()
 {
-	if (GetGameObject()->HasComponent<Text>()) {
-		GetGameObject()->GetComponent<Text>()->SetText(L"Button");
+	if (GetGameObject()->HasComponent<TextComponent>()) {
+		GetGameObject()->GetComponent<TextComponent>()->SetText(L"Button");
 	}
 }
 

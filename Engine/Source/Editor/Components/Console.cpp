@@ -16,13 +16,14 @@ void Console::OnGUI() {
     ImGui::SameLine();
 
     if (ImGui::Button("Save dump")) {
-        Logger::LogWarn("Coming soon ...");
+        Logger::LogWarnST("Coming soon ...");
     }
 
     ImGui::BeginChild("LogArea", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
     for (const auto& u : Logger::history) {
-        ImGui::TextColored({ u.color.r / 255.f, u.color.g / 255.f, u.color.b / 255.f, 1.f }, u.text.c_str());
+        ImGui::TextColored({ u.color.r / 255.f, u.color.g / 255.f, u.color.b / 255.f, 1.f }, u.text.operator std::string().c_str());
+        ImGui::NewLine();
     }
 
     if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) {

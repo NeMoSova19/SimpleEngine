@@ -7,8 +7,8 @@
 
 
 
-GameObject::GameObject(std::wstring name) : name(name) {
-	Logger::LogDbg(name + L" created");
+GameObject::GameObject(Text name) : name(name) {
+	Logger::LogDbg(name + " created");
 	if (_Root) {
 		parent = _Root;
 		_Root->children.emplace_back(this);
@@ -22,16 +22,11 @@ GameObject::~GameObject() {
 	components.clear();
 	transform.reset();
 
-	Logger::LogDbg(name + L" destroyed");
+	Logger::LogDbg(name + " destroyed");
 }
 
-std::shared_ptr<GameObject> GameObject::Create(std::wstring name) {
+std::shared_ptr<GameObject> GameObject::Create(Text name) {
 	auto go = new GameObject(name);
-	go->transform = go->AddComponent<Transform>();
-	return go->GetSharedPtr();
-}
-std::shared_ptr<GameObject> GameObject::Create(std::string name) {
-	auto go = new GameObject(std::wstring(name.begin(), name.end()));
 	go->transform = go->AddComponent<Transform>();
 	return go->GetSharedPtr();
 }
@@ -148,7 +143,7 @@ void GameObject::DestroyAll()
 void GameObject::PrintHierarchy(int depth, std::shared_ptr<GameObject> go) {
 	for (int i = 0; i < depth; ++i)
 		std::cout << "  ";
-	std::wcout << L"- " << go->name << '\n';
+	std::cout << "- " << go->name << '\n';
 	for (const auto& child : go->children) {
 		PrintHierarchy(depth + 1, child);
 	}
@@ -185,7 +180,7 @@ bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_pt
 
 void GameObject::Init()
 {
-	auto go = std::make_shared<GameObject>(L"__Root_GameObject__");
+	auto go = std::make_shared<GameObject>("__Root_GameObject__");
 	go->transform = go->AddComponent<Transform>();
 	_Root = go;
 }
@@ -401,7 +396,7 @@ void GameObject::DeleteComponent(size_t hash) // логичная функция
 //}
 
 
-std::shared_ptr<GameObject> GameObject::FindByName(std::wstring name)
+std::shared_ptr<GameObject> GameObject::FindByName(Text name)
 {
 	std::shared_ptr<GameObject> find;
 	if (RecursiveFind(find, _Root, name))
@@ -409,7 +404,7 @@ std::shared_ptr<GameObject> GameObject::FindByName(std::wstring name)
 	return nullptr;
 }
 
-bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_ptr<GameObject> _now, std::wstring _name)
+bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_ptr<GameObject> _now, Text _name)
 {
 	if (_now->name == _name) {
 		_find = _now;

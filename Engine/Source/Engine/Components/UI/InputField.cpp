@@ -5,13 +5,13 @@
 
 void InputField::Awake()
 {
-	Text::Awake();
+	TextComponent::Awake();
 	//Text::SetHorizontalOverflow(HorizontalOverflow::Wrapping);
 }
 
 void InputField::Update()
 {
-	Text::Update();
+	TextComponent::Update();
 	//d_time += Time::GetDeltaTime();
 	//if (d_time >= 0.5f) {
 	//	d_time -= 0.5f;
@@ -35,7 +35,7 @@ void InputField::Update()
 
 void InputField::OnEditable(IEventOnEditable::State s)
 {
-	Text::OnEditable(s);
+	TextComponent::OnEditable(s);
 }
 
 void InputField::OnMousePressObject(MouseData)

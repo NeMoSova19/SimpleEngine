@@ -7,14 +7,14 @@
 bool AudioResource::Load(const std::filesystem::path& path) {
     result = ma_decoder_init_file(path.string().c_str(), NULL, &decoder);
     if (result != MA_SUCCESS) {
-        Logger::LogErrF("Loading audio file: {}", path.string());
+        Logger::LogErr("Loading audio file: {}", path.string());
         return false;
     }
 
     result = ma_decoder_get_length_in_pcm_frames(&decoder, &frameCount);
     if (result != MA_SUCCESS) {
         ma_decoder_uninit(&decoder);
-        Logger::LogErrF("Getting audio length."); 
+        Logger::LogErr("Getting audio length."); 
         return false;
     }
 

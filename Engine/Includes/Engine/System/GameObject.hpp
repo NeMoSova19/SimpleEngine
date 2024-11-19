@@ -2,9 +2,9 @@
 #include <map>
 #include <vector>
 #include <string>
-#include <functional>
+#include <memory>
 #include <Engine/Settings.hpp>
-#include <iostream>
+#include <Engine/System/Text.hpp>
 
 struct Transform;
 struct Component;
@@ -14,11 +14,10 @@ struct VISUALIZER_DLL GameObject
 	GameObject(const GameObject&) = delete;
 	GameObject& operator=(const GameObject&) = delete;
 
-	GameObject(std::wstring name = L"GameObject");
+	GameObject(Text name = "GameObject");
 	virtual ~GameObject();
 
-	static std::shared_ptr<GameObject> Create(std::wstring name = L"GameObject");
-	static std::shared_ptr<GameObject> Create(std::string name);
+	static std::shared_ptr<GameObject> Create(Text name = "GameObject");
 	/*
 	static GameObject& Create() {
 		return *(new GameObject);
@@ -104,7 +103,7 @@ struct VISUALIZER_DLL GameObject
 	//void RestoreComponents(std::vector<size_t>);
 
 
-	static std::shared_ptr<GameObject> FindByName(std::wstring name);
+	static std::shared_ptr<GameObject> FindByName(Text name);
 
 	///////////////////////////////////////////////
 private:
@@ -112,16 +111,15 @@ public:
 	static void Init();
 
 	std::shared_ptr<Transform> transform;
-	std::wstring name{ L"GameObject" };
+	Text name{ "GameObject" };
 	static inline std::shared_ptr<GameObject> _Root{};
 	std::weak_ptr<GameObject> parent;
 	std::vector<std::shared_ptr<GameObject>> children;
 
 	void SetActive(bool);
 	bool GetActive();
-	std::wstring GetName() { return this->name; }
-	std::string GetName1() { return std::string{ this->name.begin(), this->name.end() }; }
-	void SetName(std::wstring name) { this->name = name; }
+	Text GetName() { return this->name; }
+	void SetName(Text name) { this->name = name; }
 	
 	std::vector<std::shared_ptr<GameObject>>& GetChildren() { return children; }
 	static inline bool programStarted{ false };
@@ -135,7 +133,7 @@ private:
 
 	std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
 
-	static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, std::wstring);
+	static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text);
 	//static bool RecursiveFind(std::shared_ptr<GameObject>, std::wstring);
 	
 	bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());

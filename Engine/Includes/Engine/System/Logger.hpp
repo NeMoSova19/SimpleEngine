@@ -5,14 +5,7 @@
 #include <string>
 #include <mutex>
 #include <list>
-
-struct StackFrameSimple {
-    std::string file{ "none" };
-    std::string name{ "none" };
-    unsigned int line{ 0 };
-};
-
-//StackFrameSimple GetCallingFunction();
+#include <Engine/System/Text.hpp>
 
 
 struct Logger final {
@@ -26,57 +19,51 @@ struct Logger final {
     };
 
     struct LogData {
-        std::vector<StackFrameSimple> stackTrace;
-        std::string text;
+        Text text;
         RGBA color;
     };
 
-    static void Log     (LogLevel logError, std::string_view msg);
+    // String
+    static void Log     (LogLevel logError, Text msg, bool withStackTrace = false);
+
+    // Debug
     template<typename ...T>
-    static void LogDbgF(std::string_view formatString, T ...args) {
-        Log(LogLevel::Debug, std::vformat(formatString.data(), std::make_format_args(args...)));
-    }
-    static void LogDbg  (std::string_view msg) {
-        Log(LogLevel::Debug, msg);
-    }
-    static void LogInfo (std::string_view msg) {
-        Log(LogLevel::Info, msg);
+    static void LogDbg(Text formatString, T ...args) {
+        Log(LogLevel::Debug, std::vformat((std::string)formatString, std::make_format_args(args...)));
     }
     template<typename ...T>
-    static void LogInfoF(std::string_view formatString, T ...args) {
-        Log(LogLevel::Info, std::vformat(formatString.data(), std::make_format_args(args...)));
+    static void LogDbgST(Text formatString, T ...args) {
+        Log(LogLevel::Debug, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+    }
+
+    // Info
+    template<typename ...T>
+    static void LogInfo(Text formatString, T ...args) {
+        Log(LogLevel::Info, std::vformat((std::string)formatString, std::make_format_args(args...)));
     }
     template<typename ...T>
-    static void LogErrF(std::string_view formatString, T ...args) {
-        Log(LogLevel::Error, std::vformat(formatString.data(), std::make_format_args(args...)));
+    static void LogInfoST(Text formatString, T ...args) {
+        Log(LogLevel::Info, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+    }
+
+    // Warning
+    template<typename ...T>
+    static void LogWarn(Text formatString, T ...args) {
+        Log(LogLevel::Warning, std::vformat((std::string)formatString, std::make_format_args(args...)));
     }
     template<typename ...T>
-    static void LogWarnF(std::string_view formatString, T ...args) {
-        Log(LogLevel::Warning, std::vformat(formatString.data(), std::make_format_args(args...)));
-    }
-    static void LogWarn (std::string_view msg) {
-        Log(LogLevel::Warning, msg);
+    static void LogWarnST(Text formatString, T ...args) {
+        Log(LogLevel::Warning, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
     }
 
-    static void LogErr  (std::string_view msg) {
-        Log(LogLevel::Error, msg);
+    // Error
+    template<typename ...T>
+    static void LogErr(Text formatString, T ...args) {
+        Log(LogLevel::Error, std::vformat((std::string)formatString, std::make_format_args(args...)));
     }
-
-
-
-    static void Log     (LogLevel logError, std::wstring_view msg);
-    static void LogDbg(std::wstring_view msg) {
-        Log(LogLevel::Debug, msg);
-    }
-
-    static void LogInfo(std::wstring_view msg) {
-        Log(LogLevel::Info, msg);
-    }
-    static void LogWarn(std::wstring_view msg) {
-        Log(LogLevel::Warning, msg);
-    }
-    static void LogErr(std::wstring_view msg) {
-        Log(LogLevel::Error, msg);
+    template<typename ...T>
+    static void LogErrST(Text formatString, T ...args) {
+        Log(LogLevel::Error, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
     }
 
     static void SetLogLevel (LogLevel logLevel);
@@ -92,5 +79,5 @@ struct Logger final {
 private:
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;
-    static inline std::ofstream file;
+    static inline std::basic_ofstream<char8_t> file;
 };
