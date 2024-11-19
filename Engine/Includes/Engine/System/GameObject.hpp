@@ -115,6 +115,7 @@ public:
 	static inline std::shared_ptr<GameObject> _Root{};
 	std::weak_ptr<GameObject> parent;
 	std::vector<std::shared_ptr<GameObject>> children;
+	std::size_t childrenCount{ 0 };
 
 	void SetActive(bool);
 	bool GetActive();

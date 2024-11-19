@@ -3,6 +3,8 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Draft.hpp>
+#include <Engine/Components/Physics/CollisionInfo.hpp>
+
 
 struct GameObject;
 
@@ -17,18 +19,18 @@ struct Component
 	friend struct GameObject;
 
 	virtual ~Component() {}; 
-	std::shared_ptr<GameObject> GetGameObject();
+	std::shared_ptr<GameObject> GetGameObject() const;
 	bool GetActive() { return IsActive; }
 	void SetActive(bool b) { IsActive = b; }
 																								   
-	virtual void Awake()		{}; // вызывается при добавлении скрипта к объекту				   | ok
-	virtual void Start()		{}; // вызывается при Старте программы							   | ok
-	virtual void Update()		{}; // вызывается каждый игровой цик							   | ok
-	virtual void LateUpdate()	{}; // вызывается после основного Update						   | ok
-	virtual void FixedUpdate()	{}; // вызывается 50 раз в секунду								   | ok
-	virtual void OnTrigger()	{};	// вызывается при пересечении с коллайдером					   |
-	virtual void OnCollision()	{}; // вызывается при пересечении с коллайдером					   |
-	virtual void OnDestroy()	{}; // вызывается при удалении скрипта							   | ok
+	virtual void Awake()		{};                     // вызывается при добавлении скрипта к объекту				   | ok
+	virtual void Start()		{};                     // вызывается при Старте программы							   | ok
+	virtual void Update()		{};                     // вызывается каждый игровой цик							   | ok
+	virtual void LateUpdate()	{};                     // вызывается после основного Update						   | ok
+	virtual void FixedUpdate()	{};                     // вызывается 50 раз в секунду								   | ok
+	virtual void OnTrigger()	{};	                    // вызывается при пересечении с коллайдером					   |
+	virtual void OnCollision(CollisionInfo const&)	{}; // вызывается при пересечении с коллайдером					   |
+	virtual void OnDestroy()	{};                     // вызывается при удалении скрипта							   | ok
 };
 
 struct Camera;

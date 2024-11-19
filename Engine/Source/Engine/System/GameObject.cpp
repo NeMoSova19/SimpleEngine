@@ -12,6 +12,7 @@ GameObject::GameObject(Text name) : name(name) {
 	if (_Root) {
 		parent = _Root;
 		_Root->children.emplace_back(this);
+		_Root->childrenCount++;
 	}
 }
 
@@ -48,6 +49,8 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 		if (parentLock->children[i].get() == this) {
 			newChildLock = parentLock->children[i];
 			parentLock->children.erase(parentLock->children.begin() + i);
+
+			parentLock->childrenCount -= 1 + this->childrenCount;
 			break;
 		}
 	}
@@ -58,6 +61,8 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 		for (size_t i = 0; i < newParentParentLock->children.size(); i++) {
 			if (newParentParentLock->children[i] == newParentLock) {
 				newParentParentLock->children.erase(newParentParentLock->children.begin() + i);
+
+				newParentParentLock->childrenCount -= 1 + newParentLock->childrenCount;
 				break;
 			}
 		}
@@ -65,10 +70,12 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 
 	newChildLock->parent = newParentLock;
 	newParentLock->children.emplace_back(newChildLock);
+	newParentLock->childrenCount += 1 + newChildLock->childrenCount;
 
 	if (found) {
 		newParentLock->parent = parentLock;
 		parentLock->children.emplace_back(newParentLock);
+		parentLock->childrenCount += 1 + newParentLock->childrenCount;
 	}
 
 }

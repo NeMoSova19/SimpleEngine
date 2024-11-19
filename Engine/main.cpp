@@ -32,7 +32,18 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
+#include <Editor/Components/FileManagerGUI.hpp>
+#include <Engine/Components/SoundSource.hpp>
+#include <Engine/Components/MusicSource.hpp>
 #include <Engine/System/Exception.hpp>
+
+
+#include <Engine/Components/Physics/Intersections.hpp>
+#include <Engine/Components/Physics/AABB.hpp>
+#include <Engine/Components/Physics/Circle.hpp>
+#include <Engine/Components/Physics/Ellipse.hpp>
+
+
 
 void CreateObjects();
 void SettingObjects();
@@ -76,8 +87,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int 
 	MouseModule::Init();
 	
 	fixedUpdateTime.SetUpperLimit(false);
-	updateTime.SetFps(144);
-	fixedUpdateTime.SetFps(50);
+	updateTime.SetFps(60);
+	fixedUpdateTime.SetFps(60);
 
 	CreateObjects();
 	try
@@ -91,6 +102,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int 
 	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
+
+	//TestSoundSource();
+
 	while (true) {
 		fixedUpdateTime.Update();
 		if (fixedUpdateTime.NeedUpdate()) {
@@ -98,6 +112,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int 
 			fixedUpdateTime.Reset();
 
 			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
+			Collider::Calculate();
 		}
 
 		updateTime.Update();
@@ -119,6 +134,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int 
 		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
 		if (m > 2ms)
 			std::this_thread::sleep_for(m-2ms);
+
 	}
 	GameObject::DestroyAll();
 
@@ -131,38 +147,59 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-
-	Logger::LogInfo("Привет мир!");
-	Logger::LogInfo(Text("Привет мир!"));
-	Logger::LogInfo(Text(u8"Привет мир!"));
-	Logger::LogInfo(Text(L"Привет мир!"));
-	Logger::LogInfo("Hello world!");
-
-	auto camera1 = GameObject::Create("Моя Camera1");
+	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	
+	auto camera1 = GameObject::Create(L"Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
-	camera1->AddComponent<Controller>();
-
-	auto camera2 = GameObject::Create("Camera2");
-	auto cam2 = camera2->AddComponent<Camera>();
-	camera2->AddComponent<Controller2>();
 	
-	cam2->SetCameraActive(true);
-	cam2->SetSize(400, 200);
-	cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
-	cam2->SetBgColor({ 80,177,120 });
+	//auto camera2 = GameObject::Create(L"Camera2");
+	//auto cam2 = camera2->AddComponent<Camera>();
+	//camera2->AddComponent<Controller2>();
+	//
+	//cam2->SetCameraActive(true);
+	//cam2->SetSize(400, 200);
+	//cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
+	//cam2->SetBgColor({ 80,177,120 });
+	//
+	//auto block = GameObject::Create(L"block");
+	//block->AddComponent<Image>()->SetColor(RGBA::Amber);
+	//
+	//auto block2 = GameObject::Create();
+	//block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
+	//block2->AddComponent<Button>();
+	//block2->SetParent(block);
+	//
+	//block->transform->SetLocalPosition({ 0,0 });
+	//block->transform->SetSize({ 300,300 });
+	//
+	//block2->transform->SetSize({ 150,150 });
 	
-	auto block = GameObject::Create("block");
-	block->AddComponent<Image>()->SetColor(RGBA::Amber);
 
-	auto block2 = GameObject::Create();
-	block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
-	block2->AddComponent<Button>();
-	block2->SetParent(block);
+	auto aabb = GameObject::Create(L"AABB");
+	auto comp_aabb = aabb->AddComponent<AABB>();
+	comp_aabb->Init({ 0, 0 }, { 100, 200 });
+	aabb->AddComponent<Controller>();
 
-	block->transform->SetLocalPosition({ 0,0 });
-	block->transform->SetSize({ 300,300 });
+	auto circle = GameObject::Create(L"Circle");
+	auto comp_circle = circle->AddComponent<Circle>();
+	comp_circle->Init({ 150, 200 }, 100);
 
-	block2->transform->SetSize({ 150,150 });
+	auto circle1 = GameObject::Create(L"Circle1");
+	auto comp_circle1 = circle1->AddComponent<Circle>();
+	comp_circle1->Init({ 150, 50 }, 100);
+
+	auto ellipse = GameObject::Create(L"Ellipse");
+	auto comp_ellipse = ellipse->AddComponent<Ellipse>();
+	comp_ellipse->Init({ 50, 55 }, {100, 150});
+	ellipse->AddComponent<Controller2>();
+
+	auto ellipse1 = GameObject::Create(L"Ellipse1");
+	auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
+	comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
+	
+
+
+	
 }
 
 void SettingObjects()

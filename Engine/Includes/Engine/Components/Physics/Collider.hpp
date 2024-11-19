@@ -1,0 +1,17 @@
+#pragma once
+#include <Engine/System/Component.hpp>
+#include <Engine/System/GameObject.hpp>
+#include <Engine/Events/EventController.hpp>
+#include <Engine/MST/MST.hpp>
+#include <queue>
+
+struct Collider : GraphicComponent, virtual Object
+{
+	static inline std::queue<CollisionInfo> collisionQueue;
+
+	static void Calculate();
+
+	void OnDraft(Draft& draft) override;
+
+	AUTOCOMPLITEDCODE(Collider);
+};

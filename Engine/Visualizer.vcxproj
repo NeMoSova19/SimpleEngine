@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
     <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
@@ -22,10 +23,13 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Engine\System\Converter.cpp" />
-    <ClCompile Include="Source\Engine\System\MultyText.cpp" />
-    <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
-    <ClCompile Include="Source\Engine\System\Text.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
@@ -46,7 +50,7 @@
     <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Scroll.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Slider.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Events\EventController.cpp" />
@@ -72,11 +76,14 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Engine\System\Converter.hpp" />
-    <ClInclude Include="Includes\Engine\System\Exception.hpp" />
-    <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
-    <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
-    <ClInclude Include="Includes\Engine\System\Text.hpp" />
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
     <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
@@ -96,7 +103,7 @@
     <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Scroll.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
     <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
@@ -165,14 +172,13 @@
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
     <PreferredToolArchitecture>x64</PreferredToolArchitecture>
   </PropertyGroup>
   <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <PlatformToolset>v143</PlatformToolset>
     <UseDebugLibraries>true</UseDebugLibraries>
     <ConfigurationType>Application</ConfigurationType>
-    <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -216,7 +222,7 @@
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;</AdditionalLibraryDirectories>
       <EntryPointSymbol>
@@ -253,9 +259,6 @@
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>BridgeD.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
-      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
-      <EntryPointSymbol>
-      </EntryPointSymbol>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>

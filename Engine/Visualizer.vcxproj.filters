@@ -78,7 +78,7 @@
     <ClCompile Include="Source\Engine\Components\UI\Slider.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Components\UI\UIText.cpp">
+    <ClCompile Include="Source\Engine\Components\UI\Text.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp">
@@ -180,16 +180,22 @@
     <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\System\StackTrace.cpp">
+    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\System\MultyText.cpp">
+    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\System\Text.cpp">
+    <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\System\Converter.cpp">
+    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
@@ -221,7 +227,7 @@
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp">
+    <ClInclude Include="Includes\Engine\Components\UI\Text.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp">
@@ -413,19 +419,25 @@
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\System\Exception.hpp">
+    <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\System\StackTrace.hpp">
+    <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\System\Text.hpp">
+    <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\System\MultyText.hpp">
+    <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\System\Converter.hpp">
+    <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
