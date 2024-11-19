@@ -35,7 +35,6 @@
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <Engine/Components/SoundSource.hpp>
 #include <Engine/Components/MusicSource.hpp>
-#include <Engine/System/Exception.hpp>
 
 
 #include <Engine/Components/Physics/Intersections.hpp>
@@ -46,14 +45,12 @@
 
 
 void CreateObjects();
-void SettingObjects();
 
 
 //#include <cuda_runtime.h>
 // cudart.lib
 
 // TODO:
-// Придумать как эффективно хранить текст с поддержкой мультиязыка
 // Вертикальная синхронизация
 // Полноэкранный режим / Окно без рамок во весь экран и т.д.
 // Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
@@ -68,18 +65,15 @@ void SettingObjects();
 
 
 
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow) {
+int WinMain() {
 
 	srand(time(NULL));
 	std::ios_base::sync_with_stdio(false);
 	std::locale::global(std::locale(".UTF8"));
-	//SetConsoleOutputCP(CP_UTF8);
-	//setlocale(LC_ALL, ".UTF8");
 
 	Logger::Init();
 	GameObject::Init();
 	Compiler::Init();
-
 
 	//ResourceManager::SetProjectPath(LR"(external\local-path)");
 	Windower::Create({ 800,800 }, L"SimEngine");
@@ -91,17 +85,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int 
 	fixedUpdateTime.SetFps(60);
 
 	CreateObjects();
-	try
-	{
-		SettingObjects();
-	}
-	catch (const Exception& e)
-	{
-		Logger::LogErr("Error: {}\n\tStack trace:\n{}", e.what(), StackTraceToString(e.GetStackTrace()));
-	}
 	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
-
 
 	//TestSoundSource();
 
@@ -149,7 +134,7 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
 	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
 	
-	auto camera1 = GameObject::Create(L"Camera1");
+	auto camera1 = GameObject::Create("Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();
 	
 	//auto camera2 = GameObject::Create(L"Camera2");
@@ -175,34 +160,29 @@ void CreateObjects() {
 	//block2->transform->SetSize({ 150,150 });
 	
 
-	auto aabb = GameObject::Create(L"AABB");
+	auto aabb = GameObject::Create("AABB");
 	auto comp_aabb = aabb->AddComponent<AABB>();
 	comp_aabb->Init({ 0, 0 }, { 100, 200 });
 	aabb->AddComponent<Controller>();
 
-	auto circle = GameObject::Create(L"Circle");
+	auto circle = GameObject::Create("Circle");
 	auto comp_circle = circle->AddComponent<Circle>();
 	comp_circle->Init({ 150, 200 }, 100);
 
-	auto circle1 = GameObject::Create(L"Circle1");
+	auto circle1 = GameObject::Create("Circle1");
 	auto comp_circle1 = circle1->AddComponent<Circle>();
 	comp_circle1->Init({ 150, 50 }, 100);
 
-	auto ellipse = GameObject::Create(L"Ellipse");
+	auto ellipse = GameObject::Create("Ellipse");
 	auto comp_ellipse = ellipse->AddComponent<Ellipse>();
 	comp_ellipse->Init({ 50, 55 }, {100, 150});
 	ellipse->AddComponent<Controller2>();
 
-	auto ellipse1 = GameObject::Create(L"Ellipse1");
+	auto ellipse1 = GameObject::Create("Ellipse1");
 	auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
 	comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
 	
 
 
 	
-}
-
-void SettingObjects()
-{
-	throw Exception("hello world!");
 }
