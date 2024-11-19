@@ -183,7 +183,7 @@ void CreateObjects() {
 	auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
 	comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
 	
-	auto line = GameObject::Create(L"Line");
+	auto line = GameObject::Create("Line");
 	auto comp_line = line->AddComponent<Line>();
 	comp_line->Init({-100, -100}, { -400, -600 }, false, false);
 	
