@@ -6,7 +6,7 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
 
-struct VISUALIZER_DLL Text : public virtual Object, public virtual GraphicComponent, public IEventOnEditable
+struct VISUALIZER_DLL TextComponent : public virtual Object, public virtual GraphicComponent, public IEventOnEditable
 {
 	enum class AlignmentHorizontal
 	{
@@ -101,5 +101,5 @@ private:
 	void RestructText_VerCropping();
 	void RestructText_WidthNormal();
 
-	AUTOCOMPLITEDCODE(Text)
+	AUTOCOMPLITEDCODE(TextComponent)
 };

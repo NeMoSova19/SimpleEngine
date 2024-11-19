@@ -1,12 +1,12 @@
 #pragma once
 #include <Engine/Events/IEventKeyboard.hpp>
 #include <Engine/Events/IEventMouse.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 #include <SFML/Window/Event.hpp>
 #include <functional>
 #include <vector>
 
-class InputField : public virtual Object, public Text, 
+class InputField : public virtual Object, public TextComponent, 
 	public IKeyboardPressHandler,
 	public IKeyboardTextEnterHandler,
 	public IMousePressObjectHandler,

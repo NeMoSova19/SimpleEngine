@@ -30,6 +30,11 @@
     <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
+    <ClCompile Include="Source\Engine\System\Converter.cpp" />
+    <ClCompile Include="Source\Engine\System\MultyText.cpp" />
+    <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
+    <ClCompile Include="Source\Engine\System\Text.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
@@ -50,7 +55,6 @@
     <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Scroll.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Slider.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Text.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
     <ClCompile Include="Source\Engine\Events\EventController.cpp" />
@@ -84,6 +88,12 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
+    <ClInclude Include="Includes\Engine\System\Converter.hpp" />
+    <ClInclude Include="Includes\Engine\System\Exception.hpp" />
+    <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
+    <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
+    <ClInclude Include="Includes\Engine\System\Text.hpp" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
     <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
@@ -103,7 +113,6 @@
     <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Scroll.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\Text.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
     <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />

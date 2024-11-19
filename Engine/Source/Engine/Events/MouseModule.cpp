@@ -86,8 +86,8 @@ void MouseModule::UpdateMove()
 
 	isUpdated = true;
 
-	//Logger::LogInfoF("WPos: [x: {}, y: {}]", mouseData.windowPosition.x, mouseData.windowPosition.y);
-	//Logger::LogInfoF("MPos: [x: {}, y: {}]", mouseData.mappedPosition.x, mouseData.mappedPosition.y);
+	//Logger::LogInfo("WPos: [x: {}, y: {}]", mouseData.windowPosition.x, mouseData.windowPosition.y);
+	//Logger::LogInfo("MPos: [x: {}, y: {}]", mouseData.mappedPosition.x, mouseData.mappedPosition.y);
 
 	std::weak_ptr<GameObject> firstEndUser;
 	std::stack<sf::FloatRect> maskStack;

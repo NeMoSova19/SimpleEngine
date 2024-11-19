@@ -184,20 +184,20 @@ void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std
     switch (action)
     {
     case DirectoryWatcher::FILE_ADDED:
-        Logger::LogInfoF("File added: {}", name[0].string());
+        Logger::LogInfo("File added: {}", name[0].string());
         break;
     case DirectoryWatcher::FILE_REMOVED:
-        Logger::LogInfoF("File removed: {}", name[0].string());
+        Logger::LogInfo("File removed: {}", name[0].string());
         break;
     case DirectoryWatcher::FILE_MODIFIED:
-        Logger::LogInfoF("File modified: {}", name[0].string());
+        Logger::LogInfo("File modified: {}", name[0].string());
         break;
     case DirectoryWatcher::FILE_RENAMED:
-        Logger::LogInfoF("File renamed from: {}", name[0].string());
-        Logger::LogInfoF("File renamed to: {}", name[1].string());
+        Logger::LogInfo("File renamed from: {}", name[0].string());
+        Logger::LogInfo("File renamed to: {}", name[1].string());
         break;
     default:
-        Logger::LogInfoF("File action: {}", (int)action);
+        Logger::LogInfo("File action: {}", (int)action);
         break;
     }
 }

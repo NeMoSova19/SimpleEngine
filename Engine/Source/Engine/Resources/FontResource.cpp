@@ -6,7 +6,7 @@
 
 bool FontResource::Load(const std::filesystem::path& path) {
     if (!font.loadFromFile(path.string())) {
-        Logger::LogErrF("Failed to load font from: {}", path.string());
+        Logger::LogErr("Failed to load font from: {}", path.string());
         return false;
     }
     return true;

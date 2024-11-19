@@ -8,7 +8,7 @@ bool AudioResource::Load(const std::filesystem::path& path) {
     // Инициализация декодера
     ma_result result = ma_decoder_init_file(filePath.c_str(), NULL, &decoder);
     if (result != MA_SUCCESS) {
-        Logger::LogErrF("Ошибка загрузки аудио файла: {}", filePath);
+        Logger::LogErr("Loading audio file: {}", path.string());
         return false;
     }
 
@@ -16,7 +16,7 @@ bool AudioResource::Load(const std::filesystem::path& path) {
     result = ma_decoder_get_length_in_pcm_frames(&decoder, &frameCount);
     if (result != MA_SUCCESS) {
         ma_decoder_uninit(&decoder);
-        Logger::LogErrF("Ошибка получения длины аудио для файла: {}", filePath);
+        Logger::LogErr("Getting audio length."); 
         return false;
     }
 

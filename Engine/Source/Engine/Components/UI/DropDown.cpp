@@ -2,7 +2,7 @@
 #include <Engine/Components/UI/DropDown.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
 void DropDown::Awake()
 {
@@ -22,7 +22,7 @@ void DropDown::Awake()
 	main->transform->SetAnchor(0, 0, 1, 0);
 
 	auto img = main->AddComponent<Image>();
-	auto txt = main->AddComponent<Text>();
+	auto txt = main->AddComponent<TextComponent>();
 	auto btn = main->AddComponent<Button>();
 	btn->SetCallbackOnPress(
 		[this](Button*, MouseData)
@@ -101,7 +101,7 @@ void DropDown::Select(size_t n)
 	if (!lists.contains(n)) {
 		if (lists.empty()) {
 			selected = (size_t)-1;
-			main->GetComponent<Text>()->SetText(L"Select"); //Выберите
+			main->GetComponent<TextComponent>()->SetText(L"Select"); //Выберите
 			//for (auto u : FOnDeselect) {
 			//	u(this, n);
 			//}
@@ -112,7 +112,7 @@ void DropDown::Select(size_t n)
 		}
 	}
 	selected = n;
-	main->GetComponent<Text>()->SetText(lists.at(n)->GetComponent<Text>()->GetText());
+	main->GetComponent<TextComponent>()->SetText(lists.at(n)->GetComponent<TextComponent>()->GetText());
 	//CollapseList();
 	for (auto u : FOnSelect) {
 		u(this, n);
@@ -153,7 +153,7 @@ std::shared_ptr<GameObject> DropDown::__Create(size_t n, std::wstring str)
 	l->transform->SetAnchor(0, 0, 1, 0);
 	auto img = l->AddComponent<Image>();
 	img->SetColor(RGBA::Cyan);
-	auto txt = l->AddComponent<Text>();
+	auto txt = l->AddComponent<TextComponent>();
 	txt->SetText(str);
 	auto btn = l->AddComponent<Button>();
 	btn->SetNormalColor(RGBA::Cyan);

@@ -70,7 +70,7 @@ void Camera::Render()
 	}
 
 	{
-		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::Draw");
+		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::Draw");
 		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
@@ -80,7 +80,7 @@ void Camera::Render()
 	}
 
 	{
-		PerformanceProfiler prof(this->GetGameObject()->GetName1()+"::OnDraft");
+		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::OnDraft");
 		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
