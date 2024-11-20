@@ -32,6 +32,8 @@
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
     <ClCompile Include="Source\Engine\System\Converter.cpp" />
+    <ClCompile Include="Source\Engine\System\Encoding.cpp" />
+    <ClCompile Include="Source\Engine\System\Locale.cpp" />
     <ClCompile Include="Source\Engine\System\MultyText.cpp" />
     <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
     <ClCompile Include="Source\Engine\System\Text.cpp" />
@@ -90,7 +92,9 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
     <ClInclude Include="Includes\Engine\System\Converter.hpp" />
+    <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
     <ClInclude Include="Includes\Engine\System\Exception.hpp" />
+    <ClInclude Include="Includes\Engine\System\Locale.hpp" />
     <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
     <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
     <ClInclude Include="Includes\Engine\System\Text.hpp" />

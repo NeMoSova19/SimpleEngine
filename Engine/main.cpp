@@ -52,6 +52,7 @@ void CreateObjects();
 // cudart.lib
 
 // TODO:
+// добавить константную строку для быстрых сравнений с помощью хеша
 // Вертикальная синхронизация
 // Полноэкранный режим / Окно без рамок во весь экран и т.д.
 // Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
@@ -133,7 +134,7 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-	//GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
 	
 	auto camera1 = GameObject::Create("Camera1");
 	auto cam1 = camera1->AddComponent<Camera>();

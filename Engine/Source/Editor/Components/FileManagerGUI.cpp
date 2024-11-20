@@ -1,9 +1,11 @@
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <ImGUI/ImGUI.hpp>
 
+
+
 void FileManagerGUI::OnGUI()
 {
-    ImGui::Begin("File Manager", NULL, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+    ImGui::Begin("File Manager", NULL);
 
     ImGui::Text("Current Path: %s", current_path.string().c_str());
     ImGui::Separator();
@@ -34,6 +36,8 @@ void FileManagerGUI::OnGUI()
 
     int items_in_row = 0;
     int index = 0;
+    ImVec4 dir_color{ 255 / 255.f, 190 / 255.f, 56 / 255.f, 1.f };
+    ImVec4 file_color{ 99 / 255.f, 35 / 255.f, 251 / 255.f, 1.f };
 
     for (const auto& entry : directory_entries) {
         const std::string& name = entry.path().filename().string();
@@ -43,17 +47,22 @@ void FileManagerGUI::OnGUI()
         std::string unique_name = name + "##" + std::to_string(index);
 
         // Начинаем создание значка
+
+        ImGui::PushStyleColor(ImGuiCol_Button, is_directory ? dir_color : file_color);
         if (ImGui::Button(unique_name.c_str(), ImVec2(icon_width, icon_height))) {
             if (is_directory) {
                 current_path /= name;
+                ImGui::PopStyleColor(1);
                 RefreshDirectory();
+                break;
             }
             else {
                 selected_file = name;
             }
         }
+        ImGui::PopStyleColor(1);
 
-         //Контекстное меню по правому клику
+        //Контекстное меню по правому клику
         if (ImGui::BeginPopupContextItem(unique_name.c_str())) {
             if (ImGui::MenuItem("Rename")) {
                 rename_file = name; // сохраняем имя файла, который будет переименовываться
@@ -89,10 +98,15 @@ void FileManagerGUI::OnGUI()
     ImGui::End();
 }
 
+void FileManagerGUI::Start()
+{
+    RefreshDirectory();
+}
+
 void FileManagerGUI::RefreshDirectory() {
     directory_entries.clear();
     for (const auto& entry : fs::directory_iterator(current_path)) {
-        directory_entries.push_back(entry);
+        directory_entries.insert(entry);
     }
 }
 
