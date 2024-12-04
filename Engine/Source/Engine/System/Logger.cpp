@@ -56,15 +56,27 @@ Text GetTimedFileName() {
 return wss.str();
 }
 
-void Logger::Log(LogLevel logError, Text msg, bool withStackTrace) {
+void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
     if (logError < minLogLevel) return;
 
     LogData ld;
     ld.text = GetDateTime(logError) + msg;
     ld.color = LogLevel2Color(logError);
-    if (withStackTrace) {
+
+    switch (withStackTrace)
+    {
+    case 1:
+    {
         std::string stackTrace = "\tStack trace:\n" + GetStackTraceString(2);
         ld.text += '\n' + stackTrace;
+    }
+        break;
+    case 2:
+    {
+        std::string stackTrace = "In Function: " + GetStackTraceLastPlaceString(2);
+        ld.text += '\n' + stackTrace;
+    }
+        break;
     }
 
     threadSync.lock();

@@ -9,5 +9,5 @@ public:
 
     bool Load(const std::filesystem::path& path) override;
     bool Save(const std::filesystem::path& path) override; 
-    void Release() override;
+    void Release();
 };

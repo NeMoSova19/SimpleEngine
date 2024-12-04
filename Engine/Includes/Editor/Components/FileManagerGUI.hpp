@@ -29,7 +29,7 @@ struct FileManagerGUI : public virtual GraphicComponent {
     const float icon_width = 80.0f;
     const float icon_height = 25.0f;
 
-    void Start() override;
+    void Awake() override;
 
 	void OnGUI() override;
 

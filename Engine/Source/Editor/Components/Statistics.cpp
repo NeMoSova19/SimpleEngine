@@ -1,6 +1,8 @@
+#include <Editor/Components/FileManagerGUI.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
 #include <Editor/Components/Hierarchy.hpp>
+#include <Editor/Components/AudioGUI.hpp>
 #include <Editor/Components/Console.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Time.hpp>
@@ -33,6 +35,12 @@ void Statistics::OnGUI() {
 	}
 	if (GameObject::_Root->HasComponent<Hierarchy>()) {
 		ImGui::Checkbox("Hierarchy", &GameObject::_Root->GetComponent<Hierarchy>()->IsActive);
+	}
+	if (GameObject::_Root->HasComponent<Hierarchy>()) {
+		ImGui::Checkbox("FileManager", &GameObject::_Root->GetComponent<FileManagerGUI>()->IsActive);
+	}
+	if (GameObject::_Root->HasComponent<AudioGUI>()) {
+		ImGui::Checkbox("Audio", &GameObject::_Root->GetComponent<AudioGUI>()->IsActive);
 	}
 
 	ImGui::End();

@@ -2,68 +2,26 @@
 #include <Engine/System/Component.hpp>
 #include <Miniaudio/miniaudio.h>
 #include <Engine/System/Logger.hpp>
-#include <Engine/Resources/AudioResource.hpp>
-
 
 // Налету, для коротких звуков
-struct SoundSource : virtual Component{
-	ma_engine  engine;
-	ma_decoder decoder;
-	ma_uint8* audioData;
-	size_t audioDataSize;
-	ma_uint64 frameCount;
-	ma_device device;
-	ma_result result;
-	ma_sound sound;  // звуковой объект miniaudio
-	std::shared_ptr<AudioResource> resource;
-	std::string filePath; // путь к аудио файлу
-	void Awake() override;
+struct SoundSource : virtual Component {
+public:
+    enum State { Stopped, Playing };
 
-	bool Load(const std::filesystem::path& path);
+    void Awake();
+    void Unload();
+    bool Load(const std::filesystem::path& path);
+    void Play();
+    void Pause();
+    void Stop();
+    void AddVolume(float add);
+    void SetVolume(float volume);
+    float GetVolume();
+    State GetState() const;
+    void OnDestroy();
 
-
-	enum State {
-		Playing, Paused, Stopped
-	};
-
-	State state = Stopped; // Текущее состояние воспроизведения
-
-
-
-	void Play();
-	void Pause();
-	void Stop();
-
-	void Replay();
-
-	void SetRepeat(bool b = true);
-	bool GetRepeat() const;
-
-	void SetCurrentTime(float seconds);
-	float GetCurrentTime();
-
-	float GetDuration();
-
-	void SetSpeed(float speed);
-
-	float GetSpeed() const;
-
-
-
-	void SetVolume(float volume);  // Устанавливает громкость (0.0 - 1.0)
-	float GetVolume() const;       // Возвращает текущую громкость
-
-	void SetBalance(float balance); // Баланс левого и правого канала (-1.0 для левого, 1.0 для правого)
-	float GetBalance() const;       // Возвращает текущий баланс
-
-	State GetState();
-
-
-
-	void OnDestroy() override;
-	private:
-		static void data_callback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount);
+    bool isInitialized{ false };
+    std::string filePath;                   // Путь к текущему звуку
+    ma_engine engine{};                     // Основной аудиодвижок
+    State state{ State::Stopped };            // Состояние воспроизведения
 };
-
-extern void TestSoundSource();
-extern void InteractiveTest();

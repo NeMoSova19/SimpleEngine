@@ -11,6 +11,8 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
+    <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
@@ -23,6 +25,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
+    <ClCompile Include="Source\Engine\Components\MusicSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
@@ -30,6 +33,7 @@
     <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
+    <ClCompile Include="Source\Engine\Components\SoundSource.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
     <ClCompile Include="Source\Engine\System\Converter.cpp" />
     <ClCompile Include="Source\Engine\System\Encoding.cpp" />
@@ -39,7 +43,6 @@
     <ClCompile Include="Source\Engine\System\Text.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
-    <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
@@ -82,7 +85,9 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Engine\Components\MusicSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
@@ -90,6 +95,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
+    <ClInclude Include="Includes\Engine\Components\SoundSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
     <ClInclude Include="Includes\Engine\System\Converter.hpp" />
     <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
@@ -133,7 +139,6 @@
     <ClInclude Include="Includes\Engine\MST\MST.hpp" />
     <ClInclude Include="Includes\Engine\MST\Object.hpp" />
     <ClInclude Include="Includes\Engine\MST\Type.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\AudioResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
@@ -232,7 +237,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <SubSystem>Windows</SubSystem>
+      <SubSystem>Console</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -268,7 +273,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <SubSystem>Windows</SubSystem>
+      <SubSystem>Console</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>BridgeD.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
