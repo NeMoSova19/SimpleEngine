@@ -7,6 +7,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 
+#include <numbers>
 
 CollisionInfo findCollision(Vector2 point1, Vector2 point2) {
     if (point1 == point2) return CollisionInfo(point1, point2, true);
@@ -451,19 +452,22 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Ellipse>
 
 CollisionInfo findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circle2) {
     // Вычисляем квадрат евклидова расстояния между центрами
-    float dist_squared = (circle1->center - circle2->center).length_squared();
+    const Vector2 circleCenter1 = circle1->GetGlobalCenter();
+    const Vector2 circleCenter2 = circle2->GetGlobalCenter();
+
+    float dist_squared = (circleCenter1 - circleCenter2).length_squared();
     float radius_sum = circle1->radius + circle2->radius;
 
     // Проверяем условие столкновения (сравнение квадратов для оптимизации)
     if (dist_squared < radius_sum * radius_sum) {
         // Определяем направление от центра первой окружности ко второй окружности
-        Vector2 direction = (circle2->center - circle1->center).normalize();
+        Vector2 direction = (circleCenter2 - circleCenter1).normalize();
 
         // Находим точку на окружности 1, ближайшую к центру окружности 2
-        Vector2 point1 = circle1->center + direction * circle1->radius;
+        Vector2 point1 = circleCenter1 + direction * circle1->radius;
 
         // Находим точку на окружности 2, ближайшую к центру окружности 1
-        Vector2 point2 = circle2->center - direction * circle2->radius;
+        Vector2 point2 = circleCenter2 - direction * circle2->radius;
 
         // Возвращаем информацию о столкновении
         return CollisionInfo(point1, point2, true);
@@ -479,23 +483,67 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Elli
     const Vector2 circleCenter = circle->GetGlobalCenter();
     const Vector2 ellipseCenter = ellipse->GetGlobalCenter();
 
-    // Угол от центра эллипса к центру окружности
-    const float angle = std::atan2(ellipseCenter.y - circleCenter.y, circleCenter.x - ellipseCenter.x);
+    Vector2 offset = ellipseCenter - circleCenter;
 
     // Находим точку на границе эллипса под этим углом
-    const Vector2 point2 = ellipse->GetPointFromAngle(angle);
+    const Vector2 point2 = ellipse->GetPointFromAngle(std::atan2(offset.y, -offset.x));
 
     // Рассчитываем расстояние от центра окружности до найденной точки на эллипсе
     const float distance = (point2 - circleCenter).length_squared();
 
     // Определяем точку на окружности, ближайшую к эллипсу
-    Vector2 offset = ellipseCenter - circleCenter;
     offset.normalize();
     Vector2 point1 = circleCenter + offset * circle->radius;
 
     // Возвращаем информацию о пересечении
     return CollisionInfo(point1, point2, distance <= circle->GetSquaredRadius());
 }
+
+//CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Ellipse> ellipse) {
+//    // Центры окружности и эллипса
+//    const Vector2 circleCenter = circle->GetGlobalCenter();
+//    const Vector2 ellipseCenter = ellipse->GetGlobalCenter();
+//
+//    // Массив контрольных точек эллипса
+//    std::vector<Vector2> ellipsePoints = {
+//        (ellipse->radius.x > ellipse->radius.y) ? Vector2(ellipseCenter.x - ellipse->radius.y, ellipseCenter.y) : Vector2(ellipseCenter.x, ellipseCenter.y - ellipse->radius.x),
+//        (ellipse->radius.x > ellipse->radius.y) ? Vector2(ellipseCenter.x - ellipse->radius.y * 0.5, ellipseCenter.y) : Vector2(ellipseCenter.x, ellipseCenter.y - ellipse->radius.x * 0.5),
+//        ellipseCenter,
+//        (ellipse->radius.x > ellipse->radius.y) ? Vector2(ellipseCenter.x + ellipse->radius.y * 0.5, ellipseCenter.y) : Vector2(ellipseCenter.x, ellipseCenter.y + ellipse->radius.x * 0.5),
+//        (ellipse->radius.x > ellipse->radius.y) ? Vector2(ellipseCenter.x + ellipse->radius.y, ellipseCenter.y) : Vector2(ellipseCenter.x, ellipseCenter.y + ellipse->radius.x)
+//    };
+//
+//    // Переменные для хранения минимального расстояния и соответствующих точек
+//    float minDistance = std::numeric_limits<float>::max();
+//    Vector2 bestEllipsePoint;
+//    Vector2 bestCirclePoint;
+//
+//
+//    // Проверяем каждую точку эллипса
+//    for (const auto& ellipsePoint : ellipsePoints) {
+//        // Направление от центра окружности к точке на эллипсе
+//        Vector2 direction = ellipsePoint - circleCenter;
+//        float distance = direction.length_squared();
+//
+//        // Если расстояние меньше текущего минимума
+//        if (distance < minDistance) {
+//            minDistance = distance;
+//
+//            // Нормализуем направление
+//            direction.normalize();
+//
+//            // Вычисляем точку на окружности (point1)
+//            bestCirclePoint = circleCenter + direction * circle->radius;
+//
+//            // Сохраняем текущую точку на эллипсе (point2)
+//            bestEllipsePoint = ellipsePoint;
+//        }
+//    }
+//
+//    // Возвращаем информацию о пересечении
+//    return CollisionInfo(bestCirclePoint, bestEllipsePoint, (bestEllipsePoint - circleCenter).length_squared() <= circle->GetSquaredRadius());
+//}
+
 
 
 
