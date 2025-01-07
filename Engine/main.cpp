@@ -204,9 +204,9 @@ void CreateObjects() {
 	auto comp_aabb1 = aabb1->AddComponent<AABB>();
 	comp_aabb1->Init({ 0, 0 }, { 300, 300 });
 
-	//auto circle = GameObject::Create("Circle");
-	//auto comp_circle = circle->AddComponent<Circle>();
-	//comp_circle->Init({ 150, 200 }, 100);
+	auto circle = GameObject::Create("Circle");
+	auto comp_circle = circle->AddComponent<Circle>();
+	comp_circle->Init({ 150, 200 }, 100);
 	
 	//auto circle1 = GameObject::Create("Circle1");
 	//auto comp_circle1 = circle1->AddComponent<Circle>();

@@ -276,9 +276,6 @@
     <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\Engine\Components\Physics\Capsule.hpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
@@ -600,6 +597,9 @@
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Editor\Components\AllComponentsGUI.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
