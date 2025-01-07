@@ -46,7 +46,7 @@
 #include <Engine/Components/Physics/Intersections.hpp>
 #include <Engine/Components/Physics/AABB.hpp>
 #include <Engine/Components/Physics/Circle.hpp>
-#include <Engine/Components/Physics/Ellipse.hpp>
+#include <Engine/Components/Physics/Capsule.hpp>
 #include <Engine/Components/Physics/Line.hpp>
 
 
@@ -188,24 +188,32 @@ void CreateObjects() {
 	//camera1->SetParent(audioListener);
 	//audioListener->AddComponent<Controller>();
 
+	auto caps = GameObject::Create("Capsule");
+	auto comp_caps = caps->AddComponent<Capsule>();
+	comp_caps->Init({ 0, 0 }, { 150, 250 });
+	caps->AddComponent<Controller>();
+	
 
 
 	auto aabb = GameObject::Create("AABB");
 	auto comp_aabb = aabb->AddComponent<AABB>();
-	comp_aabb->Init({ 0, 0 }, { 100, 200 });
-	aabb->AddComponent<Controller>();
-	camera1->SetParent(aabb);
+	comp_aabb->Init({ 0, 0 }, { 150, 150 });
+	aabb->AddComponent<Controller2>();
 	
-	auto circle = GameObject::Create("Circle");
-	auto comp_circle = circle->AddComponent<Circle>();
-	comp_circle->Init({ 150, 200 }, 100);
+	auto aabb1 = GameObject::Create("AABB1");
+	auto comp_aabb1 = aabb1->AddComponent<AABB>();
+	comp_aabb1->Init({ 0, 0 }, { 300, 300 });
+
+	//auto circle = GameObject::Create("Circle");
+	//auto comp_circle = circle->AddComponent<Circle>();
+	//comp_circle->Init({ 150, 200 }, 100);
 	
-	auto circle1 = GameObject::Create("Circle1");
-	auto comp_circle1 = circle1->AddComponent<Circle>();
-	comp_circle1->Init({ 150, 50 }, 100);
-	
-	auto line = GameObject::Create("Line");
-	auto comp_line = line->AddComponent<Line>();
-	comp_line->Init({-100, -100}, { -400, -600 }, false, false);
+	//auto circle1 = GameObject::Create("Circle1");
+	//auto comp_circle1 = circle1->AddComponent<Circle>();
+	//comp_circle1->Init({ 150, 50 }, 100);
+	//
+	//auto line = GameObject::Create("Line");
+	//auto comp_line = line->AddComponent<Line>();
+	//comp_line->Init({-100, -100}, { -400, -600 }, false, false);
 	
 }

@@ -11,7 +11,7 @@ void AABB::Init(const Vector2& pos, const Vector2& size)
 
 void AABB::OnDraft(Draft& draft) {
 	draft.SetColor(RGBA::Yellow);
-	draft.DrawRectFrame(GetGlobalPosition() + size / 2, size);
+	draft.DrawRectFrame(GetGlobalPosition() + size / 2.f, size);
 	
 	// Временное решение WIP
 	Collider::OnDraft(draft);
