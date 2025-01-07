@@ -54,7 +54,9 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
         ShiftPoses(delta);
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
@@ -106,7 +108,8 @@ void Transform::SetX(float x, Type type, Point across, Point parent_point)
         ShiftPoses({ delta, 0 });
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
@@ -157,7 +160,8 @@ void Transform::SetY(float y, Type type, Point across, Point parent_point)
         ShiftPoses({ 0, delta });
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
@@ -241,7 +245,8 @@ void Transform::SetSize(Vector2 const& NewSize, Point across)
         Shift(shift);
         EditData data;
         data.state = EditData::Both;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Both);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Resize);
@@ -301,7 +306,8 @@ void Transform::Move(Vector2 const& p)
         ShiftPoses(p);
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);

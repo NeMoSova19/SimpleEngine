@@ -151,7 +151,6 @@ void CreateObjects() {
 	//GameObject::GetRoot()->AddComponent<AudioGUI>();
 	
 	
-	
 	//auto camera2 = GameObject::Create(L"Camera2");
 	//auto cam2 = camera2->AddComponent<Camera>();
 	//camera2->AddComponent<Controller2>();
@@ -178,14 +177,17 @@ void CreateObjects() {
 	auto cam1 = camera1->AddComponent<Camera>();
 
 
-	auto sourceAudio = GameObject::Create("SourceAudio");
-	auto comp_sa = sourceAudio->AddComponent<SourceAudio>();
-
-	auto audioListener = GameObject::Create("AudioListener");
-	auto comp_al = audioListener->AddComponent<AudioListener>();
-	audioListener->AddComponent<Controller3>();
-	comp_al->ConnectWith(comp_sa);
-	audioListener->AddComponent<Controller>();
+	//auto sourceAudio = GameObject::Create("SourceAudio");
+	//auto comp_sa = sourceAudio->AddComponent<SourceAudio>();
+	//
+	//auto audioListener = GameObject::Create("AudioListener");
+	//auto comp_al = audioListener->AddComponent<AudioListener>();
+	//audioListener->AddComponent<Controller3>();
+	//comp_al->ConnectWith(comp_sa);
+	//
+	//camera1->SetParent(audioListener);
+	//
+	//audioListener->AddComponent<Controller>();
 
 	//auto aabb = GameObject::Create("AABB");
 	//auto comp_aabb = aabb->AddComponent<AABB>();

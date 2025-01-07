@@ -1,3 +1,4 @@
+#include <Editor/Components/AllComponentsGUI.hpp>
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
@@ -41,6 +42,9 @@ void Statistics::OnGUI() {
 	}
 	if (GameObject::_Root->HasComponent<AudioGUI>()) {
 		ImGui::Checkbox("Audio", &GameObject::_Root->GetComponent<AudioGUI>()->IsActive);
+	}
+	if (GameObject::_Root->HasComponent<AllComponentsGUI>()) {
+		ImGui::Checkbox("Components", &GameObject::_Root->GetComponent<AllComponentsGUI>()->IsActive);
 	}
 
 	ImGui::End();
