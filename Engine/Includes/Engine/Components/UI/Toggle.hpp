@@ -34,7 +34,7 @@ protected:
 	void OnMouseEnterObject(MouseData) override;
 	void OnMouseLeaveObject(MouseData) override;
 
-	AUTOCOMPLITEDCODE(Toggle)
+	EMPTYCLASSREGISTER(Toggle)
 };
 
 
@@ -52,5 +52,5 @@ private:
 	void Add(Toggle* t);
 	void Del(Toggle* t);
 
-	AUTOCOMPLITEDCODE(ToggleGroup)
+	EMPTYCLASSREGISTER(ToggleGroup)
 };

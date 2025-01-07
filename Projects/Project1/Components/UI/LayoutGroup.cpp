@@ -53,3 +53,80 @@ void LayoutGroup::SetControlChildrens(bool c)
 	control_childrens = c;
 	upd();
 }
+
+
+static inline struct __EnumInfoBase_ColumnGridLayoutGroup__CellSettings
+{
+	__EnumInfoBase_ColumnGridLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable[typeid(ColumnGridLayoutGroup::CellSettings).hash_code()].name = "ColumnGridLayoutGroup__CellSettings";
+		Bridge::enumTable[typeid(ColumnGridLayoutGroup::CellSettings).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)ColumnGridLayoutGroup::CellSettings::FCFS, "FCFS"},
+			{(size_t)ColumnGridLayoutGroup::CellSettings::FCAS, "FCAS"},
+			{(size_t)ColumnGridLayoutGroup::CellSettings::ACFS, "ACFS"},
+		};
+		Bridge::enumTable[typeid(ColumnGridLayoutGroup::CellSettings).hash_code()].GetValueKeyMap =
+		{
+			{"FCFS", (size_t)ColumnGridLayoutGroup::CellSettings::FCFS}, 
+			{"FCAS", (size_t)ColumnGridLayoutGroup::CellSettings::FCAS}, 
+			{"ACFS", (size_t)ColumnGridLayoutGroup::CellSettings::ACFS}, 
+       };
+	}
+	~__EnumInfoBase_ColumnGridLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable.erase(typeid(ColumnGridLayoutGroup::CellSettings).hash_code());
+	}
+} __enumInfoBase_ColumnGridLayoutGroup__CellSettings;
+
+static inline struct __EnumInfoBase_HorizontalLayoutGroup__CellSettings
+{
+	__EnumInfoBase_HorizontalLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable[typeid(HorizontalLayoutGroup::CellSettings).hash_code()].name = "HorizontalLayoutGroup__CellSettings";
+		Bridge::enumTable[typeid(HorizontalLayoutGroup::CellSettings).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)HorizontalLayoutGroup::CellSettings::FCFS, "FCFS"},
+			{(size_t)HorizontalLayoutGroup::CellSettings::FCAS, "FCAS"},
+			{(size_t)HorizontalLayoutGroup::CellSettings::ACFS, "ACFS"},
+			{(size_t)HorizontalLayoutGroup::CellSettings::ACAS, "ACAS"},
+		};
+		Bridge::enumTable[typeid(HorizontalLayoutGroup::CellSettings).hash_code()].GetValueKeyMap =
+		{
+			{"FCFS", (size_t)HorizontalLayoutGroup::CellSettings::FCFS}, 
+			{"FCAS", (size_t)HorizontalLayoutGroup::CellSettings::FCAS}, 
+			{"ACFS", (size_t)HorizontalLayoutGroup::CellSettings::ACFS}, 
+			{"ACAS", (size_t)HorizontalLayoutGroup::CellSettings::ACAS}, 
+       };
+	}
+	~__EnumInfoBase_HorizontalLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable.erase(typeid(HorizontalLayoutGroup::CellSettings).hash_code());
+	}
+} __enumInfoBase_HorizontalLayoutGroup__CellSettings;
+
+static inline struct __EnumInfoBase_VerticalLayoutGroup__CellSettings
+{
+	__EnumInfoBase_VerticalLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable[typeid(VerticalLayoutGroup::CellSettings).hash_code()].name = "VerticalLayoutGroup__CellSettings";
+		Bridge::enumTable[typeid(VerticalLayoutGroup::CellSettings).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)VerticalLayoutGroup::CellSettings::FCFS, "FCFS"},
+			{(size_t)VerticalLayoutGroup::CellSettings::FCAS, "FCAS"},
+			{(size_t)VerticalLayoutGroup::CellSettings::ACFS, "ACFS"},
+			{(size_t)VerticalLayoutGroup::CellSettings::ACAS, "ACAS"},
+		};
+		Bridge::enumTable[typeid(VerticalLayoutGroup::CellSettings).hash_code()].GetValueKeyMap =
+		{
+			{"FCFS", (size_t)VerticalLayoutGroup::CellSettings::FCFS}, 
+			{"FCAS", (size_t)VerticalLayoutGroup::CellSettings::FCAS}, 
+			{"ACFS", (size_t)VerticalLayoutGroup::CellSettings::ACFS}, 
+			{"ACAS", (size_t)VerticalLayoutGroup::CellSettings::ACAS}, 
+       };
+	}
+	~__EnumInfoBase_VerticalLayoutGroup__CellSettings()
+	{
+		Bridge::enumTable.erase(typeid(VerticalLayoutGroup::CellSettings).hash_code());
+	}
+} __enumInfoBase_VerticalLayoutGroup__CellSettings;

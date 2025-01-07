@@ -18,6 +18,7 @@ struct Draft {
     void DrawRectFrame(float left, float top, float right, float bottom);
     void DrawCircle(Vector2 center, float radius, size_t count = 32);
     void DrawEllipse(Vector2 center, float r_x, float r_y, size_t count = 32);
+    void DrawCapsule(Vector2 center, Vector2 size);
     void DrawLine(Vector2 start, Vector2 end);
     void DrawRay(Vector2 start, Vector2 direction, float length);
     void DrawTexture(sf::Texture* texture, Vector2 position, Vector2 size);

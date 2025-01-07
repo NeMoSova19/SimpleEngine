@@ -1,50 +1,10 @@
 #pragma once
-//#include <Engine/MST/SVariable.hpp>
-//#include <Engine/MST/Iterator.hpp>
-#include <string>
-#include <vector>
-#include <map>
-#include <unordered_map>
-#include <unordered_set>
-#include <nlohmann/json.hpp>
 
-//using Json = nlohmann::json;
-
-//struct Iter;
-//struct Bridge;
-//struct SVariable;
-//struct BasicClass;
-//
-//struct BasicClass {
-//
-//    virtual BasicClass* New() = 0;
-//    virtual BasicClass* Copy() = 0;
-//
-//    virtual std::string GetName() = 0;
-//    virtual size_t      GetHash() = 0;
-//    virtual void        Reset(std::string_view const& name = "") = 0;
-//
-//    virtual SVariable                                               GetField(std::string_view const& name) = 0;
-//    virtual std::vector<std::pair<const std::string, SVariable>>    GetFields() = 0;
-//    virtual bool                                                    HasFieldName(std::string_view const& name) = 0;
-//    virtual std::vector<std::string> const&                         GetFieldNames() = 0;
-//
-//    virtual Json Serialize() = 0;
-//    virtual void Deserialize(Json const& json) = 0;
-//
-//    BasicClass() = default;
-//    virtual ~BasicClass() = default;
-//};
-
-#include <Engine/MST/Object.hpp>
-#include <Engine/MST/Type.hpp>
-
-
-#define AUTOCOMPLITEDCODE1(__type) \
+#define CLASSREGISTER1(__type) \
 public: \
     const size_t GetHashCode() const override { return GetHashCode_(); } \
     const std::string GetTypeName() const override { return GetTypeName_(); } \
-    std::shared_ptr<Type> GetType() const override { return Type::GetType(GetHashCode_()); } \
+    std::shared_ptr<StaticClassInfo> GetStaticClassInfo() const override { return StaticClassInfo::GetInfo(GetHashCode_()); } \
     std::shared_ptr<Object> New() const override { return New_(); } \
     std::shared_ptr<Object> Copy() const override { \
         if constexpr (std::is_copy_constructible_v<__type>) { \
@@ -90,18 +50,44 @@ private: \
     static inline \
         struct _ { \
         _() { \
-            auto type = Type::RegisterType(GetHashCode_()); \
-            type->name = GetTypeName_();
-#define AUTOCOMPLITEDCODE2(type) \
+            std::shared_ptr<StaticClassInfo> type = StaticClassInfo::RegisterType(GetHashCode_()); \
+            type->name = GetTypeName_(); \
+            type->file = __FILE__; \
+            type->isComponent = std::is_base_of_v<Component, __type>;
+
+#define CLASSREGISTER2() \
         } \
         ~_() { \
-            Type::UnregisterType(GetHashCode_()); \
+            StaticClassInfo::UnregisterType(GetHashCode_()); \
         } \
     } __init_class__;
 
-#define AUTOCOMPLITEDCODEEX(__type, __code) AUTOCOMPLITEDCODE1(__type) \
-__code \
-AUTOCOMPLITEDCODE2(__type)
+#define DEFINEVAR(_type, _name) type->methods.emplace_back(#_name, [](Object* ptr){return Type::GetType(dynamic_cast<_type*>(ptr)->_name);});
+#define ADDBASE(_name) type->AddBase<_name>();
 
-#define AUTOCOMPLITEDCODE(__type) AUTOCOMPLITEDCODE1(__type) \
-AUTOCOMPLITEDCODE2(__type)
+
+#define ENUMREGISTER1(_type, _name) \
+struct __ENUM_DEFINED_STRUCT_##_name \
+{ \
+private: \
+    static inline \
+    struct _ { \
+_() { \
+        auto& type = StaticEnumInfo::RegisterNewEnum(typeid(_type).hash_code()); \
+        type.name = typeid(_type).name(); \
+        type.name = type.name.substr(5);
+
+
+#define ENUMREGISTER2(_name) \
+} \
+~_() { \
+        StaticEnumInfo::UnregisterEnum(typeid(_name).hash_code()); \
+    } \
+} __init_class__; \
+};
+
+#define ENUMVARREGISTER(_base, _name) \
+type.RegisterPair(#_name, (size_t)_base::_name);
+
+
+#define EMPTYCLASSREGISTER(_type) CLASSREGISTER1(_type) CLASSREGISTER2()

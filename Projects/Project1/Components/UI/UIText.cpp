@@ -1,45 +1,45 @@
 #include <Engine/System/ResourceManager.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 #include <Engine/Window/Windower.hpp>
 #include "sstream"
 #include <list>
 
 
-void Text::OnCreate()
+void TextComponent::Awake()
 {
-	sfText.setFont(ResourceManager::GetFont(m_font));
+	//sfText.setFont(ResourceManager::GetFont(m_font));
 	sfText.setFillColor({ 255,255,255 });
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::OnDraw() 
+void TextComponent::OnDraw(sf::VertexArray&, RenderStates&)
 {
-	OnEditable(IEventOnEditable::Both);
-	Windower::Draw(sfText);
+	//OnEditable(IEventOnEditable::Both);
+	//Windower::Draw(sfText);
 }
 
-void Text::OnEditable(IEventOnEditable::State)
+void TextComponent::OnEditable(IEventOnEditable::State)
 {
 	modText = rawText;
 	switch (horizontalOverflow)
 	{
-	case Text::HorizontalOverflow::Overflow:
+	case TextComponent::HorizontalOverflow::Overflow:
 		// без изменений
 		break;
-	case Text::HorizontalOverflow::Wrapping:
+	case TextComponent::HorizontalOverflow::Wrapping:
 		RestructText_HorWrapping();
 		break;
 	}
 
 	switch (verticalOverflow)
 	{
-	case Text::VerticalOverflow::Overflow:
+	case TextComponent::VerticalOverflow::Overflow:
 		// без изменений
 		break;
-	case Text::VerticalOverflow::Ellipses:
+	case TextComponent::VerticalOverflow::Ellipses:
 		RestructText_VerEllipses();
 		break;
-	case Text::VerticalOverflow::Cropping:
+	case TextComponent::VerticalOverflow::Cropping:
 		RestructText_VerCropping();
 		break;
 	}
@@ -56,26 +56,26 @@ void Text::OnEditable(IEventOnEditable::State)
 	{
 	case AlignmentHorizontal::Left:
 	case AlignmentHorizontal::Width:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::LU) + margin.left;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::LU) + margin.left;
 		break;
 	case AlignmentHorizontal::Center:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::CU) - aabb.width / 2 + (margin.left-margin.right)/2;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::CU) - aabb.width / 2 + (margin.left-margin.right)/2;
 		break;
 	case AlignmentHorizontal::Right:
-		calc_pos.x = gameObject->transform->GetX(Transform::Type::Global, Transform::Point::RU) - aabb.width - margin.right;
+		calc_pos.x = GetGameObject()->transform->GetX(Transform::Type::Global, Transform::Point::RU) - aabb.width - margin.right;
 		break;
 	}
 
 	switch (m_alig_V)
 	{
 	case AlignmentVertical::Top:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LU) + margin.top;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LU) + margin.top;
 		break;
 	case AlignmentVertical::Center:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LC) - aabb.height / 2 + (margin.top - margin.bottom) / 2;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LC) - aabb.height / 2 + (margin.top - margin.bottom) / 2;
 		break;
 	case AlignmentVertical::Bottom:
-		calc_pos.y = gameObject->transform->GetY(Transform::Type::Global, Transform::Point::LD) - aabb.height - margin.bottom;
+		calc_pos.y = GetGameObject()->transform->GetY(Transform::Type::Global, Transform::Point::LD) - aabb.height - margin.bottom;
 		break;
 	}
 
@@ -84,146 +84,146 @@ void Text::OnEditable(IEventOnEditable::State)
 }
 
 
-void Text::SetText(std::wstring txt) {
+void TextComponent::SetText(std::wstring txt) {
 	rawText = txt;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetStyle(uint32_t style)
+void TextComponent::SetStyle(uint32_t style)
 {
 	sfText.setStyle(style);
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetTextFillColor(RGBA c)
+void TextComponent::SetTextFillColor(RGBA c)
 {
 	sfText.setFillColor(c);
 }
-void Text::SetTextOutlineColor(RGBA c) {
+void TextComponent::SetTextOutlineColor(RGBA c) {
 	sfText.setOutlineColor(c);
 }
-void Text::SetOutlineThickness(float thickness) {
+void TextComponent::SetOutlineThickness(float thickness) {
 	sfText.setOutlineThickness(thickness);
 }
-void Text::SetFont(std::string font)
+void TextComponent::SetFont(std::string font)
 {
 	if (m_font == font) return;
 	m_font = font;
-	sfText.setFont(ResourceManager::GetFont(font));
+	//sfText.setFont(ResourceManager::GetFont(font));
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetCharacterSize(uint32_t size)
+void TextComponent::SetCharacterSize(uint32_t size)
 {
 	sfText.setCharacterSize(size);
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetAlignment(AlignmentHorizontal alig)
+void TextComponent::SetAlignment(AlignmentHorizontal alig)
 {
 	m_alig_H = alig;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetAlignment(AlignmentVertical alig)
+void TextComponent::SetAlignment(AlignmentVertical alig)
 {
 	m_alig_V = alig;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetHorizontalOverflow(HorizontalOverflow ho)
+void TextComponent::SetHorizontalOverflow(HorizontalOverflow ho)
 {
 	horizontalOverflow = ho;
 	OnEditable(IEventOnEditable::State::Both);
 }
-void Text::SetVerticalOverflow(VerticalOverflow vo)
+void TextComponent::SetVerticalOverflow(VerticalOverflow vo)
 {
 	verticalOverflow = vo;
 	OnEditable(IEventOnEditable::State::Both);
 }
 
-void Text::SetMargin(float left, float top, float right, float bottom)
+void TextComponent::SetMargin(float left, float top, float right, float bottom)
 {
 	margin = { left, top, right, bottom };
 }
 
-void Text::SetMarginLeft(float m)
+void TextComponent::SetMarginLeft(float m)
 {
 	margin.left = m;
 }
 
-void Text::SetMarginTop(float m)
+void TextComponent::SetMarginTop(float m)
 {
 	margin.top = m;
 }
 
-void Text::SetMarginRight(float m)
+void TextComponent::SetMarginRight(float m)
 {
 	margin.right = m;
 }
 
-void Text::SetMarginBottom(float m)
+void TextComponent::SetMarginBottom(float m)
 {
 	margin.bottom = m;
 }
 
 
 
-std::wstring Text::GetText() {
+std::wstring TextComponent::GetText() {
 	return rawText;
 }
-uint32_t Text::GetStyle() {
+uint32_t TextComponent::GetStyle() {
 	return sfText.getStyle();
 }
-RGBA Text::GetTextFillColor() {
+RGBA TextComponent::GetTextFillColor() {
 	return sfText.getFillColor();
 }
-RGBA Text::GetTextOutlineColor() {
+RGBA TextComponent::GetTextOutlineColor() {
 	return sfText.getOutlineColor();
 }
-float Text::GetOutlineThickness() {
+float TextComponent::GetOutlineThickness() {
 	return sfText.getOutlineThickness();
 }
-std::string Text::GetFont()
+std::string TextComponent::GetFont()
 {
 	return m_font;
 }
-uint32_t Text::GetCharacterSize()
+uint32_t TextComponent::GetCharacterSize()
 {
 	return sfText.getCharacterSize();
 }
-Text::AlignmentHorizontal Text::getAlignmentH()
+TextComponent::AlignmentHorizontal TextComponent::getAlignmentH()
 {
 	return m_alig_H;
 }
-Text::AlignmentVertical Text::getAlignmentV()
+TextComponent::AlignmentVertical TextComponent::getAlignmentV()
 {
 	return m_alig_V;
 }
-Text::HorizontalOverflow Text::GetHorizontalOverflow()
+TextComponent::HorizontalOverflow TextComponent::GetHorizontalOverflow()
 {
 	return horizontalOverflow;
 }
-Text::VerticalOverflow Text::GetVerticalOverflow()
+TextComponent::VerticalOverflow TextComponent::GetVerticalOverflow()
 {
 	return verticalOverflow;
 }
 
-Text::Margin Text::GetMargin()
+TextComponent::Margin TextComponent::GetMargin()
 {
 	return margin;
 }
 
-float Text::GetMarginLeft()
+float TextComponent::GetMarginLeft()
 {
 	return margin.left;
 }
 
-float Text::GetMarginTop()
+float TextComponent::GetMarginTop()
 {
 	return margin.top;
 }
 
-float Text::GetMarginRight()
+float TextComponent::GetMarginRight()
 {
 	return margin.right;
 }
 
-float Text::GetMarginBottom()
+float TextComponent::GetMarginBottom()
 {
 	return margin.bottom;
 }
@@ -241,7 +241,7 @@ struct TextLine2 {
 	float size{ 0 };
 	float width{ 0 };
 };
-std::pair<std::wstring, std::wstring> Text::Split(std::wstring text, float width) {
+std::pair<std::wstring, std::wstring> TextComponent::Split(std::wstring text, float width) {
 	float line_size{ 0 }, cnt{ 0 };
 	for (auto u : text) {
 		sfText.setString(u);
@@ -254,7 +254,7 @@ std::pair<std::wstring, std::wstring> Text::Split(std::wstring text, float width
 	}
 	return { text, L""};
 }
-void Text::RestructText_HorWrapping()
+void TextComponent::RestructText_HorWrapping()
 {
 	wchar_t symbol; 
 	std::list<TextLine> lines(1);
@@ -303,7 +303,7 @@ void Text::RestructText_HorWrapping()
 		empty_line = true;
 		for (auto word : line.words) {
 			line_size += word.size;
-			if (line_size > gameObject->transform->GetWidth() - margin.left - margin.right) {
+			if (line_size > GetGameObject()->transform->GetWidth() - margin.left - margin.right) {
 				if (!newText.empty() && newText.back() != '\n') {
 					while (newText.back() == ' ') {
 						newText.pop_back();
@@ -329,7 +329,7 @@ void Text::RestructText_HorWrapping()
 	modText = newText;
 }
 
-void Text::RestructText_VerEllipses()
+void TextComponent::RestructText_VerEllipses()
 {
 	wchar_t symbol;
 	std::list<TextLine2> lines(1);
@@ -370,7 +370,7 @@ void Text::RestructText_VerEllipses()
 
 	for (auto& line : lines) {
 		size += line.size;
-		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+		if (size > GetGameObject()->transform->GetHeight() - margin.top - margin.bottom) {
 			goto RestructText_VerCropping_point;
 		}
 
@@ -392,9 +392,9 @@ RestructText_VerCropping_point:
 
 	if (last_line) {
 		size = last_line->width;
-		if ((last_line == &lines.back()) && (size > gameObject->transform->GetWidth() - margin.left - margin.right) || (last_line != &lines.back())) {
+		if ((last_line == &lines.back()) && (size > GetGameObject()->transform->GetWidth() - margin.left - margin.right) || (last_line != &lines.back())) {
 
-			while (size > 0 && (size + ellipses_size > gameObject->transform->GetWidth() - margin.left - margin.right)) {
+			while (size > 0 && (size + ellipses_size > GetGameObject()->transform->GetWidth() - margin.left - margin.right)) {
 				sfText.setString(modText.back());
 				sf::FloatRect fr = sfText.getLocalBounds();
 				size -= fr.width + fr.left;
@@ -409,7 +409,7 @@ RestructText_VerCropping_point:
 	}
 }
 
-void Text::RestructText_VerCropping()
+void TextComponent::RestructText_VerCropping()
 {
 	wchar_t symbol;
 	std::list<TextLine2> lines(1);
@@ -445,7 +445,7 @@ void Text::RestructText_VerCropping()
 
 	for (auto line : lines) {
 		size += line.size;
-		if (size > gameObject->transform->GetHeight() - margin.top - margin.bottom) {
+		if (size > GetGameObject()->transform->GetHeight() - margin.top - margin.bottom) {
 			goto RestructText_VerCropping_point;
 		}
 
@@ -460,7 +460,7 @@ RestructText_VerCropping_point:
 
 }
 
-void Text::RestructText_WidthNormal()
+void TextComponent::RestructText_WidthNormal()
 {
 }
 
@@ -481,19 +481,19 @@ void Text::RestructText_WidthNormal()
 //		switch (m_alig_H)
 //		{
 //		case AlignmentHorizontal::Center:
-//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 3.f);
+//			GetGameObject()->transform->SetWidth(w + sfText.getCharacterSize() / 3.f);
 //			break;
 //		case AlignmentHorizontal::Left:
 //		case AlignmentHorizontal::Right:
-//			gameObject->transform->SetWidth(w + sfText.getCharacterSize() / 6.f);
+//			GetGameObject()->transform->SetWidth(w + sfText.getCharacterSize() / 6.f);
 //			break;
 //		case AlignmentHorizontal::Width:
-//			gameObject->transform->SetWidth(w);
+//			GetGameObject()->transform->SetWidth(w);
 //			break;
 //		}
 //		return modText;
 //	}
-//	gameObject->transform->SetWidth(m_normalWidth);
+//	GetGameObject()->transform->SetWidth(m_normalWidth);
 //	return modText;
 //}
 //std::wstring Text::RestructText_InfiniteWrap() {
@@ -534,7 +534,7 @@ void Text::RestructText_WidthNormal()
 //			counter += sizes[i].x;
 //			now_height = std::max(now_height, sizes[i].y);
 //
-//			if (counter > gameObject->transform->GetWidth()) {
+//			if (counter > GetGameObject()->transform->GetWidth()) {
 //				wraps[i] = true;
 //				counter = sizes[i].x;
 //				continue;
@@ -602,11 +602,11 @@ void Text::RestructText_WidthNormal()
 //		switch (m_alig_V)
 //		{
 //		case AlignmentVertical::Center:
-//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 3.f);
+//			GetGameObject()->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 3.f);
 //			break;
 //		case AlignmentVertical::Top:
 //		case AlignmentVertical::Bottom:
-//			gameObject->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 6.f);
+//			GetGameObject()->transform->SetHeight(aabb.height + sfText.getCharacterSize() / 6.f);
 //			break;
 //		}
 //		return modText;
@@ -655,7 +655,7 @@ void Text::RestructText_WidthNormal()
 //			counter += sizes[i].x;
 //			now_height = std::max(now_height, sizes[i].y);
 //
-//			if (counter > gameObject->transform->GetWidth()) {
+//			if (counter > GetGameObject()->transform->GetWidth()) {
 //				wraps[i] = true;
 //				counter = sizes[i].x;
 //				continue;
@@ -706,7 +706,7 @@ void Text::RestructText_WidthNormal()
 //		{
 //			T_text.setString(final_string + L'\n' + lines[i]);
 //			_aabb = T_text.getLocalBounds();
-//			if (_aabb.height > gameObject->transform->GetHeight()) {
+//			if (_aabb.height > GetGameObject()->transform->GetHeight()) {
 //				break;
 //			}
 //			final_string += L'\n' + lines[i];
@@ -725,3 +725,99 @@ void Text::RestructText_WidthNormal()
 //	}
 //	return modText;
 //}
+
+static inline struct __EnumInfoBase_Text__AlignmentHorizontal
+{
+	__EnumInfoBase_Text__AlignmentHorizontal()
+	{
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].name = "Text__AlignmentHorizontal";
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)TextComponent::AlignmentHorizontal::Left, "Left"},
+			{(size_t)TextComponent::AlignmentHorizontal::Center, "Center"},
+			{(size_t)TextComponent::AlignmentHorizontal::Right, "Right"},
+			{(size_t)TextComponent::AlignmentHorizontal::Width, "Width"},
+		};
+		Bridge::enumTable[typeid(TextComponent::AlignmentHorizontal).hash_code()].GetValueKeyMap =
+		{
+			{"Left", (size_t)TextComponent::AlignmentHorizontal::Left}, 
+			{"Center", (size_t)TextComponent::AlignmentHorizontal::Center}, 
+			{"Right", (size_t)TextComponent::AlignmentHorizontal::Right}, 
+			{"Width", (size_t)TextComponent::AlignmentHorizontal::Width}, 
+       };
+	}
+	~__EnumInfoBase_Text__AlignmentHorizontal()
+	{
+		Bridge::enumTable.erase(typeid(TextComponent::AlignmentHorizontal).hash_code());
+	}
+} __enumInfoBase_Text__AlignmentHorizontal;
+
+static inline struct __EnumInfoBase_Text__AlignmentVertical
+{
+	__EnumInfoBase_Text__AlignmentVertical()
+	{
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].name = "Text__AlignmentVertical";
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)TextComponent::AlignmentVertical::Top, "Top"},
+			{(size_t)TextComponent::AlignmentVertical::Center, "Center"},
+			{(size_t)TextComponent::AlignmentVertical::Bottom, "Bottom"},
+		};
+		Bridge::enumTable[typeid(TextComponent::AlignmentVertical).hash_code()].GetValueKeyMap =
+		{
+			{"Top", (size_t)TextComponent::AlignmentVertical::Top}, 
+			{"Center", (size_t)TextComponent::AlignmentVertical::Center}, 
+			{"Bottom", (size_t)TextComponent::AlignmentVertical::Bottom}, 
+       };
+	}
+	~__EnumInfoBase_Text__AlignmentVertical()
+	{
+		Bridge::enumTable.erase(typeid(TextComponent::AlignmentVertical).hash_code());
+	}
+} __enumInfoBase_Text__AlignmentVertical;
+
+static inline struct __EnumInfoBase_Text__HorizontalOverflow
+{
+	__EnumInfoBase_Text__HorizontalOverflow()
+	{
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].name = "Text__HorizontalOverflow";
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)TextComponent::HorizontalOverflow::Overflow, "Overflow"},
+			{(size_t)TextComponent::HorizontalOverflow::Wrapping, "Wrapping"},
+		};
+		Bridge::enumTable[typeid(TextComponent::HorizontalOverflow).hash_code()].GetValueKeyMap =
+		{
+			{"Overflow", (size_t)TextComponent::HorizontalOverflow::Overflow}, 
+			{"Wrapping", (size_t)TextComponent::HorizontalOverflow::Wrapping}, 
+       };
+	}
+	~__EnumInfoBase_Text__HorizontalOverflow()
+	{
+		Bridge::enumTable.erase(typeid(TextComponent::HorizontalOverflow).hash_code());
+	}
+} __enumInfoBase_Text__HorizontalOverflow;
+
+static inline struct __EnumInfoBase_Text__VerticalOverflow
+{
+	__EnumInfoBase_Text__VerticalOverflow()
+	{
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].name = "Text__VerticalOverflow";
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)TextComponent::VerticalOverflow::Overflow, "Overflow"},
+			{(size_t)TextComponent::VerticalOverflow::Ellipses, "Ellipses"},
+			{(size_t)TextComponent::VerticalOverflow::Cropping, "Cropping"},
+		};
+		Bridge::enumTable[typeid(TextComponent::VerticalOverflow).hash_code()].GetValueKeyMap =
+		{
+			{"Overflow", (size_t)TextComponent::VerticalOverflow::Overflow}, 
+			{"Ellipses", (size_t)TextComponent::VerticalOverflow::Ellipses}, 
+			{"Cropping", (size_t)TextComponent::VerticalOverflow::Cropping}, 
+       };
+	}
+	~__EnumInfoBase_Text__VerticalOverflow()
+	{
+		Bridge::enumTable.erase(typeid(TextComponent::VerticalOverflow).hash_code());
+	}
+} __enumInfoBase_Text__VerticalOverflow;

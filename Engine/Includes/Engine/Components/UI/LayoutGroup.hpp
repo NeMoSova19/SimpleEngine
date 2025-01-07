@@ -17,7 +17,7 @@ struct LayoutGroup  : public virtual Object {
 	void SetCellHeight(float cs);
 
 protected:
-	virtual void upd() = 0;
+	virtual void upd() {}
 
 	Transform::Point alignment{ Transform::Point::CC };
 	Transform::Point total_alignment{ Transform::Point::CC };
@@ -26,7 +26,7 @@ protected:
 	bool adaptive_height{ false };
 	Vector2 cell_size{ 50, 50 }; // x - width, y - height
 
-	AUTOCOMPLITEDCODE(LayoutGroup)
+	EMPTYCLASSREGISTER(LayoutGroup)
 };
 
 
@@ -60,7 +60,7 @@ private:
 	float cell_shift{ 0 };
 	size_t cell_count{ 1 };
 
-	AUTOCOMPLITEDCODE(HorizontalLayoutGroup)
+	EMPTYCLASSREGISTER(HorizontalLayoutGroup)
 };
 
 
@@ -94,7 +94,7 @@ private:
 	float cell_shift{ 0 }; 
 	size_t cell_count{ 1 }; 
 
-	AUTOCOMPLITEDCODE(VerticalLayoutGroup)
+	EMPTYCLASSREGISTER(VerticalLayoutGroup)
 };
 
 
@@ -145,5 +145,5 @@ private:
 
 	*/
 
-	AUTOCOMPLITEDCODE(ColumnGridLayoutGroup)
+	EMPTYCLASSREGISTER(ColumnGridLayoutGroup)
 };

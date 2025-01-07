@@ -31,7 +31,7 @@ struct VISUALIZER_DLL TextComponent : public virtual Object, public virtual Grap
 		Margin(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 		float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
 
-		AUTOCOMPLITEDCODE(Margin)
+		EMPTYCLASSREGISTER(Margin)
 	};
 	
 	void Awake() override;
@@ -101,5 +101,5 @@ private:
 	void RestructText_VerCropping();
 	void RestructText_WidthNormal();
 
-	AUTOCOMPLITEDCODE(TextComponent)
+	EMPTYCLASSREGISTER(TextComponent)
 };

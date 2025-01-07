@@ -15,18 +15,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Engine\MST\Bridge.hpp">
+    <ClInclude Include="Includes\Engine\Serialization\Type.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\Engine\MST\SVariable.hpp">
+    <ClInclude Include="Includes\Engine\Serialization\Object.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\Engine\MST\Bridge.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\MST\SVariable.cpp">
+    <ClCompile Include="Source\Engine\Serialization\ForDll.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>

@@ -19,6 +19,7 @@
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Components/Camera.hpp>
 #include <Engine/Components/Controller.hpp>
+#include <Engine/Components/Discord.hpp>
 //#include <Engine/Components/Test.hpp>
 #include <Engine/MST/Compiler.hpp>
 
@@ -34,10 +35,11 @@
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
 #include <Editor/Components/FileManagerGUI.hpp>
+#include <Editor/Components/AllComponentsGUI.hpp>
 
 // Даниил: аудио
-#include <Engine/Components/SoundSource.hpp>
-#include <Engine/Components/MusicSource.hpp>
+#include <Engine/Components/Audio/SoundSource.hpp>
+#include <Engine/Components/Audio/MusicSource.hpp>
 
 
 // Степан: физика
@@ -144,8 +146,9 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
 	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	GameObject::GetRoot()->AddComponent<Discord>();
+	GameObject::GetRoot()->AddComponent<AllComponentsGUI>();
 	//GameObject::GetRoot()->AddComponent<AudioGUI>();
-	
 	
 	
 	//auto camera2 = GameObject::Create(L"Camera2");
@@ -181,6 +184,8 @@ void CreateObjects() {
 	//auto comp_al = audioListener->AddComponent<AudioListener>();
 	//audioListener->AddComponent<Controller3>();
 	//comp_al->ConnectWith(comp_sa);
+	//
+	//camera1->SetParent(audioListener);
 	//audioListener->AddComponent<Controller>();
 
 	auto caps = GameObject::Create("Capsule");

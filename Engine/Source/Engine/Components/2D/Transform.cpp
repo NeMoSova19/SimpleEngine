@@ -54,7 +54,9 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
         ShiftPoses(delta);
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
@@ -106,7 +108,8 @@ void Transform::SetX(float x, Type type, Point across, Point parent_point)
         ShiftPoses({ delta, 0 });
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
@@ -157,7 +160,8 @@ void Transform::SetY(float y, Type type, Point across, Point parent_point)
         ShiftPoses({ 0, delta });
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
@@ -241,7 +245,8 @@ void Transform::SetSize(Vector2 const& NewSize, Point across)
         Shift(shift);
         EditData data;
         data.state = EditData::Both;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Both);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Resize);
@@ -301,7 +306,8 @@ void Transform::Move(Vector2 const& p)
         ShiftPoses(p);
         EditData data;
         data.state = EditData::Move;
-        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
 
         //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
         //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
@@ -544,61 +550,3 @@ void Transform::Shift(std::shared_ptr<Transform> t, Rect r)
     }
 }
 
-
-static inline struct __EnumInfoBase_Transform__Point
-{
-	__EnumInfoBase_Transform__Point()
-	{
-		Bridge::enumTable[typeid(Transform::Point).hash_code()].name = "Transform__Point";
-		Bridge::enumTable[typeid(Transform::Point).hash_code()].GetKeyValueMap =
-		{
-			{(size_t)Transform::Point::LU, "LU"},
-			{(size_t)Transform::Point::CU, "CU"},
-			{(size_t)Transform::Point::RU, "RU"},
-			{(size_t)Transform::Point::LC, "LC"},
-			{(size_t)Transform::Point::CC, "CC"},
-			{(size_t)Transform::Point::RC, "RC"},
-			{(size_t)Transform::Point::LD, "LD"},
-			{(size_t)Transform::Point::CD, "CD"},
-			{(size_t)Transform::Point::RD, "RD"},
-		};
-		Bridge::enumTable[typeid(Transform::Point).hash_code()].GetValueKeyMap =
-		{
-			{"LU", (size_t)Transform::Point::LU}, 
-			{"CU", (size_t)Transform::Point::CU}, 
-			{"RU", (size_t)Transform::Point::RU}, 
-			{"LC", (size_t)Transform::Point::LC}, 
-			{"CC", (size_t)Transform::Point::CC}, 
-			{"RC", (size_t)Transform::Point::RC}, 
-			{"LD", (size_t)Transform::Point::LD}, 
-			{"CD", (size_t)Transform::Point::CD}, 
-			{"RD", (size_t)Transform::Point::RD}, 
-       };
-	}
-	~__EnumInfoBase_Transform__Point()
-	{
-		Bridge::enumTable.erase(typeid(Transform::Point).hash_code());
-	}
-} __enumInfoBase_Transform__Point;
-
-static inline struct __EnumInfoBase_Transform__Type
-{
-	__EnumInfoBase_Transform__Type()
-	{
-		Bridge::enumTable[typeid(Transform::Type).hash_code()].name = "Transform__Type";
-		Bridge::enumTable[typeid(Transform::Type).hash_code()].GetKeyValueMap =
-		{
-			{(size_t)Transform::Type::Local, "Local"},
-			{(size_t)Transform::Type::Global, "Global"},
-		};
-		Bridge::enumTable[typeid(Transform::Type).hash_code()].GetValueKeyMap =
-		{
-			{"Local", (size_t)Transform::Type::Local}, 
-			{"Global", (size_t)Transform::Type::Global}, 
-       };
-	}
-	~__EnumInfoBase_Transform__Type()
-	{
-		Bridge::enumTable.erase(typeid(Transform::Type).hash_code());
-	}
-} __enumInfoBase_Transform__Type;

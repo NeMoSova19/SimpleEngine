@@ -14,6 +14,6 @@ public:
 private:
 	float left_p{ 0 }, top_p{ 0 }, right_p{ 0 }, bottom_p{ 0 };
 
-	AUTOCOMPLITEDCODE(Mask)
+	EMPTYCLASSREGISTER(Mask)
 };
 

@@ -2,7 +2,7 @@
 #include <Engine/System/Component.hpp>
 #include <Miniaudio/miniaudio.h>
 #include <Engine/System/Logger.hpp>
-#include <Engine/Components/SoundSource.hpp>
+#include <Engine/Components/Audio/SoundSource.hpp>
 
 // Initialize audio engine
 void SoundSource::Awake() {

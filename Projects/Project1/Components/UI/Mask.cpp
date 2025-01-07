@@ -10,25 +10,25 @@ void Mask::SetPadding(float left, float top, float right, float bottom)
 	bottom_p = bottom;
 }
 
-void Mask::Update()
-{
-	sf::FloatRect ir(*gameObject->transform);
-	ir.left += left_p;
-	ir.top += top_p;
-	ir.width -= left_p + right_p;
-	ir.height -= top_p + bottom_p;
-	Windower::PushMask(ir);
-}
-
-void Mask::RUpdate()
-{
-	Windower::PopMask();
-}
+//void Mask::Update()
+//{
+//	sf::FloatRect ir(*GetGameObject()->transform);
+//	ir.left += left_p;
+//	ir.top += top_p;
+//	ir.width -= left_p + right_p;
+//	ir.height -= top_p + bottom_p;
+//	Windower::PushMask(ir);
+//}
+//
+//void Mask::RUpdate()
+//{
+//	Windower::PopMask();
+//}
 
 sf::FloatRect Mask::GetRect() const
 {
-	sf::FloatRect ir(*gameObject->transform);
-	ir.left += left_p;
+	sf::FloatRect ir(gameObject.lock()->transform->GetRect<float>());
+	ir.left += left_p; 
 	ir.top += top_p;
 	ir.width -= left_p + right_p;
 	ir.height -= top_p + bottom_p;

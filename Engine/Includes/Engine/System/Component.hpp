@@ -1,5 +1,6 @@
 #pragma once
-#include <Engine/MST/MST.hpp>
+#include <Engine/Serialization/Object.hpp>
+#include <Engine/Serialization/Type.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Draft.hpp>
@@ -8,7 +9,7 @@
 
 struct GameObject;
 
-struct Component
+struct Component : public virtual Object
 {
 	Component(const Component&) = delete;
 	Component& operator=(const Component&) = delete;
@@ -31,6 +32,8 @@ struct Component
 	virtual void OnTrigger()	{};	                    // вызывается при пересечении с коллайдером					   |
 	virtual void OnCollision(CollisionInfo const&)	{}; // вызывается при пересечении с коллайдером					   |
 	virtual void OnDestroy()	{};                     // вызывается при удалении скрипта							   | ok
+
+	EMPTYCLASSREGISTER(Component)
 };
 
 struct Camera;
@@ -50,4 +53,6 @@ private:
 
 	RenderStates rs;
 	sf::VertexArray va;
+
+	EMPTYCLASSREGISTER(GraphicComponent)
 };

@@ -1,4 +1,7 @@
 #include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Events/EventController.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
+
 
 void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point parent_point)
 {
@@ -37,8 +40,8 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
     }
 
     if (type == Type::Local) {
-        if (gameObject->GetParent()) {
-            D = gameObject->GetParent()->transform->GetGlobalPosition(parent_point);
+        if (GetGameObject()->HasParent()) {
+            D = GetGameObject()->GetParent().lock()->transform->GetGlobalPosition(parent_point);
         }
     }
 
@@ -49,8 +52,11 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
     
     if (!delta.is_zero()) {
         ShiftPoses(delta);
-        IEventOnEditable::CallOnEditable(gameObject, true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject, IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -86,8 +92,8 @@ void Transform::SetX(float x, Type type, Point across, Point parent_point)
     }
 
     if (type == Type::Local) {
-        if (gameObject->GetParent()) {
-            D = gameObject->GetParent()->transform->GetGlobalPosition(parent_point).x;
+        if (GetGameObject()->HasParent()) {
+            D = GetGameObject()->GetParent().lock()->transform->GetGlobalPosition(parent_point).x;
         }
     }
 
@@ -98,8 +104,12 @@ void Transform::SetX(float x, Type type, Point across, Point parent_point)
 
     if (delta != 0){
         ShiftPoses({ delta, 0 });
-        IEventOnEditable::CallOnEditable(gameObject, true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject, IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -133,8 +143,8 @@ void Transform::SetY(float y, Type type, Point across, Point parent_point)
     }
 
     if (type == Type::Local) {
-        if (gameObject->GetParent()) {
-            D = gameObject->GetParent()->transform->GetGlobalPosition(parent_point).y;
+        if (GetGameObject()->HasParent()) {
+            D = GetGameObject()->GetParent().lock()->transform->GetGlobalPosition(parent_point).y;
         }
     }
 
@@ -145,8 +155,12 @@ void Transform::SetY(float y, Type type, Point across, Point parent_point)
 
     if (delta != 0){
         ShiftPoses({ 0, delta });
-        IEventOnEditable::CallOnEditable(gameObject, true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject, IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -225,8 +239,12 @@ void Transform::SetSize(Vector2 const& NewSize, Point across)
 
     if (shift.left || shift.top || shift.right || shift.bottom) {
         Shift(shift);
-        IEventOnEditable::CallOnEditable(gameObject, true, IEventOnEditable::State::Both);
-        IEventOnEditable::CallOnEditableChildren(gameObject, IEventOnEditable::State::Resize);
+        EditData data;
+        data.state = EditData::Both;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Both);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Resize);
     }
 }   
 
@@ -281,8 +299,12 @@ void Transform::Move(Vector2 const& p)
     pos += p;
     if (!p.is_zero()) {
         ShiftPoses(p);
-        IEventOnEditable::CallOnEditable(gameObject, true, IEventOnEditable::State::Move);
-        IEventOnEditable::CallOnEditableChildren(gameObject, IEventOnEditable::State::Move);
+        EditData data;
+        data.state = EditData::Move;
+        EventController::Execute<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+
+        //IEventOnEditable::CallOnEditable(gameObject.lock(), true, IEventOnEditable::State::Move);
+        //IEventOnEditable::CallOnEditableChildren(gameObject.lock(), IEventOnEditable::State::Move);
     }
 }
 
@@ -329,8 +351,8 @@ Vector2 Transform::GetPosition(Type type, Point across, Point parent_point)
         break;
     }
 
-    if (type == Type::Local && gameObject->GetParent()) {
-        D = gameObject->GetParent()->transform->GetGlobalPosition(parent_point);
+    if (type == Type::Local && GetGameObject()->HasParent()) {
+        D = GetGameObject()->GetParent().lock()->transform->GetGlobalPosition(parent_point);
     }
 
     k = pos - D;
@@ -360,7 +382,7 @@ float Transform::GetX(Type type, Point across, Point parent_point)
         NewPos = pos.x + size.x;
         break;
     }
-    if (type == Type::Local && gameObject->GetParent()) NewPos -= gameObject->GetParent()->transform->GetGlobalX(parent_point);
+    if (type == Type::Local && GetGameObject()->HasParent()) NewPos -= GetGameObject()->GetParent().lock()->transform->GetGlobalX(parent_point);
     return NewPos;
 }
 
@@ -385,7 +407,7 @@ float Transform::GetY(Type type, Point across, Point parent_point)
         NewPos = pos.y + size.y;
         break;
     }
-    if (type == Type::Local && gameObject->GetParent()) NewPos -= gameObject->GetParent()->transform->GetGlobalY(parent_point);
+    if (type == Type::Local && GetGameObject()->HasParent()) NewPos -= GetGameObject()->GetParent().lock()->transform->GetGlobalY(parent_point);
     return NewPos;
 }
 
@@ -467,31 +489,39 @@ float Transform::GetAnchorMaxY() const
 
 bool Transform::Contains(Vector2 const& p)
 {
-    Vector2 v = p - GetGlobalPosition(Point::LU);
-    return v <= GetSize() && v >= Vector2(0, 0);
+    return p.x >= pos.x && p.y >= pos.y && p.x <= pos.x + size.x && p.y <= pos.y + size.y;
+}
+
+bool Transform::PopTransformUpdate()
+{   
+    if (!isTransformUpdated) return false;
+    isTransformUpdated = false;
+    return true;
 }
 
 void Transform::ShiftPoses(Vector2 d)
 {
-    for (auto i : gameObject->GetChildrens()) {
+    for (auto i : GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);
     }
+    isTransformUpdated = true;
 }
 
 void Transform::ShiftPoses(std::shared_ptr<Transform> t, Vector2 d)
 {
     if (d.is_zero()) return;
     t->pos += d;
-    for (auto i : t->gameObject->GetChildrens()) {
+    for (auto i : t->GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);
     }
 }
 
 void Transform::Shift(Rect r)
 {
-    for (auto i : gameObject->GetChildrens()) {
+    for (auto i : GetGameObject()->GetChildren()) {
         Shift(i->transform, r);
     }
+    isTransformUpdated = true;
 }
 
 void Transform::Shift(std::shared_ptr<Transform> t, Rect r)
@@ -509,7 +539,66 @@ void Transform::Shift(std::shared_ptr<Transform> t, Rect r)
     t->size += size; 
     t->pos += delta;
 
-    for (auto i : t->gameObject->GetChildrens()) {
+    for (auto i : t->GetGameObject()->GetChildren()) {
         Shift(i->transform, { delta, delta + size });
     }
 }
+
+
+static inline struct __EnumInfoBase_Transform__Point
+{
+	__EnumInfoBase_Transform__Point()
+	{
+		Bridge::enumTable[typeid(Transform::Point).hash_code()].name = "Transform__Point";
+		Bridge::enumTable[typeid(Transform::Point).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)Transform::Point::LU, "LU"},
+			{(size_t)Transform::Point::CU, "CU"},
+			{(size_t)Transform::Point::RU, "RU"},
+			{(size_t)Transform::Point::LC, "LC"},
+			{(size_t)Transform::Point::CC, "CC"},
+			{(size_t)Transform::Point::RC, "RC"},
+			{(size_t)Transform::Point::LD, "LD"},
+			{(size_t)Transform::Point::CD, "CD"},
+			{(size_t)Transform::Point::RD, "RD"},
+		};
+		Bridge::enumTable[typeid(Transform::Point).hash_code()].GetValueKeyMap =
+		{
+			{"LU", (size_t)Transform::Point::LU}, 
+			{"CU", (size_t)Transform::Point::CU}, 
+			{"RU", (size_t)Transform::Point::RU}, 
+			{"LC", (size_t)Transform::Point::LC}, 
+			{"CC", (size_t)Transform::Point::CC}, 
+			{"RC", (size_t)Transform::Point::RC}, 
+			{"LD", (size_t)Transform::Point::LD}, 
+			{"CD", (size_t)Transform::Point::CD}, 
+			{"RD", (size_t)Transform::Point::RD}, 
+       };
+	}
+	~__EnumInfoBase_Transform__Point()
+	{
+		Bridge::enumTable.erase(typeid(Transform::Point).hash_code());
+	}
+} __enumInfoBase_Transform__Point;
+
+static inline struct __EnumInfoBase_Transform__Type
+{
+	__EnumInfoBase_Transform__Type()
+	{
+		Bridge::enumTable[typeid(Transform::Type).hash_code()].name = "Transform__Type";
+		Bridge::enumTable[typeid(Transform::Type).hash_code()].GetKeyValueMap =
+		{
+			{(size_t)Transform::Type::Local, "Local"},
+			{(size_t)Transform::Type::Global, "Global"},
+		};
+		Bridge::enumTable[typeid(Transform::Type).hash_code()].GetValueKeyMap =
+		{
+			{"Local", (size_t)Transform::Type::Local}, 
+			{"Global", (size_t)Transform::Type::Global}, 
+       };
+	}
+	~__EnumInfoBase_Transform__Type()
+	{
+		Bridge::enumTable.erase(typeid(Transform::Type).hash_code());
+	}
+} __enumInfoBase_Transform__Type;

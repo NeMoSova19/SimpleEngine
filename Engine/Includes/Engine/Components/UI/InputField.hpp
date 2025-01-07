@@ -45,5 +45,5 @@ private:
 	std::vector<std::function<void(InputField*)>> FOnSelected;
 	std::vector<std::function<void(InputField*)>> FOnDeselected;
 
-	AUTOCOMPLITEDCODE(InputField)
+	EMPTYCLASSREGISTER(InputField)
 };

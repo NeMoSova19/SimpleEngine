@@ -18,9 +18,6 @@
     <ClCompile Include="Clang Project.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="..\Engine\Source\Engine\System\Logger.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Analysis.hpp">

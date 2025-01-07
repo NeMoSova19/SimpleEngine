@@ -4,7 +4,7 @@
 
 Text::Text(const MultyText& txt)
 {
-	m_string = UTF32_to_ANSI(txt.m_string);
+	m_string = _to_ANSI(txt.m_string);
 }
 
 Text::operator std::string() const
@@ -133,7 +133,7 @@ std::ostream& operator<<(std::ostream& os, const Text& text) {
 }
 
 std::basic_ostream<char8_t>& operator<<(std::basic_ostream<char8_t>& wos, const Text& text) {
-	return wos << ANSI_to_UTF8(text.m_string);
+	return wos << _to_UTF8(text.m_string);
 }
 
 std::istream& operator>>(std::istream& is, Text& text) {
@@ -143,6 +143,6 @@ std::istream& operator>>(std::istream& is, Text& text) {
 std::basic_istream<char8_t>& operator>>(std::basic_istream<char8_t>& wis, Text& text) {
 	std::basic_string<char8_t> temp;
 	wis >> temp;
-	text.m_string = UTF8_to_ANSI(temp);
+	text.m_string = _to_ANSI(temp);
 	return wis;
 }

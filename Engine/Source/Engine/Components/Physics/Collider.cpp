@@ -2,6 +2,7 @@
 #include <Engine/Components/Physics/Intersections.hpp>
 
 void Collider::Calculate() {
+	collisionQueue = {};
 	EventController::CallComponentsPair<Collider>(
 		[](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
 		{
@@ -34,9 +35,7 @@ void Collider::OnDraft(Draft& draft) {
 	draft.SetColor(RGBA::Red);
 
 	// Временное отображение WIP
-	while (!collisionQueue.empty()) {
-		auto info = collisionQueue.front();
-		collisionQueue.pop();
+	for (auto& info : collisionQueue._Get_container()) {
 		draft.DrawCircle(info.pointA, 5, 16);
 		draft.DrawCircle(info.pointB, 5, 16);
 	}

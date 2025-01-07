@@ -1,18 +1,16 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
-#include <SFML/Graphics/RenderStates.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
-
-struct VISUALIZER_DLL Image :   public Component, public IEventOnEditable
+struct Image : public virtual Object, public virtual GraphicComponent, public virtual ITransformEditableHandler
 {
 	// Events
-	void OnCreate() override;
-	void OnEditable(IEventOnEditable::State state) override;
-	void OnDraw() override;
+	void Awake() override;
+	void OnEditable(EditData state) override;
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
 	void SetImage(std::string path);
@@ -26,20 +24,18 @@ struct VISUALIZER_DLL Image :   public Component, public IEventOnEditable
 	RGBA GetColor();
 	Vector2 GetImageSize();
 
-	RenderStates rs{};
-	GameObject* go{ nullptr };
-	Transform* t{ nullptr };
 private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
-	sf::VertexArray var{sf::PrimitiveType::TriangleFan, 4};
+
+	AUTOCOMPLITEDCODE(Image)
 };
 
-struct VISUALIZER_DLL Sprite :   public Component, public IEventOnEditable
+struct Sprite : public virtual Object, public virtual GraphicComponent, public ITransformEditableHandler
 {
 	// Events
-	void OnEditable(IEventOnEditable::State state) override;
-	void OnDraw() override;
+	void OnEditable(EditData state) override;
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -70,9 +66,9 @@ private:
 
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
-	sf::VertexArray var{ sf::PrimitiveType::TriangleFan, 4 };
-	RenderStates rs{};
 	
 	void upd();
+
+	AUTOCOMPLITEDCODE(Sprite)
 };
 

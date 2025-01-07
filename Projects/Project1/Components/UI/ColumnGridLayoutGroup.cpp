@@ -1,14 +1,15 @@
 #include <Engine/Components/UI/LayoutGroup.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 
 
 void ColumnGridLayoutGroup::OnEditable(IEventOnEditable::State s)
 {
 	if (s == IEventOnEditable::Move) return;
-	if (!gameObject) return;
+	if (gameObject.expired()) return;
 	//std::cout << "OnEditable2\n";
-	std::vector<GameObject*> active_childrens;
-	active_childrens.reserve(gameObject->GetChildrens().size());
-	for (auto u : gameObject->GetChildrens()) {
+	std::vector<std::shared_ptr<GameObject>> active_childrens;
+	active_childrens.reserve(GetGameObject()->GetChildren().size());
+	for (auto u : GetGameObject()->GetChildren()) {
 		if (u->GetActive()) {
 			active_childrens.push_back(u);
 		}
@@ -16,7 +17,7 @@ void ColumnGridLayoutGroup::OnEditable(IEventOnEditable::State s)
 	size_t children_size = active_childrens.size();
 	if (children_size == 0) return;
 
-	Vector2 my_size = gameObject->transform->GetSize();
+	Vector2 my_size = GetGameObject()->transform->GetSize();
 
 	std::vector<float> lefts;
 	std::vector<float> tops;
@@ -276,10 +277,10 @@ void ColumnGridLayoutGroup::OnEditable(IEventOnEditable::State s)
 	Vector2 total_size{ lefts.back() - lefts.front() + cell_shift.x * (left_count - 1), tops.back() - tops.front() + cell_shift.y * (top_count - 1) };
 
 	if (adaptive_width) {
-		gameObject->transform->SetWidth(total_size.x, Transform::Point::LU);
+		GetGameObject()->transform->SetWidth(total_size.x, Transform::Point::LU);
 	}
 	if (adaptive_height) {
-		gameObject->transform->SetHeight(total_size.y, Transform::Point::LU);
+		GetGameObject()->transform->SetHeight(total_size.y, Transform::Point::LU);
 	}
 
 	for (size_t i = 0; i < children_size; i++)

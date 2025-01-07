@@ -4,7 +4,7 @@
 
 // Перегрузка операторов ввода/вывода
 std::basic_ostream<char8_t>& operator<<(std::basic_ostream<char8_t>& wos, const MultyText& text) {
-    return wos << UTF32_to_UTF8(text.m_string);
+    return wos << _to_UTF8(text.m_string);
 }
 
 std::basic_ostream<char32_t>& operator<<(std::basic_ostream<char32_t>& wos, const MultyText& text) {
@@ -14,7 +14,7 @@ std::basic_ostream<char32_t>& operator<<(std::basic_ostream<char32_t>& wos, cons
 std::basic_istream<char8_t>& operator>>(std::basic_istream<char8_t>& wis, MultyText& text) {
     std::basic_string<char8_t> temp;
     wis >> temp;
-    text.m_string = UTF8_to_UTF32(temp);
+    text.m_string = _to_UTF32(temp);
     return wis;
 }
 
@@ -24,7 +24,7 @@ std::basic_istream<char32_t>& operator>>(std::basic_istream<char32_t>& wis, Mult
 
 MultyText::MultyText(const Text& str)
 {
-    m_string = ANSI_to_UTF32(str.m_string);
+    m_string = _to_UTF32(str.m_string);
 }
 
 MultyText::operator std::u32string() const

@@ -53,5 +53,5 @@ protected:
 	
 	bool _IsPressed { false };
 
-	AUTOCOMPLITEDCODE(Button)
+	EMPTYCLASSREGISTER(Button)
 };

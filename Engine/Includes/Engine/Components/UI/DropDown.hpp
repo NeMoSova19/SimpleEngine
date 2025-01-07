@@ -37,5 +37,5 @@ private:
 
 	std::vector<std::function<void(DropDown*, size_t)>> FOnSelect;
 
-	AUTOCOMPLITEDCODE(DropDown)
+	EMPTYCLASSREGISTER(DropDown)
 };

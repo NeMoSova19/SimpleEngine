@@ -1,26 +1,32 @@
 #pragma once
-#include <Engine/System/SuperMouse.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
 #include <functional>
 #include <Engine/Settings.hpp>
+#include <Engine/Events/IEventMouse.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 
-struct VISUALIZER_DLL Button : public Component, public IEventMouse, public IEventOnEditable
+
+struct VISUALIZER_DLL Button : public virtual Object, public Component, 
+	public IEventOnEditable,
+	public IMousePressObjectHandler,
+	public IMouseReleaseObjectHandler,
+	public IMouseEnterObjectHandler,
+	public IMouseLeaveObjectHandler
 {
 	// Events
 protected:
 	void Start() override;
 	void OnEditable(IEventOnEditable::State) override;
-	void OnMousePressObject(MouseButton) override;
-	void OnMouseReleaseObject(MouseButton) override;
-	void OnMouseEnterObject() override;
-	void OnMouseLeaveObject() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMouseReleaseObject(MouseData) override;
+	void OnMouseEnterObject(MouseData) override;
+	void OnMouseLeaveObject(MouseData) override;
 
 public:
 
 	// Setters
-	void SetCallbackOnPress(std::function<void(Button*, MouseButton)> f);
-	void SetCallbackOnRelease(std::function<void(Button*, MouseButton)> f);
+	void SetCallbackOnPress(std::function<void(Button*, MouseData)> f);
+	void SetCallbackOnRelease(std::function<void(Button*, MouseData)> f);
 	void SetCallbackOnEnter(std::function<void(Button*)> f);
 	void SetCallbackOnExit(std::function<void(Button*)> f);
 	void SetNormalColor(RGBA c);
@@ -35,8 +41,8 @@ public:
 
 private:
 
-	std::vector<std::function<void(Button*, MouseButton)>> FOnMousePress;
-	std::vector<std::function<void(Button*, MouseButton)>> FOnMouseRelease;
+	std::vector<std::function<void(Button*, MouseData)>> FOnMousePress;
+	std::vector<std::function<void(Button*, MouseData)>> FOnMouseRelease;
 	std::vector<std::function<void(Button*)>> FOnMouseEnter;
 	std::vector<std::function<void(Button*)>> FOnMouseExit;
 
@@ -46,4 +52,6 @@ protected:
 	RGBA NormalColor{ RGBA::White };
 	
 	bool _IsPressed { false };
+
+	AUTOCOMPLITEDCODE(Button)
 };

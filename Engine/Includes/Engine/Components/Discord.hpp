@@ -1,0 +1,17 @@
+#pragma once
+#include <Engine/System/Component.hpp>
+#include <Discord/discord.h>
+#pragma comment (lib, "discord.lib")
+
+struct Discord : public virtual Object, public Component {
+	
+	void Start() override;
+
+	void FixedUpdate() override;
+
+	void OnDestroy() override;
+
+	DiscordState state;
+
+	EMPTYCLASSREGISTER(Discord)
+};

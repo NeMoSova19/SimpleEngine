@@ -147,5 +147,5 @@ private:
 	static inline sf::Shader shader;
 	static inline std::stack<sf::FloatRect> MaskStack;
 
-	AUTOCOMPLITEDCODE(Camera)
+	EMPTYCLASSREGISTER(Camera)
 };

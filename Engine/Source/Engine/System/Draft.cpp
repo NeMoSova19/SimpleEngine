@@ -1,5 +1,6 @@
 #include <Engine/System/Draft.hpp>
 #include <cmath>
+#include <numbers>
 
 const std::deque<Draft::Frame> Draft::Iterate() const {
     return frameQueue._Get_container();
@@ -61,8 +62,10 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
     frame.va.setPrimitiveType(sf::LineStrip);
     frame.va.resize(count + 1);
 
+    float part = 2* std::numbers::pi_v<float> / count;
+
     for (size_t i = 0; i < count; i++) {
-        float angle = i * 2 * 3.14159268f / count;
+        float angle = i * part;
         float x = center.x + r_x * std::cos(angle);
         float y = center.y + r_y * std::sin(angle);
         frame.va[i].position = { x, y };
@@ -70,6 +73,46 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
     }
 
     frame.va[count] = frame.va[0];
+}
+
+void Draft::DrawCapsule(Vector2 center, Vector2 size)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.va.setPrimitiveType(sf::LineStrip);
+    frame.va.resize(35);
+
+    float part = std::numbers::pi_v<float> / 16;
+    float p_2 = std::numbers::pi_v<float> / 2;
+    float r = std::min(size.x, size.y);
+    Vector2 delta = (size.x > size.y ? Vector2(size.x - size.y, 0) : Vector2(0, size.y - size.x));
+    
+    float start = (size.x > size.y ? -p_2 : 0);
+    float x{ 0 }, y{ 0 };
+    size_t j = 0;
+
+    for (size_t i = 0; i < 17; i++) {
+        float angle = start + i * part;
+        
+        x = center.x + delta.x + r * std::cos(angle);
+        y = center.y + delta.y + r * std::sin(angle);
+        frame.va[j].position = { x, y };
+        frame.va[j].color = color;
+        j++;
+    }
+
+    for (size_t i = 16; i < 33; i++) {
+        float angle = start + i * part;
+
+        x = center.x - delta.x + r * std::cos(angle);
+        y = center.y - delta.y + r * std::sin(angle);
+        frame.va[j].position = { x, y };
+        frame.va[j].color = color;
+        j++;
+    }
+
+    frame.va[34] = frame.va[0];
 }
 
 void Draft::DrawLine(Vector2 start, Vector2 end) {
