@@ -66,6 +66,30 @@ void Camera::Render()
 		Draft draft;
 		draft.SetColor(bgColor);
 		draft.DrawRect(GetGameObject()->transform->GetGlobalPosition(), { (float)width+1, (float)height+1 });
+
+		float
+			left = GetGameObject()->transform->GetGlobalPosition().x - width / 2,
+			right = GetGameObject()->transform->GetGlobalPosition().x + width / 2,
+			top = GetGameObject()->transform->GetGlobalPosition().y - height / 2,
+			bottom = GetGameObject()->transform->GetGlobalPosition().y + height / 2;
+
+		const int count = 8;
+
+		int stepx = int(right - left) / count;
+		float lleft = (int(left) / stepx) * stepx;
+		float ttop = (int(top) / stepx) * stepx;
+		int county = int(right - left) / stepx;
+
+		draft.SetColor({0,0,0,80});
+		for (int i = 0; i < count; i++)
+		{
+			draft.DrawLine({ lleft + stepx * i, top }, { lleft + stepx * i, bottom });
+		}
+		for (int i = 0; i < county; i++)
+		{
+			draft.DrawLine({ left, ttop + stepx * i }, { right, ttop + stepx * i });
+		}
+
 		DrawDraft(draft);
 	}
 

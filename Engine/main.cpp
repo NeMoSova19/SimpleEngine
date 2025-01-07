@@ -194,6 +194,7 @@ void CreateObjects() {
 	auto comp_aabb = aabb->AddComponent<AABB>();
 	comp_aabb->Init({ 0, 0 }, { 100, 200 });
 	aabb->AddComponent<Controller>();
+	camera1->SetParent(aabb);
 	
 	auto circle = GameObject::Create("Circle");
 	auto comp_circle = circle->AddComponent<Circle>();
