@@ -186,33 +186,25 @@ void CreateObjects() {
 	//comp_al->ConnectWith(comp_sa);
 	//
 	//camera1->SetParent(audioListener);
-	//
 	//audioListener->AddComponent<Controller>();
 
-	//auto aabb = GameObject::Create("AABB");
-	//auto comp_aabb = aabb->AddComponent<AABB>();
-	//comp_aabb->Init({ 0, 0 }, { 100, 200 });
-	//aabb->AddComponent<Controller>();
-	//
-	//auto circle = GameObject::Create("Circle");
-	//auto comp_circle = circle->AddComponent<Circle>();
-	//comp_circle->Init({ 150, 200 }, 100);
-	//
-	//auto circle1 = GameObject::Create("Circle1");
-	//auto comp_circle1 = circle1->AddComponent<Circle>();
-	//comp_circle1->Init({ 150, 50 }, 100);
-	//
-	//auto ellipse = GameObject::Create("Ellipse");
-	//auto comp_ellipse = ellipse->AddComponent<Ellipse>();
-	//comp_ellipse->Init({ 50, 55 }, {100, 150});
-	//ellipse->AddComponent<Controller2>();
-	//
-	//auto ellipse1 = GameObject::Create("Ellipse1");
-	//auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
-	//comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
-	//
-	//auto line = GameObject::Create("Line");
-	//auto comp_line = line->AddComponent<Line>();
-	//comp_line->Init({-100, -100}, { -400, -600 }, false, false);
+
+
+	auto aabb = GameObject::Create("AABB");
+	auto comp_aabb = aabb->AddComponent<AABB>();
+	comp_aabb->Init({ 0, 0 }, { 100, 200 });
+	aabb->AddComponent<Controller>();
+	
+	auto circle = GameObject::Create("Circle");
+	auto comp_circle = circle->AddComponent<Circle>();
+	comp_circle->Init({ 150, 200 }, 100);
+	
+	auto circle1 = GameObject::Create("Circle1");
+	auto comp_circle1 = circle1->AddComponent<Circle>();
+	comp_circle1->Init({ 150, 50 }, 100);
+	
+	auto line = GameObject::Create("Line");
+	auto comp_line = line->AddComponent<Line>();
+	comp_line->Init({-100, -100}, { -400, -600 }, false, false);
 	
 }
