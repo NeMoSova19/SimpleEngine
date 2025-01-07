@@ -27,6 +27,6 @@ class Scroll :  public virtual Object, public Component,
 		}
 	}
 
-	AUTOCOMPLITEDCODE(Scroll)
+	EMPTYCLASSREGISTER(Scroll)
 };
 

@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/Components/MusicSource.hpp>
+#include <Engine/Components/Audio/MusicSource.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/System/Logger.hpp>
 #include <Miniaudio/miniaudio.h>
@@ -232,7 +232,7 @@ void AudioListener::OnEditable(EditData ed) {
 
 void AudioListener::OnDraft(Draft& dr) {
     dr.SetColor(RGBA::PoisonGreen);
-    dr.DrawCircle(GetGameObject()->transform->GetPosition(), 20);
+    dr.DrawCapsule(GetGameObject()->transform->GetPosition(), {20,40});
     dr.DrawRay(GetGameObject()->transform->GetPosition(), Vector2(cos(angle), -sin(angle)), 60);
 }
 

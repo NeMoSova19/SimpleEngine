@@ -6,7 +6,7 @@
 #include <set>
 #include <Engine/Settings.hpp>
 
-struct Rect : virtual public Base<Rect>
+struct Rect : Object
 {
 	Rect() = default;
 	Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
@@ -17,9 +17,11 @@ struct Rect : virtual public Base<Rect>
 	Vector2 Minus() const { return { right-left, bottom-top }; }
 	bool IsZero() const { return !(left || top || right || bottom); }
 	float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
+
+	EMPTYCLASSREGISTER(Rect)
 };
 
-struct Anchor : virtual public Base<Anchor>
+struct Anchor : Object
 {
 	Anchor() = default;
 	Anchor(float min_x, float min_y, float max_x, float max_y) : Minimum(min_x, min_y), Maximum(max_x, max_y) {}
@@ -27,9 +29,11 @@ struct Anchor : virtual public Base<Anchor>
 	Vector2 Plus() const { return Maximum+Minimum; }
 	Vector2 Minus() const { return Maximum-Minimum; }
 	Vector2 Minimum{ 0.5f,0.5f }, Maximum{0.5f,0.5f};
+
+	EMPTYCLASSREGISTER(Anchor)
 };
 
-struct VISUALIZER_DLL Transform : virtual public Base<Transform>, public Component, 
+struct Transform : public Component, 
 	public IEventOnEditable
 {   
 	enum class Type : uint8_t { Local, Global };
@@ -119,4 +123,6 @@ private:
 
 	void Shift(Rect);
 	static void Shift(std::shared_ptr<Transform>, Rect);
+
+	EMPTYCLASSREGISTER(Transform)
 };

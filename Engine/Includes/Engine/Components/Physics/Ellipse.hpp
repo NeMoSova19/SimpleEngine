@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
-#include <Engine/MST/MST.hpp>
+
 
 struct Ellipse : Collider, virtual Object
 {
@@ -19,6 +19,6 @@ struct Ellipse : Collider, virtual Object
 
 	float GetSquaredRadius(float angle) const;
 
-	AUTOCOMPLITEDCODE(Ellipse);
+	EMPTYCLASSREGISTER(Ellipse);
 };
 

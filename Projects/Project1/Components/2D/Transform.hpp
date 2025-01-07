@@ -1,12 +1,13 @@
 #pragma once
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/Window/Windower.hpp>
 #include <Engine/System/Component.hpp>
 #include <set>
 #include <Engine/Settings.hpp>
 
-struct Rect {
+struct Rect : virtual public Base<Rect>
+{
 	Rect() = default;
 	Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 	Rect(Vector2 left_top, Vector2 right_bottom): left(left_top.x), top(left_top.y), right(right_bottom.x), bottom(right_bottom.y) {}
@@ -18,7 +19,8 @@ struct Rect {
 	float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
 };
 
-struct Anchor {
+struct Anchor : virtual public Base<Anchor>
+{
 	Anchor() = default;
 	Anchor(float min_x, float min_y, float max_x, float max_y) : Minimum(min_x, min_y), Maximum(max_x, max_y) {}
 	Anchor(Vector2 minimum, Vector2 maximum) : Minimum(minimum), Maximum(maximum) {}
@@ -27,8 +29,9 @@ struct Anchor {
 	Vector2 Minimum{ 0.5f,0.5f }, Maximum{0.5f,0.5f};
 };
 
-struct VISUALIZER_DLL Transform : public Component, public IEventOnEditable
-{ 
+struct VISUALIZER_DLL Transform : virtual public Base<Transform>, public Component, 
+	public IEventOnEditable
+{   
 	enum class Type : uint8_t { Local, Global };
 	enum class Point : uint8_t { LU, CU, RU, LC, CC, RC, LD, CD, RD };
 
@@ -99,7 +102,15 @@ struct VISUALIZER_DLL Transform : public Component, public IEventOnEditable
 		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
 	}
 
+	template<class T>
+	sf::Rect<T> GetRect() {
+		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
+	}
+
+	static bool PopTransformUpdate();
+
 private:
+	static inline bool isTransformUpdated{ false };
 	Vector2 pos, size;
 	Anchor anchor;
 

@@ -1,9 +1,9 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Toggle.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
-void Toggle::OnMousePressObject(MouseButton key)
+void Toggle::OnMousePressObject(MouseData) 
 {
 	if (_IsPressed) {
 		if (toggleGroup && toggleGroup->GetAllowSwithOff() || !toggleGroup) {
@@ -14,37 +14,37 @@ void Toggle::OnMousePressObject(MouseButton key)
 	SetSelect(true);
 }
 
-void Toggle::OnMouseReleaseObject(MouseButton key)
+void Toggle::OnMouseReleaseObject(MouseData) 
 {
 }
 
-void Toggle::OnMouseEnterObject()
+void Toggle::OnMouseEnterObject(MouseData) 
 {
-	if (gameObject->HasComponent<Image>()) {
+	if (GetGameObject()->HasComponent<Image>()) {
 		if (_IsPressed) {
-			gameObject->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
+			GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
 		}
 		else {
-			gameObject->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
+			GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
 		}
 	}
 }
 
-void Toggle::OnMouseLeaveObject()
+void Toggle::OnMouseLeaveObject(MouseData) 
 {
-	if (gameObject->HasComponent<Image>()) {
+	if (GetGameObject()->HasComponent<Image>()) {
 		if (_IsPressed) {
-			gameObject->GetComponent<Image>()->SetColor(SelectedColor);
+			GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor);
 		}
 		else {
-			gameObject->GetComponent<Image>()->SetColor(DisabledColor);
+			GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor);
 		}
 	}
 }
 
 void Toggle::Start()
 {
-	CallOnMouseMove();
+	//CallOnMouseMove();
 }
 
 void Toggle::SetCallbackOnValueChanged(std::function<void(Toggle*)> f)
@@ -79,24 +79,24 @@ void Toggle::SetSelect(bool b)
 	}
 	
 
-	if (gameObject->HasComponent<Image>()) {
-		if (gameObject->transform->Contains(SuperMouse::MappedPos())) {
-			if (_IsPressed) {
-				gameObject->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
-			}
-			else {
-				gameObject->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
-			}
-		}
-		else {
-			if (_IsPressed) {
-				gameObject->GetComponent<Image>()->SetColor(SelectedColor);
-			}
-			else {
-				gameObject->GetComponent<Image>()->SetColor(DisabledColor);
-			}
-		}
-	}
+	//	if (GetGameObject()->HasComponent<Image>()) {
+	//		if (GetGameObject()->transform->Contains(SuperMouse::MappedPos())) {
+	//			if (_IsPressed) {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor * HoverColor);
+	//			}
+	//			else {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor * HoverColor);
+	//			}
+	//		}
+	//		else {
+	//			if (_IsPressed) {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(SelectedColor);
+	//			}
+	//			else {
+	//				GetGameObject()->GetComponent<Image>()->SetColor(DisabledColor);
+	//			}
+	//		}
+	//	}
 
 	//for (auto u : FOnValueChanged) { u(this); }
 }

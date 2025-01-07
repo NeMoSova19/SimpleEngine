@@ -59,5 +59,5 @@ struct MainWindow : virtual public Object, public Component,
 		Windower::Close();
 	}
 
-	AUTOCOMPLITEDCODE(MainWindow)
+	EMPTYCLASSREGISTER(MainWindow)
 };

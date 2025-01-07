@@ -58,5 +58,5 @@ private:
 	void upd1();
 	void upd2();
 
-	AUTOCOMPLITEDCODE(Slider)
+	EMPTYCLASSREGISTER(Slider)
 };

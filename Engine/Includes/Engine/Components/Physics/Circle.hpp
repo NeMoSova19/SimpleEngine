@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
-#include <Engine/MST/MST.hpp>
+
 
 struct Circle : Collider, virtual Object
 {
@@ -17,6 +17,6 @@ struct Circle : Collider, virtual Object
 
 	float GetSquaredRadius() const;
 
-	AUTOCOMPLITEDCODE(Circle);
+	EMPTYCLASSREGISTER(Circle);
 };
 

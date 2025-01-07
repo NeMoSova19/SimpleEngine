@@ -77,6 +77,7 @@ namespace Analysis {
     struct Class {
 
         struct BaseClass {
+            BaseClass(std::string_view _name, std::string_view _access) : name(_name), access(_access) {}
             std::string name;
             std::string access;
         };

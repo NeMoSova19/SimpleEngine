@@ -5,7 +5,7 @@
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/System/Time.hpp>
 
-struct Controller : virtual public Base<Controller>, public Component,
+struct Controller : public Component,
 	public IKeyboardPressHandler,
 	public IKeyboardReleaseHandler
 {
@@ -43,6 +43,7 @@ struct Controller : virtual public Base<Controller>, public Component,
 	bool dirs[4] = {0, 0, 0, 0};
 	float speed = 500.f;
 	
+	EMPTYCLASSREGISTER(Controller)
 };
 
 struct Controller2 : Controller
@@ -73,6 +74,7 @@ struct Controller2 : Controller
 		}
 	}
 
+	EMPTYCLASSREGISTER(Controller2)
 };
 
 
@@ -103,4 +105,5 @@ struct Controller3 : public Component,
 	bool dirs[2] = { 0, 0 };
 	float speed = 1.f;
 
+	EMPTYCLASSREGISTER(Controller3)
 };

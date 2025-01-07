@@ -110,23 +110,23 @@ public:
 
 private:
     static std::u8string to_wide(std::string str) {
-        return ANSI_to_UTF8(str);
+        return _to_UTF8(str);
     }
 
     static std::string to_short(std::u8string wstr) {
-        return UTF8_to_ANSI(wstr);
+        return _to_ANSI(wstr);
     }
 
     static std::string to_short(std::u16string wstr) {
-        return UTF16_to_ANSI(wstr);
+        return _to_ANSI(wstr);
     }
 
     static std::string to_short(std::u32string wstr) {
-        return UTF32_to_ANSI(wstr);
+        return _to_ANSI(wstr);
     }
 
     static std::string to_short(std::wstring wstr) {
-        return UTF16_to_ANSI(wstr);
+        return _to_ANSI(wstr);
     }
 };
 

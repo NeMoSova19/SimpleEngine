@@ -2,7 +2,7 @@
 #include <Engine/System/Component.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/Events/EventController.hpp>
-#include <Engine/MST/MST.hpp>
+
 #include <queue>
 
 struct Collider : GraphicComponent, virtual Object
@@ -15,5 +15,5 @@ struct Collider : GraphicComponent, virtual Object
 
 	void OnDraft(Draft& draft) override;
 
-	AUTOCOMPLITEDCODE(Collider);
+	EMPTYCLASSREGISTER(Collider);
 };

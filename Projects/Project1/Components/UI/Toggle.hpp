@@ -4,7 +4,7 @@
 
 struct ToggleGroup;
 
-struct Toggle : public Button
+struct Toggle : public virtual Object, public Button
 {
 public:
 	void Start() override;
@@ -29,14 +29,16 @@ protected:
 	RGBA SelectedColor{ 125,255,125 };
 	RGBA DisabledColor{ 255,125,125 };
 
-	void OnMousePressObject(MouseButton) override;
-	void OnMouseReleaseObject(MouseButton) override;
-	void OnMouseEnterObject() override;
-	void OnMouseLeaveObject() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMouseReleaseObject(MouseData) override;
+	void OnMouseEnterObject(MouseData) override;
+	void OnMouseLeaveObject(MouseData) override;
+
+	AUTOCOMPLITEDCODE(Toggle)
 };
 
 
-struct ToggleGroup : public Component {
+struct ToggleGroup :  public virtual Object, public Component {
 	friend struct Toggle;
 public:
 	void SetAllowSwithOff(bool b);
@@ -49,4 +51,6 @@ private:
 	void TurnOn(Toggle* t);
 	void Add(Toggle* t);
 	void Del(Toggle* t);
+
+	AUTOCOMPLITEDCODE(ToggleGroup)
 };

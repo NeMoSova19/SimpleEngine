@@ -1,12 +1,12 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
 
-struct VISUALIZER_DLL Text : public Component, public IEventOnEditable
+struct VISUALIZER_DLL TextComponent : public virtual Object, public virtual GraphicComponent, public IEventOnEditable
 {
 	enum class AlignmentHorizontal
 	{
@@ -26,14 +26,16 @@ struct VISUALIZER_DLL Text : public Component, public IEventOnEditable
 		Overflow, Ellipses, Cropping
 	};
 
-	struct Margin {
+	struct Margin : public virtual Object {
 		Margin() = default;
 		Margin(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
 		float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
-};
+
+		AUTOCOMPLITEDCODE(Margin)
+	};
 	
-	void OnCreate() override;
-	void OnDraw() override;
+	void Awake() override;
+	void OnDraw(sf::VertexArray&, RenderStates&) override;
 	void OnEditable(IEventOnEditable::State) override;
 
 	void SetText(std::wstring txt);
@@ -98,4 +100,6 @@ private:
 	void RestructText_VerEllipses();
 	void RestructText_VerCropping();
 	void RestructText_WidthNormal();
+
+	AUTOCOMPLITEDCODE(TextComponent)
 };

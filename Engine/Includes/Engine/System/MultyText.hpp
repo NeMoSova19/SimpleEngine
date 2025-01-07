@@ -102,26 +102,26 @@ public:
 
 private:
     static std::u32string to_wide(std::string str) {
-        return ANSI_to_UTF32(str);
+        return _to_UTF32(str);
     }
     static std::u32string to_wide(std::u8string str) {
-        return UTF8_to_UTF32(str);
+        return _to_UTF32(str);
     }
     static std::u32string to_wide(std::u16string str) {
-        return UTF16_to_UTF32(str);
+        return _to_UTF32(str);
     }
     static std::u32string to_wide(std::wstring str) {
-        return UTF16_to_UTF32(str);
+        return _to_UTF32(str);
     }
 
     static std::string to_string(std::u32string wstr) {
-        return UTF32_to_ANSI(wstr);
+        return _to_ANSI(wstr);
     }
     static std::u8string to_u8string(std::u32string wstr) {
-        return UTF32_to_UTF8(wstr);
+        return _to_UTF8(wstr);
     }
     static std::u16string to_u16string(std::u32string wstr) {
-        return UTF32_to_UTF16(wstr);
+        return _to_UTF16(wstr);
     }
 };
 

@@ -1,27 +1,25 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
 void Button::Start()
 {
-	if (gameObject->HasComponent<Text>()) {
-		gameObject->GetComponent<Text>()->SetText(L"Button");
+	if (GetGameObject()->HasComponent<TextComponent>()) {
+		GetGameObject()->GetComponent<TextComponent>()->SetText(L"Button");
 	}
-	CallOnMouseMove();
 }
 
 void Button::OnEditable(IEventOnEditable::State)
 {
-	CallOnMouseMove();
 }
 
-void Button::SetCallbackOnPress(std::function<void(Button*, MouseButton)> f)
+void Button::SetCallbackOnPress(std::function<void(Button*, MouseData)> f)
 {
 	FOnMousePress.push_back(f);
 }
 
-void Button::SetCallbackOnRelease(std::function<void(Button*, MouseButton)> f)
+void Button::SetCallbackOnRelease(std::function<void(Button*, MouseData)> f)
 {
 	FOnMouseRelease.push_back(f);
 }
@@ -64,41 +62,42 @@ RGBA Button::GetTouchColor() const
 	return TouchColor;
 }
 
-void Button::OnMousePressObject(MouseButton mb)
+void Button::OnMousePressObject(MouseData data) 
 {
 	_IsPressed = true;
-	if (gameObject->HasComponent<Image>())
-		gameObject->GetComponent<Image>()->SetColor(NormalColor*TouchColor);
+	if (GetGameObject()->HasComponent<Image>())
+		GetGameObject()->GetComponent<Image>()->SetColor(NormalColor*TouchColor);
 
 	for (auto u : FOnMousePress) {
-			u(this, mb);
+			u(this, data);
 	}
 }
 
-void Button::OnMouseReleaseObject(MouseButton mb)
+void Button::OnMouseReleaseObject(MouseData data)
 {
 	_IsPressed = false;
-	if (gameObject->HasComponent<Image>())
-		gameObject->GetComponent<Image>()->SetColor(NormalColor * HoverColor);
+	if (GetGameObject()->HasComponent<Image>())
+		GetGameObject()->GetComponent<Image>()->SetColor(NormalColor * HoverColor);
 
 	for (auto u : FOnMouseRelease) {
-		u(this, mb);
+		u(this, data);
 	}
 }
 
-void Button::OnMouseEnterObject()
+void Button::OnMouseEnterObject(MouseData data)
 {
-	if (gameObject->HasComponent<Image>())
-		gameObject->GetComponent<Image>()->SetColor(NormalColor * HoverColor);
+	if (GetGameObject()->HasComponent<Image>())
+		GetGameObject()->GetComponent<Image>()->SetColor(NormalColor * HoverColor);
 
 	for (auto u : FOnMouseEnter) {
 		u(this);
 	}
 }
-void Button::OnMouseLeaveObject()
+
+void Button::OnMouseLeaveObject(MouseData data)
 {
-	if (gameObject->HasComponent<Image>())
-		gameObject->GetComponent<Image>()->SetColor(NormalColor);
+	if (GetGameObject()->HasComponent<Image>())
+		GetGameObject()->GetComponent<Image>()->SetColor(NormalColor);
 
 	for (auto u : FOnMouseExit) {
 		u(this);

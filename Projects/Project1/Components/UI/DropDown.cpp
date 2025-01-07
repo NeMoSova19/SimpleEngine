@@ -2,30 +2,30 @@
 #include <Engine/Components/UI/DropDown.hpp>
 #include <Engine/Components/2D/Drawers.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/UI/Text.hpp>
+#include <Engine/Components/UI/UIText.hpp>
 
-void DropDown::OnCreate()
+void DropDown::Awake()
 {
-	gameObject->transform->SetSize({ 120,h });
+	GetGameObject()->transform->SetSize({ 120,h });
 
-	gameObject->AddComponent<Image>()->SetColor(RGBA::Azure);
-	auto cglg = gameObject->AddComponent<VerticalLayoutGroup>();
+	GetGameObject()->AddComponent<Image>()->SetColor(RGBA::Azure);
+	auto cglg = GetGameObject()->AddComponent<VerticalLayoutGroup>();
 	cglg->SetSettings(VerticalLayoutGroup::ACAS);
 	cglg->SetAlignment(Transform::Point::LU);
 	cglg->SetAdaptiveHeight(true);
 
-	main = &GameObject::Create();
+	main = GameObject::Create();
 	main->SetParent(gameObject);
 	main->transform->SetLocalPosition({ 0,0 }, Transform::Point::LU, Transform::Point::LU);
-	main->transform->SetWidth(gameObject->transform->GetWidth(), Transform::Point::LU);
+	main->transform->SetWidth(GetGameObject()->transform->GetWidth(), Transform::Point::LU);
 	main->transform->SetHeight(h, Transform::Point::LU);
 	main->transform->SetAnchor(0, 0, 1, 0);
 
 	auto img = main->AddComponent<Image>();
-	auto txt = main->AddComponent<Text>();
+	auto txt = main->AddComponent<TextComponent>();
 	auto btn = main->AddComponent<Button>();
 	btn->SetCallbackOnPress(
-		[this](Button*, MouseButton)
+		[this](Button*, MouseData)
 		{
 			if (isOpen) {
 				this->CollapseList();
@@ -33,7 +33,7 @@ void DropDown::OnCreate()
 			else {
 				this->ExpandList();
 			}
-			IEventOnEditable::CallOnEditable(gameObject, false, IEventOnEditable::State::Both);
+			//IEventOnEditable::CallOnEditable(gameObject.lock(), false, IEventOnEditable::State::Both);
 		}
 	);
 	img->SetColor(RGBA::Amber);
@@ -101,7 +101,7 @@ void DropDown::Select(size_t n)
 	if (!lists.contains(n)) {
 		if (lists.empty()) {
 			selected = (size_t)-1;
-			main->GetComponent<Text>()->SetText(L"Выберите");
+			main->GetComponent<TextComponent>()->SetText(L"Select"); //Выберите
 			//for (auto u : FOnDeselect) {
 			//	u(this, n);
 			//}
@@ -112,7 +112,7 @@ void DropDown::Select(size_t n)
 		}
 	}
 	selected = n;
-	main->GetComponent<Text>()->SetText(lists.at(n)->GetComponent<Text>()->GetText());
+	main->GetComponent<TextComponent>()->SetText(lists.at(n)->GetComponent<TextComponent>()->GetText());
 	//CollapseList();
 	for (auto u : FOnSelect) {
 		u(this, n);
@@ -145,30 +145,30 @@ void DropDown::SetCallbackOnSelect(std::function<void(DropDown*, size_t)> f)
 	FOnSelect.push_back(f);
 }
 
-GameObject* DropDown::__Create(size_t n, std::wstring str)
+std::shared_ptr<GameObject> DropDown::__Create(size_t n, std::wstring str)
 {
-	auto& l = GameObject::Create();
-	l.SetParent(gameObject);
-	l.transform->SetSize({ gameObject->transform->GetWidth(), h });
-	l.transform->SetAnchor(0, 0, 1, 0);
-	auto img = l.AddComponent<Image>();
+	auto l = GameObject::Create();
+	l->SetParent(gameObject);
+	l->transform->SetSize({ GetGameObject()->transform->GetWidth(), h });
+	l->transform->SetAnchor(0, 0, 1, 0);
+	auto img = l->AddComponent<Image>();
 	img->SetColor(RGBA::Cyan);
-	auto txt = l.AddComponent<Text>();
+	auto txt = l->AddComponent<TextComponent>();
 	txt->SetText(str);
-	auto btn = l.AddComponent<Button>();
+	auto btn = l->AddComponent<Button>();
 	btn->SetNormalColor(RGBA::Cyan);
 	btn->SetCallbackOnPress(
-		[this, n](Button*, MouseButton)
+		[this, n](Button*, MouseData)
 		{
 			this->Select(n);
 			this->CollapseList();
 		}
 	);
-	l.SetActive(false);
-	return &l;
+	l->SetActive(false);
+	return l;
 }
 
-void DropDown::OnMousePressOutObject(MouseButton)
+void DropDown::OnMousePressOutObject(MouseData)
 {
 	//CollapseList();
 }

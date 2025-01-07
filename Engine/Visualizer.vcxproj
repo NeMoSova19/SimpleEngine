@@ -12,6 +12,21 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
+    <ClCompile Include="Source\Discord\achievement_manager.cpp" />
+    <ClCompile Include="Source\Discord\activity_manager.cpp" />
+    <ClCompile Include="Source\Discord\application_manager.cpp" />
+    <ClCompile Include="Source\Discord\core.cpp" />
+    <ClCompile Include="Source\Discord\image_manager.cpp" />
+    <ClCompile Include="Source\Discord\lobby_manager.cpp" />
+    <ClCompile Include="Source\Discord\network_manager.cpp" />
+    <ClCompile Include="Source\Discord\overlay_manager.cpp" />
+    <ClCompile Include="Source\Discord\relationship_manager.cpp" />
+    <ClCompile Include="Source\Discord\storage_manager.cpp" />
+    <ClCompile Include="Source\Discord\store_manager.cpp" />
+    <ClCompile Include="Source\Discord\types.cpp" />
+    <ClCompile Include="Source\Discord\user_manager.cpp" />
+    <ClCompile Include="Source\Discord\voice_manager.cpp" />
+    <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
@@ -25,7 +40,8 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Engine\Components\MusicSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Discord.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
@@ -33,8 +49,12 @@
     <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
-    <ClCompile Include="Source\Engine\Components\SoundSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
+    <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
+    <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Object.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Type.cpp" />
     <ClCompile Include="Source\Engine\System\Converter.cpp" />
     <ClCompile Include="Source\Engine\System\Encoding.cpp" />
     <ClCompile Include="Source\Engine\System\Locale.cpp" />
@@ -42,7 +62,6 @@
     <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
     <ClCompile Include="Source\Engine\System\Text.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
-    <ClCompile Include="Source\Engine\MST\Type.cpp" />
     <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
@@ -66,9 +85,6 @@
     <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
     <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
     <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
-    <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
-    <ClCompile Include="Source\Engine\MST\Iterator.cpp" />
-    <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
     <ClCompile Include="Source\Engine\System\Color.cpp" />
     <ClCompile Include="Source\Engine\System\Component.cpp" />
     <ClCompile Include="Source\Engine\Events\Events.cpp" />
@@ -85,9 +101,29 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Discord\achievement_manager.h" />
+    <ClInclude Include="Includes\Discord\activity_manager.h" />
+    <ClInclude Include="Includes\Discord\application_manager.h" />
+    <ClInclude Include="Includes\Discord\core.h" />
+    <ClInclude Include="Includes\Discord\discord.h" />
+    <ClInclude Include="Includes\Discord\event.h" />
+    <ClInclude Include="Includes\Discord\ffi.h" />
+    <ClInclude Include="Includes\Discord\image_manager.h" />
+    <ClInclude Include="Includes\Discord\lobby_manager.h" />
+    <ClInclude Include="Includes\Discord\network_manager.h" />
+    <ClInclude Include="Includes\Discord\overlay_manager.h" />
+    <ClInclude Include="Includes\Discord\relationship_manager.h" />
+    <ClInclude Include="Includes\Discord\storage_manager.h" />
+    <ClInclude Include="Includes\Discord\store_manager.h" />
+    <ClInclude Include="Includes\Discord\types.h" />
+    <ClInclude Include="Includes\Discord\user_manager.h" />
+    <ClInclude Include="Includes\Discord\voice_manager.h" />
+    <ClInclude Include="Includes\Editor\Components\AllComponentsGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
-    <ClInclude Include="Includes\Engine\Components\MusicSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Example.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
@@ -95,8 +131,13 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
-    <ClInclude Include="Includes\Engine\Components\SoundSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
+    <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
+    <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Defines.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
     <ClInclude Include="Includes\Engine\System\Converter.hpp" />
     <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
     <ClInclude Include="Includes\Engine\System\Exception.hpp" />
@@ -132,13 +173,6 @@
     <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
-    <ClInclude Include="Includes\Engine\MST\BasicClass.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Iterator.hpp" />
-    <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
-    <ClInclude Include="Includes\Engine\MST\MST.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Object.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Type.hpp" />
     <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
@@ -156,7 +190,6 @@
     <ClInclude Include="Includes\Engine\FileManager\ResourceManager.hpp" />
     <ClInclude Include="Includes\Engine\System\Scene.hpp" />
     <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
-    <ClInclude Include="Includes\Engine\System\StaticInitializer.hpp" />
     <ClInclude Include="Includes\Engine\System\Time.hpp" />
     <ClInclude Include="Includes\Engine\System\UniqueID.hpp" />
     <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
@@ -242,7 +275,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
-      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(SolutionDir)Lib\release</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
@@ -281,7 +314,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(SolutionDir)Lib\debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
       <AdditionalDependencies>BridgeD.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>

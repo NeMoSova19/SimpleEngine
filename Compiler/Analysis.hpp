@@ -135,7 +135,7 @@ private:
             //    
             //}
         }
-        if (!Analysis::classes.contains(_class.name) || (Analysis::classes.contains(_class.name) && (_sm->getFileID(c->getLocation()) == _sm->getMainFileID())))
+        if (!Analysis::classes.count(_class.name) || (!!Analysis::classes.count(_class.name) && (_sm->getFileID(c->getLocation()) == _sm->getMainFileID())))
         {
             single.lock();
             Analysis::classes[_class.name] = _class;
@@ -327,40 +327,18 @@ public:
 
         auto BeginLoc = ClassDecl->bases_begin();  // если есть базовые классы, то указывает на начало их
         if (BeginLoc && BeginLoc->getBeginLoc().isValid()) {
-            Rewrite.InsertTextBefore(BeginLoc->getBeginLoc(), " public virtual BasicClass, ");
+            Rewrite.InsertTextBefore(BeginLoc->getBeginLoc(), " public virtual Object, ");
         }
         else {
             SourceLocation BeginLoc2 = ClassDecl->getBeginLoc();
             SourceLocation LeftBracket = FindLocWithLeftBracket(SM, BeginLoc2);
-            Rewrite.InsertTextBefore(LeftBracket, " : public virtual BasicClass ");
+            Rewrite.InsertTextBefore(LeftBracket, " : public virtual Object ");
         }
 
         SourceLocation EndLoc = ClassDecl->getEndLoc(); // указывает на конец класса перед закрывающейс€ скобкой
         if (EndLoc.isValid()) {
             Rewrite.InsertTextBefore(EndLoc, R"(
-public:
-    BasicClass* New() override; 
-    BasicClass* Copy() override;
-
-    std::string GetName() override;
-    size_t GetHash() override;
-    void Reset(std::string_view const& name = "") override;
-
-    std::vector<std::pair<const std::string, SVariable>> GetFields() override;
-    SVariable GetField(std::string_view const& name) override;
-    std::vector<std::string> const& GetFieldNames() override;
-    bool HasFieldName(std::string_view const& name) override;
-
-    Json Serialize() override;
-    void Deserialize(Json const& json) override;
-
-private:
-	static inline
-	struct _{
-		_();
-		~_();
-	} __init_class__;
-)");
+    AUTOCOMPLITEDCODE()" + name + ")\n");
         }
     }
 
@@ -368,7 +346,7 @@ private:
     Rewriter& Rewrite;
 };
 
-#include <Engine/System/Logger.hpp>
+//#include <Engine/System/Logger.hpp>
 
 class CustomDiagnosticConsumer : public DiagnosticConsumer {
 public:
@@ -389,13 +367,13 @@ public:
         switch (DiagLevel) {
         case DiagnosticsEngine::Level::Warning:
         {
-            Logger::LogWarn(OutStr.c_str());
+            //Logger::LogWarn(OutStr.c_str());
         }
             break;
         case DiagnosticsEngine::Level::Error:
         case DiagnosticsEngine::Level::Fatal:
         {
-            Logger::LogErr(path + ' ' + OutStr.c_str());
+            //Logger::LogErr(path + ' ' + OutStr.c_str());
             throw std::exception();
         }
             break;
@@ -424,16 +402,16 @@ public:
         TheRewriter.getEditBuffer(SM.getMainFileID()).write(OutFile);
     }
 
-    void ExecuteAction() override {
-        CompilerInstance& CI = getCompilerInstance();
-        CustomDiagnosticConsumer* DiagConsumer = new CustomDiagnosticConsumer();
-
-        // «амена стандартного обработчика на наш
-        CI.getDiagnostics().setClient(DiagConsumer, /*ShouldOwnClient=*/true);
-
-        // ѕродолжаем стандартное выполнение
-        ASTFrontendAction::ExecuteAction();
-    }
+    //void ExecuteAction() override {
+    //    CompilerInstance& CI = getCompilerInstance();
+    //    CustomDiagnosticConsumer* DiagConsumer = new CustomDiagnosticConsumer();
+    //
+    //    // «амена стандартного обработчика на наш
+    //    CI.getDiagnostics().setClient(DiagConsumer, /*ShouldOwnClient=*/true);
+    //
+    //    // ѕродолжаем стандартное выполнение
+    //    ASTFrontendAction::ExecuteAction();
+    //}
 
 
     std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance& CI, StringRef file) override {

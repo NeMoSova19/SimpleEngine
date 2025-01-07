@@ -28,7 +28,7 @@ private:
 	RGBA col{ 255, 255, 255 };
 	std::string image_path{};
 
-	AUTOCOMPLITEDCODE(Image)
+	EMPTYCLASSREGISTER(Image)
 };
 
 struct Sprite : public virtual Object, public virtual GraphicComponent, public ITransformEditableHandler
@@ -69,6 +69,6 @@ private:
 	
 	void upd();
 
-	AUTOCOMPLITEDCODE(Sprite)
+	EMPTYCLASSREGISTER(Sprite)
 };
 

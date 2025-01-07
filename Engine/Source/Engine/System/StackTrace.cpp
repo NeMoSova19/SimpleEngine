@@ -1,4 +1,5 @@
 #include <Engine/System/StackTrace.hpp>
+#include <format>
 
 std::vector<boost::stacktrace::frame> GetStackTrace(size_t start)
 {

@@ -1,9 +1,14 @@
 #pragma once
 #include <Engine/System/Component.hpp>
-#include <Engine/System/Events.hpp>
+#include <Engine/Events/IEventMouse.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 #include <functional>
 
-struct Slider : public Component, public IEventMouse, public IEventOnEditable
+struct Slider :  public virtual Object, public Component,
+	public IMousePressObjectHandler,
+	public IMouseReleaseHandler,
+	public IMouseMoveHandler,
+	public IEventOnEditable
 {
 public:
 	// Setters
@@ -31,16 +36,16 @@ public:
 
 protected:
 	// Events
-	void OnCreate() override;
-	void OnMousePressObject(MouseButton) override;
-	void OnMouseRelease(MouseButton) override;
-	void OnMouseMove() override;
+	void Awake() override;
+	void OnMousePressObject(MouseData) override;
+	void OnMouseRelease(MouseData) override;
+	void OnMouseMove(MouseData) override;
 	void OnEditable(IEventOnEditable::State) override;
 
 
 private:
-	GameObject* cursor;
-	GameObject* fill;
+	std::shared_ptr<GameObject> cursor;
+	std::shared_ptr<GameObject> fill;
 	bool clicked{ false };
 	float value{ 0 }; // 0..1
 	bool whole{ false };
@@ -53,4 +58,5 @@ private:
 	void upd1();
 	void upd2();
 
+	AUTOCOMPLITEDCODE(Slider)
 };
