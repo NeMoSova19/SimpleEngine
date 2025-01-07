@@ -180,9 +180,6 @@
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
@@ -229,6 +226,12 @@
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="Includes\Engine\Components\Controller.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Includes\Engine\Components\Physics\Capsule.hpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
@@ -450,9 +453,6 @@
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp">

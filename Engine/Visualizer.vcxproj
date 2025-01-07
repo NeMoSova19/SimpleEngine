@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
+    <ClCompile Include="Includes\Engine\Components\Physics\Capsule.hpp" />
     <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
@@ -27,10 +28,10 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Source\Engine\Components\MusicSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Engine\Components\SoundSource.cpp" />
@@ -92,7 +93,6 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\SoundSource.hpp" />
