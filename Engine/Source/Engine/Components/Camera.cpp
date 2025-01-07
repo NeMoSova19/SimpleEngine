@@ -5,6 +5,10 @@
 #include <Engine/System/PerformanceProfiler.hpp>
 #include <ImGUI/ImGUI.hpp>
 
+void Camera::Update()
+{
+}
+
 void Camera::Awake() {
 	auto go = gameObject.lock();
 
@@ -73,22 +77,37 @@ void Camera::Render()
 			top = GetGameObject()->transform->GetGlobalPosition().y - height / 2,
 			bottom = GetGameObject()->transform->GetGlobalPosition().y + height / 2;
 
-		const int count = 8;
+		//const int count = 8;
+		//
+		//int stepx = int(right - left) / count;
+		//float lleft = (int(left) / stepx) * stepx;
+		//float ttop = (int(top) / stepx) * stepx;
+		//int county = int(right - left) / stepx;
 
-		int stepx = int(right - left) / count;
-		float lleft = (int(left) / stepx) * stepx;
-		float ttop = (int(top) / stepx) * stepx;
-		int county = int(right - left) / stepx;
+		
+		int min_size = 25;
+		int count_x = width / min_size;
+		int count_y = height / min_size;
+		while (count_x > 10 && count_y > 10) {
+			count_x = count_x >> 1;
+			count_y = count_y >> 1;
+			min_size = min_size << 1;
+		}
 
-		draft.SetColor({0,0,0,80});
-		for (int i = 0; i < count; i++)
+		float lleft = (int(left) / min_size) * min_size;
+		float ttop = (int(top) / min_size) * min_size;
+
+		draft.SetColor({ 0,0,0,80 });
+		for (int i = 0; i <= count_x; i++)
 		{
-			draft.DrawLine({ lleft + stepx * i, top }, { lleft + stepx * i, bottom });
+			draft.DrawLine({ lleft + min_size * i, top }, { lleft + min_size * i, bottom });
 		}
-		for (int i = 0; i < county; i++)
+		for (int i = 0; i <= count_y; i++)
 		{
-			draft.DrawLine({ left, ttop + stepx * i }, { right, ttop + stepx * i });
+			draft.DrawLine({ left, ttop + min_size * i }, { right, ttop + min_size * i });
 		}
+
+
 
 		DrawDraft(draft);
 	}

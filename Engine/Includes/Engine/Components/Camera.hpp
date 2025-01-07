@@ -12,6 +12,10 @@ struct Camera : public virtual Object, public virtual GraphicComponent,
 	virtual ITransformEditableHandler,
 	virtual IWindowResizedHandler
 {
+	void Update() override;
+
+	// Сделать zoom
+
 	// Инициализация камеры
 	void Awake() override;
 
