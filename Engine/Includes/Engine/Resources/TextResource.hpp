@@ -13,7 +13,7 @@ public:
 
     bool Save(const std::filesystem::path& path) override;
 
-    void Release() override;
+    void Release();
 
     //std::shared_ptr<Resource> Clone() const override;
 
@@ -27,7 +27,7 @@ public:
 
     bool Save(const std::filesystem::path& path) override;
 
-    void Release() override;
+    void Release();
 
     //std::shared_ptr<Resource> Clone() const override;
 
@@ -41,7 +41,7 @@ public:
 
     bool Save(const std::filesystem::path& path) override;
 
-    void Release() override;
+    void Release();
 
     //std::shared_ptr<Resource> Clone() const override;
 
@@ -55,7 +55,7 @@ public:
 
     bool Save(const std::filesystem::path& path) override;
 
-    void Release() override;
+    void Release();
 
     //std::shared_ptr<Resource> Clone() const override;
 

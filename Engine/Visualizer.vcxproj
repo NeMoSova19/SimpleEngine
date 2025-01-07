@@ -11,6 +11,8 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
+    <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
@@ -23,6 +25,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
+    <ClCompile Include="Source\Engine\Components\MusicSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
@@ -30,14 +33,16 @@
     <ClCompile Include="Source\Engine\Components\Physics\Ellipse.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
+    <ClCompile Include="Source\Engine\Components\SoundSource.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
     <ClCompile Include="Source\Engine\System\Converter.cpp" />
+    <ClCompile Include="Source\Engine\System\Encoding.cpp" />
+    <ClCompile Include="Source\Engine\System\Locale.cpp" />
     <ClCompile Include="Source\Engine\System\MultyText.cpp" />
     <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
     <ClCompile Include="Source\Engine\System\Text.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
     <ClCompile Include="Source\Engine\MST\Type.cpp" />
-    <ClCompile Include="Source\Engine\Resources\AudioResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
     <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
     <ClCompile Include="Source\Engine\System\Draft.cpp" />
@@ -80,7 +85,9 @@
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Engine\Components\MusicSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
@@ -88,9 +95,12 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Ellipse.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
+    <ClInclude Include="Includes\Engine\Components\SoundSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
     <ClInclude Include="Includes\Engine\System\Converter.hpp" />
+    <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
     <ClInclude Include="Includes\Engine\System\Exception.hpp" />
+    <ClInclude Include="Includes\Engine\System\Locale.hpp" />
     <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
     <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
     <ClInclude Include="Includes\Engine\System\Text.hpp" />
@@ -129,7 +139,6 @@
     <ClInclude Include="Includes\Engine\MST\MST.hpp" />
     <ClInclude Include="Includes\Engine\MST\Object.hpp" />
     <ClInclude Include="Includes\Engine\MST\Type.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\AudioResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
     <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
@@ -245,6 +254,15 @@
     <Bscmake>
       <OutputFile>$(IntDir)$(TargetName).bsc</OutputFile>
     </Bscmake>
+    <PreBuildEvent>
+      <Command>echo "sborka"</Command>
+    </PreBuildEvent>
+    <PreLinkEvent>
+      <Command>echo "komponovka"</Command>
+    </PreLinkEvent>
+    <PostBuildEvent>
+      <Command>echo "sborka okonchena"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -275,6 +293,15 @@
     <Bscmake>
       <OutputFile>$(IntDir)$(TargetName).bsc</OutputFile>
     </Bscmake>
+    <PreBuildEvent>
+      <Command>echo "sborka"</Command>
+    </PreBuildEvent>
+    <PreLinkEvent>
+      <Command>echo "komponovka"</Command>
+    </PreLinkEvent>
+    <PostBuildEvent>
+      <Command>echo "sborka okonchena"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,5 +1,6 @@
 #include <Engine/Window/Windower.hpp>
 
+#include <Engine/System/PerformanceProfiler.hpp>
 #include <Engine/System/ResourceManager.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Time.hpp>
@@ -18,25 +19,28 @@
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Components/Camera.hpp>
 #include <Engine/Components/Controller.hpp>
-#include <Engine/MST/Compiler.hpp>
 //#include <Engine/Components/Test.hpp>
+#include <Engine/MST/Compiler.hpp>
 
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/MouseModule.hpp>
 
-#include <filesystem>
-#include <Engine/System/PerformanceProfiler.hpp>
 
 
+// Дмитрий: GUI
 #include <Editor/Components/Console.hpp>
+#include <Editor/Components/AudioGUI.hpp>
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/Statistics.hpp>
 #include <Editor/Components/FileManagerGUI.hpp>
+
+// Даниил: аудио
 #include <Engine/Components/SoundSource.hpp>
 #include <Engine/Components/MusicSource.hpp>
 
 
+// Степан: физика
 #include <Engine/Components/Physics/Intersections.hpp>
 #include <Engine/Components/Physics/AABB.hpp>
 #include <Engine/Components/Physics/Circle.hpp>
@@ -52,11 +56,12 @@ void CreateObjects();
 // cudart.lib
 
 // TODO:
+// добавить константную строку для быстрых сравнений с помощью хеша
 // Вертикальная синхронизация
 // Полноэкранный режим / Окно без рамок во весь экран и т.д.
 // Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
 // Добавить пониженный update фпс при выходе окна из фокуса
-// Генерация фалов для сериализуемых классов
+// Генерация файлов для сериализуемых классов
 // Добавить сохранения
 // Вернуться к EventController когда он действительно понадобится 
 
@@ -66,7 +71,12 @@ void CreateObjects();
 
 
 
-int WinMain() {
+
+
+
+
+
+int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
 
 	srand(time(NULL));
 	std::ios_base::sync_with_stdio(false);
@@ -133,10 +143,10 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<Console>();
 	GameObject::GetRoot()->AddComponent<Hierarchy>();
 	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-	//GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
+	//GameObject::GetRoot()->AddComponent<AudioGUI>();
 	
-	auto camera1 = GameObject::Create("Camera1");
-	auto cam1 = camera1->AddComponent<Camera>();
+	
 	
 	//auto camera2 = GameObject::Create(L"Camera2");
 	//auto cam2 = camera2->AddComponent<Camera>();
@@ -160,29 +170,41 @@ void CreateObjects() {
 	//
 	//block2->transform->SetSize({ 150,150 });
 	
+	auto camera1 = GameObject::Create("Camera1");
+	auto cam1 = camera1->AddComponent<Camera>();
 
-	auto aabb = GameObject::Create("AABB");
-	auto comp_aabb = aabb->AddComponent<AABB>();
-	comp_aabb->Init({ 0, 0 }, { 100, 200 });
-	aabb->AddComponent<Controller>();
-	
+
+	auto sourceAudio = GameObject::Create("SourceAudio");
+	auto comp_sa = sourceAudio->AddComponent<SourceAudio>();
+
+	auto audioListener = GameObject::Create("AudioListener");
+	auto comp_al = audioListener->AddComponent<AudioListener>();
+	audioListener->AddComponent<Controller3>();
+	comp_al->ConnectWith(comp_sa);
+	audioListener->AddComponent<Controller>();
+
+	//auto aabb = GameObject::Create("AABB");
+	//auto comp_aabb = aabb->AddComponent<AABB>();
+	//comp_aabb->Init({ 0, 0 }, { 100, 200 });
+	//aabb->AddComponent<Controller>();
+	//
 	//auto circle = GameObject::Create("Circle");
 	//auto comp_circle = circle->AddComponent<Circle>();
 	//comp_circle->Init({ 150, 200 }, 100);
-
-	auto circle1 = GameObject::Create("Circle1");
-	auto comp_circle1 = circle1->AddComponent<Circle>();
-	comp_circle1->Init({ 150, 50 }, 100);
-	circle1->AddComponent<Controller2>();
-
-	auto ellipse = GameObject::Create("Ellipse");
-	auto comp_ellipse = ellipse->AddComponent<Ellipse>();
-	comp_ellipse->Init({ 50, 55 }, {100, 150});
-
+	//
+	//auto circle1 = GameObject::Create("Circle1");
+	//auto comp_circle1 = circle1->AddComponent<Circle>();
+	//comp_circle1->Init({ 150, 50 }, 100);
+	//
+	//auto ellipse = GameObject::Create("Ellipse");
+	//auto comp_ellipse = ellipse->AddComponent<Ellipse>();
+	//comp_ellipse->Init({ 50, 55 }, {100, 150});
+	//ellipse->AddComponent<Controller2>();
+	//
 	//auto ellipse1 = GameObject::Create("Ellipse1");
 	//auto comp_ellipse1 = ellipse1->AddComponent<Ellipse>();
 	//comp_ellipse1->Init({ -100, 255 }, { 150, 100 });
-	
+	//
 	//auto line = GameObject::Create("Line");
 	//auto comp_line = line->AddComponent<Line>();
 	//comp_line->Init({-100, -100}, { -400, -600 }, false, false);

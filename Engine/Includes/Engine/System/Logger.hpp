@@ -24,7 +24,7 @@ struct Logger final {
     };
 
     // String
-    static void Log     (LogLevel logError, Text msg, bool withStackTrace = false);
+    static void Log     (LogLevel logError, Text msg, uint8_t withStackTrace = 0);
 
     // Debug
     template<typename ...T>
@@ -33,7 +33,7 @@ struct Logger final {
     }
     template<typename ...T>
     static void LogDbgST(Text formatString, T ...args) {
-        Log(LogLevel::Debug, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+        Log(LogLevel::Debug, std::vformat((std::string)formatString, std::make_format_args(args...)), 1);
     }
 
     // Info
@@ -43,7 +43,7 @@ struct Logger final {
     }
     template<typename ...T>
     static void LogInfoST(Text formatString, T ...args) {
-        Log(LogLevel::Info, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+        Log(LogLevel::Info, std::vformat((std::string)formatString, std::make_format_args(args...)), 1);
     }
 
     // Warning
@@ -53,7 +53,7 @@ struct Logger final {
     }
     template<typename ...T>
     static void LogWarnST(Text formatString, T ...args) {
-        Log(LogLevel::Warning, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+        Log(LogLevel::Warning, std::vformat((std::string)formatString, std::make_format_args(args...)), 1);
     }
 
     // Error
@@ -63,7 +63,11 @@ struct Logger final {
     }
     template<typename ...T>
     static void LogErrST(Text formatString, T ...args) {
-        Log(LogLevel::Error, std::vformat((std::string)formatString, std::make_format_args(args...)), true);
+        Log(LogLevel::Error, std::vformat((std::string)formatString, std::make_format_args(args...)), 1);
+    }
+    template<typename ...T>
+    static void LogErrLST(Text formatString, T ...args) {
+        Log(LogLevel::Error, std::vformat((std::string)formatString, std::make_format_args(args...)), 2);
     }
 
     static void SetLogLevel (LogLevel logLevel);

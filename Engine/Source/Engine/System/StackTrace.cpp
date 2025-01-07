@@ -26,9 +26,9 @@ std::string StackTraceToString(std::vector<boost::stacktrace::frame> const& stac
 	return ret;
 }
 
-std::string GetStackTraceString(size_t start)
+std::string GetStackTraceString(size_t start, size_t end)
 {
-	boost::stacktrace::stacktrace stackTrace{ 3 + start, (size_t)-1 };
+	boost::stacktrace::stacktrace stackTrace{ 3 + start, end };
 	std::string ret;
 
 	if (!stackTrace.empty() && stackTrace[0].name() != "invoke_main") {
@@ -42,6 +42,19 @@ std::string GetStackTraceString(size_t start)
 			}
 			ret += '\n';
 		}
+	}
+	return ret;
+}
+
+std::string GetStackTraceLastPlaceString(size_t place)
+{
+	boost::stacktrace::stacktrace stackTrace{ 3 + place, 1 };
+	std::string ret;
+
+	if (!stackTrace.empty() && stackTrace[0].name() != "invoke_main") {
+		const auto& u = stackTrace[0];
+		ret = std::format("{} at {} : {}", u.name(), u.source_file(), u.source_line());
+
 	}
 	return ret;
 }

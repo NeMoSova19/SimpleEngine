@@ -89,6 +89,14 @@ public:
     // Сравнивает текущую строку с другой
     int compare(const Text& str) const;
 
+    constexpr const std::string& string() const noexcept {
+        return m_string;
+    }
+
+    constexpr const char* c_str() const noexcept {
+        return m_string.c_str();
+    }
+
     // Перегрузка операторов ввода/вывода
     friend std::ostream& operator<<(std::ostream& os, const Text& text);
     friend std::basic_ostream<char8_t>& operator<<(std::basic_ostream<char8_t>& wos, const Text& text);

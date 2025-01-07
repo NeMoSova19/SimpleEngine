@@ -16,7 +16,6 @@ struct Controller : virtual public Base<Controller>, public Component,
 		if (dir == Vector2::zero) return;
 
 		go->transform->Move(dir.normalize() * (fixedUpdateTime.GetUpdateTimeNow().count() / 1000000000.f) * speed);
-
 	}
 
 	void OnKeyPress(KeyData kd) override {
@@ -73,5 +72,35 @@ struct Controller2 : Controller
 		case sf::Keyboard::Right: dirs[3] = false; break;
 		}
 	}
+
+};
+
+
+struct Controller3 : public Component,
+	public IKeyboardPressHandler,
+	public IKeyboardReleaseHandler
+{
+	void FixedUpdate() override;
+
+	void OnKeyPress(KeyData kd) override {
+
+		switch (kd.code)
+		{
+		case sf::Keyboard::Left: dirs[0] = true; break;
+		case sf::Keyboard::Right: dirs[1] = true; break;
+		}
+
+	}
+
+	void OnKeyRelease(KeyData kd) override {
+		switch (kd.code)
+		{
+		case sf::Keyboard::Left: dirs[0] = false; break;
+		case sf::Keyboard::Right: dirs[1] = false; break;
+		}
+	}
+
+	bool dirs[2] = { 0, 0 };
+	float speed = 1.f;
 
 };

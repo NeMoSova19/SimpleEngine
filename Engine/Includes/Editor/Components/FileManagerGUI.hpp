@@ -1,17 +1,35 @@
 #pragma once
 #include <Engine/System/Component.hpp>
 #include <filesystem>
+#include <set>
+
 namespace fs = std::filesystem;
+
+
+// Компаратор для сортировки
+struct FileManagerComparator {
+    bool operator()(const fs::directory_entry& lhs, const fs::directory_entry& rhs) const {
+        // Сначала сортируем файлы (false < true для is_directory)
+        if (lhs.is_directory() != rhs.is_directory()) {
+            return lhs.is_directory(); // файлы < папки
+        }
+        // Затем сортируем по имени
+        return lhs.path().filename().string() < rhs.path().filename().string();
+    }
+};
+
 
 struct FileManagerGUI : public virtual GraphicComponent {
 
-    fs::path current_path{"."};
+    fs::path current_path{fs::current_path()};
     fs::path copy_file;
     std::string selected_file;
     std::string rename_file;
-    std::vector<fs::directory_entry> directory_entries;
+    std::set<fs::directory_entry, FileManagerComparator> directory_entries;
     const float icon_width = 80.0f;
     const float icon_height = 25.0f;
+
+    void Awake() override;
 
 	void OnGUI() override;
 
