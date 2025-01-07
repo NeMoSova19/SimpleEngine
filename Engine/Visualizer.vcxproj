@@ -27,7 +27,6 @@
     <ClCompile Include="Source\Discord\user_manager.cpp" />
     <ClCompile Include="Source\Discord\voice_manager.cpp" />
     <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Physics\Capsule.hpp" />
     <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
@@ -126,6 +125,7 @@
     <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
     <ClInclude Include="Includes\Engine\Components\Example.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />

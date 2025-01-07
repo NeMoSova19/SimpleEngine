@@ -1,7 +1,6 @@
 #pragma once
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
-#include <Engine/MST/MST.hpp>
 
 struct Capsule : Collider, virtual Object
 {
@@ -21,5 +20,5 @@ struct Capsule : Collider, virtual Object
 
 	Vector2 GetCircleBGlobalCenter() const;
 
-	AUTOCOMPLITEDCODE(Capsule);
+	EMPTYCLASSREGISTER(Capsule);
 };
