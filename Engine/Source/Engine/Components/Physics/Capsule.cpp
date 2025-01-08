@@ -28,6 +28,10 @@ Vector2 Capsule::GetGlobalPosition() const {
 	return GetGameObject()->transform->GetGlobalPosition() + position;
 }
 
+Vector2 Capsule::GetGlobalEnd() const {
+	return GetGameObject()->transform->GetGlobalPosition() + position + size;
+}
+
 Vector2 Capsule::GetGlobalCenter() const {
 	return GetGlobalPosition() + size * 0.5f;
 }

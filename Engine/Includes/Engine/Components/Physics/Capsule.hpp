@@ -12,6 +12,8 @@ struct Capsule : Collider, virtual Object
 
 	Vector2 GetGlobalPosition() const;
 
+	Vector2 GetGlobalEnd() const;
+
 	Vector2 GetGlobalCenter() const;
 
 	float GetRadius() const;

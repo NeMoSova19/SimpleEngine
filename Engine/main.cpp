@@ -200,13 +200,13 @@ void CreateObjects() {
 	comp_aabb->Init({ 0, 0 }, { 150, 150 });
 	aabb->AddComponent<Controller2>();
 	
-	auto aabb1 = GameObject::Create("AABB1");
-	auto comp_aabb1 = aabb1->AddComponent<AABB>();
-	comp_aabb1->Init({ 0, 0 }, { 300, 300 });
+	auto caps1 = GameObject::Create("Capsule1");
+	auto comp_caps1 = caps1->AddComponent<Capsule>();
+	comp_caps1->Init({ 0, 0 }, { 350, 200 });
 
-	auto circle = GameObject::Create("Circle");
-	auto comp_circle = circle->AddComponent<Circle>();
-	comp_circle->Init({ 150, 200 }, 100);
+	//auto circle = GameObject::Create("Circle");
+	//auto comp_circle = circle->AddComponent<Circle>();
+	//comp_circle->Init({ 150, 200 }, 100);
 	
 	//auto circle1 = GameObject::Create("Circle1");
 	//auto comp_circle1 = circle1->AddComponent<Circle>();

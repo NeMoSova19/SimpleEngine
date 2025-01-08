@@ -555,11 +555,55 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> 
     return CollisionInfo(point1, point2, distX * distX + distY * distY <= circle->GetSquaredRadius());
 }
 
-//Сделать
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
+    // Границы AABB
+    const Vector2 aabbMin = aabb->GetGlobalPosition(); // Верхний левый угол
+    const Vector2 aabbMax = aabb->GetGlobalEnd();     // Нижний правый угол
+
+    // Центры и радиусы капсулы
+    const Vector2 capsuleCircleA = capsule->GetCircleAGlobalCenter();
+    const Vector2 capsuleCircleB = capsule->GetCircleBGlobalCenter();
+    const float capsuleRadius = capsule->GetRadius();
+
+    // 1. Находим ближайшую точку на AABB к капсуле
+    // Используем ограничение точки капсулы в пределах границ AABB
+    const Vector2 closestPointOnAABB = {
+        std::max(aabbMin.x, std::min(capsuleCircleA.x, aabbMax.x)),
+        std::max(aabbMin.y, std::min(capsuleCircleA.y, aabbMax.y))
+    };
+
+    // 2. Проверяем расстояние до сегмента капсулы (Capsule CircleA -> CircleB)
+    const Vector2 capsuleSegment = capsuleCircleB - capsuleCircleA;
+    float segmentLength = capsuleSegment.length();
+
+    // Проверка на нулевую длину сегмента
+    if (segmentLength == 0.0f) {
+        return CollisionInfo(closestPointOnAABB, capsuleCircleA, (closestPointOnAABB - capsuleCircleA).length_squared() <= capsuleRadius * capsuleRadius);
+    }
+
+    const Vector2 segmentDirection = capsuleSegment / segmentLength;
+
+    // Проецируем ближайшую точку на сегмент капсулы
+    float projection = (closestPointOnAABB - capsuleCircleA).dot_product(segmentDirection);
+
+    // Ограничиваем проекцию в пределах длины сегмента
+    projection = std::clamp(projection, 0.0f, segmentLength);
+
+    // 3. Находим ближайшую точку на границе капсулы (учитывая радиус) [Вычисляем точку на сегменте капсулы]
+    const Vector2 closestPointOnCapsule = capsuleCircleA + segmentDirection * projection;
+
+    // 4. Проверяем пересечение
+    Vector2 collisionVector = closestPointOnAABB - closestPointOnCapsule;
+
+    if (collisionVector.length_squared() <= capsuleRadius * capsuleRadius) {
+        Vector2 point1 = closestPointOnAABB;
+        Vector2 point2 = closestPointOnCapsule + collisionVector.normalize() * capsuleRadius;
+        return CollisionInfo(point1, point2, true);
+    }
 
     return CollisionInfo();
 }
+
 
 
 
@@ -656,11 +700,54 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
 
 
 
-//Сделать
+
 CollisionInfo findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> capsule2) {
+    // Получаем данные первой капсулы
+    const Vector2 capsule1CircleA = capsule1->GetCircleAGlobalCenter();
+    const Vector2 capsule1CircleB = capsule1->GetCircleBGlobalCenter();
+    const float capsule1Radius = capsule1->GetRadius();
+
+    // Получаем данные второй капсулы
+    const Vector2 capsule2CircleA = capsule2->GetCircleAGlobalCenter();
+    const Vector2 capsule2CircleB = capsule2->GetCircleBGlobalCenter();
+    const float capsule2Radius = capsule2->GetRadius();
+
+    // Минимальное расстояние для пересечения (радиус1 + радиус2)
+    const float combinedRadius = capsule1Radius + capsule2Radius;
+
+    // Сегмент первой капсулы
+    const Vector2 segment1 = capsule1CircleB - capsule1CircleA;
+    const float segment1Length = segment1.length();
+
+    // Сегмент второй капсулы
+    const Vector2 segment2 = capsule2CircleB - capsule2CircleA;
+    const float segment2Length = segment2.length();
+
+    // Проверяем, что сегменты не нулевые
+    const Vector2 direction1 = segment1Length > 0.0f ? segment1 / segment1Length : Vector2(0, 0);
+    const Vector2 direction2 = segment2Length > 0.0f ? segment2 / segment2Length : Vector2(0, 0);
+
+    // Находим ближайшие точки на сегментах с использованием проекций
+    const float t1 = std::clamp((capsule2CircleA - capsule1CircleA).dot_product(direction1) / segment1Length, 0.0f, 1.0f);
+    const float t2 = std::clamp((capsule1CircleA - capsule2CircleA).dot_product(direction2) / segment2Length, 0.0f, 1.0f);
+
+    const Vector2 point1 = capsule1CircleA + direction1 * t1 * segment1Length, 
+                  point2 = capsule2CircleA + direction2 * t2 * segment2Length;
+
+    // Вычисляем вектор между ближайшими точками
+    Vector2 collisionVector = point2 - point1;
+
+    // Проверяем пересечение
+    if (collisionVector.length_squared() <= combinedRadius * combinedRadius) {
+        const Vector2 collisionNormal = collisionVector.normalize();
+        const Vector2 point1OnBoundary = point1 + collisionNormal * capsule1Radius;
+        const Vector2 point2OnBoundary = point2 - collisionNormal * capsule2Radius;
+        return CollisionInfo(point1OnBoundary, point2OnBoundary, true);
+    }
 
     return CollisionInfo();
 }
+
 
 
 
@@ -716,18 +803,17 @@ CollisionInfo FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Col
             colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
         })) return colisionInfo;
 
-
     if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return colisionInfo;
 
-    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Capsule::GetHashCode_(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-    //    })) return colisionInfo;
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Capsule::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+        })) return colisionInfo;
 
 
 
@@ -745,15 +831,12 @@ CollisionInfo FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Col
 
 
 
-    //if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        colisionInfo = findCollision(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-    //    })) return colisionInfo;
-    
-       
-    
-   
+    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            colisionInfo = findCollision(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+        })) return colisionInfo;
+
 
 
     return CollisionInfo();
