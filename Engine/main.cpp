@@ -190,19 +190,24 @@ void CreateObjects() {
 
 	auto caps = GameObject::Create("Capsule");
 	auto comp_caps = caps->AddComponent<Capsule>();
-	comp_caps->Init({ 0, 0 }, { 150, 250 });
+	comp_caps->Init({ 100, 250 });
 	caps->AddComponent<Controller>();
-	
+	camera1->SetParent(caps);
 
+	auto aabb2 = GameObject::Create("AABB2");
+	auto comp_aabb2 = aabb2->AddComponent<AABB>();
+	comp_aabb2->Init({ 150, 150 });
+	comp_aabb2->isTrigger = false;
 
 	auto aabb = GameObject::Create("AABB");
 	auto comp_aabb = aabb->AddComponent<AABB>();
-	comp_aabb->Init({ 0, 0 }, { 150, 150 });
+	comp_aabb->Init({ 150, 150 });
+	comp_aabb->isTrigger = false;
 	aabb->AddComponent<Controller2>();
 	
 	auto caps1 = GameObject::Create("Capsule1");
 	auto comp_caps1 = caps1->AddComponent<Capsule>();
-	comp_caps1->Init({ 0, 0 }, { 350, 200 });
+	comp_caps1->Init({ 300, 200 });
 
 	//auto circle = GameObject::Create("Circle");
 	//auto comp_circle = circle->AddComponent<Circle>();

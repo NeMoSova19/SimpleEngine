@@ -85,8 +85,9 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
 
     float part = std::numbers::pi_v<float> / 16;
     float p_2 = std::numbers::pi_v<float> / 2;
-    float r = std::min(size.x, size.y);
+    float r = std::min(size.x, size.y) / 2;
     Vector2 delta = (size.x > size.y ? Vector2(size.x - size.y, 0) : Vector2(0, size.y - size.x));
+    delta /= 2;
     
     float start = (size.x > size.y ? -p_2 : 0);
     float x{ 0 }, y{ 0 };

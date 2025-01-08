@@ -12,13 +12,13 @@ struct Line : Collider
 	void Init(const Vector2& pointa, const Vector2& pointb, const bool infa = false, const bool infb = false);
 	void OnDraft(Draft&) override;
 
-	Vector2 GetGlobalPointA() const;
+	Vector2 GetPointA() const;
 
-	Vector2 GetGlobalPointB() const;
+	Vector2 GetPointB() const;
 
-	Vector2 GetGlobalInfPointA() const;
+	Vector2 GetInfPointA() const;
 
-	Vector2 GetGlobalInfPointB() const;
+	Vector2 GetInfPointB() const;
 
 	Vector2 getVector() const;
 

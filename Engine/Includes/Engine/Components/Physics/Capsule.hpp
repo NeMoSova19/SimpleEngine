@@ -4,23 +4,24 @@
 
 struct Capsule : Collider, virtual Object
 {
-	Vector2 position{ Vector2::zero };
 	Vector2 size{ Vector2::zero };
 
-	void Init(const Vector2& pos, const Vector2& size);
+	void Init(const Vector2& size);
 	void OnDraft(Draft&) override;
 
-	Vector2 GetGlobalPosition() const;
+	void OnTrigger(IntersectionInfo const&) override;
 
-	Vector2 GetGlobalEnd() const;
+	Vector2 GetTopLeft() const;
 
-	Vector2 GetGlobalCenter() const;
+	Vector2 GetBottomRight() const;
+
+	Vector2 GetCenter() const;
 
 	float GetRadius() const;
 
-	Vector2 GetCircleAGlobalCenter() const;
+	Vector2 GetCircleACenter() const;
 
-	Vector2 GetCircleBGlobalCenter() const;
+	Vector2 GetCircleBCenter() const;
 
 	EMPTYCLASSREGISTER(Capsule);
 };

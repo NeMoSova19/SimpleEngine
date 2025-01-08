@@ -9,6 +9,42 @@
 
 #include <numbers>
 
+
+
+bool isIntersection(Vector2 point, std::shared_ptr<AABB> aabb) {
+    auto top_left = aabb->GetTopLeft();
+    auto bottom_right = aabb->GetTopLeft();
+    return
+        point.x >= top_left.x && point.x <= bottom_right.x
+        &&
+        point.y >= top_left.y && point.y <= bottom_right.y;
+}
+
+bool isIntersection(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
+    auto top_left_1 = aabb1->GetTopLeft();
+    auto bottom_right_1 = aabb1->GetBottomRight();
+
+    auto top_left_2 = aabb2->GetTopLeft();
+    auto bottom_right_2 = aabb2->GetBottomRight();
+
+    bool res =
+        bottom_right_1.x >= top_left_2.x && top_left_1.x <= bottom_right_2.x
+        &&
+        bottom_right_1.y >= top_left_2.y && top_left_1.y <= bottom_right_2.y;
+
+    return res;
+        
+}
+
+
+
+
+
+
+
+
+
+
 CollisionInfo findCollision(Vector2 point1, Vector2 point2) {
     if (point1 == point2) return CollisionInfo(point1, point2, true);
     return CollisionInfo();
@@ -89,12 +125,12 @@ CollisionInfo findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> l
 //Доделать
 //CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) {
 //    // Центр и вершины прямоугольника AABB
-//    const Vector2 rect_center = aabb->GetGlobalCenter();
+//    const Vector2 rect_center = aabb->GetCenter();
 //    const Vector2 vertices[4] = {
-//        aabb->GetGlobalPosition(),  // левая верхняя
-//        Vector2(aabb->GetGlobalEnd().x, aabb->GetGlobalPosition().y), // правая верхняя
-//        aabb->GetGlobalEnd(), // правая нижняя
-//        Vector2(aabb->GetGlobalPosition().x, aabb->GetGlobalEnd().y) // левая нижняя
+//        aabb->GetTopLeft(),  // левая верхняя
+//        Vector2(aabb->GetBottomRight().x, aabb->GetTopLeft().y), // правая верхняя
+//        aabb->GetBottomRight(), // правая нижняя
+//        Vector2(aabb->GetTopLeft().x, aabb->GetBottomRight().y) // левая нижняя
 //    };
 //
 //    // Вектор направления линии и нормаль к линии
@@ -170,12 +206,12 @@ CollisionInfo findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> l
 //Fix
 CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) {
     // Центр и вершины прямоугольника AABB
-    const Vector2 rect_center = aabb->GetGlobalCenter();
+    const Vector2 rect_center = aabb->GetCenter();
     const Vector2 vertices[4] = {
-        aabb->GetGlobalPosition(),  // Левая верхняя
-        Vector2(aabb->GetGlobalEnd().x, aabb->GetGlobalPosition().y), // Правая верхняя
-        aabb->GetGlobalEnd(), // Правая нижняя
-        Vector2(aabb->GetGlobalPosition().x, aabb->GetGlobalEnd().y) // Левая нижняя
+        aabb->GetTopLeft(),  // Левая верхняя
+        Vector2(aabb->GetBottomRight().x, aabb->GetTopLeft().y), // Правая верхняя
+        aabb->GetBottomRight(), // Правая нижняя
+        Vector2(aabb->GetTopLeft().x, aabb->GetBottomRight().y) // Левая нижняя
     };
 
     // Вектор направления линии и нормаль к линии
@@ -271,9 +307,9 @@ CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aa
 
 CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle) {
     // Получаем данные линии и окружности
-    const Vector2 linePointA = line->GetGlobalPointA();
-    const Vector2 linePointB = line->GetGlobalPointB();
-    const Vector2 circleCenter = circle->GetGlobalCenter();
+    const Vector2 linePointA = line->GetPointA();
+    const Vector2 linePointB = line->GetPointB();
+    const Vector2 circleCenter = circle->GetCenter();
 
     // Вектор направления линии
     Vector2 lineDir = linePointB - linePointA;
@@ -320,14 +356,14 @@ CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<Capsule>
 
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
     // Границы первого AABB
-    const Vector2 aabb1Pos = aabb1->GetGlobalPosition();  // Верхний левый угол
-    const Vector2 aabb1End = aabb1->GetGlobalEnd();       // Нижний правый угол
-    const Vector2 aabb1Center = aabb1->GetGlobalCenter(); // Центр
+    const Vector2 aabb1Pos = aabb1->GetTopLeft();  // Верхний левый угол
+    const Vector2 aabb1End = aabb1->GetBottomRight();       // Нижний правый угол
+    const Vector2 aabb1Center = aabb1->GetCenter(); // Центр
 
     // Границы второго AABB
-    const Vector2 aabb2Pos = aabb2->GetGlobalPosition();
-    const Vector2 aabb2End = aabb2->GetGlobalEnd();
-    const Vector2 aabb2Center = aabb2->GetGlobalCenter(); 
+    const Vector2 aabb2Pos = aabb2->GetTopLeft();
+    const Vector2 aabb2End = aabb2->GetBottomRight();
+    const Vector2 aabb2Center = aabb2->GetCenter(); 
 
     // Логические флаги для проверки положения углов
     const bool xAABB1PosLeftAABB2Pos = aabb1Pos.x < aabb2Pos.x;
@@ -520,9 +556,9 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
 
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
     // Находим центр прямоугольника на основе его верхней левой и нижней правой точки
-    const Vector2 aabbPos = aabb->GetGlobalPosition();
-    const Vector2 aabbCenter = aabb->GetGlobalCenter();
-    const Vector2 circleCenter = circle->GetGlobalCenter();
+    const Vector2 aabbPos = aabb->GetTopLeft();
+    const Vector2 aabbCenter = aabb->GetCenter();
+    const Vector2 circleCenter = circle->GetCenter();
 
     // Начальные значения для ближайшей точки на границе AABB к центру окружности
     float testX = circleCenter.x;
@@ -557,12 +593,12 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> 
 
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
     // Границы AABB
-    const Vector2 aabbMin = aabb->GetGlobalPosition(); // Верхний левый угол
-    const Vector2 aabbMax = aabb->GetGlobalEnd();     // Нижний правый угол
+    const Vector2 aabbMin = aabb->GetTopLeft(); // Верхний левый угол
+    const Vector2 aabbMax = aabb->GetBottomRight();     // Нижний правый угол
 
     // Центры и радиусы капсулы
-    const Vector2 capsuleCircleA = capsule->GetCircleAGlobalCenter();
-    const Vector2 capsuleCircleB = capsule->GetCircleBGlobalCenter();
+    const Vector2 capsuleCircleA = capsule->GetCircleACenter();
+    const Vector2 capsuleCircleB = capsule->GetCircleBCenter();
     const float capsuleRadius = capsule->GetRadius();
 
     // 1. Находим ближайшую точку на AABB к капсуле
@@ -609,8 +645,8 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule>
 
 CollisionInfo findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circle2) {
     // Вычисляем квадрат евклидова расстояния между центрами
-    const Vector2 circleCenter1 = circle1->GetGlobalCenter();
-    const Vector2 circleCenter2 = circle2->GetGlobalCenter();
+    const Vector2 circleCenter1 = circle1->GetCenter();
+    const Vector2 circleCenter2 = circle2->GetCenter();
 
     float dist_squared = (circleCenter1 - circleCenter2).length_squared();
     float radius_sum = circle1->radius + circle2->radius;
@@ -636,9 +672,9 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Cir
 
 CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Capsule> capsule) {
     // Центры и радиусы
-    const Vector2 circleCenter = circle->GetGlobalCenter();
-    const Vector2 capsuleCircleA = capsule->GetCircleAGlobalCenter();
-    const Vector2 capsuleCircleB = capsule->GetCircleBGlobalCenter();
+    const Vector2 circleCenter = circle->GetCenter();
+    const Vector2 capsuleCircleA = capsule->GetCircleACenter();
+    const Vector2 capsuleCircleB = capsule->GetCircleBCenter();
     const float capsuleRadius = capsule->GetRadius();
     const float circleRadius = circle->GetRadius();
 
@@ -703,13 +739,13 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
 
 CollisionInfo findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> capsule2) {
     // Получаем данные первой капсулы
-    const Vector2 capsule1CircleA = capsule1->GetCircleAGlobalCenter();
-    const Vector2 capsule1CircleB = capsule1->GetCircleBGlobalCenter();
+    const Vector2 capsule1CircleA = capsule1->GetCircleACenter();
+    const Vector2 capsule1CircleB = capsule1->GetCircleBCenter();
     const float capsule1Radius = capsule1->GetRadius();
 
     // Получаем данные второй капсулы
-    const Vector2 capsule2CircleA = capsule2->GetCircleAGlobalCenter();
-    const Vector2 capsule2CircleB = capsule2->GetCircleBGlobalCenter();
+    const Vector2 capsule2CircleA = capsule2->GetCircleACenter();
+    const Vector2 capsule2CircleB = capsule2->GetCircleBCenter();
     const float capsule2Radius = capsule2->GetRadius();
 
     // Минимальное расстояние для пересечения (радиус1 + радиус2)
@@ -759,6 +795,16 @@ bool AndOrCompare(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> col
     if (coll1->GetHashCode() == hashType2 && coll2->GetHashCode() == hashType1) {
         func(coll2, coll1);
         return true;
+    }
+    return false;
+}
+
+bool AndOrCompareBool(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hashType1, size_t hashType2, std::function<bool(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
+    if (coll1->GetHashCode() == hashType1 && coll2->GetHashCode() == hashType2) {
+        return func(coll1, coll2);
+    }
+    if (coll1->GetHashCode() == hashType2 && coll2->GetHashCode() == hashType1) {
+        return func(coll2, coll1);
     }
     return false;
 }
@@ -845,5 +891,13 @@ CollisionInfo FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Col
 
 bool IsIntersection(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
     // Временная заглушка WIP
-    return FindCollision(coll1, coll2).intersection;
+
+    if (AndOrCompareBool(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            return isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return true;
+
+    return false;
+    //return FindCollision(coll1, coll2).intersection;
 }

@@ -2,19 +2,22 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 
-void Circle::Init(const Vector2& center, const float& radius)
+void Circle::Init(const float& radius)
 {
-	this->center = center;
 	this->radius = radius;
 }
 
 void Circle::OnDraft(Draft& draft) {
-	draft.SetColor(RGBA::Green);
-	draft.DrawCircle(GetGlobalCenter(), radius);
+	if (triggerState)
+		draft.SetColor(RGBA::Red);
+	else
+		draft.SetColor(RGBA::Green);
+	
+	draft.DrawCircle(GetCenter(), radius);
 };
 
-Vector2 Circle::GetGlobalCenter() const {
-	return GetGameObject()->transform->GetGlobalPosition() + center;
+Vector2 Circle::GetCenter() const {
+	return GetGameObject()->transform->GetGlobalPosition();
 }
 
 float Circle::GetRadius() const {

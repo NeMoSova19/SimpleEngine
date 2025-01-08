@@ -2,29 +2,36 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 
-void AABB::Init(const Vector2& pos, const Vector2& size)
+void AABB::Init(const Vector2& size)
 {
-	position = pos;
 	this->size = size;
-	end = pos + size;
 }
 
 void AABB::OnDraft(Draft& draft) {
-	draft.SetColor(RGBA::Yellow);
-	draft.DrawRectFrame(GetGlobalPosition() + size / 2.f, size);
+	if(triggerState)
+		draft.SetColor(RGBA::Red);
+	else
+		draft.SetColor(RGBA::Yellow);
+
+	draft.DrawRectFrame(GetTopLeft() + size / 2.f, size);
 	
 	// Временное решение WIP
 	Collider::OnDraft(draft);
 }
 
-Vector2 AABB::GetGlobalPosition() const {
-	return GetGameObject()->transform->GetGlobalPosition() + position;
+void AABB::OnTrigger(IntersectionInfo const& info)
+{
+
 }
 
-Vector2 AABB::GetGlobalCenter() const {
-	return GetGlobalPosition() + size * 0.5f;
+Vector2 AABB::GetTopLeft() const {
+	return GetGameObject()->transform->GetGlobalPosition() - size / 2;
 }
 
-Vector2 AABB::GetGlobalEnd() const {
-	return GetGameObject()->transform->GetGlobalPosition() + end;
+Vector2 AABB::GetCenter() const {
+	return GetGameObject()->transform->GetGlobalPosition();
+}
+
+Vector2 AABB::GetBottomRight() const {
+	return GetGameObject()->transform->GetGlobalPosition() + size / 2;
 }
