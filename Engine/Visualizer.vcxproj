@@ -50,6 +50,7 @@
     <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\RigidBody.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
@@ -132,6 +133,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />

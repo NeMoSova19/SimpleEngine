@@ -356,9 +356,9 @@ CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<Capsule>
 
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
     // Границы первого AABB
-    const Vector2 aabb1Pos = aabb1->GetTopLeft();  // Верхний левый угол
-    const Vector2 aabb1End = aabb1->GetBottomRight();       // Нижний правый угол
-    const Vector2 aabb1Center = aabb1->GetCenter(); // Центр
+    const Vector2 aabb1Pos = aabb1->GetTopLeft();     // Верхний левый угол
+    const Vector2 aabb1End = aabb1->GetBottomRight(); // Нижний правый угол
+    const Vector2 aabb1Center = aabb1->GetCenter();   // Центр
 
     // Границы второго AABB
     const Vector2 aabb2Pos = aabb2->GetTopLeft();
@@ -593,8 +593,8 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> 
 
 CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
     // Границы AABB
-    const Vector2 aabbMin = aabb->GetTopLeft(); // Верхний левый угол
-    const Vector2 aabbMax = aabb->GetBottomRight();     // Нижний правый угол
+    const Vector2 aabbMin = aabb->GetTopLeft();     // Верхний левый угол
+    const Vector2 aabbMax = aabb->GetBottomRight(); // Нижний правый угол
 
     // Центры и радиусы капсулы
     const Vector2 capsuleCircleA = capsule->GetCircleACenter();

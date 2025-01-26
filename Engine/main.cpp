@@ -48,6 +48,7 @@
 #include <Engine/Components/Physics/Circle.hpp>
 #include <Engine/Components/Physics/Capsule.hpp>
 #include <Engine/Components/Physics/Line.hpp>
+#include <Engine/Components/Physics/RigidBody.hpp>
 
 
 
@@ -192,7 +193,6 @@ void CreateObjects() {
 	auto comp_caps = caps->AddComponent<Capsule>();
 	comp_caps->Init({ 100, 250 });
 	caps->AddComponent<Controller>();
-	camera1->SetParent(caps);
 
 	auto aabb2 = GameObject::Create("AABB2");
 	auto comp_aabb2 = aabb2->AddComponent<AABB>();
@@ -204,7 +204,13 @@ void CreateObjects() {
 	comp_aabb->Init({ 150, 150 });
 	comp_aabb->isTrigger = false;
 	aabb->AddComponent<Controller2>();
+	auto rig_aabb = aabb->AddComponent<RigidBody>();
+	rig_aabb->AddForce({ 1, -1.f });
+	rig_aabb->gravityScale = 0;
+	camera1->SetParent(aabb);
 	
+
+
 	auto caps1 = GameObject::Create("Capsule1");
 	auto comp_caps1 = caps1->AddComponent<Capsule>();
 	comp_caps1->Init({ 300, 200 });
