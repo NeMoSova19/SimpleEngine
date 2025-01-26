@@ -1,15 +1,51 @@
 #include <Engine/Components/Discord.hpp>
+#include <Windows.h>
+#include <tlhelp32.h>
 
+bool IsDiscordRunning() {
+    // Создаем снимок всех процессов в системе
+    HANDLE hProcessSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (hProcessSnap == INVALID_HANDLE_VALUE) {
+        std::cerr << "Failed to create process snapshot\n";
+        return false;
+    }
+
+    PROCESSENTRY32 pe32;
+    pe32.dwSize = sizeof(PROCESSENTRY32);
+
+    // Получаем информацию о первом процессе
+    if (!Process32First(hProcessSnap, &pe32)) {
+        std::cerr << "Failed to retrieve the first process\n";
+        CloseHandle(hProcessSnap);
+        return false;
+    }
+
+    // Проходим по всем процессам и ищем Discord
+    do {
+        if (_stricmp(pe32.szExeFile, "Discord.exe") == 0) {
+            CloseHandle(hProcessSnap);
+            return true;
+        }
+    } while (Process32Next(hProcessSnap, &pe32));
+    
+    // Закрываем дескриптор снимка
+    CloseHandle(hProcessSnap);
+    return false;
+}
 
 void Discord::Start() {
+    if (!IsDiscordRunning()) return;
 
     discord::Core* core{};
+    
     auto result = discord::Core::Create(1320883728679043153, DiscordCreateFlags_Default, &core);
     state.core.reset(core);
     if (!state.core) {
         std::cout << "Failed to instantiate discord core! (err " << static_cast<int>(result) << ")\n";
         std::exit(-1);
     }
+
+    isInitialized = true;
 
     core->UserManager().OnCurrentUserUpdate.Connect([&]() {
         state.core->UserManager().GetCurrentUser(&state.currentUser);
@@ -40,7 +76,8 @@ void Discord::Start() {
 }
 
 void Discord::FixedUpdate() {
-    state.core->RunCallbacks();
+    if(isInitialized)
+        state.core->RunCallbacks();
 }
 
 void Discord::OnDestroy()

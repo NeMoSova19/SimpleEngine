@@ -3,84 +3,512 @@
 #include <Engine/Components/Physics/Circle.hpp>
 #include <Engine/Components/Physics/Capsule.hpp>
 #include <Engine/Components/Physics/Line.hpp>
-
+#include <Engine/Components/Physics/Point.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
-
 #include <numbers>
+#include <source_location>
 
 
+inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 const& line2A, Vector2 const& line2B) 
+{
+    Vector2 dir1 = line1B - line1A;
+    Vector2 dir2 = line2B - line2A;
 
-bool isIntersection(Vector2 point, std::shared_ptr<AABB> aabb) {
-    auto top_left = aabb->GetTopLeft();
-    auto bottom_right = aabb->GetTopLeft();
+    float d1 = dir1.x * dir2.x;
+    float d2 = dir1.y * dir2.x;
+    float d3 = dir1.x * dir2.y;
+
+    float x = (d1 * (line2A.y - line1A.y) + d2 * line1A.x - d3 * line2A.x) / (d2 - d3);
+    float y = (dir1.y / dir1.x) * (x - line1A.x) + line1A.y;
+
+    Vector2 point(x, y);
+    Vector2 dir31 = point - line1A;
+    Vector2 dir32 = point - line2A;
+
+    float i = dir31.DotProduct(dir1) / dir1.LengthSquared();
+    float j = dir32.DotProduct(dir2) / dir2.LengthSquared();
+
+    return (i >= 0 && i <= 1.f && j >= 0 && j <= 1.f);
+}
+
+
+inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 const& line2A, Vector2 const& line2B, Vector2& contact)
+{
+    Vector2 dir1 = line1B - line1A;
+    Vector2 dir2 = line2B - line2A;
+
+    float d1 = dir1.x * dir2.x;
+    float d2 = dir1.y * dir2.x;
+    float d3 = dir1.x * dir2.y;
+
+    float x = (d1 * (line2A.y - line1A.y) + d2 * line1A.x - d3 * line2A.x) / (d2 - d3);
+    float y = (dir1.y / dir1.x) * (x - line1A.x) + line1A.y;
+
+    Vector2 point(x, y);
+    Vector2 dir31 = point - line1A;
+    Vector2 dir32 = point - line2A;
+
+    float i = dir31.DotProduct(dir1) / dir1.LengthSquared();
+    float j = dir32.DotProduct(dir2) / dir2.LengthSquared();
+
+    contact = point;
+
+    return (i >= 0 && i <= 1.f && j >= 0 && j <= 1.f);
+}
+
+
+// ok
+inline bool Circle_Point(Vector2 const& pos1, float r1, Vector2 const& point) {
+    return (point - pos1).LengthSquared() <= r1 * r1;
+}
+
+// ok
+inline bool AABB_Point(Vector2 const& top_left, Vector2 const& bottom_right, Vector2 const& point) {
     return
         point.x >= top_left.x && point.x <= bottom_right.x
         &&
         point.y >= top_left.y && point.y <= bottom_right.y;
 }
 
-bool isIntersection(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
-    auto top_left_1 = aabb1->GetTopLeft();
-    auto bottom_right_1 = aabb1->GetBottomRight();
+// ok
+inline bool Capsule_Point(Vector2 const& circleA, Vector2 const& circleB, float r, Vector2 const& point) {
+    if (Circle_Point(circleA, r, point)) return true;
+    if (Circle_Point(circleB, r, point)) return true;
+    if (circleA.x == circleB.x) // vertical
+    {
+        if (AABB_Point(circleA + Vector2(-r, 0), circleB + Vector2(r, 0), point)) return true;
+    }
+    else
+    {
+        if (AABB_Point(circleA + Vector2(0, -r), circleB + Vector2(0, r), point)) return true;
+    }
+    return false;
+}
 
-    auto top_left_2 = aabb2->GetTopLeft();
-    auto bottom_right_2 = aabb2->GetBottomRight();
 
-    bool res =
-        bottom_right_1.x >= top_left_2.x && top_left_1.x <= bottom_right_2.x
+// ok
+inline bool Circle_Line(Vector2 const& pos1, float r1, Vector2 const& lineA, Vector2 const& lineB) {
+    Vector2 dir = lineB - lineA;
+    Vector2 v = pos1 - lineA;
+
+    float t = std::clamp(v.DotProduct(dir) / dir.LengthSquared(), 0.f, 1.f);
+
+    Vector2 closest_point = lineA + dir * t;
+
+    Vector2 diff = closest_point - pos1;
+    return diff.LengthSquared() <= r1 * r1;
+}
+
+
+// ok
+inline bool AABB_Line(Vector2 const& top_left, Vector2 const& bottom_right, Vector2 const& lineA, Vector2 const& lineB) {
+    if (Line_Line(lineA, lineB, top_left,     { top_left.x, bottom_right.y })) return true;
+    if (Line_Line(lineA, lineB, top_left,     { bottom_right.x, top_left.y })) return true;
+    if (Line_Line(lineA, lineB, bottom_right, { top_left.x, bottom_right.y })) return true;
+    if (Line_Line(lineA, lineB, bottom_right, { bottom_right.x, top_left.y })) return true;
+    return false;
+}
+
+
+inline bool Circle_Circle(Vector2 const& pos1, Vector2 const& pos2, float r1, float r2) {
+    return (pos2 - pos1).LengthSquared() <= std::powf(r1 + r2, 2.f);
+}
+
+inline bool AABB_AABB(Vector2 const& top_left1, Vector2 const& bottom_right1, Vector2 const& top_left2, Vector2 const& bottom_right2) {
+    return
+        bottom_right1.x >= top_left2.x && top_left1.x <= bottom_right2.x
         &&
-        bottom_right_1.y >= top_left_2.y && top_left_1.y <= bottom_right_2.y;
+        bottom_right1.y >= top_left2.y && top_left1.y <= bottom_right2.y;
+}
 
-    return res;
-        
+inline bool AABB_Circle(Vector2 const& top_left, Vector2 const& bottom_right, Vector2 const& center, float r) {
+    Vector2 closest = 
+    { 
+        std::clamp(center.x, top_left.x, bottom_right.x),
+        std::clamp(center.y, top_left.y, bottom_right.y)
+    };
+
+    return (center - closest).LengthSquared() <= r * r;
 }
 
 
 
 
+// AABB - Point
+void isIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Point> p) {
+    if (!AABB_Point(aabb->GetTopLeft(), aabb->GetBottomRight(), p->GetPosition())) return;
+    Collider::triggerQueue.emplace(aabb, p);
+    Collider::triggerQueue.emplace(p, aabb);
+}
+
+
+
+
+// Circle - Point
+void isIntersection(std::shared_ptr<Circle> c, std::shared_ptr<Point> p) {
+    if (!Circle_Point(c->GetCenter(), c->GetRadius(), p->GetPosition())) return;
+    Collider::triggerQueue.emplace(c, p);
+    Collider::triggerQueue.emplace(p, c);
+}
+
+
+
+
+// Capsule - Point
+void isIntersection(std::shared_ptr<Capsule> c, std::shared_ptr<Point> p) {
+    if (!Capsule_Point(c->GetCircleACenter(), c->GetCircleBCenter(), c->GetRadius(), p->GetPosition())) return;
+    Collider::triggerQueue.emplace(c, p);
+    Collider::triggerQueue.emplace(p, c);
+}
+
+// Circle - Circle
+void isIntersection(std::shared_ptr<Circle> c1, std::shared_ptr<Circle> c2) {
+    if (!Circle_Circle(c1->GetCenter(), c2->GetCenter(), c1->GetRadius(), c2->GetRadius())) return;
+    Collider::triggerQueue.emplace(c1, c2);
+    Collider::triggerQueue.emplace(c2, c1);
+}
+
+// Circle - Line
+void isIntersection(std::shared_ptr<Circle> c1, std::shared_ptr<Line> line) {
+    if (!Circle_Line(c1->GetCenter(), c1->GetRadius(), line->GetPointA(), line->GetPointB())) return;
+    Collider::triggerQueue.emplace(c1, line);
+    Collider::triggerQueue.emplace(line, c1);
+}
+
+// AABB - AABB
+void isIntersection(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
+    if (!AABB_AABB(aabb1->GetTopLeft(), aabb1->GetBottomRight(), aabb2->GetTopLeft(), aabb2->GetBottomRight())) return;
+    Collider::triggerQueue.emplace(aabb1, aabb2);
+    Collider::triggerQueue.emplace(aabb2, aabb1);
+}
+
+// AABB - Circle
+void isIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> c) {
+    if (!AABB_Circle(aabb->GetTopLeft(), aabb->GetBottomRight(), c->GetCenter(), c->GetRadius())) return;
+    Collider::triggerQueue.emplace(aabb, c);
+    Collider::triggerQueue.emplace(c, aabb);
+}
+
+// AABB - Line
+void isIntersection(std::shared_ptr<AABB> aabb, std::shared_ptr<Line> line) {
+    if (!AABB_Line(aabb->GetTopLeft(), aabb->GetBottomRight(), line->GetPointA(), line->GetPointB())) return;
+    Collider::triggerQueue.emplace(aabb, line);
+    Collider::triggerQueue.emplace(line, aabb);
+}
+
+// Capsule - Circle
+void isIntersection(std::shared_ptr<Capsule> caps, std::shared_ptr<Circle> c) {
+    Vector2 center1 = caps->GetCircleACenter();
+    Vector2 center2 = caps->GetCircleBCenter();
+    Vector2 center3 = c->GetCenter();
+    float r1 = caps->GetRadius();
+    float r3 = c->GetRadius();
+    Vector2 top_left = caps->GetAABBTopLeft();
+    Vector2 bottom_right = caps->GetAABBBottomRight();
+
+    if (Circle_Circle(center1, center3, r1, r3)) {
+        Collider::triggerQueue.emplace(caps, c);
+        Collider::triggerQueue.emplace(c, caps);
+        return;
+    }
+    if (Circle_Circle(center2, center3, r1, r3)) {
+        Collider::triggerQueue.emplace(caps, c);
+        Collider::triggerQueue.emplace(c, caps);
+        return;
+    }
+    if (AABB_Circle(top_left, bottom_right, center3, r3)) {
+        Collider::triggerQueue.emplace(caps, c);
+        Collider::triggerQueue.emplace(c, caps);
+        return;
+    }
+}
+
+// Capsule - AABB
+void isIntersection(std::shared_ptr<Capsule> caps, std::shared_ptr<AABB> aabb) {
+    Vector2 center1 = caps->GetCircleACenter();
+    Vector2 center2 = caps->GetCircleBCenter();
+    float r1 = caps->GetRadius();
+    Vector2 top_left1 = caps->GetAABBTopLeft();
+    Vector2 bottom_right1 = caps->GetAABBBottomRight();
+    Vector2 top_left2 = aabb->GetTopLeft();
+    Vector2 bottom_right2 = aabb->GetBottomRight();
+
+    if (AABB_Circle(top_left2, bottom_right2, center1, r1)) {
+        Collider::triggerQueue.emplace(caps, aabb);
+        Collider::triggerQueue.emplace(aabb, caps);
+        return;
+    }
+    if (AABB_Circle(top_left2, bottom_right2, center2, r1)) {
+        Collider::triggerQueue.emplace(caps, aabb);
+        Collider::triggerQueue.emplace(aabb, caps);
+        return;
+    }
+    if (AABB_AABB(top_left2, bottom_right2, top_left1, bottom_right1)) {
+        Collider::triggerQueue.emplace(caps, aabb);
+        Collider::triggerQueue.emplace(aabb, caps);
+        return;
+    }
+}
+
+// Capsule - Capsule
+void isIntersection(std::shared_ptr<Capsule> caps1, std::shared_ptr<Capsule> caps2) {
+    Vector2 center11 = caps1->GetCircleACenter();
+    Vector2 center12 = caps1->GetCircleBCenter();
+    Vector2 center21 = caps2->GetCircleACenter();
+    Vector2 center22 = caps2->GetCircleBCenter();
+    float r1 = caps1->GetRadius();
+    float r2 = caps2->GetRadius();
+    Vector2 top_left1 = caps1->GetAABBTopLeft();
+    Vector2 bottom_right1 = caps1->GetAABBBottomRight();
+    Vector2 top_left2 = caps2->GetAABBTopLeft();
+    Vector2 bottom_right2 = caps2->GetAABBBottomRight();
+
+    if (Circle_Circle(center11, center21, r1, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (Circle_Circle(center11, center22, r1, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (Circle_Circle(center12, center21, r1, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (Circle_Circle(center12, center22, r1, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (AABB_AABB(top_left1, bottom_right1, top_left2, bottom_right2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (AABB_Circle(top_left1, bottom_right1, center21, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (AABB_Circle(top_left1, bottom_right1, center22, r2)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (AABB_Circle(top_left2, bottom_right2, center11, r1)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+    if (AABB_Circle(top_left2, bottom_right2, center12, r1)) {
+        Collider::triggerQueue.emplace(caps1, caps2);
+        Collider::triggerQueue.emplace(caps2, caps1);
+        return;
+    }
+}
+
+// Capsule - Line
+void isIntersection(std::shared_ptr<Capsule> caps, std::shared_ptr<Line> line) {
+    Vector2 center1 = caps->GetCircleACenter();
+    Vector2 center2 = caps->GetCircleBCenter();
+    float r1 = caps->GetRadius();
+    Vector2 top_left1 = caps->GetAABBTopLeft();
+    Vector2 bottom_right1 = caps->GetAABBBottomRight();
+    Vector2 line_a = line->GetPointA();
+    Vector2 line_b = line->GetPointB();
+
+    if (Circle_Line(center1, r1, line_a, line_b)) {
+        Collider::triggerQueue.emplace(caps, line);
+        Collider::triggerQueue.emplace(line, caps);
+        return;
+    }
+    if (Circle_Line(center2, r1, line_a, line_b)) {
+        Collider::triggerQueue.emplace(caps, line);
+        Collider::triggerQueue.emplace(line, caps);
+        return;
+    }
+    if (AABB_Line(top_left1, bottom_right1, line_a, line_b)) {
+        Collider::triggerQueue.emplace(caps, line);
+        Collider::triggerQueue.emplace(line, caps);
+        return;
+    }
+}
+
+
+
+/*
+P = point
+L = line
+R = aabb
+C = circle
+E = capsule
+
+E - E | ok
+E - C | ok
+E - R | ok
+E - P | ok
+E - L | ok
+      
+C - C | ok
+C - R | ok
+C - P | ok
+C - L | ok
+      
+R - R | ok
+R - P | ok
+R - L | ok
+
+*/
+
+
+//void Line_Circle_Collision(Vector2 const& linePointA, Vector2 const& linePointB, Vector2 const& circleCenter, float circleRadius)
+//{
+//    Vector2 dir = linePointB - linePointA;
+//    Vector2 v = circleCenter - linePointA;
+//
+//    float t = std::clamp(v.DotProduct(dir) / dir.LengthSquared(), 0.f, 1.f);
+//
+//    Vector2 closest_point = linePointA + dir * t;
+//
+//    Vector2 diff = closest_point - circleCenter;
+//    if (diff.LengthSquared() > circleRadius * circleRadius) return; // если ближайшая точка вне круга 
+//
+//    float len = (closest_point - circleCenter).Length();
+//    Vector2 norm = (closest_point - circleCenter) / len;
+//
+//    ci.pointA = closest_point;
+//    ci.pointB = circleCenter;
+//    ci.directionA = norm * (circleRadius - len);
+//    ci.directionB = -norm * (circleRadius - len);
+//    ci.intersection = true;
+//
+//    return ci;
+//}
+
+//CollisionInfo Line_AABB_collision(Vector2 const& lineA, Vector2 const& lineB, Vector2 const& top_left, Vector2 const& bottom_right)
+//{
+//    CollisionInfo ci;
+//
+//    std::vector<Vector2> points;
+//    Vector2 contact;
+//    Vector2 contact_edge_point_A;
+//    Vector2 contact_edge_point_B;
+//
+//    if (Line_Line(lineA, lineB, top_left, { top_left.x, bottom_right.y }, contact)) {
+//        points.push_back(contact);
+//        contact_edge_point_A = { top_left.x, bottom_right.y };
+//        contact_edge_point_B = top_left;
+//    }
+//    if (Line_Line(lineA, lineB, top_left, { bottom_right.x, top_left.y }, contact)) {
+//        points.push_back(contact);
+//        contact_edge_point_A = top_left;
+//        contact_edge_point_B = { bottom_right.x, top_left.y };
+//    }
+//    if (Line_Line(lineA, lineB, bottom_right, { top_left.x, bottom_right.y }, contact)) {
+//        points.push_back(contact);
+//        contact_edge_point_A = bottom_right;
+//        contact_edge_point_B = { top_left.x, bottom_right.y };
+//    }
+//    if (Line_Line(lineA, lineB, bottom_right, { bottom_right.x, top_left.y }, contact)) {
+//        points.push_back(contact);
+//        contact_edge_point_A = { bottom_right.x, top_left.y };
+//        contact_edge_point_B = bottom_right;
+//    }
+//    if (points.empty()) {
+//        return ci;
+//    }
+//
+//    Vector2 norm_perp;
+//    float norm_dist{ 0 };
+//    Vector2 rect_center = (bottom_right - top_left) / 2 - lineA;
+//
+//    if (points.size() == 1) {
+//        contact = points[0];
+//        norm_perp = (contact_edge_point_B - contact_edge_point_A).Perpendicular().Normalize();
+//        Vector2 pointA_proj = (lineA - contact_edge_point_A);
+//        Vector2 pointB_proj = (lineB - contact_edge_point_A);
+//        Vector2 contactP_proj = (contact - contact_edge_point_A);
+//
+//        float l_a = pointA_proj.DotProduct(norm_perp);
+//        float l_b = pointB_proj.DotProduct(norm_perp);
+//        float l_c = contactP_proj.DotProduct(norm_perp);
+//
+//        norm_dist = std::min(std::abs(l_a - l_c), std::abs(l_b - l_c));
+//    }
+//    else if (points.size() == 2) {
+//        Vector2 perpendicular = (lineB - lineA).Perpendicular();
+//        Vector2 rect_points[4] = { top_left, {bottom_right.x, top_left.y}, bottom_right, {top_left.x, bottom_right.y} };
+//
+//        for (int i = 0; i < 4; i++)
+//        {
+//            rect_points[i] -= lineA;
+//        }
+//        int sign = std::signbit(rect_center.DotProduct(perpendicular)) ? 1 : -1;
+//        int far_point_n{ 0 };
+//        float far_dist{ 0 };
+//        for (int i = 0; i < 4; i++)
+//        {
+//            float project = rect_points[i].DotProduct(perpendicular);
+//            if (std::signbit(sign) == std::signbit(project)) {
+//                if (std::abs(project) >= std::abs(far_dist)) {
+//                    far_dist = project;
+//                    far_point_n = i;
+//                }
+//            }
+//        }
+//        contact = (points[0] + points[1]) / 2;
+//        norm_perp = perpendicular.Normalize();
+//        norm_dist = far_dist / perpendicular.Length();
+//    }
+//    ci.directionA = norm_perp * norm_dist; // line
+//    ci.directionB = -norm_perp * norm_dist; // rect
+//    ci.pointA = contact; // line
+//    ci.pointB = rect_center + lineA; // rect
+//    ci.intersection = true;
+//
+//    return ci;
+//}
 
 
 
 
 
-
-CollisionInfo findCollision(Vector2 point1, Vector2 point2) {
-    if (point1 == point2) return CollisionInfo(point1, point2, true);
-    return CollisionInfo();
+void findCollision(Vector2 point, std::shared_ptr<Line> line) {
+    return;
 };
 
-//Сделать
-CollisionInfo findCollision(Vector2 point, std::shared_ptr<Line> line) {
-
-
-    return CollisionInfo();
+void findCollision(std::shared_ptr<Point> point, std::shared_ptr<AABB> aabb) 
+{
+    if (AABB_Point(aabb->GetTopLeft(), aabb->GetBottomRight(), point->GetPosition())) {
+        ///...
+    }
+    return;
 };
 
-//Сделать
-CollisionInfo findCollision(Vector2 point, std::shared_ptr<AABB> aabb) {
+void findCollision(std::shared_ptr<Point> point, std::shared_ptr<Circle> circle) 
+{
 
-
-    return CollisionInfo();
+    if (Circle_Point(circle->GetCenter(), circle->GetRadius(), point->GetPosition())) {
+        ///...
+    }
+    return;
 };
 
-//Сделать
-CollisionInfo findCollision(Vector2 point, std::shared_ptr<Circle> circle) {
-
-
-    return CollisionInfo();
-};
-
-//Сделать
-CollisionInfo findCollision(Vector2 point, std::shared_ptr<Capsule> capsule) {
-
-
-    return CollisionInfo();
+void findCollision(std::shared_ptr<Point> point, std::shared_ptr<Capsule> capsule) 
+{
+    if (Capsule_Point(capsule->GetCircleACenter(), capsule->GetCircleBCenter(), capsule->GetRadius(), point->GetPosition())) {
+        ///...
+    }
+    return;
 };
 
 
-
-CollisionInfo findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2)
+// ???
+void findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2)
 {
     // Получение направляющих и нормалей для обеих линий
     const Vector2 line1Normal = line1->getNormal();
@@ -91,22 +519,22 @@ CollisionInfo findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> l
     const Vector2 l2pA_l1pA = line1->pointA - line2->pointA;
 
     // Проверка, параллельны ли линии
-    const float d = line2Vector.dot_product(line1Normal);
+    const float d = line2Vector.DotProduct(line1Normal);
     if (d == 0) {
-        return CollisionInfo(); // Линии параллельны, пересечения нет
+        return; // Линии параллельны, пересечения нет
     }
 
     // Вычисляем параметры t и u
-    const float t = l2pA_l1pA.dot_product(line1Normal) / d;
-    const float u = l2pA_l1pA.dot_product(line2Normal) / d;
+    const float t = l2pA_l1pA.DotProduct(line1Normal) / d;
+    const float u = l2pA_l1pA.DotProduct(line2Normal) / d;
 
     // Проверка для отрезков
     if (!line1->infA && !line1->infB && !line2->infA && !line2->infB) {
         if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
             Vector2 point = line2->pointA + (line2Vector * t);
-            return CollisionInfo(point, point, true);
+            return;// CollisionInfo(point, point, true);
         }
-        return CollisionInfo();
+        return;
     }
 
     // Проверка для линии и лучей
@@ -116,245 +544,241 @@ CollisionInfo findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> l
     // Если пересечение лежит в допустимых пределах для обоих направлений
     if (t_in_bounds && u_in_bounds) {
         Vector2 point = line2->pointA + (line2Vector * t);
-        return CollisionInfo(point, point, true);
+        return; //CollisionInfo(point, point, true);
     }
 
-    return CollisionInfo(); // Пересечения нет в пределах линий
+    return; // Пересечения нет в пределах линий
 }
 
-//Доделать
-//CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) {
-//    // Центр и вершины прямоугольника AABB
-//    const Vector2 rect_center = aabb->GetCenter();
-//    const Vector2 vertices[4] = {
-//        aabb->GetTopLeft(),  // левая верхняя
-//        Vector2(aabb->GetBottomRight().x, aabb->GetTopLeft().y), // правая верхняя
-//        aabb->GetBottomRight(), // правая нижняя
-//        Vector2(aabb->GetTopLeft().x, aabb->GetBottomRight().y) // левая нижняя
-//    };
-//
-//    // Вектор направления линии и нормаль к линии
-//    Vector2 line_dir = line->getVector();
-//    line_dir.normalize();
-//    Vector2 normal(-line_dir.y, line_dir.x); // Перпендикулярный вектор (нормаль к линии)
-//
-//    const float proj_rect_center = rect_center.dot_product(normal);
-//
-//    // Находим проекции всех четырех вершин AABB на нормаль линии
-//    float min_proj_normal = std::numeric_limits<float>::infinity();
-//    float max_proj_normal = -std::numeric_limits<float>::infinity();
-//    for (const Vector2& vertex : vertices) {
-//        float proj = vertex.dot_product(normal) - proj_rect_center;
-//        min_proj_normal = std::min(min_proj_normal, proj);
-//        max_proj_normal = std::max(max_proj_normal, proj);
-//    }
-//
-//    // Определяем, лежит ли 0 в диапазоне [min_proj_normal, max_proj_normal]
-//    if (min_proj_normal > 0 || max_proj_normal < 0) {
-//        return CollisionInfo(); // Нет пересечения
-//    }
-//
-//    // Находим проекции всех четырех вершин AABB на направление линии
-//    float min_proj_line = std::numeric_limits<float>::infinity();
-//    float max_proj_line = -std::numeric_limits<float>::infinity();
-//    for (const Vector2& vertex : vertices) {
-//        float proj = vertex.dot_product(line_dir);
-//        min_proj_line = std::min(min_proj_line, proj);
-//        max_proj_line = std::max(max_proj_line, proj);
-//    }
-//
-//    // Находим проекции концов линии на направление line_dir
-//    float proj_lineA = line->pointA.dot_product(line_dir);
-//    float proj_lineB = line->pointB.dot_product(line_dir);
-//
-//    // Если линия бесконечна с одной стороны, расширяем диапазон проекций
-//    if (line->infA) {
-//        proj_lineA = -std::numeric_limits<float>::infinity();
-//    }
-//    if (line->infB) {
-//        proj_lineB = std::numeric_limits<float>::infinity();
-//    }
-//
-//    // Определяем, пересекаются ли отрезки [proj_lineA, proj_lineB] и [min_proj_line, max_proj_line]
-//    float min_proj_line_segment = std::min(proj_lineA, proj_lineB);
-//    float max_proj_line_segment = std::max(proj_lineA, proj_lineB);
-//    if (max_proj_line_segment < min_proj_line || min_proj_line_segment > max_proj_line) {
-//        return CollisionInfo(); // Нет пересечения
-//    }
-//
-//    // Находим точку пересечения на линии, ближайшую к центру AABB
-//    Vector2 closest_point = line->pointA + line_dir * ((rect_center - line->pointA).dot_product(line_dir));
-//
-//    // Находим точку `point2` на AABB, которая максимально удалена от линии
-//    Vector2 farthest_point;
-//    float max_distance = -std::numeric_limits<float>::infinity();
-//
-//    //Доделать: Брать точку на AABB с наим.(наиб.) проекц.
-//    //Обработать случаи с параллельной Line одной из сторон AABB
-//    for (const Vector2& vertex : vertices) {
-//        float distance = (vertex - closest_point).dot_product(normal);
-//        if (distance > max_distance) {
-//            max_distance = distance;
-//            farthest_point = vertex;
-//        }
-//    }
-//
-//
-//    return CollisionInfo(closest_point, farthest_point, true);
-//}
+// ok но нужно подробнее изучить случай с 1 точкой контакта
+void findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) 
+{
+    CollisionInfoForCollider ciA, ciB;
 
-//Fix
-CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb) {
-    // Центр и вершины прямоугольника AABB
-    const Vector2 rect_center = aabb->GetCenter();
-    const Vector2 vertices[4] = {
-        aabb->GetTopLeft(),  // Левая верхняя
-        Vector2(aabb->GetBottomRight().x, aabb->GetTopLeft().y), // Правая верхняя
-        aabb->GetBottomRight(), // Правая нижняя
-        Vector2(aabb->GetTopLeft().x, aabb->GetBottomRight().y) // Левая нижняя
-    };
+    Vector2 lineA = line->GetPointA();
+    Vector2 lineB = line->GetPointB();
+    Vector2 top_left = aabb->GetTopLeft();
+    Vector2 bottom_right = aabb->GetBottomRight();
 
-    // Вектор направления линии и нормаль к линии
-    Vector2 line_dir = line->getVector();
-    line_dir.normalize();
-    Vector2 normal(-line_dir.y, line_dir.x); // Перпендикулярный вектор (нормаль к линии)
+    std::vector<Vector2> points;
+    Vector2 contact;
+    Vector2 contact_edge_point_A;
+    Vector2 contact_edge_point_B;
 
-    // Смещение центра прямоугольника на нормаль
-    const float proj_rect_center = rect_center.dot_product(normal);
-
-    // Находим проекции всех четырех вершин AABB на нормаль линии
-    float min_proj_normal = std::numeric_limits<float>::infinity();
-    float max_proj_normal = -std::numeric_limits<float>::infinity();
-    for (const Vector2& vertex : vertices) {
-        float proj = vertex.dot_product(normal) - proj_rect_center;
-        min_proj_normal = std::min(min_proj_normal, proj);
-        max_proj_normal = std::max(max_proj_normal, proj);
+    if (Line_Line(lineA, lineB, top_left, { top_left.x, bottom_right.y }, contact)) {
+        points.push_back(contact);
+        contact_edge_point_A = { top_left.x, bottom_right.y };
+        contact_edge_point_B = top_left;
+    }
+    if (Line_Line(lineA, lineB, top_left, { bottom_right.x, top_left.y }, contact)) {
+        points.push_back(contact);
+        contact_edge_point_A = top_left;
+        contact_edge_point_B = { bottom_right.x, top_left.y };
+    }
+    if (Line_Line(lineA, lineB, bottom_right, { top_left.x, bottom_right.y }, contact)) {
+        points.push_back(contact);
+        contact_edge_point_A = bottom_right;
+        contact_edge_point_B = { top_left.x, bottom_right.y };
+    }
+    if (Line_Line(lineA, lineB, bottom_right, { bottom_right.x, top_left.y }, contact)) {
+        points.push_back(contact);
+        contact_edge_point_A = { bottom_right.x, top_left.y };
+        contact_edge_point_B = bottom_right;
+    }
+    if (points.empty()) {
+        return;
     }
 
-    // Если диапазон проекций AABB не содержит 0, пересечения нет
-    if (min_proj_normal > 0 || max_proj_normal < 0) {
-        return CollisionInfo(); // Нет пересечения
-    }
+    Vector2 norm_perp;
+    float norm_dist{ 0 };
+    Vector2 rect_center = aabb->GetCenter() - lineA;
 
-    // Находим проекции всех четырех вершин AABB на направление линии
-    float min_proj_line = std::numeric_limits<float>::infinity();
-    float max_proj_line = -std::numeric_limits<float>::infinity();
-    for (const Vector2& vertex : vertices) {
-        float proj = vertex.dot_product(line_dir);
-        min_proj_line = std::min(min_proj_line, proj);
-        max_proj_line = std::max(max_proj_line, proj);
-    }
+    if (points.size() == 1) {
+        contact = points[0];
+        Vector2 endLine = lineA;
+        if ((lineB - contact).LengthSquared() < (lineA - contact).LengthSquared()) {
+            endLine = lineB;
+        }
+        Vector2 contactCenter = (endLine + contact) / 2;
 
-    // Находим проекции концов линии на направление line_dir
-    float proj_lineA = line->pointA.dot_product(line_dir);
-    float proj_lineB = line->pointB.dot_product(line_dir);
-
-    // Если линия бесконечна с одной стороны, расширяем диапазон проекций
-    if (line->infA) {
-        proj_lineA = -std::numeric_limits<float>::infinity();
-    }
-    if (line->infB) {
-        proj_lineB = std::numeric_limits<float>::infinity();
-    }
-
-    // Определяем пересечение диапазонов проекций
-    float min_proj_line_segment = std::min(proj_lineA, proj_lineB);
-    float max_proj_line_segment = std::max(proj_lineA, proj_lineB);
-    if (max_proj_line_segment < min_proj_line || min_proj_line_segment > max_proj_line) {
-        return CollisionInfo(); // Нет пересечения
-    }
-
-    // Находим точку пересечения на линии, ближайшую к центру AABB
-    Vector2 closest_point = line->pointA + line_dir * ((rect_center - line->pointA).dot_product(line_dir));
-
-    // Корректируем ближайшую точку, чтобы она лежала в пределах линии
-    if (!line->infA && (closest_point - line->pointA).dot_product(line_dir) < 0) {
-        closest_point = line->pointA;
-    }
-    if (!line->infB && (closest_point - line->pointB).dot_product(line_dir) > 0) {
-        closest_point = line->pointB;
-    }
-
-    // Находим точку point2 на AABB, которая максимально удалена от линии
-    Vector2 farthest_point;
-    float new_distance = -std::numeric_limits<float>::infinity();
-
-    if (closest_point.x <= rect_center.x) {
-        for (const Vector2& vertex : vertices) {
-            float distance = (vertex - closest_point).dot_product(normal);
-            if (distance > new_distance) {
-                new_distance = distance;
-                farthest_point = vertex;
+        Vector2 pointOnRect;
+        if (contactCenter.x - aabb->GetCenter().x < 0) {
+            pointOnRect.x = top_left.x;
+        }
+        else {
+            pointOnRect.x = bottom_right.x;
+        }
+        if (contactCenter.y - aabb->GetCenter().y < 0) {
+            pointOnRect.y = top_left.y;
+        }
+        else {
+            pointOnRect.y = bottom_right.y;
+        }
+        Vector2 selectedPoint;
+        if (std::abs(pointOnRect.x - contactCenter.x) < std::abs(pointOnRect.y - contactCenter.y)) {
+            if (std::abs(endLine.x - pointOnRect.x) < std::abs(contact.x - pointOnRect.x))
+            {
+                pointOnRect.y = contact.y;
+                selectedPoint.y = contact.y;
+                selectedPoint.x = contact.x;
+            }
+            else
+            {
+                pointOnRect.y = endLine.y;
+                selectedPoint.y = endLine.y;
+                selectedPoint.x = endLine.x;
             }
         }
-    }
-    else {
-        new_distance = std::numeric_limits<float>::infinity();
-        for (const Vector2& vertex : vertices) {
-            float distance = (vertex - closest_point).dot_product(normal);
-            if (distance < new_distance) {
-                new_distance = distance;
-                farthest_point = vertex;
+        else {
+            if (std::abs(endLine.y - pointOnRect.y) < std::abs(contact.y - pointOnRect.y))
+            {
+                pointOnRect.x = contact.x;
+                selectedPoint.x = contact.x;
+                selectedPoint.y = contact.y;
+            }
+            else
+            {
+                pointOnRect.x = endLine.x;
+                selectedPoint.x = endLine.x;
+                selectedPoint.y = endLine.y;
             }
         }
+
+        ciA.contactPoints.emplace_back(pointOnRect);
+        ciA.contactPoints.emplace_back(selectedPoint);
+
+        norm_perp = pointOnRect - selectedPoint;
+        norm_dist = norm_perp.Length();
+        if (norm_dist > 1e-10) {
+            norm_perp = norm_perp.Normalize();
+        }
+
+    }
+    else if (points.size() == 2) {
+        Vector2 perpendicular = (lineB - lineA).Perpendicular();
+        Vector2 rect_points[4] = { top_left, {bottom_right.x, top_left.y}, bottom_right, {top_left.x, bottom_right.y} };
+        
+        for (int i = 0; i < 4; i++)
+        {
+            rect_points[i] -= lineA;
+        }
+        int sign = std::signbit(rect_center.DotProduct(perpendicular)) ? 1 : -1;
+        int far_point_n{ 0 };
+        float far_dist{ 0 };
+        for (int i = 0; i < 4; i++)
+        {
+            float project = rect_points[i].DotProduct(perpendicular);
+            if (std::signbit(sign) == std::signbit(project)) {
+                if (std::abs(project) >= std::abs(far_dist)) {
+                    far_dist = project;
+                    far_point_n = i;
+                }
+            }
+        }
+        contact = (points[0] + points[1]) / 2;
+        norm_perp = perpendicular.Normalize();
+        norm_dist = far_dist / perpendicular.Length();
     }
 
+    ciA.thisCollider = line;
+    ciA.otherCollider = aabb;
+    ciA.normal = norm_perp;
+    ciA.depth = norm_dist;
 
+    ciB.thisCollider = aabb;
+    ciB.otherCollider = line;
+    ciB.normal = -norm_perp;
+    ciB.depth = norm_dist;
 
-    // Возвращаем информацию о пересечении
-    return CollisionInfo(closest_point, farthest_point, true);
+    Collider::collisionQueue.push(ciA);
+    Collider::collisionQueue.push(ciB);
 }
 
-CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle) {
-    // Получаем данные линии и окружности
+
+// ok
+void findCollision(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle) 
+{
     const Vector2 linePointA = line->GetPointA();
     const Vector2 linePointB = line->GetPointB();
     const Vector2 circleCenter = circle->GetCenter();
+    const float circleRadius = circle->GetRadius();
 
-    // Вектор направления линии
-    Vector2 lineDir = linePointB - linePointA;
-    const float lineLength = lineDir.length();
-    lineDir.normalize();
+    Vector2 dir = linePointB - linePointA;
+    Vector2 v = circleCenter - linePointA;
 
-    // Проекция центра окружности на линию
-    Vector2 centerToLineStart = circleCenter - linePointA;
-    float t = centerToLineStart.dot_product(lineDir); // Параметр вдоль линии
+    float t = std::clamp(v.DotProduct(dir) / dir.LengthSquared(), 0.f, 1.f);
 
-    // Ограничиваем t для обработки отрезков
-    if (!line->infA && t < 0) t = 0;
-    if (!line->infB && t > lineLength) t = lineLength;
+    Vector2 closest_point = linePointA + dir * t;
 
-    // Находим ближайшую точку на линии
-    const Vector2 point1 = linePointA + lineDir * t;
+    Vector2 diff = closest_point - circleCenter;
+    if (diff.LengthSquared() > circleRadius * circleRadius) return; // если ближайшая точка вне круга 
 
-    // Вектор от центра окружности к ближайшей точке
-    Vector2 centerToPoint1 = point1 - circleCenter;
+    float len = (closest_point - circleCenter).Length();
+    Vector2 norm = (closest_point - circleCenter) / len;
 
-    // Если точка внутри окружности, то пересечения нет
-    if (centerToPoint1.length_squared() > circle->GetSquaredRadius()) {
-        return CollisionInfo(); // Пересечения нет
-    }
+    CollisionInfoForCollider ciA, ciB;
 
-    // Нормализуем вектор от центра окружности к точке
-    centerToPoint1.normalize();
+    ciA.thisCollider = line;
+    ciA.otherCollider = circle;
+    ciA.normal = norm;
+    ciA.depth = circleRadius - len;
 
-    // Найти ближайшую точку на окружности к point1
-    Vector2 point2 = circleCenter + centerToPoint1 * circle->radius;
+    ciB.thisCollider = circle;
+    ciB.otherCollider = line;
+    ciB.normal = -norm;
+    ciB.depth = circleRadius - len;
 
-    // Возвращаем информацию о коллизии
-    return CollisionInfo(point1, point2, true);
+    Collider::collisionQueue.push(ciA);
+    Collider::collisionQueue.push(ciB);
 }
 
 //Сделать
-CollisionInfo findCollision(std::shared_ptr<Line> line, std::shared_ptr<Capsule> capsule) {
+void findCollision(std::shared_ptr<Line> line, std::shared_ptr<Capsule> caps) {
+    Vector2 center1 = caps->GetCircleACenter();
+    Vector2 center2 = caps->GetCircleBCenter();
+    float r1 = caps->GetRadius();
 
-    return CollisionInfo();
+    Vector2 top_left1 = caps->GetAABBTopLeft();
+    Vector2 bottom_right1 = caps->GetAABBBottomRight();
+
+    Vector2 line_a = line->GetPointA();
+    Vector2 line_b = line->GetPointB();
+
+    //CollisionInfo info3 = Line_AABB_collision(line_a, line_b, top_left1, bottom_right1);
+    //if (info3.intersection) {
+    //    ci.contactPoints.push_back(info3.pointA);
+    //    ci.contactPoints.push_back(info3.pointB);
+    //    ci.intersection = true;
+    //}
+    //CollisionInfo info1 = Line_Circle_Collision(line_a, line_b, center1, r1);
+    //if (info1.intersection) {
+    //    ci.contactPoints.push_back(info1.pointA);
+    //    ci.contactPoints.push_back(info1.pointB);
+    //    ci.intersection = true;
+    //}
+    //CollisionInfo info2 = Line_Circle_Collision(line_a, line_b, center2, r1);
+    //if (info2.intersection) {
+    //    ci.contactPoints.push_back(info2.pointA);
+    //    ci.contactPoints.push_back(info2.pointB);
+    //    ci.intersection = true;
+    //}
 }
 
 
 
 
-CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
+void findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> aabb2) {
+
+    //// Границы первого AABB
+    //const Vector2 aabb1_top_left = aabb1->GetTopLeft();  // Верхний левый угол
+    //const Vector2 aabb1_bottom_right = aabb1->GetBottomRight();       // Нижний правый угол
+    //const Vector2 aabb1_center = aabb1->GetCenter(); // Центр
+    //
+    //// Границы второго AABB
+    //const Vector2 aabb2_top_left = aabb2->GetTopLeft();
+    //const Vector2 aabb2_bottom_right = aabb2->GetBottomRight();
+    //const Vector2 aabb2_center = aabb2->GetCenter();
+
     // Границы первого AABB
     const Vector2 aabb1Pos = aabb1->GetTopLeft();     // Верхний левый угол
     const Vector2 aabb1End = aabb1->GetBottomRight(); // Нижний правый угол
@@ -381,7 +805,7 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
     // Проверка пересечения AABB на осях
     // Если нет пересечения, возвращаем пустой объект
     if (xAABB1EndLeftAABB2Pos || !xAABB1PosLeftAABB2End || yAABB1EndLeftAABB2Pos || !yAABB1PosLeftAABB2End) {
-        return CollisionInfo();
+        return;
     }
 
     Vector2 point1, point2;
@@ -420,19 +844,19 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
                 }
                 
             }
-            return CollisionInfo(point1, point2, true);
+            return; // CollisionInfo(point1, point2, true);
         }
         // aabb2 сверху aabb1
         if (yAABB1PosLeftAABB2End && !yAABB1EndLeftAABB2End) {
             point2 = { aabb2End.x - aabb2->size.x / 2.f, aabb2End.y };
             point1 = { point2.x, aabb1Pos.y };
-            return CollisionInfo(point1, point2, true);
+            return; // CollisionInfo(point1, point2, true);
         }
         // aabb2 снижу aabb1
         if (yAABB1PosLeftAABB2Pos && !yAABB1EndLeftAABB2Pos) {
             point2 = { aabb2Pos.x + aabb2->size.x / 2.f, aabb2Pos.y };
             point1 = { point2.x, aabb1End.y };
-            return CollisionInfo(point1, point2, true);
+            return; // CollisionInfo(point1, point2, true);
         }
     }
 
@@ -442,13 +866,13 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
         if (xAABB1PosLeftAABB2End && !xAABB1EndLeftAABB2End) {
             point2 = { aabb2End.x, aabb2End.y - aabb2->size.y / 2.f };
             point1 = { aabb1Pos.x, point2.y };
-            return CollisionInfo(point1, point2, true);
+            return; // CollisionInfo(point1, point2, true);
         }        
         // aabb2 правее aabb1
         if (xAABB1PosLeftAABB2Pos && !xAABB1EndLeftAABB2Pos) {
             point2 = { aabb2Pos.x, aabb2Pos.y + aabb2->size.y / 2.f };
             point1 = { aabb1End.x, point2.y };
-            return CollisionInfo(point1, point2, true);
+            return; // CollisionInfo(point1, point2, true);
         }
     }
 
@@ -486,19 +910,19 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
                     point2 = aabb2End;
                 }
             }
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
         // aabb1 сверху aabb2
         if (yAABB1PosLeftAABB2Pos && !yAABB1EndLeftAABB2Pos) {
             point1 = { aabb1End.x - aabb1->size.x / 2.f, aabb1End.y };
             point2 = { point1.x, aabb2Pos.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
         // aabb1 снижу aabb2
         if (yAABB1PosLeftAABB2End && !yAABB1EndLeftAABB2End) {
             point1 = { aabb1Pos.x + aabb1->size.x / 2.f, aabb1Pos.y };
             point2 = { point1.x, aabb2End.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
     }
 
@@ -508,13 +932,13 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
         if (xAABB1PosLeftAABB2Pos && !xAABB1EndLeftAABB2Pos) {
             point1 = { aabb1End.x, aabb1End.y - aabb1->size.y / 2.f };
             point2 = { aabb2Pos.x, point1.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
         // aabb1 правее aabb2
         if (xAABB1PosLeftAABB2End && !xAABB1EndLeftAABB2End) {
             point1 = { aabb1Pos.x, aabb1Pos.y + aabb1->size.y / 2.f };
             point2 = { aabb2End.x, point1.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
     }
 
@@ -524,13 +948,13 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
         if (yAABB1PosLeftAABB2Pos && !yAABB1EndLeftAABB2Pos) {
             point1 = aabb1End;
             point2 = aabb2Pos;
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
         // Левый нижний угол aabb2 и Правый верхний угол aabb1
         if (yAABB1PosLeftAABB2End && !yAABB1EndLeftAABB2End) {
             point1 = { aabb1End.x, aabb1End.y - aabb1->size.y };
             point2 = { aabb2Pos.x, aabb2Pos.y + aabb2->size.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
     }
 
@@ -540,58 +964,85 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb1, std::shared_ptr<AABB> a
         if (yAABB1PosLeftAABB2End && !yAABB1EndLeftAABB2End) {
             point1 = aabb1Pos;
             point2 = aabb2End;
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
         // Правый верхний угол aabb2 и Левый нижний угол aabb1
         if (yAABB1PosLeftAABB2Pos && !yAABB1EndLeftAABB2Pos) {
             point1 = { aabb1Pos.x, aabb1Pos.y + aabb1->size.y };
             point2 = { aabb2End.x, aabb2End.y - aabb2->size.y };
-            return CollisionInfo(point1, point2, true);
+            return;// CollisionInfo(point1, point2, true);
         }
     }
 
     // Возвращаем информацию о столкновении
-    return CollisionInfo(point1, point2, true);
+    return;// CollisionInfo(point1, point2, true);
 }
 
-CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
+void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
     // Находим центр прямоугольника на основе его верхней левой и нижней правой точки
     const Vector2 aabbPos = aabb->GetTopLeft();
     const Vector2 aabbCenter = aabb->GetCenter();
+    const Vector2 aabb_bottom_right = aabb->GetBottomRight();
     const Vector2 circleCenter = circle->GetCenter();
+    const float r = circle->GetRadius();
 
-    // Начальные значения для ближайшей точки на границе AABB к центру окружности
-    float testX = circleCenter.x;
-    float testY = circleCenter.y;
+    Vector2 closest =
+    {
+        std::clamp(circleCenter.x, aabbPos.x, aabb_bottom_right.x),
+        std::clamp(circleCenter.y, aabbPos.y, aabb_bottom_right.y)
+    };
 
-    // Проверяем, какая граница AABB ближе к центру окружности
-    if (circleCenter.x < aabbPos.x) {
-        testX = aabbPos.x;  // Левый край
+    if ((circleCenter - closest).LengthSquared() > r * r) return;
+
+    CollisionInfoForCollider ciA, ciB;
+    ciA.thisCollider = aabb;
+    ciA.otherCollider = circle;
+
+    ciB.thisCollider = circle;
+    ciB.otherCollider = aabb;
+
+    float len{ 0 };
+    Vector2 dir;
+
+    if (closest == circleCenter) {
+        Vector2 pos_on_aabb = circleCenter - aabbCenter;
+        Vector2 k(aabb->size.x / 2 / std::abs(pos_on_aabb.x), aabb->size.y / 2 / std::abs(pos_on_aabb.y));
+
+        if (k.x > k.y)
+        {
+            pos_on_aabb *= k.y;
+        }
+        else {
+            pos_on_aabb *= k.x;
+        }
+
+        Vector2 dir = aabbCenter + pos_on_aabb - circleCenter + (circleCenter - aabbCenter).SetNormalize() * r;
+        float depth = dir.Length();
+        dir /= depth;
+
+        ciA.normal = -dir;
+        ciA.depth = depth;
+
+        ciB.normal = dir;
+        ciB.depth = depth;
     }
-    else if (circleCenter.x > aabbPos.x + aabb->size.x) {
-        testX = aabbPos.x + aabb->size.x;  // Правый край
+    else {
+        len = (closest - circleCenter).Length();
+        dir = (closest - circleCenter) / len;
+        len = r - len;
+
+        ciA.normal = dir;
+        ciA.depth = len;
+
+        ciB.normal = -dir;
+        ciB.depth = len;
     }
 
-    if (circleCenter.y < aabbPos.y) {
-        testY = aabbPos.y;  // Верхний край
-    }
-    else if (circleCenter.y > aabbPos.y + aabb->size.y) {
-        testY = aabbPos.y + aabb->size.y;  // Нижний край
-    }
-
-    // Вычисляем расстояние от центра окружности до ближайшей точки на границе AABB
-    const float distX = circleCenter.x - testX;
-    const float distY = circleCenter.y - testY;
-
-    const Vector2 point1(testX, testY);
-    Vector2 offset = circleCenter - point1;
-    offset.normalize();
-    const Vector2 point2 = circleCenter - offset * circle->radius;
-
-    return CollisionInfo(point1, point2, distX * distX + distY * distY <= circle->GetSquaredRadius());
+    Collider::collisionQueue.push(ciA);
+    Collider::collisionQueue.push(ciB);
 }
 
-CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
+void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
     // Границы AABB
     const Vector2 aabbMin = aabb->GetTopLeft();     // Верхний левый угол
     const Vector2 aabbMax = aabb->GetBottomRight(); // Нижний правый угол
@@ -610,17 +1061,17 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule>
 
     // 2. Проверяем расстояние до сегмента капсулы (Capsule CircleA -> CircleB)
     const Vector2 capsuleSegment = capsuleCircleB - capsuleCircleA;
-    float segmentLength = capsuleSegment.length();
+    float segmentLength = capsuleSegment.Length();
 
     // Проверка на нулевую длину сегмента
     if (segmentLength == 0.0f) {
-        return CollisionInfo(closestPointOnAABB, capsuleCircleA, (closestPointOnAABB - capsuleCircleA).length_squared() <= capsuleRadius * capsuleRadius);
+        return; // CollisionInfo(closestPointOnAABB, capsuleCircleA, (closestPointOnAABB - capsuleCircleA).LengthSquared() <= capsuleRadius * capsuleRadius);
     }
 
     const Vector2 segmentDirection = capsuleSegment / segmentLength;
 
     // Проецируем ближайшую точку на сегмент капсулы
-    float projection = (closestPointOnAABB - capsuleCircleA).dot_product(segmentDirection);
+    float projection = (closestPointOnAABB - capsuleCircleA).DotProduct(segmentDirection);
 
     // Ограничиваем проекцию в пределах длины сегмента
     projection = std::clamp(projection, 0.0f, segmentLength);
@@ -631,30 +1082,28 @@ CollisionInfo findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule>
     // 4. Проверяем пересечение
     Vector2 collisionVector = closestPointOnAABB - closestPointOnCapsule;
 
-    if (collisionVector.length_squared() <= capsuleRadius * capsuleRadius) {
+    if (collisionVector.LengthSquared() <= capsuleRadius * capsuleRadius) {
         Vector2 point1 = closestPointOnAABB;
-        Vector2 point2 = closestPointOnCapsule + collisionVector.normalize() * capsuleRadius;
-        return CollisionInfo(point1, point2, true);
+        Vector2 point2 = closestPointOnCapsule + collisionVector.SetNormalize() * capsuleRadius;
+        return;// CollisionInfo(point1, point2, true);
     }
-
-    return CollisionInfo();
 }
 
 
 
 
-CollisionInfo findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circle2) {
+void findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circle2) {
     // Вычисляем квадрат евклидова расстояния между центрами
     const Vector2 circleCenter1 = circle1->GetCenter();
     const Vector2 circleCenter2 = circle2->GetCenter();
 
-    float dist_squared = (circleCenter1 - circleCenter2).length_squared();
+    float dist_squared = (circleCenter1 - circleCenter2).LengthSquared();
     float radius_sum = circle1->radius + circle2->radius;
 
     // Проверяем условие столкновения (сравнение квадратов для оптимизации)
     if (dist_squared < radius_sum * radius_sum) {
         // Определяем направление от центра первой окружности ко второй окружности
-        Vector2 direction = (circleCenter2 - circleCenter1).normalize();
+        Vector2 direction = (circleCenter2 - circleCenter1).SetNormalize();
 
         // Находим точку на окружности 1, ближайшую к центру окружности 2
         Vector2 point1 = circleCenter1 + direction * circle1->radius;
@@ -663,14 +1112,11 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Cir
         Vector2 point2 = circleCenter2 - direction * circle2->radius;
 
         // Возвращаем информацию о столкновении
-        return CollisionInfo(point1, point2, true);
+        return;// CollisionInfo(point1, point2, true);
     }
-
-    // Если окружности не пересекаются, возвращаем информацию о столкновении с collided = false
-    return CollisionInfo();
 };
 
-CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Capsule> capsule) {
+void findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Capsule> capsule) {
     // Центры и радиусы
     const Vector2 circleCenter = circle->GetCenter();
     const Vector2 capsuleCircleA = capsule->GetCircleACenter();
@@ -680,9 +1126,9 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
 
     // 1. Проверка расстояния до концов капсулы (окружности A и B)
     Vector2 closestPointOnCapsule = capsuleCircleA;
-    float minDistanceSquared = (circleCenter - capsuleCircleA).length_squared();
+    float minDistanceSquared = (circleCenter - capsuleCircleA).LengthSquared();
 
-    const float distanceToB = (circleCenter - capsuleCircleB).length_squared();
+    const float distanceToB = (circleCenter - capsuleCircleB).LengthSquared();
 
     if (distanceToB < minDistanceSquared) {
         closestPointOnCapsule = capsuleCircleB;
@@ -691,11 +1137,11 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
 
     // 2. Проверка расстояния до центрального сегмента капсулы
     Vector2 capsuleSegment = capsuleCircleB - capsuleCircleA;
-    const float segmentLength = capsuleSegment.length();
-    Vector2 segmentDirection = capsuleSegment.normalize();
+    const float segmentLength = capsuleSegment.Length();
+    Vector2 segmentDirection = capsuleSegment.SetNormalize();
 
     // Проецируем центр окружности на сегмент капсулы
-    float projection = (circleCenter - capsuleCircleA).dot_product(segmentDirection);
+    float projection = (circleCenter - capsuleCircleA).DotProduct(segmentDirection);
 
     // Ограничиваем проекцию в пределах длины сегмента
     if (projection < 0) {
@@ -709,7 +1155,7 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
     const Vector2 pointOnSegment = capsuleCircleA + segmentDirection * projection;
 
     // Проверяем расстояние от центра окружности до этой точки
-    const float distanceToSegmentSquared = (circleCenter - pointOnSegment).length_squared();
+    const float distanceToSegmentSquared = (circleCenter - pointOnSegment).LengthSquared();
     if (distanceToSegmentSquared < minDistanceSquared) {
         closestPointOnCapsule = pointOnSegment;
         minDistanceSquared = distanceToSegmentSquared;
@@ -720,8 +1166,8 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
 
     // 4. Вычисляем точки столкновения
     Vector2 collisionNormal = circleCenter - closestPointOnCapsule;
-    if (collisionNormal.length_squared() > 0) {
-        collisionNormal.normalize();
+    if (collisionNormal.LengthSquared() > 0) {
+        collisionNormal.SetNormalize();
     }
 
     // `point1` — точка на окружности
@@ -731,13 +1177,13 @@ CollisionInfo findCollision(std::shared_ptr<Circle> circle, std::shared_ptr<Caps
     const Vector2 point2 = closestPointOnCapsule + collisionNormal * capsuleRadius;
 
     // Возвращаем информацию о пересечении
-    return CollisionInfo(point1, point2, minDistanceSquared <= combinedRadii * combinedRadii);
+    return;// CollisionInfo(point1, point2, minDistanceSquared <= combinedRadii * combinedRadii);
 }
 
 
 
 
-CollisionInfo findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> capsule2) {
+void findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> capsule2) {
     // Получаем данные первой капсулы
     const Vector2 capsule1CircleA = capsule1->GetCircleACenter();
     const Vector2 capsule1CircleB = capsule1->GetCircleBCenter();
@@ -753,19 +1199,19 @@ CollisionInfo findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<C
 
     // Сегмент первой капсулы
     const Vector2 segment1 = capsule1CircleB - capsule1CircleA;
-    const float segment1Length = segment1.length();
+    const float segment1Length = segment1.Length();
 
     // Сегмент второй капсулы
     const Vector2 segment2 = capsule2CircleB - capsule2CircleA;
-    const float segment2Length = segment2.length();
+    const float segment2Length = segment2.Length();
 
     // Проверяем, что сегменты не нулевые
     const Vector2 direction1 = segment1Length > 0.0f ? segment1 / segment1Length : Vector2(0, 0);
     const Vector2 direction2 = segment2Length > 0.0f ? segment2 / segment2Length : Vector2(0, 0);
 
     // Находим ближайшие точки на сегментах с использованием проекций
-    const float t1 = std::clamp((capsule2CircleA - capsule1CircleA).dot_product(direction1) / segment1Length, 0.0f, 1.0f);
-    const float t2 = std::clamp((capsule1CircleA - capsule2CircleA).dot_product(direction2) / segment2Length, 0.0f, 1.0f);
+    const float t1 = std::clamp((capsule2CircleA - capsule1CircleA).DotProduct(direction1) / segment1Length, 0.0f, 1.0f);
+    const float t2 = std::clamp((capsule1CircleA - capsule2CircleA).DotProduct(direction2) / segment2Length, 0.0f, 1.0f);
 
     const Vector2 point1 = capsule1CircleA + direction1 * t1 * segment1Length, 
                   point2 = capsule2CircleA + direction2 * t2 * segment2Length;
@@ -774,14 +1220,12 @@ CollisionInfo findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<C
     Vector2 collisionVector = point2 - point1;
 
     // Проверяем пересечение
-    if (collisionVector.length_squared() <= combinedRadius * combinedRadius) {
-        const Vector2 collisionNormal = collisionVector.normalize();
+    if (collisionVector.LengthSquared() <= combinedRadius * combinedRadius) {
+        const Vector2 collisionNormal = collisionVector.SetNormalize();
         const Vector2 point1OnBoundary = point1 + collisionNormal * capsule1Radius;
         const Vector2 point2OnBoundary = point2 - collisionNormal * capsule2Radius;
-        return CollisionInfo(point1OnBoundary, point2OnBoundary, true);
+        return;// CollisionInfo(point1OnBoundary, point2OnBoundary, true);
     }
-
-    return CollisionInfo();
 }
 
 
@@ -810,94 +1254,170 @@ bool AndOrCompareBool(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider>
 }
 
 
-
-CollisionInfo FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
-    CollisionInfo colisionInfo;
-
-
-    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Line::GetHashCode_(),
+void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
+    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), AABB::GetHashCode_(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
-    //        colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Line>(coll2));
-    //    })) return colisionInfo;
-    
-
-    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
+    //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+    //    })) return;
+    //
+    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), Circle::GetHashCode_(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
-    //        colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
-    //    })) return colisionInfo;
-    
-    
-    if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
+    //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+    //    })) return;
+    //
+    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), Capsule::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+    //    })) return ;
+    //
+    //
+    //
+    ////if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Line::GetHashCode_(),
+    ////    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    ////    {
+    ////        colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+    ////    })) return colisionInfo;
+    //
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
-        })) return colisionInfo;
-
+            findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return;
+    
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+    //    })) return;
+    //
     //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Capsule::GetHashCode_(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
-    //        colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-    //    })) return colisionInfo;
-    
+    //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+    //    })) return;
+    //
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+    //    })) return;
+    //
+    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+    //    })) return;
+    //
+    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Capsule::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+    //    })) return;
+    //
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+    //    })) return;
+    //
+    //if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Capsule::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+    //    })) return;
+    //
+    //
+    //
+    //if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+    //    })) return;
+}
 
+
+void IsIntersection(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
 
     if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
-        })) return colisionInfo;
+            isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return;
 
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Line::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
-        })) return colisionInfo;
-
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Capsule::GetHashCode_(),
+            isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+        })) return;
+    
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Point::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-        })) return colisionInfo;
+            isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Point>(coll2));
+        })) return;
 
+    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Point::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Point>(coll2));
+        })) return;
 
+    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Point::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Point>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Line::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+        })) return;
 
     if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
-        })) return colisionInfo;
+            isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
 
-    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Capsule::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Line::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-        })) return colisionInfo;
+            isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+        })) return;
 
+    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
 
+    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), AABB::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return;
 
     if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            colisionInfo = findCollision(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-        })) return colisionInfo;
+            isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+        })) return;
 
-
-
-    return CollisionInfo();
-}
-
-
-bool IsIntersection(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
-    // Временная заглушка WIP
-
-    if (AndOrCompareBool(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
-        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-        {
-            return isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
-        })) return true;
-
-    return false;
-    //return FindCollision(coll1, coll2).intersection;
 }

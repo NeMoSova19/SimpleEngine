@@ -2,8 +2,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <numeric>
-
-#define FLT_MAX2          3.402823466e+5F
+#include <Engine/Components/Camera.hpp>
 
 void Line::Init(const Vector2& pointa, const Vector2& pointb, const bool infa, const bool infb)
 {
@@ -14,31 +13,46 @@ void Line::Init(const Vector2& pointa, const Vector2& pointb, const bool infa, c
 }
 
 void Line::OnDraft(Draft& draft) {
-    draft.SetColor(RGBA::PoisonGreen);
-    Vector2 pointa, pointb;
-    //if (infA) pointa = GetInfPointA();
-    //else pointa = GetPointA();
-    //if (infB) pointb = GetInfPointB();
-    //else pointb = GetPointB();
+    if(this->triggerState)
+        draft.SetColor(RGBA::Red);
+    else
+        draft.SetColor(RGBA::PoisonGreen);
 
-    pointa = GetPointA();
-    pointb = GetPointB();
+    draft.DrawLine(pointA, pointB);
+}
 
-    draft.DrawLine(pointa, pointb);
-};
+void Line::FixedUpdate()
+{
+    Vector2 dir = pointB - pointA;
+    dir.SetNormalize();
+    Vector2 step = dir.Perpendicular();
+    pointB += (step*2);
+}
 
 Vector2 Line::GetInfPointA() const {
-    Vector2 localA = GetPointA();
-    Vector2 point = localA - GetPointB();
-    float scale = std::trunc(std::numeric_limits<float>::max() / std::max(std::abs(point.x), std::abs(point.y)));
-    return { localA.x + point.x * scale, localA.y + point.y * scale };
+    Vector2 globalPointA = GetPointA();
+    Vector2 dir = pointA - pointB;
+    dir.SetNormalize();
+
+    Vector2 max = Vector2::max - Vector2(std::abs(globalPointA.x), std::abs(globalPointA.y));
+    float d_x = std::clamp(max.x / std::abs(dir.x),0.f, std::numeric_limits<float>::max());
+    float d_y = std::clamp(max.y / std::abs(dir.y),0.f, std::numeric_limits<float>::max());
+    float d_min = std::min(d_x, d_y);
+
+    return globalPointA + dir * d_min;
 }
 
 Vector2 Line::GetInfPointB() const {
-    Vector2 localB = GetPointB();
-    Vector2 point = localB - GetPointA();
-    float scale = std::trunc(std::numeric_limits<float>::max() / std::max(std::abs(point.x), std::abs(point.y)));
-    return { localB.x + point.x * scale, localB.y + point.y * scale };
+    Vector2 globalPointB = GetPointA();
+    Vector2 dir = pointB - pointA;
+    dir.SetNormalize();
+
+    Vector2 max = Vector2::max - Vector2(std::abs(globalPointB.x), std::abs(globalPointB.y));
+    float d_x = std::clamp(max.x / std::abs(dir.x), 0.f, std::numeric_limits<float>::max());
+    float d_y = std::clamp(max.y / std::abs(dir.y), 0.f, std::numeric_limits<float>::max());
+    float d_min = std::min(d_x, d_y);
+
+    return globalPointB + dir * d_min;
 }
 
 
@@ -57,5 +71,18 @@ Vector2 Line::getVector() const
 
 Vector2 Line::getNormal() const
 {
-	return getVector().perpendicular();
+	return getVector().Perpendicular();
+}
+
+float Line::GetFuncX(float y)
+{
+    Vector2 dir = pointB - pointA;
+    float k = dir.y / dir.x;
+    return (k*pointA.x - pointA.y - y) / k;
+}
+
+float Line::GetFuncY(float x)
+{
+    Vector2 dir = pointB - pointA;
+    return dir.y/dir.x*(x - pointA.x) + pointA.y;
 }

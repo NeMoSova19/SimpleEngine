@@ -19,10 +19,15 @@ void AABB::OnDraft(Draft& draft) {
 	Collider::OnDraft(draft);
 }
 
-void AABB::OnTrigger(IntersectionInfo const& info)
+void AABB::OnCollisionStay(CollisionInfoForCollider const& ci)
 {
-
+	GetGameObject()->transform->Move(ci.normal * ci.depth);
 }
+
+//void AABB::OnCollision(CollisionInfo const& ci)
+//{
+//}
+
 
 Vector2 AABB::GetTopLeft() const {
 	return GetGameObject()->transform->GetGlobalPosition() - size / 2;

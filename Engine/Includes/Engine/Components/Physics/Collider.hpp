@@ -10,7 +10,8 @@ struct Collider : GraphicComponent, virtual Object
 	bool isTrigger{ false };
 	bool triggerState{ false };
 
-	static inline std::queue<CollisionInfo> collisionQueue;
+	static inline std::queue<CollisionInfoForTrigger> triggerQueue;
+	static inline std::queue<CollisionInfoForCollider> collisionQueue;
 
 	static void Calculate();
 

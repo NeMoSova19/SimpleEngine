@@ -13,7 +13,7 @@ void Circle::OnDraft(Draft& draft) {
 	else
 		draft.SetColor(RGBA::Green);
 	
-	draft.DrawCircle(GetCenter(), radius);
+	draft.DrawCircleFrame(GetCenter(), radius);
 };
 
 Vector2 Circle::GetCenter() const {

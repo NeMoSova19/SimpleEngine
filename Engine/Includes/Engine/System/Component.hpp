@@ -29,8 +29,16 @@ struct Component : public virtual Object
 	virtual void Update()		{};                     // вызывается каждый игровой цик							   | ok
 	virtual void LateUpdate()	{};                     // вызывается после основного Update						   | ok
 	virtual void FixedUpdate()	{};                     // вызывается 50 раз в секунду								   | ok
-	virtual void OnTrigger(IntersectionInfo const&)	{};	                    // вызывается при пересечении с коллайдером					   |
-	virtual void OnCollision(CollisionInfo const&)	{}; // вызывается при пересечении с коллайдером					   |
+	
+	virtual void OnTriggerEnter(CollisionInfoForTrigger const&) {}  // 
+	virtual void OnTriggerStay(CollisionInfoForTrigger const&) {}   // вызывается при пересечении с коллайдером					  
+	virtual void OnTriggerExit(CollisionInfoForTrigger const&) {}   // 
+
+	virtual void OnCollisionEnter(CollisionInfoForCollider const&) {}  // 
+	virtual void OnCollisionStay(CollisionInfoForCollider const&) {}   // вызывается при пересечении с коллайдером					  
+	virtual void OnCollisionExit(CollisionInfoForCollider const&) {}   // 
+
+	
 	virtual void OnDestroy()	{};                     // вызывается при удалении скрипта							   | ok
 
 	EMPTYCLASSREGISTER(Component)

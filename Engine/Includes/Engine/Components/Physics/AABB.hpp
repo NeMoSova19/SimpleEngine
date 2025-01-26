@@ -10,7 +10,13 @@ struct AABB : Collider, virtual Object
 	void Init(const Vector2& size);
 	void OnDraft(Draft&) override;
 
-	void OnTrigger(IntersectionInfo const&) override;
+	void OnCollisionStay(CollisionInfoForCollider const& ci) override;
+
+	//void OnCollision(CollisionInfoForCollider const&) override;
+
+	//void OnTrigger(CollisionInfoForTrigger const& ii) override {
+	//	triggerState = ii.type == CollisionType::Stay;
+	//}
 
 	Vector2 GetTopLeft() const;
 

@@ -10,6 +10,10 @@ struct Circle : Collider, virtual Object
 	void Init(const float& radius);
 	void OnDraft(Draft&) override;
 
+	//void OnTrigger(CollisionInfoForTrigger const& ii) override {
+	//	triggerState = ii.type == CollisionType::Stay;
+	//}
+
 	Vector2 GetCenter() const;
 
 	float GetRadius() const;

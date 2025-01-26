@@ -50,7 +50,7 @@ void Transform::SetPosition(Vector2 const& p, Type type, Point across, Point par
     delta = NewPos - pos;
     pos = NewPos;
     
-    if (!delta.is_zero()) {
+    if (!delta.IsZero()) {
         ShiftPoses(delta);
         EditData data;
         data.state = EditData::Move;
@@ -302,7 +302,7 @@ void Transform::SetAnchorMaxY(float y)
 void Transform::Move(Vector2 const& p)
 {
     pos += p;
-    if (!p.is_zero()) {
+    if (!p.IsZero()) {
         ShiftPoses(p);
         EditData data;
         data.state = EditData::Move;
@@ -515,7 +515,7 @@ void Transform::ShiftPoses(Vector2 d)
 
 void Transform::ShiftPoses(std::shared_ptr<Transform> t, Vector2 d)
 {
-    if (d.is_zero()) return;
+    if (d.IsZero()) return;
     t->pos += d;
     for (auto i : t->GetGameObject()->GetChildren()) {
         ShiftPoses(i->transform, d);

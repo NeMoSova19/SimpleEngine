@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <list>
 #include <chrono>
 
@@ -13,6 +13,7 @@ struct Time
 	bool NeedUpdate() const;
 	bool NeedUpdateForNow() const;
 
+	float DeltaTimeSeconds() const;
 	std::chrono::nanoseconds DeltaTimeForNow() const;
 	std::chrono::nanoseconds DeltaTime() const;
 

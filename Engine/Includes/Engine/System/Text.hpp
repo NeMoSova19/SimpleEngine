@@ -107,6 +107,7 @@ public:
     Text& operator+=(const Text& other);
     bool operator==(const Text& other) const;
     bool operator!=(const Text& other) const;
+    bool operator <(const Text& other) const;
 
 private:
     static std::u8string to_wide(std::string str) {
@@ -129,6 +130,16 @@ private:
         return _to_ANSI(wstr);
     }
 };
+
+
+namespace std {
+    template <>
+    struct hash<Text> {
+        std::size_t operator()(const Text& text) const {
+            return hash<std::string>()(text.string());
+        }
+    };
+}
 
 extern std::ostream& operator<<(std::ostream& os, const Text& text);
 extern std::basic_ostream<char8_t>& operator<<(std::basic_ostream<char8_t>& wos, const Text& text);

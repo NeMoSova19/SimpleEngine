@@ -42,6 +42,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Discord.cpp" />
+    <ClCompile Include="Source\Engine\Components\Particles\ParticleSystem.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
@@ -51,6 +52,7 @@
     <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
     <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\RigidBody.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Point.cpp" />
     <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
     <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
     <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
@@ -125,6 +127,7 @@
     <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
     <ClInclude Include="Includes\Engine\Components\Example.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Particles\ParticleSystem.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
@@ -133,6 +136,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Point.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />

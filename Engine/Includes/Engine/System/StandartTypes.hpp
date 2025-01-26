@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cmath>
 #include <string>
 #include <iostream>
@@ -10,7 +10,7 @@
 #include <Engine/Settings.hpp>
 
 
-#pragma warning (disable: 4244) // �������������� : �������� ������ ������
+#pragma warning (disable: 4244) // преобразование : возможна потеря данных
 
 struct Vector2;
 struct Vector3;
@@ -60,6 +60,9 @@ struct VISUALIZER_DLL RGBA
 	RGBA& operator*= (RGBA const& col);
 	RGBA operator >>(size_t n) const;
 	RGBA operator <<(size_t n) const;
+	bool operator == (RGBA const& other) const;
+
+	static RGBA Lerp(RGBA const& a, RGBA const& b, float t);
 
 	static RGBA Random();
 	static bool RGB_equals(RGBA const& col1, RGBA const& col2);
@@ -136,27 +139,53 @@ struct VISUALIZER_DLL Vector2
 	Vector2 operator - (const Vector2& v) const;
 	Vector2 operator - () const;
 
-	bool is_zero() const {
-		return x == 0 && y == 0;
-	}
-
 	//Vector3 cross_product(const Vector2& with) const;
+	float DotProduct(const Vector2& with) const;
+	float Length() const;
+	float LengthSquared() const;
+
+	// перемножить x * x, y * y и вернет оригинал
 	Vector2& MultiplyTermWise(Vector2 const& with);
-	float dot_product(const Vector2& with) const;
-	float length() const;
-	float length_squared() const;
-	Vector2 perpendicular() const;
-	Vector2 inverse() const;
-	Vector2& set_inverse();
-	Vector2& normalize();
-	void print() const;
-	void println() const;
-	std::string to_string() const;
+	// вернет перпендикуляр
+	Vector2 Perpendicular() const;
+	// вернет инвертированную копию
+	Vector2 Inverse() const;
+	// вернет инвертированный оригинал
+	Vector2& SetInverse(); 
+	// вернет нормализованный оригинал
+	Vector2& SetNormalize();
+	// вернет нормализованную копию
+	Vector2 Normalize();
+
+	// this.x > other.x && this.y > other.y
+	bool AllMoreThen(Vector2 const& other);
+	// this.x >= other.x && this.y >= other.y
+	bool AllMoreEqThen(Vector2 const& other);
+	// this.x < other.x && this.y < other.y
+	bool AllLessThen(Vector2 const& other);
+	// this.x <= other.x && this.y <= other.y
+	bool AllLessEqThen(Vector2 const& other);
+
+	// this.x > other.x || this.y > other.y
+	bool AnyMoreThen(Vector2 const& other);
+	// this.x >= other.x || this.y >= other.y
+	bool AnyMoreEqThen(Vector2 const& other);
+	// this.x < other.x || this.y < other.y
+	bool AnyLessThen(Vector2 const& other);
+	// this.x <= other.x || this.y <= other.y
+	bool AnyLessEqThen(Vector2 const& other);
+
+	void Print() const;
+	void PrintLn() const;
+	std::string ToString() const;
 
 	bool IsInvalid() const;
+	bool IsZero() const;
 
 	const static Vector2 invalid;
 	const static Vector2 zero;
+	const static Vector2 max;
+	const static Vector2 min;
 };
 
 
@@ -210,12 +239,12 @@ struct VISUALIZER_DLL Vector4
 	//Vector4 operator + (const Vector4& v) const;
 	//Vector4 operator - (const Vector4& v) const;
 	//
-	//[[nodiscard]] float dot_product(const Vector4& with) const;
-	//[[nodiscard]] Vector4 inverse() const;
-	//Vector4& set_inverse();
-	//Vector4& normalize();
-	//void print() const;
-	//void println() const;
+	//[[nodiscard]] float DotProduct(const Vector4& with) const;
+	//[[nodiscard]] Vector4 Inverse() const;
+	//Vector4& SetInverse();
+	//Vector4& SetNormalize();
+	//void Print() const;
+	//void PrintLn() const;
 };
 //
 //
@@ -253,13 +282,13 @@ struct VISUALIZER_DLL Vector4
 //	Matrix3 operator + (const Matrix3& m) const;
 //	Matrix3 operator - (const Matrix3& m) const;
 //
-//	void inverse();
+//	void Inverse();
 //	void transpose();
 //	float get_determinant() const;
 //	Matrix3 get_inverse() const;
 //	Matrix3 get_transpose() const;
-//	void print() const;
-//	void println() const;
+//	void Print() const;
+//	void PrintLn() const;
 //};
 
 //struct Matrix4
@@ -296,13 +325,13 @@ struct VISUALIZER_DLL Vector4
 //	Matrix4& operator + (const Matrix4& m) const;
 //	Matrix4& operator - (const Matrix4& m) const;
 //
-//	//void inverse();
+//	//void Inverse();
 //	//void transpose();
 //	//[[nodiscard]] float get_determinant() const;
 //	//[[nodiscard]] Matrix3& get_inverse() const;
 //	//[[nodiscard]] Matrix3& get_transpose() const;
-//	void print() const;
-//	void println() const;
+//	void Print() const;
+//	void PrintLn() const;
 //};
 
 struct Vertex2 {
