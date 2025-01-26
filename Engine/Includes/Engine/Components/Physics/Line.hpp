@@ -12,6 +12,8 @@ struct Line : Collider
 	void Init(const Vector2& pointa, const Vector2& pointb, const bool infa = false, const bool infb = false);
 	void OnDraft(Draft&) override;
 
+	void FixedUpdate() override;
+
 	Vector2 GetPointA() const;
 
 	Vector2 GetPointB() const;
@@ -24,4 +26,8 @@ struct Line : Collider
 
 	Vector2 getNormal() const;
 
+	float GetFuncX(float y);
+	float GetFuncY(float x);
+
+	EMPTYCLASSREGISTER(Line);
 };

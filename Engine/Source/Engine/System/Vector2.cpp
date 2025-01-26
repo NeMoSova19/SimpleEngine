@@ -106,52 +106,99 @@ Vector2& Vector2::MultiplyTermWise(Vector2 const& with)
 //{
 //	return { 0.f, 0.f, x * with.y - y * with.x };
 //}
-float Vector2::dot_product(const Vector2& with) const
+float Vector2::DotProduct(const Vector2& with) const
 {
 	return x * with.x + y * with.y;
 }
-float Vector2::length() const
+float Vector2::Length() const
 {
-	return sqrtf(length_squared());
+	return sqrtf(LengthSquared());
 }
-float Vector2::length_squared() const
+float Vector2::LengthSquared() const
 {
 	return x * x + y * y;
 }
-Vector2 Vector2::perpendicular() const
+Vector2 Vector2::Perpendicular() const
 {
 	return { y, -x };
 }
-Vector2 Vector2::inverse() const
+Vector2 Vector2::Inverse() const
 {
 	return { -x, -y };
 }
-Vector2& Vector2::set_inverse()
+Vector2& Vector2::SetInverse()
 {
 	x = -x;
 	y = -y;
 	return *this;
 }
-Vector2& Vector2::normalize()
+Vector2& Vector2::SetNormalize()
 {
-	*this /= length();
+	*this /= Length();
 	if (std::isinf(x) || std::isinf(y)) {
 		x = y = 0;
 	}
 	return *this;
 }
 
-void Vector2::print() const
+Vector2 Vector2::Normalize()
 {
-	printf_s("{ %.2f  %.2f }", x, y);
+	Vector2 v = *this; v.SetNormalize();
+	return v;
 }
-void Vector2::println() const
+
+
+bool Vector2::AllMoreThen(Vector2 const& other)
 {
-	print();
+	return this->x > other.x && this->y > other.y;
+}
+
+bool Vector2::AllMoreEqThen(Vector2 const& other)
+{
+	return this->x >= other.x && this->y >= other.y;
+}
+
+bool Vector2::AllLessThen(Vector2 const& other)
+{
+	return this->x < other.x && this->y < other.y;
+}
+
+bool Vector2::AllLessEqThen(Vector2 const& other)
+{
+	return this->x <= other.x && this->y <= other.y;
+}
+
+bool Vector2::AnyMoreThen(Vector2 const& other)
+{
+	return this->x > other.x || this->y > other.y;
+}
+
+bool Vector2::AnyMoreEqThen(Vector2 const& other)
+{
+	return this->x >= other.x || this->y >= other.y;
+}
+
+bool Vector2::AnyLessThen(Vector2 const& other)
+{
+	return this->x < other.x || this->y < other.y;
+}
+
+bool Vector2::AnyLessEqThen(Vector2 const& other)
+{
+	return this->x <= other.x || this->y <= other.y;
+}
+
+void Vector2::Print() const
+{
+	std::cout << std::format("[{}, {}]", x, y);
+}
+void Vector2::PrintLn() const
+{
+	Print();
 	std::cout << '\n';
 }
 
-std::string Vector2::to_string() const
+std::string Vector2::ToString() const
 {
 	return "{ " + std::to_string(x) + ' ' + std::to_string(y) + " }";
 }
@@ -161,6 +208,13 @@ bool Vector2::IsInvalid() const
 	return this->x == invalid.x && this->y == invalid.y;
 }
 
+bool Vector2::IsZero() const
+{
+	return this->x == zero.x && this->y == zero.y;
+}
 
-const Vector2 Vector2::invalid = Vector2(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());
+
+const Vector2 Vector2::invalid = Vector2(std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity());
+const Vector2 Vector2::max = Vector2(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());
+const Vector2 Vector2::min = Vector2(std::numeric_limits<float>::min(), std::numeric_limits<float>::min());
 const Vector2 Vector2::zero = Vector2(0.f, 0.f);

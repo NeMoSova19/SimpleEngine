@@ -8,6 +8,19 @@
 #include <Engine/System/Text.hpp>
 
 
+struct Zero {
+    Zero() = default;
+    Zero(int start) : count(start) {}
+
+    int count{ 0 };
+
+    Zero& operator ++(int) {
+        count++;
+        return *this;
+    }
+};
+
+
 struct Logger final {
 
     enum LogLevel {
@@ -19,6 +32,8 @@ struct Logger final {
     };
 
     struct LogData {
+        Text time;
+        Text stackTrace;
         Text text;
         RGBA color;
     };
@@ -71,6 +86,8 @@ struct Logger final {
     }
 
     static void SetLogLevel (LogLevel logLevel);
+    static void ClearHistory();
+    static const std::list<std::pair<LogData, Zero>>& GetHistory();
 
     Logger() = delete;
     Logger(Logger&&) = delete;
@@ -78,9 +95,9 @@ struct Logger final {
 
     static void Init();
 
-    static inline std::list<LogData> history;
 
 private:
+    static inline std::list<std::pair<LogData, Zero>> history;
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;
     static inline std::basic_ofstream<char8_t> file;

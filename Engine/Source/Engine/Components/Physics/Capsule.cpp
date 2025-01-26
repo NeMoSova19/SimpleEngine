@@ -2,10 +2,6 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/System/GameObject.hpp>
 
-void Capsule::OnTrigger(IntersectionInfo const& info)
-{
-	Logger::LogInfo("Collision!");
-}
 
 void Capsule::Init(const Vector2& size)
 {
@@ -18,15 +14,15 @@ void Capsule::OnDraft(Draft& draft) {
 	else
 		draft.SetColor(RGBA::Amber);
 
-	draft.DrawCapsule(GetCenter(), size);
+	draft.DrawCapsuleFrame(GetCenter(), size);
 }
 
 Vector2 Capsule::GetTopLeft() const {
-	return GetGameObject()->transform->GetGlobalPosition() - size / 2;// +position;
+	return GetGameObject()->transform->GetGlobalPosition() - size / 2;
 }
 
 Vector2 Capsule::GetBottomRight() const {
-	return GetGameObject()->transform->GetGlobalPosition() + size / 2;// +position;
+	return GetGameObject()->transform->GetGlobalPosition() + size / 2;
 }
 
 Vector2 Capsule::GetCenter() const {
@@ -53,5 +49,19 @@ Vector2 Capsule::GetCircleBCenter() const {
 		return { globalPos.x + size.x - size.y / 2.f, globalPos.y + size.y / 2.f };
 	}
 	return { globalPos.x + size.x / 2.f, globalPos.y + size.y - size.x / 2.f };
+}
+
+Vector2 Capsule::GetAABBTopLeft() const
+{
+	if (size.x > size.y) 
+		return GetGameObject()->transform->GetGlobalPosition() - size / 2 + Vector2(size.y / 2, 0);
+	return GetGameObject()->transform->GetGlobalPosition() - size / 2 + Vector2(0, size.x / 2);
+}
+
+Vector2 Capsule::GetAABBBottomRight() const
+{
+	if (size.x > size.y)
+		return GetGameObject()->transform->GetGlobalPosition() + size / 2 - Vector2(size.y / 2, 0);
+	return GetGameObject()->transform->GetGlobalPosition() + size / 2 - Vector2(0, size.x / 2);
 }
 

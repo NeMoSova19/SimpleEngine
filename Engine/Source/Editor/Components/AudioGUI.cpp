@@ -6,7 +6,7 @@
 void AudioGUI::Awake()
 {
     engine.SetVolume(0.1f);
-    auto& s = engine.AddSound("Engine\\Bin\\Audio\\bg\\Beats A.wav");
+    auto& s = engine.AddSound(R"(Engine\Bin\Audio\music2.mp3)");
     s.SetGlobalLeftInMilliseconds(0);
 }
 

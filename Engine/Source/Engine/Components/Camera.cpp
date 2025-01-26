@@ -54,8 +54,38 @@ void Camera::OnDraft(Draft& draft)
 	//draft.SetColor(RGBA::Yellow);
 	//draft.DrawLine(GetGameObject()->transform->GetGlobalPosition(), MouseModule::GetMappedWindowPos());
 	//draft.SetColor(RGBA::Red);
-	//draft.DrawRay(GetGameObject()->transform->GetGlobalPosition(), (MouseModule::GetMappedWindowPos()- GetGameObject()->transform->GetGlobalPosition()).normalize(), 200.f);
+	//draft.DrawRay(GetGameObject()->transform->GetGlobalPosition(), (MouseModule::GetMappedWindowPos()- GetGameObject()->transform->GetGlobalPosition()).SetNormalize(), 200.f);
 	//draft.DrawEllipse(GetGameObject()->transform->GetGlobalPosition(), width / 2.f, height / 2.f, 128);
+}
+
+Vector2 Camera::GetTopLeft() const
+{
+	return GetGameObject()->transform->GetGlobalPosition() - Vector2(width / 2, height / 2);
+}
+
+Vector2 Camera::GetBottomRight() const
+{
+	return GetGameObject()->transform->GetGlobalPosition() + Vector2(width / 2, height / 2);
+}
+
+float Camera::GetTop() const
+{
+	return GetGameObject()->transform->GetGlobalY() - height / 2 ;
+}
+
+float Camera::GetBottom() const 
+{
+	return GetGameObject()->transform->GetGlobalY() + height / 2 ;
+}
+
+float Camera::GetLeft() const 
+{
+	return GetGameObject()->transform->GetGlobalX() - width / 2 ;
+}
+
+float Camera::GetRight() const 
+{
+	return GetGameObject()->transform->GetGlobalX() + width / 2 ;
 }
 
 void Camera::Render()
@@ -67,7 +97,7 @@ void Camera::Render()
 	renderTarget->setView(view);
 
 	{ 
-		Draft draft;
+		Draft draft(this);
 		draft.SetColor(bgColor);
 		draft.DrawRect(GetGameObject()->transform->GetGlobalPosition(), { (float)width+1, (float)height+1 });
 
@@ -127,7 +157,7 @@ void Camera::Render()
 		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
-				Draft draft;
+				Draft draft(this);
 				comp->OnDraft(draft);
 				DrawDraft(draft);
 			});

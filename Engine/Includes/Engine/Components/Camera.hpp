@@ -66,6 +66,14 @@ struct Camera : public virtual Object, public virtual GraphicComponent,
 		bgColor = col;
 	}
 
+	Vector2 GetTopLeft() const;
+	Vector2 GetBottomRight() const;
+
+	float GetTop() const;
+	float GetBottom() const;
+	float GetLeft() const;
+	float GetRight() const;
+
 	// Рендер сцены через текущую камеру
 	void Render();
 

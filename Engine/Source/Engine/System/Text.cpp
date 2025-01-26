@@ -127,6 +127,11 @@ bool Text::operator!=(const Text& other) const
 	return m_string != other.m_string;
 }
 
+bool Text::operator<(const Text& other) const
+{
+	return m_string < other.m_string;
+}
+
 
 std::ostream& operator<<(std::ostream& os, const Text& text) {
 	return os << text.m_string;

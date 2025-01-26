@@ -9,7 +9,9 @@ struct Capsule : Collider, virtual Object
 	void Init(const Vector2& size);
 	void OnDraft(Draft&) override;
 
-	void OnTrigger(IntersectionInfo const&) override;
+	//void OnTrigger(CollisionInfoForTrigger const& ii) override {
+	//	triggerState = ii.type == CollisionType::Stay;
+	//}
 
 	Vector2 GetTopLeft() const;
 
@@ -22,6 +24,10 @@ struct Capsule : Collider, virtual Object
 	Vector2 GetCircleACenter() const;
 
 	Vector2 GetCircleBCenter() const;
+
+	Vector2 GetAABBTopLeft() const;
+
+	Vector2 GetAABBBottomRight() const;
 
 	EMPTYCLASSREGISTER(Capsule);
 };

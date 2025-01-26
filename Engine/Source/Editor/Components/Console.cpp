@@ -4,13 +4,14 @@
 #include <ImGUI/ImGUI.hpp>
 
 
+
 void Console::OnGUI() {
     ImGui::Begin("Console", nullptr, ImGuiWindowFlags_NoMove);
 
     ImGui::SetWindowPos({ 0.f, Windower::GetSize().y - ImGui::GetWindowSize().y });
 
     if (ImGui::Button("Clear")) {
-        Logger::history.clear();
+        Logger::ClearHistory();
     }
 
     ImGui::SameLine();
@@ -20,9 +21,15 @@ void Console::OnGUI() {
     }
 
     ImGui::BeginChild("LogArea", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+    std::string formatted_string;
 
-    for (const auto& u : Logger::history) {
-        ImGui::TextColored({ u.color.r / 255.f, u.color.g / 255.f, u.color.b / 255.f, 1.f }, u.text.operator std::string().c_str());
+    for (const auto& [data, count] : Logger::GetHistory()) {
+        if (count.count > 1)
+            formatted_string = std::format("{} {} ({})", data.time.string(), data.text.string(), count.count);
+        else
+            formatted_string = std::format("{} {}", data.time.string(), data.text.string());
+
+        ImGui::TextColored({ data.color.r / 255.f, data.color.g / 255.f, data.color.b / 255.f, 1.f }, formatted_string.c_str());
         ImGui::NewLine();
     }
 

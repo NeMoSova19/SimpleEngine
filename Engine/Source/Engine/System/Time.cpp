@@ -1,4 +1,4 @@
-#include <Engine/System/Time.hpp>
+﻿#include <Engine/System/Time.hpp>
 #include <iostream>
 
 void Time::Update() {
@@ -42,12 +42,17 @@ bool Time::NeedUpdateForNow() const {
 	return disabled || GetNowTime() - prevTime >= dt;
 }
 
+float Time::DeltaTimeSeconds() const
+{
+	return std::chrono::duration_cast<std::chrono::duration<float, std::ratio<1, 1>>>(delta).count();
+}
+
 std::chrono::nanoseconds Time::DeltaTimeForNow() const {
 	return GetNowTime() - prevTime;
 }
 
 std::chrono::nanoseconds Time::DeltaTime() const {
-	return total;
+	return delta; // total
 }
 
 bool Time::GetUpperLimit() const {
@@ -96,6 +101,7 @@ size_t Time::GetFpsNow() const {
 	if (total_ms == 0) return 0;
 	return 1000 * history.size() / total_ms;
 }
+
 std::chrono::nanoseconds Time::GetUpdateTimeNow() const {
 	return total / history.size();
 }

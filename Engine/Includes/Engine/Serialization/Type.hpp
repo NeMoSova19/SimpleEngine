@@ -527,12 +527,12 @@ struct Type : TypeInfo {
 
             if constexpr (concepts::is_raw_pointer_v<T>) //
             {
-                //type._to_json = [&]() { return Json(std::string("Raw pointer on: ") + std::to_string((size_t)val)); };
+                //type._to_json = [&]() { return Json(std::string("Raw pointer on: ") + std::ToString((size_t)val)); };
                 //
             }
             else if constexpr (concepts::_is_smart_pointer<T> && !concepts::_is_weak_pointer<T>) //
             {
-                //type._to_json = [&]() { return Json(std::string("Smart pointer on: ") + std::to_string((size_t)val.get())); };
+                //type._to_json = [&]() { return Json(std::string("Smart pointer on: ") + std::ToString((size_t)val.get())); };
                 //
             }
             else if constexpr (concepts::_is_weak_pointer<T>) //

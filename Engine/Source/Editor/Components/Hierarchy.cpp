@@ -71,7 +71,7 @@ void Hierarchy::OnGUI() {
 		if (ImGui::MenuItem("Create camera")) {
 			auto go = GameObject::Create(UID::Generate());
 			go->AddComponent<Camera>();
-			go->AddComponent<Controller>();
+			go->AddComponent<ControllerWASD>();
 		}
 		ImGui::EndPopup();
 	}

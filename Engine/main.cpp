@@ -25,6 +25,7 @@
 
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/MouseModule.hpp>
+#include <Engine/Components/Particles/ParticleSystem.hpp>
 
 
 
@@ -48,6 +49,7 @@
 #include <Engine/Components/Physics/Circle.hpp>
 #include <Engine/Components/Physics/Capsule.hpp>
 #include <Engine/Components/Physics/Line.hpp>
+#include <Engine/Components/Physics/Point.hpp>
 
 
 
@@ -71,9 +73,10 @@ void CreateObjects();
 // [RequireComponent(typeof(CanvasRenderer))] 
 // [AddComponentMenu("UI/Image", 11)]
 
-
-
-
+// Logger режимы:
+// * all
+// * collapse last
+// * collapse all
 
 
 
@@ -106,6 +109,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	while (true) {
 		fixedUpdateTime.Update();
 		if (fixedUpdateTime.NeedUpdate()) {
+			PerformanceProfiler pp("Physics");
 			fixedUpdateTime.UpdateFrameTime();
 			fixedUpdateTime.Reset();
 
@@ -148,6 +152,7 @@ void CreateObjects() {
 	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
 	GameObject::GetRoot()->AddComponent<Discord>();
 	GameObject::GetRoot()->AddComponent<AllComponentsGUI>();
+	//GameObject::GetRoot()->AddComponent<ParticleSystem>()->SetCount(10000);
 	//GameObject::GetRoot()->AddComponent<AudioGUI>();
 	
 	
@@ -191,34 +196,41 @@ void CreateObjects() {
 	auto caps = GameObject::Create("Capsule");
 	auto comp_caps = caps->AddComponent<Capsule>();
 	comp_caps->Init({ 100, 250 });
-	caps->AddComponent<Controller>();
+	caps->AddComponent<ControllerWASD>();
 	camera1->SetParent(caps);
+	//comp_caps->isTrigger = true;
 
-	auto aabb2 = GameObject::Create("AABB2");
+	//auto aabb1 = GameObject::Create("AABB1");
+	//auto comp_aabb1 = aabb1->AddComponent<AABB>();
+	//comp_aabb1->Init({ 250, 250 });
+
+	auto aabb2 = GameObject::Create("AABB");
 	auto comp_aabb2 = aabb2->AddComponent<AABB>();
 	comp_aabb2->Init({ 150, 150 });
-	comp_aabb2->isTrigger = false;
+	aabb2->transform->SetGlobalPosition({ 400,0 });
+	//comp_aabb2->isTrigger = true;
+	aabb2->AddComponent<ControllerIJKL>();
 
-	auto aabb = GameObject::Create("AABB");
-	auto comp_aabb = aabb->AddComponent<AABB>();
-	comp_aabb->Init({ 150, 150 });
-	comp_aabb->isTrigger = false;
-	aabb->AddComponent<Controller2>();
-	
-	auto caps1 = GameObject::Create("Capsule1");
-	auto comp_caps1 = caps1->AddComponent<Capsule>();
-	comp_caps1->Init({ 300, 200 });
+	//auto aabb = GameObject::Create("Point");
+	//auto comp_aabb = aabb->AddComponent<Point>();
+	////comp_aabb->isTrigger = true;
+	//aabb->AddComponent<ControllerArrow>();
 
-	//auto circle = GameObject::Create("Circle");
-	//auto comp_circle = circle->AddComponent<Circle>();
-	//comp_circle->Init({ 150, 200 }, 100);
-	
-	//auto circle1 = GameObject::Create("Circle1");
-	//auto comp_circle1 = circle1->AddComponent<Circle>();
-	//comp_circle1->Init({ 150, 50 }, 100);
-	//
-	//auto line = GameObject::Create("Line");
-	//auto comp_line = line->AddComponent<Line>();
-	//comp_line->Init({-100, -100}, { -400, -600 }, false, false);
+	auto circle = GameObject::Create("Circle");
+	auto comp_circle = circle->AddComponent<Circle>();
+	comp_circle->Init(100);
+	//comp_circle->isTrigger = true;
+	circle->AddComponent<ControllerTFGH>();
+	//camera1->SetParent(circle);
+
+	auto line = GameObject::Create("Line");
+	auto comp_line = line->AddComponent<Line>();
+	comp_line->Init({-500,-500}, {1000,0});
+	//comp_line->isTrigger = true;
+
+	//auto line1 = GameObject::Create("Line2");
+	//auto comp_line1 = line1->AddComponent<Line>();
+	//comp_line1->Init({ -500,-550 }, { 1000,-50 });
+	//comp_line1->isTrigger = true;
 	
 }

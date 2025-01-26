@@ -5,6 +5,8 @@
 
 struct Discord : public virtual Object, public Component {
 	
+	bool isInitialized{ false };
+
 	void Start() override;
 
 	void FixedUpdate() override;

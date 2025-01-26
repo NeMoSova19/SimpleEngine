@@ -60,35 +60,71 @@ void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
     if (logError < minLogLevel) return;
 
     LogData ld;
-    ld.text = GetDateTime(logError) + msg;
+    ld.time = GetDateTime(logError);
+    ld.text =  msg;
     ld.color = LogLevel2Color(logError);
 
     switch (withStackTrace)
     {
     case 1:
     {
-        std::string stackTrace = "\tStack trace:\n" + GetStackTraceString(2);
-        ld.text += '\n' + stackTrace;
+        ld.stackTrace = "\tStack trace:\n" + GetStackTraceString(2);
     }
         break;
     case 2:
     {
-        std::string stackTrace = "In Function: " + GetStackTraceLastPlaceString(2);
-        ld.text += '\n' + stackTrace;
+        ld.stackTrace = "In Function: " + GetStackTraceLastPlaceString(2);
     }
         break;
     }
 
     threadSync.lock();
 
-    history.push_back(ld);
-    file << ld.text << std::endl << std::endl;
+    if (!history.empty()) {
+        auto& last = history.back();
+        if (last.first.color == ld.color && last.first.text == ld.text) {
+            last.second++;
+            last.first.time = ld.time;
+        }
+        else {
+            if (last.second.count > 1)
+                file << std::format(" ({})\n\n", last.second.count);
+            else
+                file << "\n\n";
+            history.emplace_back(ld, 1);
+            file << ld.time << ld.text;
+            std::flush(file);
+        }
+    }
+    else {
+        history.emplace_back(ld, 1);
+        file << ld.time << ld.text;
+        std::flush(file);
+    }
 
     threadSync.unlock();
 }
 
 void Logger::SetLogLevel(LogLevel logLevel) {
     minLogLevel = logLevel;
+}
+
+void Logger::ClearHistory()
+{
+    if (!history.empty()) {
+        auto& last = history.back();
+        if (last.second.count > 1)
+            file << std::format(" ({})\n\n", last.second.count);
+        else
+            file << "\n\n";
+        std::flush(file);
+    }
+    history.clear();
+}
+
+const std::list<std::pair<Logger::LogData, Zero>>& Logger::GetHistory()
+{
+    return history;
 }
 
 
@@ -100,12 +136,13 @@ struct LoggerStreambuf : public std::streambuf {
     virtual int_type overflow(int_type c = EOF) override {
         if (c != EOF) {
             // Добавляем символ к буферу строки
-            buffer_ += static_cast<char>(c);
             // Когда встречаем конец строки, отправляем её в логгер
             if (c == '\n') {
                 Logger::Log(ll, "! " + buffer_);
                 buffer_.clear();
+                return c;
             }
+            buffer_ += static_cast<char>(c);
         }
         return c;
     }
@@ -122,12 +159,13 @@ struct LoggerWstreambuf : public std::wstreambuf {
     virtual int_type overflow(int_type c = WEOF) override {
         if (c != WEOF) {
             // Добавляем символ к буферу строки
-            buffer_ += static_cast<wchar_t>(c);
             // Когда встречаем конец строки, отправляем её в логгер
             if (c == L'\n') {
                 Logger::Log(ll, Text(L"! " + buffer_));
                 buffer_.clear();
+                return c;
             }
+            buffer_ += static_cast<wchar_t>(c);
         }
         return c;
     }

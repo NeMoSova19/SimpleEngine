@@ -9772,7 +9772,7 @@ FK_YAML_DETAIL_NAMESPACE_BEGIN
 template <typename ValueType, typename CharType>
 inline void to_string(ValueType v, std::basic_string<CharType>& s) noexcept;
 
-/// @brief Specialization of to_string() for null values.
+/// @brief Specialization of ToString() for null values.
 /// @param s A resulting string YAML token.
 /// @param (unused) nullptr
 template <>
@@ -9780,7 +9780,7 @@ inline void to_string(std::nullptr_t /*unused*/, std::string& s) noexcept {
     s = "null";
 }
 
-/// @brief Specialization of to_string() for booleans.
+/// @brief Specialization of ToString() for booleans.
 /// @param s A resulting string YAML token.
 /// @param b A boolean source value.
 template <>
@@ -9788,7 +9788,7 @@ inline void to_string(bool b, std::string& s) noexcept {
     s = b ? "true" : "false";
 }
 
-/// @brief Specialization of to_string() for integers.
+/// @brief Specialization of ToString() for integers.
 /// @tparam IntegerType An integer type.
 /// @param s A resulting string YAML token.
 /// @param i An integer source value.
@@ -9797,7 +9797,7 @@ inline enable_if_t<is_non_bool_integral<IntegerType>::value> to_string(IntegerTy
     s = std::to_string(i);
 }
 
-/// @brief Specialization of to_string() for floating point numbers.
+/// @brief Specialization of ToString() for floating point numbers.
 /// @tparam FloatType A floating point number type.
 /// @param s A resulting string YAML token.
 /// @param f A floating point number source value.

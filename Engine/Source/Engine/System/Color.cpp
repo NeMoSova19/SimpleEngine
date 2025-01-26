@@ -1,4 +1,4 @@
-#include <Engine/System/StandartTypes.hpp>
+﻿#include <Engine/System/StandartTypes.hpp>
 
 
 HSVA::HSVA(uint16_t h, uint8_t s, uint8_t v, uint8_t a) :
@@ -193,6 +193,16 @@ RGBA RGBA::operator<<(size_t n) const
 		break;
 	}
 	return col;
+}
+
+bool RGBA::operator==(RGBA const& o) const
+{
+	return r == o.r && g == o.g && b == o.b && a == o.a;
+}
+
+RGBA RGBA::Lerp(RGBA const& a, RGBA const& b, float t)
+{
+	return RGBA(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
 }
 
 RGBA RGBA::Random()
