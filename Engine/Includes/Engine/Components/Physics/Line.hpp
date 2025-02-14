@@ -29,5 +29,11 @@ struct Line : Collider
 	float GetFuncX(float y);
 	float GetFuncY(float x);
 
-	EMPTYCLASSREGISTER(Line);
+	CLASSREGISTER1(Line)
+		ADDBASE(Collider)
+		DEFINEVAR(Line, pointA)
+		DEFINEVAR(Line, pointB)
+		DEFINEVAR(Line, infA)
+		DEFINEVAR(Line, infB)
+		CLASSREGISTER2()
 };

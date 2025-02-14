@@ -1,0 +1,33 @@
+#pragma once
+#include <Engine/System/Scene.hpp>
+#include <Engine/System/Text.hpp>
+#include <filesystem>
+#include <unordered_map>
+#include <memory>
+#include <string>
+
+struct ProjectData;
+
+namespace fs = std::filesystem;
+
+class SceneManager {
+    friend Scene;
+    friend ProjectData;
+
+private:
+    static inline std::list<std::shared_ptr<Scene>> scenes;
+
+public:
+    static const std::list<std::shared_ptr<Scene>>& GetScenes();
+    static std::shared_ptr<Scene> GetLastScene();
+
+    static void Save();
+
+    static void Reload();
+
+    static void CreateNewScene(Text name = "NewScene", bool security = false);
+  
+    static void LoadScene(fs::path const& path);
+    
+    static void UnloadScene(fs::path const& path);
+};

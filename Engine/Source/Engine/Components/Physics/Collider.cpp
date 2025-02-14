@@ -1,6 +1,8 @@
 #include <Engine/Components/Physics/Collider.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/Physics/Intersections.hpp>
+#include <Engine/Components/Physics/RigidBody.hpp>
+#include <numbers>
 
 std::unordered_map<size_t, std::unordered_map<size_t, bool>> info;
 
@@ -12,23 +14,52 @@ std::unordered_map<size_t, std::unordered_map<size_t, bool>> info;
 //}
 
 void Collider::Calculate() {
-	collisionQueue = {};
-	triggerQueue = {};
+		collisionQueue = {};
+		triggerQueue = {};
 
-	EventController::CallComponentsPair<Collider>(
-		[](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-		{
-			if (!coll1->isTrigger && !coll2->isTrigger) {
-				FindCollision(coll1, coll2);
-			}
-			else {
-				IsIntersection(coll1, coll2);
-			}
-		});
+		EventController::CallComponentsPair<Collider>(
+			[](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+			{
+				if (!coll1->isTrigger && !coll2->isTrigger) {
+					FindCollision(coll1, coll2);
+				}
+				else {
+					IsIntersection(coll1, coll2);
+				}
+			});
 
-	for (auto& u : collisionQueue._Get_container()) {
-		EventController::CallComponents<Component>(u.thisCollider->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnCollisionStay(u); });
-	}
+		for (auto& u : collisionQueue._Get_container()) {
+			auto go = u.thisCollider->GetGameObject();
+			if (go->HasComponent<RigidBody>()) {
+				auto rb = go->GetComponent<RigidBody>();
+
+				float speed = rb->velocity.Length();
+				Vector2 normal = rb->velocity / speed;
+				float cos_x = u.normal.DotProduct(normal);
+				float angle = std::acos(cos_x);
+				int znak = (u.normal.x * rb->velocity.y - u.normal.y * rb->velocity.x) < 0 ? -1 : 1;
+
+				if (angle > std::numbers::pi / 2)
+				{
+					angle = std::abs(std::numbers::pi - angle);
+				}
+				angle *= znak;
+
+				Vector2 newNormal;
+				normal = u.normal;
+				newNormal.x = normal.x * cos(angle) - normal.y * sin(angle);
+				newNormal.y = normal.x * sin(angle) + normal.y * cos(angle);
+
+
+				rb->NewDirection(newNormal);
+			}
+			EventController::CallComponents<Component>(go, false, [&](std::shared_ptr<Component> comp)
+				{
+					comp->OnCollisionStay(u);
+				});
+		}
+}
+
 
 	//if (collisionInfo.intersection) {
 	//
@@ -89,9 +120,7 @@ void Collider::Calculate() {
 	//
 	//}
 
-}
-
-void Collider::OnDraft(Draft& draft) {
+void Collider::OnDraftColliders(Draft& draft) {
 
 	// Временное отображение WIP
 	for (auto& info : collisionQueue._Get_container()) {

@@ -15,9 +15,9 @@ struct Locale {
         utf8,
     };
 
-    static std::locale GetLocale(type _type);
+    static std::locale GetLocale(type _type, std::locale::category _cat = std::locale::all);
 
-    static void SetGlobalLocale(type _type);
+    static void SetGlobalLocale(type _type, std::locale::category _cat = std::locale::all);
 
     static void SetLocale(std::ios_base& ios, type _type);
 

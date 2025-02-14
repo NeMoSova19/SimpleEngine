@@ -6,4 +6,6 @@ struct ProfilerGUI : public virtual GraphicComponent
 	void Awake() override;
 
 	void OnGUI() override;
+
+	EMPTYCLASSREGISTER(ProfilerGUI)
 };

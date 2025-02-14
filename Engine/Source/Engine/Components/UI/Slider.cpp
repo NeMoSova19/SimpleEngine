@@ -16,9 +16,9 @@ void Slider::Awake()
 	fill->GetComponent<Image>()->SetColor(RGBA::White);
 	cursor->GetComponent<Image>()->SetColor(RGBA::Green);
 
-	GetGameObject()->GetComponent<Image>()->SetImage("Textures/line_light.png");
-	fill->GetComponent<Image>()->SetImage("Textures/line2_light.png");
-	cursor->GetComponent<Image>()->SetImage("Textures/circle3_light.png");
+	//GetGameObject()->GetComponent<Image>()->SetImage("Textures/line_light.png");
+	//fill->GetComponent<Image>()->SetImage("Textures/line2_light.png");
+	//cursor->GetComponent<Image>()->SetImage("Textures/circle3_light.png");
 
 	fill->SetParent(gameObject);
 	cursor->SetParent(gameObject);
@@ -27,7 +27,7 @@ void Slider::Awake()
 	cursor->transform->SetSize({ __Standart_cursor_width, GetGameObject()->transform->GetHeight() });
 
 	float ix = fill->GetComponent<Image>()->GetImageSize().x * (fill->transform->GetWidth() / GetGameObject()->transform->GetWidth());
-	fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
+	//fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
 
 	fill->transform->SetLocalPosition({ 0, 0 }, Transform::Point::LC, Transform::Point::LC);
 	cursor->transform->SetLocalPosition({ 0, 0 }, Transform::Point::LC, Transform::Point::LC);
@@ -66,7 +66,7 @@ void Slider::OnEditable(IEventOnEditable::State)
 	fill->transform->SetWidth(value * (GetGameObject()->transform->GetWidth() - cursor_width) + cursor_width / 2, Transform::Point::LU);
 
 	float ix = fill->GetComponent<Image>()->GetImageSize().x * (fill->transform->GetWidth() / GetGameObject()->transform->GetWidth());
-	fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
+	//fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
 }
 
 void Slider::upd1()
@@ -94,7 +94,7 @@ void Slider::upd1()
 	fill->transform->SetWidth(value * (GetGameObject()->transform->GetWidth() - cursor_width) + cursor_width / 2, Transform::Point::LU);
 
 	float ix = fill->GetComponent<Image>()->GetImageSize().x * (fill->transform->GetWidth()/GetGameObject()->transform->GetWidth());
-	fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y});
+	//fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y});
 }
 
 void Slider::upd2()
@@ -111,7 +111,7 @@ void Slider::upd2()
 	fill->transform->SetWidth(value * (GetGameObject()->transform->GetWidth() - cursor_width) + cursor_width / 2, Transform::Point::LU);
 
 	float ix = fill->GetComponent<Image>()->GetImageSize().x * (fill->transform->GetWidth() / GetGameObject()->transform->GetWidth());
-	fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
+	//fill->GetComponent<Image>()->SetImageRect({ 0,0 }, { ix, fill->GetComponent<Image>()->GetImageSize().y });
 }
 
 void Slider::SetValueAbs(float _value)

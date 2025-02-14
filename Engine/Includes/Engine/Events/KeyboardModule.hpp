@@ -12,8 +12,7 @@ struct KeyboardModule {
 	{
 		textData.unicode = e.unicode;
 
-		EventController::ExecuteHierarchy<IKeyboardTextEnterHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IKeyboardTextEnterHandler>(
 			[&](std::shared_ptr<IKeyboardTextEnterHandler> comp)
 			{
 				comp->OnTextEnter(textData);
@@ -27,8 +26,7 @@ struct KeyboardModule {
 
 		keyData = e;
 
-		EventController::ExecuteHierarchy<IKeyboardPressHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IKeyboardPressHandler>(
 			[](std::shared_ptr<IKeyboardPressHandler> comp)
 			{
 				comp->OnKeyPress(keyData);
@@ -42,8 +40,7 @@ struct KeyboardModule {
 		keysData.keys.erase(e.code);
 		keyData = e;
 
-		EventController::ExecuteHierarchy<IKeyboardReleaseHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IKeyboardReleaseHandler>(
 			[](std::shared_ptr<IKeyboardReleaseHandler> comp)
 			{
 				comp->OnKeyRelease(keyData);
@@ -54,8 +51,7 @@ struct KeyboardModule {
 	static void UpdateLogic() {
 		if (keysData.keys.empty()) return;
 
-		EventController::ExecuteHierarchy<IKeyboardAnyKeysHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IKeyboardAnyKeysHandler>(
 			[](std::shared_ptr<IKeyboardAnyKeysHandler> comp)
 			{
 				comp->OnAnyKeysPress(keysData);

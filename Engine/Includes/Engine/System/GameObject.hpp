@@ -1,141 +1,144 @@
 #pragma once
+
 #include <map>
 #include <vector>
+#include <list>
 #include <string>
 #include <memory>
 #include <Engine/Settings.hpp>
 #include <Engine/System/Text.hpp>
+#include <set>
+#include <Engine/Serialization/Serialization.hpp>
 
 struct Transform;
 struct Component;
 
-struct VISUALIZER_DLL GameObject
-{
-	GameObject(const GameObject&) = delete;
-	GameObject& operator=(const GameObject&) = delete;
+struct ComponentWithPriorityID {
+    ComponentWithPriorityID(std::shared_ptr<Component> component, size_t hash);
 
-	GameObject(Text name = "GameObject");
-	virtual ~GameObject();
+    // Оператор сравнения для multiset
+    bool operator<(const ComponentWithPriorityID& other) const;
 
-	static std::shared_ptr<GameObject> Create(Text name = "GameObject");
-	/*
-	static GameObject& Create() {
-		return *(new GameObject);
-	}
-	static GameObject& Create(std::wstring objectName) {
-		return *(new GameObject(objectName));
-	}
-	GameObject& CreateChild() {
-		return *(new GameObject(this));
-	}
-	GameObject& CreateChild(std::wstring objectName) {
-		return *(new GameObject(this, objectName));
-	}
-	*/
+    size_t                     hash;
+    std::shared_ptr<Component> component;
+    size_t                     priority{ 0 };
+};
 
-	void UnParent();
-	void SetParent(std::shared_ptr<GameObject> newParentLock);
-	void MoveInParentAfter(std::shared_ptr<GameObject> after);
-	void SetParent(std::weak_ptr<GameObject> newParentWeak);
-	std::weak_ptr<GameObject> GetParent() const { return parent; }
-	std::shared_ptr<GameObject> GetParentLock() const { return parent.lock(); }
-	bool HasParent() const { return !parent.expired(); }
+// Специализация std::hash для ComponentWithPriorityID
+namespace std {
+    template <>
+    struct hash<ComponentWithPriorityID> {
+        size_t operator()(const ComponentWithPriorityID& obj) const {
+            return obj.priority;
+        }
+    };
+}
 
-	/*
-	void SetChildren(std::shared_ptr<GameObject> go)
-	{
-		if (!go) return;
+class Scene;
 
-		go->SetParent(this);
-	}
-	void SetChildren(GameObject& go)
-	{
-		SetChildren(&go);
-	}
-	*/
+struct VISUALIZER_DLL GameObject : Object {
+    friend Scene;
 
-	void Delete();
-	void DeleteChildren();
-	static void DestroyAll();
+    // Публичные поля
+    std::shared_ptr<Transform>        transform;
+    std::weak_ptr<GameObject>         parent;
+    
+    // Статические поля
+    static inline bool programStarted{ false };
 
-	static void PrintHierarchy(int depth = 0, std::shared_ptr<GameObject> go = _Root);
+    // Конструкторы и деструктор
+    GameObject(const GameObject&) = delete;
+    GameObject& operator=(const GameObject&) = delete;
+    GameObject(Text name = "GameObject");
+    virtual ~GameObject();
 
-	std::shared_ptr<GameObject> GetSharedPtr();
-	static std::shared_ptr<GameObject> GetRoot();
+    // Статические методы создания объектов
+    static std::shared_ptr<GameObject> Create(Text name = "GameObject");
+    static std::shared_ptr<GameObject> CreateRoot(Text name);
+    static std::shared_ptr<GameObject> CreateOnParent(Text name, std::shared_ptr<GameObject> parent);
 
-	///////////////////////////////////////////////
+    // Методы управления иерархией
+    void UnParent();
+    void SetParent(std::shared_ptr<GameObject> newParentLock);
+    void SetNewPositionInParent(size_t pos);
+    void SetParent(std::weak_ptr<GameObject> newParentWeak);
+    std::weak_ptr<GameObject> GetParent() const { return parent; }
+    std::shared_ptr<GameObject> GetParentLock() const { return parent.lock(); }
+    bool HasParent() const { return !parent.expired(); }
 
-	//std::shared_ptr<Component>				AddComponent(size_t hash);
-	template<class T> std::shared_ptr<T>	AddComponent() {
-		return std::dynamic_pointer_cast<T>(AddComponent(std::make_shared<T>(), typeid(T).hash_code()));
-	}
+    //std::shared_ptr<GameObject> GetSharedPtr();
 
+    // Методы удаления объектов
+    void Delete();
+    void DeleteChildren();
+    static void DestroyAll();
 
-	bool					HasComponent(size_t hash);
-	template<class T> bool	HasComponent() {
-		size_t hash = typeid(T).hash_code();
-		return components.contains(hash);
-	}
+    // Методы работы с компонентами
+    std::shared_ptr<Component> AddComponent(size_t hash);
+    template<class T>
+    std::shared_ptr<T> AddComponent() {
+        return std::dynamic_pointer_cast<T>(AddComponent(std::make_shared<T>(), typeid(T).hash_code()));
+    }
 
+    bool HasComponent(size_t hash);
+    template<class T>
+    bool HasComponent() {
+        size_t hash = typeid(T).hash_code();
+        return components.contains(hash);
+    }
 
-	std::shared_ptr<Component>				GetComponent(size_t hash);
-	template<class T> std::shared_ptr<T>	GetComponent() {
-		//if (!this) {
-		//	throw std::exception("GetComponent<T>: using an uninitialized object");
-		//}
-		size_t hash = typeid(T).hash_code();
-		if (!components.contains(hash)) {
-			throw std::exception("GetComponent<T>: component not found");
-			return nullptr;
-		}
+    std::shared_ptr<Component> GetComponent(size_t hash);
+    template<class T>
+    std::shared_ptr<T> GetComponent() {
+        size_t hash = typeid(T).hash_code();
+        if (!components.contains(hash)) {
+            throw std::exception("GetComponent<T>: component not found");
+            return nullptr;
+        }
+        return std::dynamic_pointer_cast<T>(components[hash]);
+    }
 
-		return std::dynamic_pointer_cast<T>(components[hash]);
-	}
-	std::vector<std::shared_ptr<Component>>	GetComponents();
-	const std::map<size_t, std::shared_ptr<Component>>& GetComponentsRef();
+    std::vector<std::shared_ptr<Component>> GetComponents();
+    std::multiset<ComponentWithPriorityID> GetComponentsSorted();
+    const std::map<size_t, std::shared_ptr<Component>>& GetComponentsRef();
 
+    void DeleteComponent(std::shared_ptr<Component> comp);
+    void DeleteComponent(size_t hash);
 
-	void DeleteComponent(std::shared_ptr<Component> comp);
-	void DeleteComponent(size_t hash);
+    // Методы поиска объектов
+    static std::shared_ptr<GameObject> FindByName(Text name);
+    static void PrintHierarchy(int depth = 0, std::shared_ptr<GameObject> go = GetRoot());
 
+    // Методы управления состоянием
+    void SetActive(bool _b);
+    bool GetActive();
 
-	//std::vector<size_t> DeleteComponents();
-	//void RestoreComponents(std::vector<size_t>);
+    // Методы работы с именем
+    Text GetName() { return this->name; }
+    void SetName(Text name) { this->name = name; }
 
+    // Методы доступа к детям
+    size_t GetChildrenCount() { return childrenCount; }
+    std::list<std::shared_ptr<GameObject>>& GetChildren() { return children; }
+    static std::shared_ptr<GameObject> GetRoot(); // private
 
-	static std::shared_ptr<GameObject> FindByName(Text name);
-
-	///////////////////////////////////////////////
+    
 private:
-public:
-	static void Init();
 
-	std::shared_ptr<Transform> transform;
-	Text name{ "GameObject" };
-	static inline std::shared_ptr<GameObject> _Root{};
-	std::weak_ptr<GameObject> parent;
-	std::vector<std::shared_ptr<GameObject>> children;
-	std::size_t childrenCount{ 0 };
-
-	void SetActive(bool);
-	bool GetActive();
-	Text GetName() { return this->name; }
-	void SetName(Text name) { this->name = name; }
-	
-	std::vector<std::shared_ptr<GameObject>>& GetChildren() { return children; }
-	static inline bool programStarted{ false };
+    // Приватные поля
+    std::list<std::shared_ptr<GameObject>>          children;
+    std::map<size_t, std::shared_ptr<Component>>    components;
+    bool                                            isActive{ true };
+    std::size_t                                     childrenCount{ 0 };
+    Text                                            name{ "GameObject" };
 
 
-private:
-	bool isActive{ true };
-	std::map<size_t, std::shared_ptr<Component>> components;
+    // Приватные методы
+    std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
+    static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text);
+    bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
 
-	static void DeleteR(std::shared_ptr<GameObject>);
-
-	std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
-
-	static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text);
-	//static bool RecursiveFind(std::shared_ptr<GameObject>, std::wstring);
-	
-	bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
+    CLASSREGISTER1(GameObject)
+    ADDBASE(Object)
+    CLASSREGISTER2()
 };

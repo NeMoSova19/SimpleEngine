@@ -2,7 +2,7 @@
 #include <Engine/System/StandartTypes.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 
-struct Capsule : Collider, virtual Object
+struct Capsule : Collider
 {
 	Vector2 size{ Vector2::zero };
 
@@ -29,5 +29,8 @@ struct Capsule : Collider, virtual Object
 
 	Vector2 GetAABBBottomRight() const;
 
-	EMPTYCLASSREGISTER(Capsule);
+	CLASSREGISTER1(Capsule)
+		ADDBASE(Collider)
+		DEFINEVAR(Capsule, size)
+		CLASSREGISTER2()
 };

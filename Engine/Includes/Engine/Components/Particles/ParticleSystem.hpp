@@ -17,7 +17,7 @@ struct ParticleItem {
 };
 
 
-struct ParticleSystem : virtual Object, GraphicComponent  
+struct ParticleSystem : virtual GraphicComponent  
 {	
 	void OnDraft(Draft&) override;
 
@@ -28,5 +28,7 @@ struct ParticleSystem : virtual Object, GraphicComponent
 private:
 	std::vector<ParticleItem> particles;
 
-	EMPTYCLASSREGISTER(ParticleSystem);
+	CLASSREGISTER1(ParticleSystem)
+	ADDBASE(GraphicComponent)
+	CLASSREGISTER2()
 };

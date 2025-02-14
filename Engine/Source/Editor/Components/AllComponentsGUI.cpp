@@ -4,7 +4,7 @@
 
 void AllComponentsGUI::Awake()
 {
-	IsActive = false;
+	//IsActive = false;
 }
 
 void AllComponentsGUI::OnGUI()

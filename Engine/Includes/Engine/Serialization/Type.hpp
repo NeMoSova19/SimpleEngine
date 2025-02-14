@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/Serialization/Object.hpp>
+#include <Engine/Serialization/StaticClassInfo.hpp>
 #include <Engine/System/Converter.hpp>
 #include <nlohmann/json.hpp>
 #include <functional>
@@ -18,6 +19,10 @@
 
 #endif
 
+struct Type;
+struct TypeInfo;
+struct Function;
+struct Component;
 using Json = nlohmann::json;
 
 namespace concepts {
@@ -188,7 +193,7 @@ namespace concepts {
 
     template <typename T, typename D>
     concept can_push_back_v =
-        requires(T t, D d) 
+        requires(T t, D d)
     {
         t.push_back(d);
     };
@@ -235,6 +240,17 @@ namespace concepts {
         std::is_same_v<std::remove_cvref_t<T>, std::shared_ptr<typename T::element_type>> ||
         std::is_same_v<std::remove_cvref_t<T>, std::weak_ptr<typename T::element_type>> ||
         std::is_same_v<std::remove_cvref_t<T>, std::unique_ptr<typename T::element_type>>;
+
+    template<typename T>
+    concept _is_smart_pointer_object_base =
+        (
+            std::is_same_v<std::remove_cvref_t<T>, std::shared_ptr<typename T::element_type>> ||
+            std::is_same_v<std::remove_cvref_t<T>, std::weak_ptr<typename T::element_type>> ||
+            std::is_same_v<std::remove_cvref_t<T>, std::unique_ptr<typename T::element_type>>
+            )
+        &&
+        std::is_base_of_v<Object, typename T::element_type>
+        ;
 
     template<typename T>
     concept _is_weak_pointer =
@@ -335,12 +351,9 @@ namespace concepts {
     using begin_value_type_t = typename std::iterator_traits<decltype(std::declval<T>().begin())>::value_type;
 }
 
-struct TypeInfo;
-struct Type;
-
 struct TypeIterator {
 private:
-    void* it; // itType* it;
+    void* it{ nullptr }; // itType* it;
 
     std::function<Type()> get;
     std::function<bool(TypeIterator const&)> compare;
@@ -435,9 +448,9 @@ struct TypeInfo {
     std::string typeName      {   }; // hash_name
     std::string typeRawName   {   }; // hash_raw_name
 
-    std::shared_ptr<TypeInfo>
-        first_type { nullptr },
-        second_type { nullptr };
+   // std::shared_ptr<TypeInfo>
+   //     first_type { nullptr },
+   //     second_type { nullptr };
 
     template<class T>
     static TypeInfo GetTypeInfo() {
@@ -468,40 +481,179 @@ struct TypeInfo {
         type.to_ss_ = concepts::is_to_string_stream<T>();
         type.from_ss_ = concepts::is_from_string_stream<T>();
         type.sizeof_ = concepts::sizeof_safe<T>();
-        type.null_ = type.constant_ || type.string_view_ != concepts::CharType::none || !(type.integral_ || type.unsigned_ || type.float_ || type.bool_ || type.pair_ || type.enum_ || type.baseObject_ || type.begin_end_ || type.cbegin_cend_ || type.char_ != concepts::CharType::none || type.string_ != concepts::CharType::none);
+        type.null_ = type.constant_ || type.string_view_ != concepts::CharType::none || !(type.smartPointer_ ||  type.to_ss_ && type.from_ss_ || type.integral_ || type.unsigned_ || type.float_ || type.bool_ || type.pair_ || type.enum_ || type.baseObject_ || type.begin_end_ || type.cbegin_cend_ || type.char_ != concepts::CharType::none || type.string_ != concepts::CharType::none);
         
-        if constexpr (concepts::can_begin_end_v<T>) { // все итерируемые контейнеры
-            if constexpr (concepts::_has_pair_in_begin<T>) { // контейнеры возвращающие пару "ключ - значение"
-                type.first_type = std::make_shared<TypeInfo>();
-                *type.first_type = GetTypeInfo<typename concepts::begin_value_type_t<T>::first_type>();
-
-                type.second_type = std::make_shared<TypeInfo>();
-                *type.second_type = GetTypeInfo<typename concepts::begin_value_type_t<T>::second_type>();
-            }
-            else { // контейнеры возвращающие "значение"
-                type.first_type = std::make_shared<TypeInfo>();
-                *type.first_type = GetTypeInfo<concepts::begin_value_type_t<T>>();
-            }
-        }
+        //if (type.to_ss_ && type.from_ss_) {
+        //
+        //}
+        //else {
+        //    if constexpr (concepts::can_begin_end_v<T>) { // все итерируемые контейнеры
+        //        if constexpr (concepts::_has_pair_in_begin<T>) { // контейнеры возвращающие пару "ключ - значение"
+        //            type.first_type = std::make_shared<TypeInfo>();
+        //            *type.first_type = GetTypeInfo<typename concepts::begin_value_type_t<T>::first_type>();
+        //
+        //            type.second_type = std::make_shared<TypeInfo>();
+        //            *type.second_type = GetTypeInfo<typename concepts::begin_value_type_t<T>::second_type>();
+        //        }
+        //        else { // контейнеры возвращающие "значение"
+        //            type.first_type = std::make_shared<TypeInfo>();
+        //            *type.first_type = GetTypeInfo<concepts::begin_value_type_t<T>>();
+        //        }
+        //    }
+        //}
         
         return type;
     }
 };
 
+struct ReferenceCounter {
+    size_t count{ 0 };
+};
 
 struct Type : TypeInfo {
     Type() : Type(GetTypeInfo<void>()) {}
     Type(Type&&) = default;
-    Type(Type const&) = default;
+    Type(Type const& other) {
+        null_ = other.null_;
+        constant_ = other.constant_;
+        reference_ = other.reference_;
+        volatile_ = other.volatile_;
+        integral_ = other.integral_;
+        unsigned_ = other.unsigned_;
+        float_ = other.float_;
+        bool_ = other.bool_;
+        pair_ = other.pair_;
+        enum_ = other.enum_;
+        rawPointer_ = other.rawPointer_;
+        smartPointer_ = other.smartPointer_;
+        baseObject_ = other.baseObject_;
+        begin_end_ = other.begin_end_;
+        cbegin_cend_ = other.cbegin_cend_;
+        size_ = other.size_;
+        return_pair_ = other.return_pair_;
+        char_ = other.char_;
+        string_ = other.string_;
+        string_view_ = other.string_view_;
+        to_ss_ = other.to_ss_;
+        from_ss_ = other.from_ss_;
+        sizeof_ = other.sizeof_;
+        typeID = other.typeID;
+        typeName = other.typeName;
+        typeRawName = other.typeRawName;
+
+        ptr = other.ptr;
+        isTemporary = other.isTemporary;
+        cnt_references = other.cnt_references;
+        if (isTemporary) cnt_references->count++;
+
+        _copy = other._copy;
+        _setter = other._setter;
+        _delete = other._delete;
+        _begin = other._begin;
+        _end = other._end;
+        _size = other._size;
+        _first = other._first;
+        _second = other._second;
+        _to_json = other._to_json;
+        _from_json = other._from_json;
+        _cast_to_object = other._cast_to_object;
+
+    }
     Type(TypeInfo&& ti) : TypeInfo(ti) {}
+    ~Type() {
+        if (isTemporary) {
+            cnt_references->count--;
+            if (cnt_references->count == 0) _delete();
+        }
+    }
+
+    Type& operator = (Type const& other)
+    {
+        if (isTemporary) {
+            cnt_references->count--;
+            if (cnt_references->count == 0) _delete();
+        }
+
+        null_ = other.null_;
+        constant_ = other.constant_;
+        reference_ = other.reference_;
+        volatile_ = other.volatile_;
+        integral_ = other.integral_;
+        unsigned_ = other.unsigned_;
+        float_ = other.float_;
+        bool_ = other.bool_;
+        pair_ = other.pair_;
+        enum_ = other.enum_;
+        rawPointer_ = other.rawPointer_;
+        smartPointer_ = other.smartPointer_;
+        baseObject_ = other.baseObject_;
+        begin_end_ = other.begin_end_;
+        cbegin_cend_ = other.cbegin_cend_;
+        size_ = other.size_;
+        return_pair_ = other.return_pair_;
+        char_ = other.char_;
+        string_ = other.string_;
+        string_view_ = other.string_view_;
+        to_ss_ = other.to_ss_;
+        from_ss_ = other.from_ss_;
+        sizeof_ = other.sizeof_;
+        typeID = other.typeID;
+        typeName = other.typeName;
+        typeRawName = other.typeRawName;
+
+        ptr = other.ptr;
+        isTemporary = other.isTemporary;
+        cnt_references = other.cnt_references;
+        if (isTemporary) cnt_references->count++;
+
+        _copy = other._copy;
+        _setter = other._setter;
+        _delete = other._delete;
+        _begin = other._begin;
+        _end = other._end;
+        _size = other._size;
+        _first = other._first;
+        _second = other._second;
+        _to_json = other._to_json;
+        _from_json = other._from_json;
+        _cast_to_object = other._cast_to_object;
+
+        return *this;
+    };
 
     static Type null;
 
-	template<class T>
-	static Type GetType(T& val) {
+    template<class T>
+    static Type GetTypeTemp(T val) {
         Type type(GetTypeInfo<T>());
 
-        type.ptr = (void*)&val;
+        type.isTemporary = true;
+        type.ptr = new T(val);
+        type.cnt_references = new ReferenceCounter;
+        type.cnt_references->count++;
+
+        type._delete = [&]()
+            {
+                delete (T*)type.ptr;
+                delete type.cnt_references;
+            };
+
+        FillType(type, *(T*)type.ptr);
+
+        return type;
+    }
+
+    template<class T>
+    static void FillType(Type& type, T& val) {
+        type._copy = [&]() -> Type {
+            if constexpr (std::is_copy_constructible_v<T>)
+            {
+                return Type::GetTypeTemp(val);
+            }
+            else {
+                return Type::null;
+            }
+            };
 
         if constexpr (concepts::can_begin_end_v<T>)
         {
@@ -521,251 +673,318 @@ struct Type : TypeInfo {
         {
             type._cast_to_object = [&]() { return dynamic_cast<Object*>(&val); };
         }
-        
+
 
         //if constexpr (!concepts::is_const_v<T>) {
 
-            if constexpr (concepts::is_raw_pointer_v<T>) //
-            {
-                //type._to_json = [&]() { return Json(std::string("Raw pointer on: ") + std::ToString((size_t)val)); };
-                //
-            }
-            else if constexpr (concepts::_is_smart_pointer<T> && !concepts::_is_weak_pointer<T>) //
-            {
-                //type._to_json = [&]() { return Json(std::string("Smart pointer on: ") + std::ToString((size_t)val.get())); };
-                //
-            }
-            else if constexpr (concepts::_is_weak_pointer<T>) //
-            {
-                //type._to_json = [&]() { return Json("Weak pointer"); };
-                //
-            }
-            else if constexpr (concepts::_is_std_pair_v<T>) // ok
-            {
-                type._to_json = [&]() { return Json({ GetType(val.first)._to_json(), GetType(val.second)._to_json() }); };
+        if constexpr (concepts::is_raw_pointer_v<T>) //
+        {
+            //type._to_json = [&]() { return Json(std::string("Raw pointer on: ") + std::ToString((size_t)val)); };
+            //
+        }
+        else if constexpr (concepts::_is_smart_pointer<T> && !concepts::_is_weak_pointer<T>) //
+        {
+            if constexpr (concepts::_is_smart_pointer_object_base<T>) {
+                type._to_json = [&]() {return Json(val ? val->GetUUID() : "nullptr"); };
                 if constexpr (!concepts::is_const_v<T>)
-                type._from_json = [&](Json js) { GetType(val.first)._from_json(js[0]); GetType(val.second)._from_json(js[1]); };
-            }
-            else if constexpr (std::is_enum_v<T>) // ok
-            {
-                type._to_json = [&]() { return Json((size_t)val); };
-                if constexpr (!concepts::is_const_v<T>)
-                type._from_json = [&](Json js) { val = (T)js; };
-            }
-            else if constexpr (concepts::is_char<T>() != concepts::CharType::none) // nok
-            {
-
-                type._to_json = [&]() { return Json(int(val)); };
-                if constexpr (concepts::is_char<T>() == concepts::CharType::ansi) {
-                    if constexpr (!concepts::is_const_v<T>)
-                    type._from_json = [&](Json js)
-                        {
-                            if (js.is_string())
-                                val = (T)std::stoi((std::string)js);
-                            else if (js.is_number())
-                                val = (T)(int)js;
-                        };
+                {
+                    type._from_json = [&](Json js) { std::string data = js; val = std::dynamic_pointer_cast<T::element_type>(Object::GetObjectByUUID(data)); };
                 }
             }
-            else if constexpr (concepts::is_bool_v<T>) // ok
-            {
-                type._to_json = [&]() { return Json(val); };
+        }
+        else if constexpr (concepts::_is_weak_pointer<T>) //
+        {
+            //type._to_json = [&]() { return Json("Weak pointer"); };
+            //
+        }
+        else if constexpr (concepts::_is_std_pair_v<T>) // ok
+        {
+            type._to_json = [&]() { return Json({ GetType(val.first)._to_json(), GetType(val.second)._to_json() }); };
+            if constexpr (!concepts::is_const_v<T>)
+                type._from_json = [&](Json js) { GetType(val.first)._from_json(js[0]); GetType(val.second)._from_json(js[1]); };
+        }
+        else if constexpr (std::is_enum_v<T>) // ok
+        {
+            type._to_json = [&]() { return Json((size_t)val); };
+            if constexpr (!concepts::is_const_v<T>)
+                type._from_json = [&](Json js) { val = (T)js; };
+        }
+        else if constexpr (concepts::is_char<T>() != concepts::CharType::none) // nok
+        {
+
+            type._to_json = [&]() { return Json(int(val)); };
+            if constexpr (concepts::is_char<T>() == concepts::CharType::ansi) {
                 if constexpr (!concepts::is_const_v<T>)
-                type._from_json = [&](Json js)
+                    type._from_json = [&](Json js)
                     {
                         if (js.is_string())
                             val = (T)std::stoi((std::string)js);
-                        else
-                            val = js;
+                        else if (js.is_number())
+                            val = (T)(int)js;
                     };
             }
-            else if constexpr (concepts::is_integral_v<T>) // ok
-            {
-                type._to_json = [&]() { return Json(val); };
-                if constexpr (!concepts::is_const_v<T>)
+        }
+        else if constexpr (concepts::is_bool_v<T>) // ok
+        {
+            type._to_json = [&]() { return Json(val); };
+            if constexpr (!concepts::is_const_v<T>)
                 type._from_json = [&](Json js)
-                    {
-                        if (js.is_string())
-                            val = (T)std::stoll((std::string)js);
-                        else
-                            val = js;
-                    };
-            }
-            else if constexpr (concepts::is_float_v<T>) // ok
-            {
-                type._to_json = [&]() { return Json(val); };
-                if constexpr (!concepts::is_const_v<T>)
-                type._from_json = [&](Json js)
-                    {
-                        if (js.is_string())
-                            val = (T)std::stod((std::string)js);
-                        else
-                            val = js;
-                    };
-            }
-            else if constexpr (concepts::is_string<T>() != concepts::CharType::none) // nok
-            {
-                type._to_json = [&]() { return Json(_to_UTF8(val).c_str()); };
-                if constexpr (!concepts::is_const_v<T>)
                 {
+                    if (js.is_string())
+                        val = (T)std::stoi((std::string)js);
+                    else
+                        val = js;
+                };
+        }
+        else if constexpr (concepts::is_integral_v<T>) // ok
+        {
+            type._to_json = [&]() { return Json(val); };
+            if constexpr (!concepts::is_const_v<T>)
+                type._from_json = [&](Json js)
+                {
+                    if (js.is_string())
+                        val = (T)std::stoll((std::string)js);
+                    else
+                        val = js;
+                };
+        }
+        else if constexpr (concepts::is_float_v<T>) // ok
+        {
+            type._to_json = [&]() { return Json(val); };
+            if constexpr (!concepts::is_const_v<T>)
+                type._from_json = [&](Json js)
+                {
+                    if (js.is_string())
+                        val = (T)std::stod((std::string)js);
+                    else
+                        val = js;
+                };
+        }
+        else if constexpr (concepts::is_string<T>() != concepts::CharType::none) // nok
+        {
+            type._to_json = [&]() { return Json(_to_UTF8(val).c_str()); };
+            if constexpr (!concepts::is_const_v<T>)
+            {
 
-                    type._from_json = [&](Json js)
-                        {
-                            auto raw = std::string(js);
-                            std::u8string str(raw.begin(), raw.end());
-                            if constexpr (concepts::is_string<T>() == concepts::CharType::ansi) {
-                                val = _to_ANSI(str);
-                            }
-                            else if constexpr (concepts::is_string<T>() == concepts::CharType::utf8) {
-                                val = str;
-                            }
-                            else if constexpr (concepts::is_string<T>() == concepts::CharType::utf16) {
-                                val = _to_UTF16(str);
-                            }
-                            else if constexpr (concepts::is_string<T>() == concepts::CharType::utf32) {
-                                val = _to_UTF32(str);
-                            }
-                            else if constexpr (concepts::is_string<T>() == concepts::CharType::wide) {
-                                val = _to_Wchar(str);
-                            }
-                        };
-                }
-            }
-            else if constexpr (concepts::is_string_view<T>() != concepts::CharType::none) // not serialized
-            {
-                //type._to_json = [&]() { return Json(_to_UTF8(val).c_str()); };
-            }
-            else if constexpr (concepts::can_begin_end_v<T>) // ok
-            {
-                if constexpr (concepts::_has_pair_in_begin<T>)
-                {
-                    type._to_json = [&]() {
-                        Json res;
-                        for (auto& u : val) {
-                            //std::basic_stringstream<char> ss; ss << u.first; ss.str()
-                            std::string key;
-                            auto t = GetType(u.first)._to_json();
-                            if (t.is_string()) key = t;
-                            else {
-                                std::stringstream ss; ss << t; key = ss.str();
-                            }
-                            res[key] = GetType(u.second)._to_json();
+                type._from_json = [&](Json js)
+                    {
+                        auto raw = std::string(js);
+                        std::u8string str(raw.begin(), raw.end());
+                        if constexpr (concepts::is_string<T>() == concepts::CharType::ansi) {
+                            val = _to_ANSI(str);
                         }
-                        return res;
-                        };
-                    if constexpr (!concepts::is_const_v<T>)
-                    type._from_json = [&](Json js)
-                        {
-                            val = T();
-                            using T1 = std::remove_const_t<typename concepts::begin_value_type_t<T>::first_type>;
-                            using T2 = typename concepts::begin_value_type_t<T>::second_type;
-                            for (auto& it : js.items()) {
-                                T1 t1; T2 t2;
-                                GetType(t1)._from_json(Json::parse(it.key()));
-                                GetType(t2)._from_json(it.value());
-
-                                if constexpr (concepts::can_by_type_v<T, T1>) {
-                                    val[t1] = t2;
-                                }
-                                else if constexpr (concepts::can_insert_pair_v<T, T1, T2>) {
-                                    val.insert({ t1, t2 });
-                                }
-                            }
-                        };
-                }
-                else
-                {
-                    type._to_json = [&]()
-                        {
-                            Json res;
-                            for (auto& u : val) {
-                                res.push_back(GetType(u)._to_json());
-                            }
-                            return res;
-                        };
-                    if constexpr (!concepts::is_const_v<T>)
-                    type._from_json = [&](Json js)
-                        {
-                            val = T();
-                            size_t i = 0;
-                            using T1 = typename concepts::begin_value_type_t<T>;
-                            for (auto& it : js) {
-                                T1 t1; GetType(t1)._from_json(it);
-                                if constexpr (concepts::can_push_back_v<T, T1>) {
-                                    val.push_back(t1);
-                                }
-                                else if constexpr (concepts::can_insert_v<T, T1>) {
-                                    val.insert(t1);
-                                }
-                                else if constexpr (concepts::can_by_index_v<T>) {
-                                    val[i++] = t1;
-                                }
-                            }
-                        };
-                }
+                        else if constexpr (concepts::is_string<T>() == concepts::CharType::utf8) {
+                            val = str;
+                        }
+                        else if constexpr (concepts::is_string<T>() == concepts::CharType::utf16) {
+                            val = _to_UTF16(str);
+                        }
+                        else if constexpr (concepts::is_string<T>() == concepts::CharType::utf32) {
+                            val = _to_UTF32(str);
+                        }
+                        else if constexpr (concepts::is_string<T>() == concepts::CharType::wide) {
+                            val = _to_Wchar(str);
+                        }
+                    };
             }
-            //else if constexpr (concepts::is_to_string_stream<T>() != 0 && concepts::is_from_string_stream<T>() != 0)
-            //{
-            //    if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::ansi) {
-            //        type._to_json = [&]() { std::basic_stringstream<char> ss; ss << val; return Json(ss.str()); };
-            //        type._from_json = [&](Json js) { std::basic_stringstream<char> ss(std::string(js)); val << ss; };
-            //    }
-            //    //else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::wide) {
-            //    //    type._to_json = [&]() { std::basic_stringstream<wchar_t> ss; ss << val; return Json(ss.str()); };
-            //    //}
-            //    //else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf8) {
-            //    //    type._to_json = [&]() { std::basic_stringstream<char8_t> ss; ss << val; return Json(ss.str()); };
-            //    //}
-            //    //else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf16) {
-            //    //    type._to_json = [&]() { std::basic_stringstream<char16_t> ss; ss << val; return Json(ss.str()); };
-            //    //}
-            //    //else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf32) {
-            //    //    type._to_json = [&]() { std::basic_stringstream<char32_t> ss; ss << val; return Json(ss.str()); };
-            //    //}
-            //}
-            else if constexpr (concepts::_is_base_of_object<T>) // ok
+        }
+        else if constexpr (concepts::is_string_view<T>() != concepts::CharType::none) // not serialized
+        {
+            //type._to_json = [&]() { return Json(_to_UTF8(val).c_str()); };
+        }
+        else if constexpr (concepts::is_to_string_stream<T>() != 0 && concepts::is_from_string_stream<T>() != 0)
+        {
+            if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::wide) {
+                type._to_json = [&]() { std::basic_stringstream<wchar_t> ss; ss << val; return Json(ss.str().c_str()); };
+                type._from_json = [&](Json js) {
+                    std::string raw = js;
+                    std::u8string str(raw.begin(), raw.end());
+                    std::basic_stringstream<wchar_t> ss(_to_Wchar(str));
+                    ss >> val; };
+            }
+            else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf8) {
+                type._to_json = [&]() { std::basic_stringstream<char8_t> ss; ss << val; return Json(ss.str().c_str()); };
+                type._from_json = [&](Json js) {
+                    std::string raw = js;
+                    std::u8string str(raw.begin(), raw.end());
+                    std::basic_stringstream<char8_t> ss(str);
+                    ss >> val; };
+            }
+            else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf16) {
+                type._to_json = [&]() { std::basic_stringstream<char16_t> ss; ss << val; return Json(ss.str().c_str()); };
+                type._from_json = [&](Json js) {
+                    std::string raw = js;
+                    std::u8string str(raw.begin(), raw.end());
+                    std::basic_stringstream<char16_t> ss(_to_UTF16(str));
+                    ss >> val; };
+            }
+            else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::utf32) {
+                type._to_json = [&]() { std::basic_stringstream<char32_t> ss; ss << val; return Json(ss.str().c_str()); };
+                type._from_json = [&](Json js) {
+                    std::string raw = js;
+                    std::u8string str(raw.begin(), raw.end());
+                    std::basic_stringstream<char32_t> ss(_to_UTF32(str));
+                    ss >> val; };
+            }
+            else if constexpr ((uint8_t)concepts::is_to_string_stream<T>() & (uint8_t)concepts::CharType::ansi) {
+                type._to_json = [&]() { std::basic_stringstream<char> ss; ss << val; return Json(ss.str().c_str()); };
+                type._from_json = [&](Json js) {
+                    std::string raw = js;
+                    std::u8string str(raw.begin(), raw.end());
+                    std::basic_stringstream<char> ss(_to_ANSI(str));
+                    ss >> val; };
+            }
+        }
+        else if constexpr (concepts::can_begin_end_v<T>) // ok
+        {
+            if constexpr (concepts::_has_pair_in_begin<T>)
+            {
+                type._to_json = [&]() {
+                    Json res;
+                    for (auto& u : val) {
+                        //std::basic_stringstream<char> ss; ss << u.first; ss.str()
+                        std::string key;
+                        auto t = GetType(u.first)._to_json();
+                        if (t.is_string()) key = t;
+                        else {
+                            std::stringstream ss; ss << t; key = ss.str();
+                        }
+                        res[key] = GetType(u.second)._to_json();
+                    }
+                    return res;
+                    };
+                if constexpr (!concepts::is_const_v<T>)
+                    type._from_json = [&](Json js)
+                    {
+                        val = T();
+                        using T1 = std::remove_const_t<typename concepts::begin_value_type_t<T>::first_type>;
+                        using T2 = typename concepts::begin_value_type_t<T>::second_type;
+                        for (auto& it : js.items()) {
+                            T1 t1; T2 t2;
+                            GetType(t1)._from_json(Json::parse(it.key()));
+                            GetType(t2)._from_json(it.value());
+
+                            if constexpr (concepts::can_by_type_v<T, T1>) {
+                                val[t1] = t2;
+                            }
+                            else if constexpr (concepts::can_insert_pair_v<T, T1, T2>) {
+                                val.insert({ t1, t2 });
+                            }
+                        }
+                    };
+            }
+            else
             {
                 type._to_json = [&]()
                     {
                         Json res;
-                        std::function<void(std::shared_ptr<StaticClassInfo>)> rec_f = [&](std::shared_ptr<StaticClassInfo> sci) -> void
-                            {
-                                for (auto u : sci->bases) {
-                                    rec_f(u.lock());
-                                }
-                                for (auto& u : sci->methods) {
-                                    Type t = u.second(dynamic_cast<Object*>(&val));
-                                    if (t.null_) continue; // пропуск не сериализуемых типов
-                                    res[u.first] = t._to_json();
-                                }
-                            };
-                        rec_f(val.GetStaticClassInfo());
-
+                        for (auto& u : val) {
+                            res.push_back(GetType(u)._to_json());
+                        }
                         return res;
                     };
-                type._from_json = [&](Json js)
+                if constexpr (!concepts::is_const_v<T>)
+                    type._from_json = [&](Json js)
                     {
-                        std::function<void(std::shared_ptr<StaticClassInfo>)> rec_f = [&](std::shared_ptr<StaticClassInfo> sci) -> void
-                            {
-                                for (auto u : sci->bases) {
-                                    rec_f(u.lock());
+                        val = T();
+                        size_t i = 0;
+                        using T1 = typename concepts::begin_value_type_t<T>;
+                        for (auto& it : js) {
+                            T1 t1; GetType(t1)._from_json(it);
+                            if constexpr (concepts::can_push_back_v<T, T1>) {
+                                val.push_back(t1);
+                            }
+                            else if constexpr (concepts::can_insert_v<T, T1>) {
+                                val.insert(t1);
+                            }
+                            else if constexpr (concepts::can_by_index_v<T>) {
+                                val[i++] = t1;
+                            }
+                        }
+                    };
+            }
+        }
+
+        else if constexpr (concepts::_is_base_of_object<T>) // ok
+        {
+            type._to_json = [&]()
+                {
+                    Json res;
+                    std::function<void(std::shared_ptr<StaticClassInfo>)> rec_f = [&](std::shared_ptr<StaticClassInfo> sci) -> void
+                        {
+                            for (auto u : sci->bases) {
+                                rec_f(u.lock());
+                            }
+                            for (auto& u : sci->methods) {
+                                Type t = u.second(dynamic_cast<Object*>(&val));
+                                if (t.null_) continue; // пропуск не сериализуемых типов
+                                res[u.first] = t._to_json();
+                            }
+                        };
+                    rec_f(val.GetStaticClassInfo());
+
+                    return res;
+                };
+            type._from_json = [&](Json js)
+                {
+                    std::function<void(std::shared_ptr<StaticClassInfo>)> rec_f = [&](std::shared_ptr<StaticClassInfo> sci) -> void
+                        {
+                            for (auto u : sci->bases) {
+                                rec_f(u.lock());
+                            }
+                            for (auto& u : sci->methods) {
+                                Type t = u.second(dynamic_cast<Object*>(&val));
+                                if (t.null_) continue; // пропуск не сериализуемых типов
+                                if (!js.contains(u.first)) continue;
+                                if constexpr (std::is_copy_constructible_v<T>) {
+                                    if (t.HasSetter()) {
+                                        T copy = val;
+                                        Type temp = u.second(dynamic_cast<Object*>(&copy));
+                                        temp._from_json(js[u.first]);
+                                        t.CallSetter({ temp });
+                                    }
+                                    else {
+                                        t._from_json(js[u.first]);
+                                    }
                                 }
-                                for (auto& u : sci->methods) {
-                                    Type t = u.second(dynamic_cast<Object*>(&val));
-                                    if (t.null_) continue; // пропуск не сериализуемых типов
+                                else {
                                     t._from_json(js[u.first]);
                                 }
-                            };
-                        rec_f(val.GetStaticClassInfo());
-                    };
+                            }
+                        };
+                    rec_f(val.GetStaticClassInfo());
+                };
 
             //}
 
         }
+    }
 
+    template<class T>
+    static Type GetType(T& val) {
+        Type type(GetTypeInfo<T>());
+
+        type.ptr = (void*)&val;
+
+        FillType(type, val);
 
         return type;
-	}
+    }
+
+    Type& SetSetter(Function func);
+
+    Function GetSetter();
+    bool HasSetter();
+
+    Type CallSetter(std::list<Type> args);
+
+    Type Copy() {
+        return _copy();
+    }
+
+    size_t GetAddress() {
+        return size_t(ptr);
+    }
 
     TypeIterator begin() noexcept {
         return _begin();
@@ -805,9 +1024,19 @@ struct Type : TypeInfo {
         return *(T*)ptr;
     }
 
+    Object* CastToObject() {
+        return _cast_to_object();
+    }
+
 private:
+    bool isTemporary{ false };
+    ReferenceCounter* cnt_references{ nullptr };
     void* ptr{ nullptr };
 
+    std::function<void()> _delete{ []() {} };
+
+    std::function<Function()> _setter;
+    std::function<Type()> _copy;
     std::function<TypeIterator()> _begin{ []() { return TypeIterator(); } };
     std::function<TypeIterator()> _end{ []() { return TypeIterator(); } };
     std::function<size_t()> _size{ []() { return 0; } };

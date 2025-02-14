@@ -61,7 +61,7 @@ void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
 
     LogData ld;
     ld.time = GetDateTime(logError);
-    ld.text =  msg;
+    ld.text = msg;
     ld.color = LogLevel2Color(logError);
 
     switch (withStackTrace)

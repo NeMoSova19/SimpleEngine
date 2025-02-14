@@ -3,9 +3,9 @@
 #include <Engine/Components/Physics/Collider.hpp>
 
 
-struct Circle : Collider, virtual Object
+struct Circle : Collider
 {
-	float radius{ 0 };
+	float radius{ 100 };
 	
 	void Init(const float& radius);
 	void OnDraft(Draft&) override;
@@ -20,6 +20,8 @@ struct Circle : Collider, virtual Object
 
 	float GetSquaredRadius() const;
 
-	EMPTYCLASSREGISTER(Circle);
+	CLASSREGISTER1(Circle)
+		ADDBASE(Collider)
+		DEFINEVAR(Circle, radius)
+	CLASSREGISTER2()
 };
-

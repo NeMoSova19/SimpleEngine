@@ -22,7 +22,10 @@ namespace fs = std::filesystem;
 class ResourceManager {
 public:
 
-    // Создаёт файл
+    static inline fs::path FullPath(fs::path path);
+
+    // переписать
+    // Создаёт файл 
     // При относительном пути создаст файл относительно директории проекта
     // Возвращает полный путь до созданного файла
     // В случае невозможности создания файла вернет пустую строку
@@ -31,6 +34,8 @@ public:
 
     // Удалить файл
     static bool DeleteFile(fs::path path);
+
+    static bool Exists(fs::path path);
 
     // Скопировать файл
     static bool CopyFile(fs::path source, fs::path destination);
@@ -48,11 +53,11 @@ public:
     static bool RenameFile(fs::path const& oldName, fs::path const& newName);
 
     // Запись текста в файл
-    static bool WriteTextToFile(fs::path path, const std::string_view& text, std::ios::openmode opMode = std::ios::trunc);
-    static bool WriteTextToFile(fs::path path, const std::wstring_view& text, std::ios::openmode opMode = std::ios::trunc);
+    //static bool WriteTextToFile(fs::path path, const std::string_view& text, std::ios::openmode opMode = std::ios::trunc);
+    //static bool WriteTextToFile(fs::path path, const std::wstring_view& text, std::ios::openmode opMode = std::ios::trunc);
 
     // Чтение текста из файла
-    static std::string ReadTextFromFile(fs::path path);
+    //static std::string ReadTextFromFile(fs::path path);
 
     // Итерация по директории (обычная)
     static fs::directory_iterator DirectoryIterator(const fs::path& path);
@@ -60,11 +65,18 @@ public:
     // Итерация по директории (рекурсивная)
     static fs::recursive_directory_iterator DirectoryRecursiveIterator(const fs::path& path);
 
+    static void AtomicFileWrite(const fs::path& fileName, std::function<void(std::ofstream&)> func);
+
+    static void AtomicFileReadEx(const fs::path& fileName, std::function<void(std::ifstream&)> func);
+
+    static std::string AtomicFileRead(const fs::path& fileName);
+
     static void SetProjectPath(const fs::path& path);
+
+    static void DirectoryWatcherInit();
 
     static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
     
-    static inline fs::path projectPath;
     static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
 };
 

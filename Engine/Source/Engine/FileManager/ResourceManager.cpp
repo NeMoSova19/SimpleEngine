@@ -3,10 +3,12 @@
 #include <fstream>
 #include <iostream>
 
+fs::path ResourceManager::FullPath(fs::path path)
+{
+    return path.is_relative() ? (fs::current_path() / path) : path;
+}
+
 fs::path ResourceManager::CreateFile(fs::path path) {
-    if (path.is_relative())
-        path = projectPath / path;
-    
     if (path.has_parent_path() && !fs::exists(path.parent_path()))
         fs::create_directories(path.parent_path());
 
@@ -24,19 +26,15 @@ fs::path ResourceManager::CreateFile(fs::path path) {
 }
 
 bool ResourceManager::DeleteFile(fs::path path) {
-    if (path.is_relative())
-        path = projectPath / path;
+    return fs::remove_all(path);
+}
 
-    return fs::remove(path);
+bool ResourceManager::Exists(fs::path path)
+{
+    return fs::exists(path);
 }
 
 bool ResourceManager::CopyFile(fs::path source, fs::path destination) {
-    if (source.is_relative())
-        source = projectPath / source;
-
-    if (destination.is_relative())
-        destination = projectPath / destination;
-
     if (!fs::exists(source))
         return false;
 
@@ -49,12 +47,6 @@ bool ResourceManager::CopyFile(fs::path source, fs::path destination) {
 
 bool ResourceManager::CopyDirectory(fs::path source, fs::path destination)
 {
-    if (source.is_relative())
-        source = projectPath / source;
-
-    if (destination.is_relative())
-        destination = projectPath / destination;
-
     if (!fs::exists(source))
         return false;
 
@@ -69,12 +61,6 @@ bool ResourceManager::CopyDirectory(fs::path source, fs::path destination)
 
 bool ResourceManager::CopyDirectoryRecursive(fs::path source, fs::path destination)
 {
-    if (source.is_relative())
-        source = projectPath / source;
-
-    if (destination.is_relative())
-        destination = projectPath / destination;
-
     if (!fs::exists(source))
         return false;
 
@@ -88,11 +74,6 @@ bool ResourceManager::CopyDirectoryRecursive(fs::path source, fs::path destinati
 }
 
 bool ResourceManager::MoveFile(fs::path source, fs::path destination) {
-    if (source.is_relative())
-        source = projectPath / source;
-
-    if (destination.is_relative())
-        destination = projectPath / destination;
 
     if (!fs::exists(source))
         return false;
@@ -110,55 +91,49 @@ bool ResourceManager::RenameFile(fs::path const& oldName, fs::path const& newNam
     return ResourceManager::MoveFile(oldName, newName);
 }
 
-bool ResourceManager::WriteTextToFile(fs::path path, const std::string_view& text, std::ios_base::openmode opMode) {
-    if (path.is_relative())
-        path = projectPath / path;
+//bool ResourceManager::WriteTextToFile(fs::path path, const std::string_view& text, std::ios_base::openmode opMode) {
+//
+//    std::ofstream file(path, opMode);
+//
+//    if (!file.is_open())
+//        return false;
+//
+//    file << text;
+//    file.close();
+//    
+//    return true;
+//}
+//
+//bool ResourceManager::WriteTextToFile(fs::path path, const std::wstring_view& text, std::ios::openmode opMode)
+//{
+//
+//    std::wofstream file(path, opMode);
+//
+//    if (!file.is_open())
+//        return false;
+//
+//    file << text;
+//    file.close();
+//
+//    return true;
+//}
 
-    std::ofstream file(path, opMode);
-
-    if (!file.is_open())
-        return false;
-
-    file << text;
-    file.close();
-    
-    return true;
-}
-
-bool ResourceManager::WriteTextToFile(fs::path path, const std::wstring_view& text, std::ios::openmode opMode)
-{
-    if (path.is_relative())
-        path = projectPath / path;
-
-    std::wofstream file(path, opMode);
-
-    if (!file.is_open())
-        return false;
-
-    file << text;
-    file.close();
-
-    return true;
-}
-
-std::string ResourceManager::ReadTextFromFile(fs::path path) {
-    if (path.is_relative())
-        path = projectPath / path;
-
-    std::ifstream file(path);
-
-    if (!file.is_open())
-        return "";
-
-    std::string allText = std::string(
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
-    );
-
-    file.close();
-
-    return allText;
-}
+//std::string ResourceManager::ReadTextFromFile(fs::path path) {
+//
+//    std::ifstream file(path);
+//
+//    if (!file.is_open())
+//        return "";
+//
+//    std::string allText = std::string(
+//        std::istreambuf_iterator<char>(file),
+//        std::istreambuf_iterator<char>()
+//    );
+//
+//    file.close();
+//
+//    return allText;
+//}
 
 
 fs::directory_iterator ResourceManager::DirectoryIterator(const fs::path& path) {
@@ -169,35 +144,150 @@ fs::recursive_directory_iterator ResourceManager::DirectoryRecursiveIterator(con
     return fs::recursive_directory_iterator(path);
 }
 
+#include <Windows.h>
+
+void ResourceManager::AtomicFileWrite(const fs::path& fileName, std::function<void(std::ofstream&)> func) {
+    // 1. Создание временного файла
+    fs::path tempFileName = fileName;
+    tempFileName.replace_extension(tempFileName.extension().wstring() + L".temp");
+
+    std::ofstream file(tempFileName, std::ios::binary);
+    if (!file) {
+        throw std::runtime_error("Не удалось открыть файл для записи");
+    }
+
+    // 2. заполнение, выгрузка, закрытие
+    try {
+        func(file);
+    }
+    catch (...) {
+        file.close();
+        fs::remove(tempFileName);
+        return;
+    }
+    file.flush();
+    file.close(); // Явное закрытие файла
+
+    // 3. установка атрибута о полностью записанном файле
+    {
+        DWORD attrs = GetFileAttributesW(tempFileName.c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES) {
+            throw std::system_error(GetLastError(), std::system_category(), "GetFileAttributesW");
+        }
+
+        if (!SetFileAttributesW(tempFileName.c_str(), attrs | FILE_ATTRIBUTE_HIDDEN)) {
+            throw std::system_error(GetLastError(), std::system_category(), "SetFileAttributesW");
+        }
+    }
+    // 4. атомарное переименование файла
+    fs::rename(tempFileName, fileName);
+
+    // 5. возврат атрибутов
+    {
+        DWORD attrs = GetFileAttributesW(fileName.c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES) {
+            throw std::system_error(GetLastError(), std::system_category(), "GetFileAttributesW");
+        }
+
+        if (!SetFileAttributesW(fileName.c_str(), attrs & ~FILE_ATTRIBUTE_HIDDEN)) {
+            throw std::system_error(GetLastError(), std::system_category(), "SetFileAttributesW");
+        }
+    }
+}
+
+void ResourceManager::AtomicFileReadEx(const fs::path& fileName, std::function<void(std::ifstream&)> func) {
+
+    fs::path tempFileName = fileName;
+    tempFileName.replace_extension(tempFileName.extension().wstring() + L".temp");
+
+    if (fs::exists(tempFileName)) {
+        DWORD attrs = GetFileAttributesW(tempFileName.c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES) {
+            throw std::system_error(GetLastError(), std::system_category(), "GetFileAttributesW");
+        }
+        if (attrs & FILE_ATTRIBUTE_HIDDEN) {
+            // 4. атомарное переименование файла
+            fs::rename(tempFileName, fileName);
+
+            // 5. возврат атрибутов
+            {
+                DWORD attrs = GetFileAttributesW(fileName.c_str());
+                if (attrs == INVALID_FILE_ATTRIBUTES) {
+                    throw std::system_error(GetLastError(), std::system_category(), "GetFileAttributesW");
+                }
+
+                if (!SetFileAttributesW(fileName.c_str(), attrs & ~FILE_ATTRIBUTE_HIDDEN)) {
+                    throw std::system_error(GetLastError(), std::system_category(), "SetFileAttributesW");
+                }
+            }
+        }
+        else {
+            fs::remove(tempFileName);
+        }
+    }
+
+    if (fs::exists(fileName)) {
+        std::ifstream f(fileName);
+        if (f.is_open()) {
+            func(f);
+            f.close();
+        }
+    }
+}
+
+std::string ResourceManager::AtomicFileRead(const fs::path& fileName) {
+    std::string allText;
+    AtomicFileReadEx(fileName, [&](std::ifstream& f)
+        {
+            allText = std::string(
+                std::istreambuf_iterator<char>(f),
+                std::istreambuf_iterator<char>()
+            );
+        }
+    );
+    return allText;
+}
+
 void ResourceManager::SetProjectPath(const fs::path& path)
 {
-    projectPath = path;
+    fs::current_path(path);
+}
+
+void ResourceManager::DirectoryWatcherInit()
+{
     if (directoryWatcher != nullptr) {
         directoryWatcher.reset();
     }
-    directoryWatcher = std::make_shared<DirectoryWatcher>(path, Callback);
+    directoryWatcher = std::make_shared<DirectoryWatcher>(fs::current_path(), Callback);
 }
 
+#include <Engine/System/Converter.hpp>
 
 void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std::vector<std::filesystem::path>& name)
 {
+    std::string u8str = _to_ANSI(name[0].wstring());
+
     switch (action)
     {
     case DirectoryWatcher::FILE_ADDED:
-        Logger::LogInfo("File added: {}", name[0].string());
+        Logger::LogDbg("File added: {}", u8str);
         break;
     case DirectoryWatcher::FILE_REMOVED:
-        Logger::LogInfo("File removed: {}", name[0].string());
+        Logger::LogDbg("File removed: {}", u8str);
         break;
     case DirectoryWatcher::FILE_MODIFIED:
-        Logger::LogInfo("File modified: {}", name[0].string());
+        Logger::LogDbg("File modified: {}", u8str);
         break;
     case DirectoryWatcher::FILE_RENAMED:
-        Logger::LogInfo("File renamed from: {}", name[0].string());
-        Logger::LogInfo("File renamed to: {}", name[1].string());
+    {
+        std::string u8str2 = _to_ANSI(name[1].wstring());
+
+        Logger::LogDbg("File renamed from: {}", u8str);
+        Logger::LogDbg("File renamed to: {}", u8str2);
         break;
+    }
     default:
-        Logger::LogInfo("File action: {}", (int)action);
+        Logger::LogDbg("File action: {}", (int)action);
         break;
     }
 }

@@ -3,18 +3,26 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Events/IEventWindow.hpp>
+#include <Engine/Events/IEventMouse.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/Window/Windower.hpp>
+#include <ImGUI/ImGUI.hpp>
 #include <set>
 
-struct Camera : public virtual Object, public virtual GraphicComponent,
+struct Camera : public virtual GraphicComponent,
 	virtual ITransformEditableHandler,
-	virtual IWindowResizedHandler
+	virtual IWindowResizedHandler,
+	virtual IMouseWheelHandler,
+	virtual IMouseMoveHandler
 {
 	void Update() override;
 
-	// Сделать zoom
+	void FixedUpdate() override;
+
+	void OnMouseMove(MouseData md) override;
+
+	void OnMouseWheel(MouseData md) override;
 
 	// Инициализация камеры
 	void Awake() override;
@@ -49,18 +57,31 @@ struct Camera : public virtual Object, public virtual GraphicComponent,
 
 	// Установка области экрана для камеры
 	void SetViewport(float x, float y, float w, float h) {
-		view.setViewport(sf::FloatRect(x, y, w, h));  // Устанавливаем область экрана для вида
+		view_x = x; 
+		view_y = y; 
+		view_w = w; 
+		view_h = h;
+		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
 
-	void SetSize(uint32_t width, uint32_t height) {
-		view.setSize(width, height);
-		this->width = width;
-		this->height = height;
+	void SetHeight(float _height) {
+		this->height = _height;
+
+		//view.setSize(size.x * scale, size.y * scale);
+		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
 
-	void SetCameraActive(bool b) {
-		isActiveCamera = b;
+	void SetScale(float _scale) {
+		if (_scale < 0.01f) _scale = 0.01f;
+		this->scale = _scale;
+		
+		//view.setSize(size.x * scale, size.y * scale);
+		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
+
+	//void SetCameraActive(bool b) {
+	//	isActiveCamera = b;
+	//}
 
 	void SetBgColor(RGBA col) {
 		bgColor = col;
@@ -81,25 +102,49 @@ struct Camera : public virtual Object, public virtual GraphicComponent,
 
 	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
 
+	void SetRenderTarget(sf::RenderTarget* rt) {
+		renderTarget = rt;
+	}
+
+	void SetGridVisible(bool _b = true) {
+		gridVisible = _b;
+	}
+
+	std::shared_ptr<GameObject> target{ nullptr };
 private: // Свойства камеры
 
+
 	// Свойство активности камеры: будет ли она использоваться для рендеринга
-	bool isActiveCamera = true;
+	//bool isActiveCamera = true;
+
+	//
+	float height{ 1000 };
+	float rotation{ 0 };
 
 	// Размеры камеры (ширина и высота области видимости)
-	uint32_t width = 800, height = 800;
+	// Vector2 size{ 800,800 };
+	
+	//
+	bool gridVisible{ false };
+
+	//
+	float
+		view_x{ 0.f },
+		view_y{ 0.f },
+		view_w{ 1.f },
+		view_h{ 1.f };
 
 	// Увеличение/уменьшение масштаба
-	float zoom = 1.0f;
+	float scale = 1.0f;
 
 	// Камера с меньшей глубиной рендерятся первой depth = [-127..127]
-	int8_t depth = 0.0f;
+	int16_t depth = 0.0f;
 
 	// Основной объект SFML для камеры
 	sf::View view;
 
 	//
-	sf::RenderTarget* renderTarget = Windower::GetRenderTarget();
+	sf::RenderTarget* renderTarget = Windower::GetViewPortPtr();
 
 	// Статический вектор для хранения всех камер
 	static inline std::vector<std::weak_ptr<Camera>> instances;
@@ -159,5 +204,25 @@ private:
 	static inline sf::Shader shader;
 	static inline std::stack<sf::FloatRect> MaskStack;
 
-	EMPTYCLASSREGISTER(Camera)
+	CLASSREGISTER1(Camera)
+		ADDBASE(GraphicComponent)
+		type->methods2["SetScale"] = [](Object* ptr) 
+		{
+			return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
+		};
+
+
+		DEFINEVAR(Camera, target)
+		DEFINEVAR(Camera, height)
+		DEFINEVAR(Camera, rotation)
+
+		DEFINEVAR(Camera, scale)
+		DEFINEVAR(Camera, view_x)
+		DEFINEVAR(Camera, view_y)
+		DEFINEVAR(Camera, view_w)
+		DEFINEVAR(Camera, view_h)
+		DEFINEVAR(Camera, depth)
+		DEFINEVAR(Camera, bgColor)
+		DEFINEVAR(Camera, gridVisible)
+		CLASSREGISTER2()  
 };

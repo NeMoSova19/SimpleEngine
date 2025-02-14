@@ -3,14 +3,17 @@
 
 struct Hierarchy : public virtual GraphicComponent {
 
-	std::weak_ptr<GameObject> selectedObject;
+	static inline std::weak_ptr<GameObject> selectedObject;
+
 
 	void Awake() override;
 
 	void OnGUI() override;
 	
-	inline std::string W2S(std::wstring const& str) const;
+	bool RecursiveVisit(/*Scene const& scene, */std::shared_ptr<GameObject> go);
 
-	void RecursiveVisit(std::shared_ptr<GameObject> go, size_t spacesCnt = 0);
+	void VisitScenes();
+
+	EMPTYCLASSREGISTER(Hierarchy)
 };
 

@@ -51,12 +51,19 @@ struct VISUALIZER_DLL Windower
 	static sf::RenderTarget* GetRenderTarget() {
 		return &rw;
 	}
+	static sf::RenderTarget* GetViewPortPtr() {
+		return &viewPort;
+	}
+	static sf::RenderTexture& GetViewPort() {
+		return viewPort;
+	}
 
 private:
 	static inline std::wstring title;
 	static inline sf::Vector2u size;
 	static inline bool isFullScreen{ false };
 	static inline sf::RenderWindow rw;
+	static inline sf::RenderTexture viewPort;
 	//static inline sf::Shader shader;
 	//static inline std::stack<sf::FloatRect> MaskStack;
 };

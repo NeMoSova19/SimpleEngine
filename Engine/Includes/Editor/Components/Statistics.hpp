@@ -3,4 +3,6 @@
 
 struct Statistics : public virtual GraphicComponent {
 	void OnGUI() override;
+
+	EMPTYCLASSREGISTER(Statistics)
 };

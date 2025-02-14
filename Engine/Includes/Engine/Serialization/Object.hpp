@@ -1,10 +1,10 @@
 #pragma once
+#include <Engine/System/UniqueID.hpp>
 #include <Engine/Serialization/Defines.hpp>
-#include <unordered_map>
-#include <functional>
-#include <memory>
+#include <map>
 #include <string>
-#include <vector>
+#include <memory>
+#include <filesystem>
 
 #ifndef BRIDGE_DLL
 
@@ -19,105 +19,79 @@
 
 struct Type;
 struct Object;
+struct Function;
+struct Component;
+struct StaticClassInfo;
+namespace fs = std::filesystem;
 
-struct StaticClassInfo {
-public:
 
-    template<class T>
-    static bool                       HasType() { return HasType(typeid(T).hash_code()); }
-    static bool                       HasType(const size_t typeId);
-    template<class T>
-    static std::shared_ptr<StaticClassInfo> GetInfo() { return GetInfo(typeid(T).hash_code()); }
-    static std::shared_ptr<StaticClassInfo> GetInfo(const size_t typeId);
-    static std::shared_ptr<StaticClassInfo> GetInfo(std::shared_ptr<Object> obj);
-
-    std::string   name       { "none" };
-    std::string   file       { "none" };
-    bool          isComponent{ false };
-
-    std::vector<std::weak_ptr<StaticClassInfo>>  bases;
-    std::vector<std::pair<std::string, std::function<Type(Object*)>>> methods;
-
-    template<class T>
-    void AddBase() {
-        AddBase(GetInfo<T>());
-    }
-
-    void AddBase(const size_t typeId) {
-        AddBase(GetInfo(typeId));
-    }
-
-    void AddBase(std::shared_ptr<StaticClassInfo> ptr) {
-        bases.push_back(ptr);
-    }
-
-    static std::shared_ptr<StaticClassInfo> RegisterType(const size_t typeId);
-    static void UnregisterType(const size_t typeId);
-    StaticClassInfo() = default;
-    StaticClassInfo(StaticClassInfo&&) = default;
-    BRIDGE_DLL static std::unordered_map<size_t, std::shared_ptr<StaticClassInfo>> typeRegistry; // Class_Hash_Code: StaticClassInfo
-private:
-    StaticClassInfo(StaticClassInfo const&) = default;
-
-};
-
-struct Object
+struct Object : std::enable_shared_from_this<Object>
 {
-    Object() = default;
-    virtual ~Object() = default;
+    // Запрет создания объектов через new
+    //static void* operator new(size_t size) = delete;
+    //static void operator delete(void* ptr) = delete;
 
-    //static bool EqualTypes(const std::shared_ptr<Object> objA, const std::shared_ptr<Object> objB);
-    //virtual bool EqualTypes(const std::shared_ptr<Object> obj) const;
+    Object();
 
-    //virtual std::unordered_map<std::string, Type>& GetMembers() = 0;
-    //virtual Type& GetMember(std::string name) = 0;
+    Object(Object const& other);
 
-    virtual const size_t GetHashCode() const = 0;
-    virtual const std::string GetTypeName() const = 0;
-    // Вернет nullptr в случае невозможности создания объекта
-    virtual std::shared_ptr<Object> New() const = 0;
-    // Вернет nullptr в случае невозможности копирования объекта
-    virtual std::shared_ptr<Object> Copy() const = 0;
-    virtual std::shared_ptr<StaticClassInfo> GetStaticClassInfo() const = 0;
+    Object(Object&& other) noexcept;
 
-    //BRIDGE_DLL static std::unordered_map<size_t, std::unordered_map<std::string, Type>> membersRegistry;
-};
+    virtual ~Object();
 
-struct StaticEnumInfo
-{
-    static StaticEnumInfo& RegisterNewEnum(size_t hash_code) {
-        return membersRegistry[hash_code];
-    }
+    Object& operator = (Object const& other);
+    Object& operator = (Object && other) noexcept;
 
-    static void UnregisterEnum(size_t hash_code) {
-        membersRegistry.erase(hash_code);
-    }
 
-    static StaticEnumInfo& GetEnum(size_t hash_code) {
-        return membersRegistry[hash_code];
-    }
-
+    std::shared_ptr<Object> GetSharedPtr();
     template<class T>
-    static StaticEnumInfo& GetEnum() {
-        return membersRegistry[typeid(T).hash_code()];
+    std::shared_ptr<T> GetSharedPtr() {
+        try {
+            return std::dynamic_pointer_cast<T>(shared_from_this());
+        }
+        catch (...) {
+            return std::shared_ptr<T>(static_cast<T*>(this), [](T*) {});
+        }
     }
 
-    void RegisterPair(std::string key, size_t val) {
-        original_keys.push_back(key);
-        data_key_value[key] = val;
-        data_value_key[val] = key;
+    static std::shared_ptr<Object> GetObjectByUUID(std::string uuid);
+    template<class T>
+    static std::shared_ptr<T> GetObjectByUUID(std::string uuid)
+    {
+        if (objects.contains(uuid))
+        {
+            return objects[uuid]->GetSharedPtr<T>();
+        }
+        return nullptr;
     }
 
-    std::string name{ "none" };
-    std::unordered_map<std::string, size_t> data_key_value;
-    std::unordered_map<size_t, std::string> data_value_key;
-    std::list<std::string> original_keys;
+    void SetUUID(std::string uuid);
+    std::string GetUUID();
+    
 
-    StaticEnumInfo() = default;
-    StaticEnumInfo(StaticEnumInfo&&) = default;
-    BRIDGE_DLL static std::unordered_map<size_t, StaticEnumInfo> membersRegistry;
-private:
-    StaticEnumInfo(StaticEnumInfo const&) = default;
 
+    virtual const size_t GetHashCode() const;
+    virtual const std::string GetTypeName() const;
+    virtual std::shared_ptr<Object> New() const;
+    virtual std::shared_ptr<Object> Copy() const;
+    virtual std::shared_ptr<StaticClassInfo> GetStaticClassInfo() const;
+
+    const static size_t GetHashCode_();
+    const static std::string GetTypeName_();
+    static std::shared_ptr<Object> New_();
+    template<class ...Args> 
+    static std::shared_ptr<Object> New_(Args... args) {
+        if constexpr (std::is_constructible_v<Object, Args...>) {
+            return std::shared_ptr<Object>(new Object(args...));
+        } return nullptr;
+    }
+
+private: 
+    static inline struct _ {
+        _();
+        ~_();
+    } __init_class__;
+
+    std::string uuid;
+    static inline std::map<std::string, Object*> objects;
 };
-

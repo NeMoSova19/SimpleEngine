@@ -10,4 +10,6 @@ struct AudioGUI : public virtual GraphicComponent {
 	void OnDestroy() override;
 
 	Engine engine;
+
+	EMPTYCLASSREGISTER(AudioGUI)
 };

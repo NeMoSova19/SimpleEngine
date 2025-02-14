@@ -1103,16 +1103,31 @@ void findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circ
     // Проверяем условие столкновения (сравнение квадратов для оптимизации)
     if (dist_squared < radius_sum * radius_sum) {
         // Определяем направление от центра первой окружности ко второй окружности
-        Vector2 direction = (circleCenter2 - circleCenter1).SetNormalize();
+        Vector2 direction = circleCenter2 - circleCenter1; 
+        float depth = direction.Length();
+        direction /= depth;
 
-        // Находим точку на окружности 1, ближайшую к центру окружности 2
-        Vector2 point1 = circleCenter1 + direction * circle1->radius;
+        //// Находим точку на окружности 1, ближайшую к центру окружности 2
+        //Vector2 point1 = circleCenter1 + direction * circle1->radius;
+        //
+        //// Находим точку на окружности 2, ближайшую к центру окружности 1
+        //Vector2 point2 = circleCenter2 - direction * circle2->radius;
 
-        // Находим точку на окружности 2, ближайшую к центру окружности 1
-        Vector2 point2 = circleCenter2 - direction * circle2->radius;
+        CollisionInfoForCollider ciA, ciB;
+        ciA.thisCollider = circle1;
+        ciA.otherCollider = circle2;
 
-        // Возвращаем информацию о столкновении
-        return;// CollisionInfo(point1, point2, true);
+        ciB.thisCollider = circle2;
+        ciB.otherCollider = circle1;
+
+        ciA.normal = -direction;
+        ciA.depth = depth;
+
+        ciB.normal = direction;
+        ciB.depth = depth;
+
+        Collider::collisionQueue.push(ciA);
+        Collider::collisionQueue.push(ciB);
     }
 };
 
@@ -1290,12 +1305,12 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
         })) return;
     
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
-    //    })) return;
-    //
+    if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
+    
     //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Capsule::GetHashCode_(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
@@ -1324,12 +1339,12 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //
     //
-    //if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
-    //    })) return;
-    //
+    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
+    
     //if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Capsule::GetHashCode_(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {

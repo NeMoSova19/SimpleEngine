@@ -8,7 +8,9 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <Engine/Settings.hpp>
-
+#include <Engine/Serialization/Object.hpp>
+#include <Engine/Serialization/Type.hpp>
+#include <ImGUI/ImGUI.hpp>
 
 #pragma warning (disable: 4244) // преобразование : возможна потеря данных
 
@@ -25,8 +27,12 @@ struct RenderStates {
 	sf::Texture* texture{nullptr};
 };
 
+void CustomInputFieldFloat2(Type type, const char* label, const char* uid, float* value, float step = 0.1f, float maxWidth = 150.0f);
 
-struct VISUALIZER_DLL HSVA {
+
+
+struct VISUALIZER_DLL HSVA : Object
+{
 	uint16_t h{ 0 }; // 0..360
 	uint8_t s{ 255 }, v{ 255 }, a{ 255 }; // 0..255
 
@@ -39,9 +45,30 @@ struct VISUALIZER_DLL HSVA {
 
 	operator RGBA() const;
 	operator sf::Color() const;
+
+	CLASSREGISTER1(HSVA)
+	DEFINEVAR(HSVA, h)
+	DEFINEVAR(HSVA, s)
+	DEFINEVAR(HSVA, v)
+	DEFINEVAR(HSVA, a)
+		type->inspectorView = [](Object* obj, std::string name, size_t id) {
+		auto ptr = dynamic_cast<HSVA*>(obj);
+		if (!ptr) return; // Если объект не является RGBA, выходим
+
+		ImVec4 color((float)ptr->h / 360.0f, (float)ptr->s / 255.0f, (float)ptr->v / 255.0f, (float)ptr->a / 255.0f);
+
+		if (ImGui::ColorEdit4(std::format("##HSVA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayHSV | ImGuiColorEditFlags_AlphaBar)) {
+			ptr->h = static_cast<uint8_t>(color.x * 360);
+			ptr->s = static_cast<uint8_t>(color.y * 255);
+			ptr->v = static_cast<uint8_t>(color.z * 255);
+			ptr->a = static_cast<uint8_t>(color.w * 255);
+		}
+		ImGui::NextColumn();
+		};
+	CLASSREGISTER2()
 };
 
-struct VISUALIZER_DLL RGBA
+struct VISUALIZER_DLL RGBA : Object
 {
 	uint8_t r{ 255 }, g{ 255 }, b{ 255 }, a{ 255 }; // 0..255
 
@@ -85,6 +112,27 @@ struct VISUALIZER_DLL RGBA
 	static RGBA Violet;
 
 	static RGBA Transparent;
+
+	CLASSREGISTER1(RGBA)
+	DEFINEVAR(RGBA, r)
+	DEFINEVAR(RGBA, g)
+	DEFINEVAR(RGBA, b)
+	DEFINEVAR(RGBA, a)
+	type->inspectorView = [](Object* obj, std::string name, size_t id) {
+		auto ptr = dynamic_cast<RGBA*>(obj);
+		if (!ptr) return; // Если объект не является RGBA, выходим
+
+		ImVec4 color((float)ptr->r / 255.0f, (float)ptr->g / 255.0f, (float)ptr->b / 255.0f, (float)ptr->a / 255.0f);
+
+		if (ImGui::ColorEdit4(std::format("##RGBA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_AlphaBar)) {
+			ptr->r = static_cast<uint8_t>(color.x * 255);
+			ptr->g = static_cast<uint8_t>(color.y * 255);
+			ptr->b = static_cast<uint8_t>(color.z * 255);
+			ptr->a = static_cast<uint8_t>(color.w * 255);
+		}
+		ImGui::NextColumn();
+	};
+	CLASSREGISTER2()
 };
 
 
@@ -100,7 +148,7 @@ template<class T>
 struct Vector4T {
 	T x, y, z, w;
 };
-struct VISUALIZER_DLL Vector2
+struct VISUALIZER_DLL Vector2 : Object
 {
 	float x{0}, y{0};
 
@@ -111,8 +159,8 @@ struct VISUALIZER_DLL Vector2
 		x = float(v.x);
 		y = float(v.y);
 	}
-	//explicit Vector2(const Vector3& v);
 	Vector2(float x, float y);
+	Vector2(float x);
 	~Vector2() = default;
 
 	template<class T>
@@ -120,23 +168,27 @@ struct VISUALIZER_DLL Vector2
 		return { (T)x, (T)y };
 	}
 
-	bool operator < (const Vector2& v);
-	bool operator <= (const Vector2& v);
-	bool operator > (const Vector2& v);
-	bool operator >= (const Vector2& v);
+	bool operator < (const Vector2& v);	  // ???
+	bool operator <= (const Vector2& v);  // ???
+	bool operator > (const Vector2& v);	  // ???
+	bool operator >= (const Vector2& v);  // ???
 	bool operator == (const Vector2& v);
 	bool operator != (const Vector2& v);
 
 	void operator *= (float v);
 	void operator /= (float v);
 	void operator += (const Vector2& v);
+	void operator += (const float v);
 	void operator -= (const Vector2& v); 
+	void operator -= (const float v); 
 
 	Vector2& operator = (const Vector2& v);
 	Vector2 operator * (float v) const;
 	Vector2 operator / (float v) const;
 	Vector2 operator + (const Vector2& v) const;
+	Vector2 operator + (const float v) const;
 	Vector2 operator - (const Vector2& v) const;
+	Vector2 operator - (const float v) const;
 	Vector2 operator - () const;
 
 	//Vector3 cross_product(const Vector2& with) const;
@@ -144,6 +196,10 @@ struct VISUALIZER_DLL Vector2
 	float Length() const;
 	float LengthSquared() const;
 
+	static Vector2 DivideTermWise(Vector2 const& a, Vector2 const& b);
+	static Vector2 MultiplyTermWise(Vector2 const& a, Vector2 const& b);
+	// разделить x / x, y / y и вернет оригинал
+	Vector2& DivideTermWise(Vector2 const& with);
 	// перемножить x * x, y * y и вернет оригинал
 	Vector2& MultiplyTermWise(Vector2 const& with);
 	// вернет перпендикуляр
@@ -186,6 +242,21 @@ struct VISUALIZER_DLL Vector2
 	const static Vector2 zero;
 	const static Vector2 max;
 	const static Vector2 min;
+
+	CLASSREGISTER1(Vector2)
+	DEFINEVAR(Vector2, x)
+	DEFINEVAR(Vector2, y)
+		type->inspectorView = [](Object* obj, std::string name, size_t id) {
+		auto ptr = dynamic_cast<Vector2*>(obj);
+		if (!ptr) return; // Если объект не является RGBA, выходим
+
+		CustomInputFieldFloat2(Type::GetType(ptr->x), "X", std::format("##Vector2::X{}{}", name, id).c_str(), &ptr->x, .01f, 100.f);
+		ImGui::SameLine();
+		CustomInputFieldFloat2(Type::GetType(ptr->y), "Y", std::format("##Vector2::Y{}{}", name, id).c_str(), &ptr->y, .01f, 100.f);
+		ImGui::NextColumn();
+
+		};
+	CLASSREGISTER2()
 };
 
 

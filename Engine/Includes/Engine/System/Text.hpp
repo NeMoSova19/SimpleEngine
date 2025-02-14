@@ -89,8 +89,17 @@ public:
     // Сравнивает текущую строку с другой
     int compare(const Text& str) const;
 
+    constexpr std::string& string() noexcept {
+        return m_string;
+    }
+
     constexpr const std::string& string() const noexcept {
         return m_string;
+    }
+
+    const std::string u8string() const noexcept {
+        auto _str = _to_UTF8(m_string);
+        return std::string(_str.begin(), _str.end());
     }
 
     constexpr const char* c_str() const noexcept {

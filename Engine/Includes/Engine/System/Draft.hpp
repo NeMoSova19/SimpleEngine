@@ -20,7 +20,9 @@ struct Draft {
     // DRAWS
     // NOT FILL
     void DrawRectFrame(Vector2 center, Vector2 size);
+    void DrawRectFrameEx(Vector2 center, Vector2 size);
     void DrawRectFrame(float left, float top, float right, float bottom);
+    void DrawRectFrameEx(float left, float top, float right, float bottom);
 
     void DrawCircleFrame(Vector2 center, float radius, size_t count = 32);
     void DrawEllipseFrame(Vector2 center, float r_x, float r_y, size_t count = 32);

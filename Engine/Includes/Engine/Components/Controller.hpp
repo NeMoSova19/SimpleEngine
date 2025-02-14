@@ -43,7 +43,10 @@ struct ControllerWASD : public Component,
 	bool dirs[4] = {0, 0, 0, 0};
 	float speed = 500.f;
 	
-	EMPTYCLASSREGISTER(ControllerWASD)
+	CLASSREGISTER1(ControllerWASD)
+	ADDBASE(Component)
+	DEFINEVAR(ControllerWASD, speed)
+	CLASSREGISTER2()
 };
 
 struct ControllerArrow : ControllerWASD
@@ -74,7 +77,9 @@ struct ControllerArrow : ControllerWASD
 		}
 	}
 
-	EMPTYCLASSREGISTER(ControllerArrow)
+	CLASSREGISTER1(ControllerArrow)
+	ADDBASE(ControllerWASD)
+	CLASSREGISTER2()
 };
 
 struct ControllerTFGH : ControllerWASD
@@ -105,7 +110,9 @@ struct ControllerTFGH : ControllerWASD
 		}
 	}
 
-	EMPTYCLASSREGISTER(ControllerTFGH)
+	CLASSREGISTER1(ControllerTFGH)
+	ADDBASE(ControllerWASD)
+	CLASSREGISTER2()
 };
 
 
@@ -137,9 +144,68 @@ struct ControllerIJKL : ControllerWASD
 		}
 	}
 
-	EMPTYCLASSREGISTER(ControllerIJKL)
+	CLASSREGISTER1(ControllerIJKL)
+	ADDBASE(ControllerWASD)
+	CLASSREGISTER2()
 };
 
+#include <Engine/Components/Physics/RigidBody.hpp>
+
+struct ControllerADJump : ControllerWASD
+{
+	void Awake() override {
+		speed = 700.f;
+	}
+
+	void OnKeyPress(KeyData kd) override {
+
+		switch (kd.code)
+		{
+		case sf::Keyboard::W: 
+		{
+			if (GetGameObject()->HasComponent<RigidBody>()) {
+				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 0,-5 });
+			}
+		}
+			break;
+		case sf::Keyboard::A: 
+		{
+			if (GetGameObject()->HasComponent<RigidBody>()) {
+				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ -1,0 });
+			}
+		} break;
+		case sf::Keyboard::D: 
+		{
+			if (GetGameObject()->HasComponent<RigidBody>()) {
+				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 1,0 });
+			}
+		} break;
+		}
+
+	}
+
+	void OnKeyRelease(KeyData kd) override {
+		//switch (kd.code)
+		//{
+		//case sf::Keyboard::A: 
+		//{
+		//	if (GetGameObject()->HasComponent<RigidBody>()) {
+		//		GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 1,0 });
+		//	}
+		//} break;
+		//case sf::Keyboard::D: 
+		//{
+		//	if (GetGameObject()->HasComponent<RigidBody>()) {
+		//		GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ -1,0 });
+		//	}
+		//} break;
+		//}
+	}
+
+	CLASSREGISTER1(ControllerADJump)
+	ADDBASE(ControllerWASD)
+	CLASSREGISTER2()
+};
 
 struct Controller3 : public Component,
 	public IKeyboardPressHandler,
@@ -168,5 +234,8 @@ struct Controller3 : public Component,
 	bool dirs[2] = { 0, 0 };
 	float speed = 1.f;
 
-	EMPTYCLASSREGISTER(Controller3)
+	CLASSREGISTER1(Controller3)
+	ADDBASE(Component)
+	DEFINEVAR(Controller3, speed)
+	CLASSREGISTER2()
 };

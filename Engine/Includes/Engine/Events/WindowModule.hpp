@@ -5,8 +5,7 @@ struct WindowModule
 {
 
 	static void CallClosed(sf::Event e) {
-		EventController::ExecuteHierarchy<IWindowClosedHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IWindowClosedHandler>(
 			[&](std::shared_ptr<IWindowClosedHandler> comp)
 			{
 				comp->OnWindowClosed();
@@ -14,8 +13,7 @@ struct WindowModule
 		);
 	}
 	static void CallResized(Vector2 prevSize, Vector2 newSize) {
-		EventController::ExecuteHierarchy<IWindowResizedHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IWindowResizedHandler>(
 			[&](std::shared_ptr<IWindowResizedHandler> comp)
 			{
 				comp->OnWindowResized(prevSize, newSize);
@@ -23,8 +21,7 @@ struct WindowModule
 		);
 	}
 	static void CallLostFocus(sf::Event e) {
-		EventController::ExecuteHierarchy<IWindowLostFocusHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IWindowLostFocusHandler>(
 			[&](std::shared_ptr<IWindowLostFocusHandler> comp)
 			{
 				comp->OnWindowLostFocus();
@@ -32,8 +29,7 @@ struct WindowModule
 		);
 	}
 	static void CallGainedFocus(sf::Event e) {
-		EventController::ExecuteHierarchy<IWindowGainedFocusHandler>(
-			GameObject::GetRoot(),
+		EventController::ExecuteAllHierarchy<IWindowGainedFocusHandler>(
 			[&](std::shared_ptr<IWindowGainedFocusHandler> comp)
 			{
 				comp->OnWindowGainedFocus();

@@ -4,22 +4,6 @@
 #include <Engine/System/Time.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
 
-void Image::Awake()
-{
-	//var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	//var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	//var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	//var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
-}
-
-void Image::OnEditable(EditData state)
-{
-	//var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	//var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	//var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	//var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
-}
-
 void Image::OnDraw(sf::VertexArray& va, RenderStates& rs)
 {
 	va.setPrimitiveType(sf::PrimitiveType::TriangleFan);
@@ -35,70 +19,24 @@ void Image::OnDraw(sf::VertexArray& va, RenderStates& rs)
 	va[2].color = col;
 	va[3].color = col;
 
-}
+	rs.texture = &sourceImage.texture;
+	float
+		a = sourceImage.topLeft.x,
+		b = sourceImage.topLeft.y,
+		c = sourceImage.bottomRight.x,
+		d = sourceImage.bottomRight.y;
+	Vector2 ts = rs.texture->getSize();
 
-void Image::SetImage(std::string path)
-{
-	////GameObject::NeedDraw = true;
-    //if (path == this->image_path) return;
-    //this->image_path = path;
-	//
-	//if (path.empty()) {
-	//	this->rs.texture = nullptr;
-	//	return;
-	//}
-	//
-    //this->rs.texture = &ResourceManager::GetTexture(path);
-	//auto s = this->rs.texture->getSize();
-	//this->var[0].texCoords = { 0, 0 };
-	//this->var[1].texCoords = { (float)s.x, 0 };
-	//this->var[2].texCoords = { (float)s.x, (float)s.y };
-	//this->var[3].texCoords = { 0, (float)s.y };
+	va[0].texCoords = { a, b };
+	va[1].texCoords = { ts.x-c, b };
+	va[2].texCoords = { ts.x-c, ts.y-d };
+	va[3].texCoords = { a, ts.y-d };
+
 }
 
 void Image::SetColor(RGBA color)
 {
-	/////GameObject::NeedDraw = true;
-    //if (RGBA::RGBA_equals(this->col, color)) return;
     this->col = color;
-	//var[0].color = col;
-	//var[1].color = col;
-	//var[2].color = col;
-	//var[3].color = col;
-}
-
-void Image::SetVertexColor(size_t n, RGBA color)
-{
-	//var[n].color = color;
-	//this->col = RGBA::White;
-	//for (size_t i = 0; i < 4; i++)
-	//{
-	//	this->col *= var[i].color;
-	//}
-}
-
-void Image::SetImageRect(Vector2 top_left, Vector2 size)
-{
-	//GameObject::NeedDraw = true;
-	//this->var[0].texCoords = { top_left.x         , top_left.y          };
-	//this->var[1].texCoords = { top_left.x + size.x, top_left.y          };
-	//this->var[2].texCoords = { top_left.x + size.x, top_left.y + size.y };
-	//this->var[3].texCoords = { top_left.x         , top_left.y + size.y };
-}
-
-void Image::ResetImageRect()
-{
-	//GameObject::NeedDraw = true;
-	//auto s = this->rs.texture->getSize();
-	//this->var[0].texCoords = { 0, 0 };
-	//this->var[1].texCoords = { (float)s.x, 0 };
-	//this->var[2].texCoords = { (float)s.x, (float)s.y };
-	//this->var[3].texCoords = { 0, (float)s.y };
-}
-
-std::string Image::GetImage()
-{
-    return image_path;
 }
 
 RGBA Image::GetColor()
@@ -108,7 +46,7 @@ RGBA Image::GetColor()
 
 Vector2 Image::GetImageSize()
 {
-	return Vector2();// this->rs.texture->getSize();
+	return sourceImage.texture.getSize();
 }
 
 

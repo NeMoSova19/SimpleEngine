@@ -5,7 +5,7 @@
 
 #include <queue>
 
-struct Collider : GraphicComponent, virtual Object
+struct Collider : GraphicComponent
 {
 	bool isTrigger{ false };
 	bool triggerState{ false };
@@ -15,7 +15,11 @@ struct Collider : GraphicComponent, virtual Object
 
 	static void Calculate();
 
-	void OnDraft(Draft& draft) override;
+	static void OnDraftColliders(Draft& draft);
 
-	EMPTYCLASSREGISTER(Collider);
+	CLASSREGISTER1(Collider)
+		ADDBASE(GraphicComponent)
+		DEFINEVAR(Collider, isTrigger)
+		DEFINEVAR(Collider, triggerState)
+	CLASSREGISTER2()
 };

@@ -156,6 +156,8 @@ struct SourceAudio : public virtual GraphicComponent, public virtual ITransformE
 	void OnGUI() override;
 	
 	Engine engine;
+
+	EMPTYCLASSREGISTER(SourceAudio)
 };
 
 struct AudioListener : public virtual GraphicComponent, public virtual ITransformEditableHandler {
@@ -170,4 +172,6 @@ struct AudioListener : public virtual GraphicComponent, public virtual ITransfor
 
 	Listener listener;
 	float angle = 0;
+
+	EMPTYCLASSREGISTER(AudioListener)
 };

@@ -5,33 +5,122 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/Settings.hpp>
 
-struct Image : public virtual Object, public virtual GraphicComponent, public virtual ITransformEditableHandler
+
+
+struct SourceImage : public virtual Object
+{
+	fs::path pathToImage{};
+	sf::Texture texture;
+
+	Vector2 topLeft, bottomRight;
+
+	void SetPath(fs::path path) {
+		pathToImage = path;
+		texture.loadFromFile(path.string());
+	}
+
+	void Reset() {
+		pathToImage.clear();
+		texture = sf::Texture();
+	}
+
+	static bool ImageValidExtension(std::string ext) {
+		return (ext == ".png") || (ext == ".jpg") || (ext == ".bmp");
+	}
+
+	static bool FindIgnoreCase(std::string where, std::string what) {
+		std::transform(where.begin(), where.end(), where.begin(), [](unsigned char c) { return std::tolower(c); });
+		std::transform(what.begin(), what.end(), what.begin(), [](unsigned char c) { return std::tolower(c); });
+		return where.find(what) != std::string::npos;
+	}
+
+	CLASSREGISTER1(SourceImage)
+		DEFINEMETHOD(SourceImage, SetPath)
+		DEFINEVAR(SourceImage, topLeft)
+		DEFINEVAR(SourceImage, bottomRight)
+		DEFINEVARSETTER(SourceImage, pathToImage, SetPath)
+		type->inspectorView = [](Object* obj, std::string name, size_t id) {
+		auto ptr = dynamic_cast<SourceImage*>(obj);
+		if (!ptr) return;
+		
+		if (ImGui::Button(ptr->pathToImage.empty() ? "None" : ptr->pathToImage.filename().string().c_str())) {
+			ImGui::OpenPopup("Select asset");
+		}
+		
+		if (ImGui::BeginDragDropTarget()) {
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("FILE_PATH")) {
+				auto payloadObject = *(fs::path*)(payload->Data);
+				ptr->SetPath(payloadObject);
+			}
+			ImGui::EndDragDropTarget();
+		}
+		
+		if (ImGui::BeginPopupModal("Select asset", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+			std::string searchBuffer;
+			ImGui::InputText("Search", &searchBuffer);
+		
+			ImGui::BeginChild("AssetList", ImVec2(400, 300), true);
+			if (ImGui::Button("None")) {
+				ptr->Reset();
+				ImGui::EndChild();
+				ImGui::CloseCurrentPopup();
+				ImGui::EndPopup();
+				ImGui::NextColumn();
+				return;
+			}
+			for (auto& u : fs::recursive_directory_iterator(fs::current_path())) {
+				if (ImageValidExtension(u.path().extension().string())) {
+					if (searchBuffer.empty() || FindIgnoreCase(u.path().filename().string(), searchBuffer)) {
+						if (ImGui::Button(u.path().filename().string().c_str())) {
+							ptr->SetPath(u.path());
+							ImGui::EndChild();
+							ImGui::CloseCurrentPopup();
+							ImGui::EndPopup();
+							ImGui::NextColumn();
+							return;
+						}
+					}
+				}
+			}
+		
+			ImGui::EndChild();
+		
+			if (ImGui::Button("Close")) {
+				ImGui::CloseCurrentPopup();
+			}
+		
+			ImGui::EndPopup();
+		}
+		
+		ImGui::NextColumn();
+		};
+	CLASSREGISTER2()
+};
+
+struct Image : public virtual GraphicComponent
 {
 	// Events
-	void Awake() override;
-	void OnEditable(EditData state) override;
 	void OnDraw(sf::VertexArray&, RenderStates&) override;
 
 	// Setters
-	void SetImage(std::string path);
 	void SetColor(RGBA color);
-	void SetVertexColor(size_t n, RGBA color);
-	void SetImageRect(Vector2 top_left, Vector2 size);
-	void ResetImageRect();
 
 	// Getters
-	std::string GetImage();
 	RGBA GetColor();
 	Vector2 GetImageSize();
 
 private:
 	RGBA col{ 255, 255, 255 };
-	std::string image_path{};
+	SourceImage sourceImage;
 
-	EMPTYCLASSREGISTER(Image)
+	CLASSREGISTER1(Image)
+	ADDBASE(GraphicComponent)
+	DEFINEVAR(Image, col)
+	DEFINEVAR(Image, sourceImage)
+	CLASSREGISTER2()
 };
 
-struct Sprite : public virtual Object, public virtual GraphicComponent, public ITransformEditableHandler
+struct Sprite : public virtual GraphicComponent, public ITransformEditableHandler
 {
 	// Events
 	void OnEditable(EditData state) override;
@@ -69,6 +158,15 @@ private:
 	
 	void upd();
 
-	EMPTYCLASSREGISTER(Sprite)
+	CLASSREGISTER1(Sprite)
+	ADDBASE(GraphicComponent)
+	DEFINEVAR(Sprite, col)
+	DEFINEVAR(Sprite, image_path)
+	DEFINEVAR(Sprite, anim_time)
+	DEFINEVAR(Sprite, total_anim_time)
+	DEFINEVAR(Sprite, column_count)
+	DEFINEVAR(Sprite, row_count)
+	DEFINEVAR(Sprite, number)
+	CLASSREGISTER2()
 };
 

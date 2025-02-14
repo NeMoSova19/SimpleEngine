@@ -103,6 +103,7 @@ size_t Time::GetFpsNow() const {
 }
 
 std::chrono::nanoseconds Time::GetUpdateTimeNow() const {
+	if (history.empty()) return 0ns;
 	return total / history.size();
 }
 

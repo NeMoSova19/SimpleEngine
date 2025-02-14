@@ -11,14 +11,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\Selecter\Components\Test.cpp" />
     <ClCompile Include="Source\Selecter\Main.cpp" />
-    <ClCompile Include="Source\Editor\EditorSettings.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Editor\EditorSettings.hpp" />
-    <ClInclude Include="Includes\Selecter\Components\Main.hpp" />
-    <ClInclude Include="Includes\Selecter\Components\Test.hpp" />
+    <ClInclude Include="Includes\Selecter\Components\SelecterGUI.hpp" />
+    <ClInclude Include="Source\Selecter\Components\SelecterGUI.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -72,17 +69,17 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpplatest</LanguageStandard>
-      <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE);$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\Includes;$(SIMPLEENGINE_EXTERNAL_INCLUDE);$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
       <ExceptionHandling>Async</ExceptionHandling>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\..\Engine\Lib;$(MSBuildProjectDirectory)\..\Engine\Bin</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Visualizer.lib;opengl32.lib;ReflectionClassType.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\..\Engine\Lib;$(MSBuildProjectDirectory)\..\Engine\Bin;$(MSBuildProjectDirectory)\..\Engine\Lib\sfml-libs</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -94,19 +91,19 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpplatest</LanguageStandard>
-      <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE);$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\Includes;$(SIMPLEENGINE_EXTERNAL_INCLUDE);$(MSBuildProjectDirectory)\..\Engine\Includes</AdditionalIncludeDirectories>
       <ExceptionHandling>Async</ExceptionHandling>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\..\Engine\Lib;$(MSBuildProjectDirectory)\..\Engine\Bin</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Visualizer.lib;opengl32.lib;ReflectionClassType.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(MSBuildProjectDirectory)\..\Engine\Lib;$(MSBuildProjectDirectory)\..\Engine\Bin;$(MSBuildProjectDirectory)\..\Engine\Lib\sfml-libs</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

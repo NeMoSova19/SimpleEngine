@@ -11,11 +11,13 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticClassInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
     <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\Engine\Serialization\ForDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticClassInfo.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticEnumInfo.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

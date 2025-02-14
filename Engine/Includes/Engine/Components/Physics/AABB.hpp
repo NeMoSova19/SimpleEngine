@@ -3,7 +3,7 @@
 #include <Engine/Components/Physics/Collider.hpp>
 
 
-struct AABB : Collider, virtual Object
+struct AABB : Collider
 {
 	Vector2 size{ Vector2::zero };
 
@@ -24,6 +24,9 @@ struct AABB : Collider, virtual Object
 
 	Vector2 GetBottomRight() const;
 
-	EMPTYCLASSREGISTER(AABB);
+	CLASSREGISTER1(AABB)
+		ADDBASE(Collider)
+		DEFINEVAR(AABB, size)
+		CLASSREGISTER2()
 };
 

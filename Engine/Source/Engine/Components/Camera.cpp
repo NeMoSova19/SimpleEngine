@@ -4,9 +4,64 @@
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
 #include <ImGUI/ImGUI.hpp>
+#include <Editor/Components/OverViewPortGUI.hpp>
+#include <Engine/Components/Physics/Collider.hpp>
 
 void Camera::Update()
 {
+}
+
+void Camera::FixedUpdate()
+{
+}
+
+void Camera::OnMouseMove(MouseData md)
+{
+	if (!GetActive()) return;
+	if (GetGameObject()->GetName() != "EditorCamera") return;
+
+	if (md.keys[(int)MouseData::MouseButton::Middle] == MouseData::ButtonState::Press) {
+
+		//Vector2 rsize = Vector2(height / aspectRatio.y * aspectRatio.x, height) * scale;
+		//Vector2 pos = GetGameObject()->transform->GetGlobalPosition();
+		//float
+		//	left = pos.x - rsize.x / 2,
+		//	right = pos.x + rsize.x / 2,
+		//	top = pos.y - rsize.y / 2,
+		//	bottom = pos.y + rsize.y / 2;
+		//
+		//if (md.mappedPosition.x >= left && md.mappedPosition.x <= right && md.mappedPosition.y >= top && md.mappedPosition.y <= bottom) {
+		auto winSize = Windower::GetSize();
+		auto viewSize = renderTarget->getSize();
+		auto realSize = Vector2(height / viewSize.y * viewSize.x, height) * scale;
+		auto delta = Vector2::MultiplyTermWise(Vector2::DivideTermWise(-md.delta, winSize), realSize);
+		GetGameObject()->transform->Move(delta);
+
+		//}
+	}
+}
+
+void Camera::OnMouseWheel(MouseData md)
+{
+	if (!GetActive()) return;
+	if (GetGameObject()->GetName() != "EditorCamera") return;
+
+	//Vector2 rsize = Vector2(height / aspectRatio.y * aspectRatio.x, height) * scale;
+	//Vector2 pos = GetGameObject()->transform->GetGlobalPosition();
+	//float
+	//	left = pos.x - rsize.x / 2,
+	//	right = pos.x + rsize.x / 2,
+	//	top = pos.y - rsize.y / 2,
+	//	bottom = pos.y + rsize.y / 2;
+	//
+	//if (md.mappedPosition.x >= left && md.mappedPosition.x <= right && md.mappedPosition.y >= top && md.mappedPosition.y <= bottom) {
+	if (md.wheel.y > 0) {
+		SetScale(scale * 0.95);
+	}
+	else {
+		SetScale(scale * 1.05);
+	}
+	//}
 }
 
 void Camera::Awake() {
@@ -16,9 +71,10 @@ void Camera::Awake() {
 	instances.push_back(me);
 	index = instances.size() - 1;
 
-	view.setSize(sf::Vector2f(renderTarget->getSize()));
-	view.setCenter(go->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
-	view.setViewport({ 0,0,1,1 });  // Устанавливаем область экрана
+	//view.setSize(sf::Vector2f(renderTarget->getSize()));
+	//view.setSize(size.x * scale, size.y * scale);
+	//view.setCenter(go->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
+	//view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
 
 	//if (isShaderLoaded) return;
 	//isShaderLoaded = true;
@@ -43,13 +99,15 @@ void Camera::OnEditable(EditData data)
 	if (data.state == data.Resize) return;
 
 	auto go = gameObject.lock();
-	view.setCenter(go->transform->GetGlobalPosition(Transform::Point::CC));
+	//view.setCenter(go->transform->GetGlobalPosition(Transform::Point::CC));
 }
 
 void Camera::OnDraft(Draft& draft)
 {
+	if (!GetActive()) return;
 	draft.SetColor(RGBA::Red);
-	draft.DrawRectFrame(GetGameObject()->transform->GetGlobalPosition(), { width / 1.f + 1.f, height / 1.f + 1.f });
+	auto size = renderTarget->getSize();
+	draft.DrawRectFrame(GetGameObject()->transform->GetGlobalPosition(), Vector2(height / size.y * size.x, height) * scale + Vector2{ 1,1 });
 
 	//draft.SetColor(RGBA::Yellow);
 	//draft.DrawLine(GetGameObject()->transform->GetGlobalPosition(), MouseModule::GetMappedWindowPos());
@@ -60,91 +118,105 @@ void Camera::OnDraft(Draft& draft)
 
 Vector2 Camera::GetTopLeft() const
 {
-	return GetGameObject()->transform->GetGlobalPosition() - Vector2(width / 2, height / 2);
+	auto size = renderTarget->getSize();
+	return GetGameObject()->transform->GetGlobalPosition() - Vector2(height / size.y * size.x, height) / 2;
 }
 
 Vector2 Camera::GetBottomRight() const
 {
-	return GetGameObject()->transform->GetGlobalPosition() + Vector2(width / 2, height / 2);
+	auto size = renderTarget->getSize();
+	return GetGameObject()->transform->GetGlobalPosition() + Vector2(height / size.y * size.x, height) / 2;
 }
 
 float Camera::GetTop() const
 {
-	return GetGameObject()->transform->GetGlobalY() - height / 2 ;
+	return GetGameObject()->transform->GetGlobalY() - height / 2;
 }
 
 float Camera::GetBottom() const 
 {
-	return GetGameObject()->transform->GetGlobalY() + height / 2 ;
+	return GetGameObject()->transform->GetGlobalY() + height / 2;
 }
 
 float Camera::GetLeft() const 
 {
-	return GetGameObject()->transform->GetGlobalX() - width / 2 ;
+	auto size = renderTarget->getSize();
+	return GetGameObject()->transform->GetGlobalX() - height / size.y * size.x / 2;
 }
 
 float Camera::GetRight() const 
 {
-	return GetGameObject()->transform->GetGlobalX() + width / 2 ;
+	auto size = renderTarget->getSize();
+	return GetGameObject()->transform->GetGlobalX() + height / size.y * size.x / 2;
 }
 
 void Camera::Render()
 {
 	PerformanceProfiler prof("Camera::Render");
-	if (!isActiveCamera) return;
+	if (!GetActive()) return;
 	//sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
+
+	//sf::View view;
+	auto size = renderTarget->getSize();
+	view.setSize(height / size.y * size.x * scale, height * scale);
+	view.setCenter(gameObject.lock()->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
+	view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
+	view.setRotation(0);
 
 	renderTarget->setView(view);
 
 	{ 
+		Vector2 rsize = Vector2(height / size.y * size.x, height) * scale;
 		Draft draft(this);
+		Draft draft1(this);
 		draft.SetColor(bgColor);
-		draft.DrawRect(GetGameObject()->transform->GetGlobalPosition(), { (float)width+1, (float)height+1 });
+		draft1.SetColor(bgColor);
+		draft1.DrawRect(GetGameObject()->transform->GetGlobalPosition(), rsize + Vector2{ 1,1 });
+		DrawDraft(draft1);
 
-		float
-			left = GetGameObject()->transform->GetGlobalPosition().x - width / 2,
-			right = GetGameObject()->transform->GetGlobalPosition().x + width / 2,
-			top = GetGameObject()->transform->GetGlobalPosition().y - height / 2,
-			bottom = GetGameObject()->transform->GetGlobalPosition().y + height / 2;
+		view.setRotation(rotation);
+		renderTarget->setView(view);
 
-		//const int count = 8;
-		//
-		//int stepx = int(right - left) / count;
-		//float lleft = (int(left) / stepx) * stepx;
-		//float ttop = (int(top) / stepx) * stepx;
-		//int county = int(right - left) / stepx;
+		if (gridVisible) 
+		{
+			float
+				left = GetGameObject()->transform->GetGlobalPosition().x - rsize.x / 2,
+				right = GetGameObject()->transform->GetGlobalPosition().x + rsize.x / 2,
+				top = GetGameObject()->transform->GetGlobalPosition().y - rsize.y / 2,
+				bottom = GetGameObject()->transform->GetGlobalPosition().y + rsize.y / 2;
 
+
+			int min_size = 25;
+			int count_x = rsize.x / min_size;
+			int count_y = rsize.y / min_size;
+			while (count_x > 10 && count_y > 10) {
+				count_x = count_x >> 1;
+				count_y = count_y >> 1;
+				min_size = min_size << 1;
+			}
+
+			float lleft = (int(left) / min_size) * min_size;
+			float ttop = (int(top) / min_size) * min_size;
+
+			draft.SetColor({ 0,0,0,80 });
+			for (int i = 0; i <= count_x; i++)
+			{
+				draft.DrawLine({ lleft + min_size * i, top }, { lleft + min_size * i, bottom });
+			}
+			for (int i = 0; i <= count_y; i++)
+			{
+				draft.DrawLine({ left, ttop + min_size * i }, { right, ttop + min_size * i });
+			}
+			DrawDraft(draft);
+		}
 		
-		int min_size = 25;
-		int count_x = width / min_size;
-		int count_y = height / min_size;
-		while (count_x > 10 && count_y > 10) {
-			count_x = count_x >> 1;
-			count_y = count_y >> 1;
-			min_size = min_size << 1;
-		}
-
-		float lleft = (int(left) / min_size) * min_size;
-		float ttop = (int(top) / min_size) * min_size;
-
-		draft.SetColor({ 0,0,0,80 });
-		for (int i = 0; i <= count_x; i++)
-		{
-			draft.DrawLine({ lleft + min_size * i, top }, { lleft + min_size * i, bottom });
-		}
-		for (int i = 0; i <= count_y; i++)
-		{
-			draft.DrawLine({ left, ttop + min_size * i }, { right, ttop + min_size * i });
-		}
-
-
-
-		DrawDraft(draft);
 	}
+
+	
 
 	{
 		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::Draw");
-		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+		EventController::CallAllComponents<GraphicComponent>(
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->GraphicUpdate();
@@ -154,46 +226,97 @@ void Camera::Render()
 
 	{
 		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::OnDraft");
-		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+		EventController::CallAllComponents<GraphicComponent>(
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
-				Draft draft(this);
-				comp->OnDraft(draft);
-				DrawDraft(draft);
+				if (comp.get() != this)
+				{
+					Draft draft(this);
+					comp->OnDraft(draft);
+					DrawDraft(draft);
+				}
 			});
+			Draft draft(this);
+			Collider::OnDraftColliders(draft);
+			DrawDraft(draft);
 	}
 
 	renderTarget->setView(renderTarget->getDefaultView());
+}
+
+void ShowDockSpace() {
+	// Создаем главное окно, которое занимает весь экран
+	static bool showDockSpace = true;
+	if (showDockSpace) {
+		ImGui::SetNextWindowPos(ImVec2(0, 0)); // Устанавливаем позицию в левый верхний угол
+		ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize); // Устанавливаем размер окна равным размеру экрана
+		
+		// Убираем отступы и другие стили
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f); // Убираем скругление углов
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f); // Убираем границы
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f)); // Убираем внутренние отступы окна
+		//ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f)); // Убираем отступы для виджетов
+		ImGui::PushStyleVar(ImGuiStyleVar_DockingSeparatorSize, 0.0f); // Убираем разделители док-пространства
+
+
+		// Делаем фон док-пространства прозрачным
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+		ImGui::PushStyleColor(ImGuiCol_::ImGuiCol_DockingEmptyBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+
+		ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar |
+			ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize |
+			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus |
+			ImGuiWindowFlags_NoNavFocus;
+
+		ImGui::Begin("DockSpace", &showDockSpace, windowFlags);
+
+		// Создаем DockSpace
+		ImGuiID dockspaceID = ImGui::GetID("MyDockSpace");
+		ImGui::DockSpace(dockspaceID, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
+
+		ImGui::End();
+
+		// Восстанавливаем стиль
+		ImGui::PopStyleColor(2); // Возвращаем цвет фона
+		ImGui::PopStyleVar(4);  // Возвращаем стиль
+	}
 }
 
 void Camera::RenderAll()
 {
 	std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
 
-	for (auto& u : instances) {
-		if (u.expired()) continue;
+	Windower::GetRenderTarget()->setActive(false);
 
-		auto lock = u.lock();
+	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+		for (auto& u : instances) {
+			if (u.expired()) continue;
 
-		if (dynamic_cast<sf::RenderWindow*>(lock.get())) {
-			lock->Render();
-			continue;
+			auto lock = u.lock();
+
+			sortedCameras.insert({ lock->depth, lock });
 		}
 
-		sortedCameras.insert({ lock->depth, lock });
+		for (auto& [key, value] : sortedCameras) {
+			value->Render();
+		}
+	}
+	else {
+		for (auto& cam : instances) {
+			cam.lock()->Render();
+			break;
+		}
 	}
 
-	for (auto& [key, value] : sortedCameras) {
-		value->Render();
-	}
-
+	Windower::GetRenderTarget()->setActive();
 	{
 		PerformanceProfiler prof("OnGUI");
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
+		ShowDockSpace();
 
-		EventController::CallComponents<GraphicComponent>(GameObject::GetRoot(), true,
+		EventController::CallAllComponents<GraphicComponent>(
 			[](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->OnGUI();
@@ -229,26 +352,9 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 
 void Camera::OnWindowResized(Vector2 prevSize, Vector2 newSize)
 {
-	int
-		dx = newSize.x - prevSize.x,
-		dy = newSize.y - prevSize.y;
-	Rect r{ -dx / 2.f, -dy / 2.f, dx / 2.f, dy / 2.f };
-	auto vp = view.getViewport();
-	Anchor anchor{ vp.left,vp.top,vp.left + vp.width,vp.top + vp.height };
-
-	if (r.IsZero()) return;
-
-	Vector2 size{ r.Minus().MultiplyTermWise(anchor.Minus()) };
-
-	r.left *= 1 - anchor.Minimum.x;
-	r.top *= 1 - anchor.Minimum.y;
-	r.right *= anchor.Minimum.x;
-	r.bottom *= anchor.Minimum.y;
-	Vector2 delta = { r.left + r.right, r.top + r.bottom };
-
-	this->width += size.x;
-	this->height += size.y;
-	view.setSize(width, height);
-
-	//t->pos += delta;
+	//Vector2 dsize = Vector2::DivideTermWise(newSize, prevSize);
+	//
+	//this->size.MultiplyTermWise(dsize);
+	//view.setSize(size.x * scale, size.y * scale);
+	//view.setViewport({ view_x, view_y, view_w, view_h });
 }

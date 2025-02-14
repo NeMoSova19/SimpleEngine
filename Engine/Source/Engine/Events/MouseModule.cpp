@@ -25,9 +25,7 @@ void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 	bool x = e.wheel == sf::Mouse::Wheel::HorizontalWheel;
 	mouseData.wheel = { x * e.delta, !x * e.delta };
 
-	EventController::CallGameObjects(
-		GameObject::GetRoot(),
-		true,
+	EventController::CallAllGameObjects(
 		[](std::shared_ptr<GameObject> go)
 		{
 			EventController::Execute<IMouseWheelHandler>(
@@ -55,8 +53,7 @@ void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
 		}
 	}
 
-	EventController::ExecuteHierarchy<IMouseWheelHandler>(
-		GameObject::GetRoot(),
+	EventController::ExecuteAllHierarchy<IMouseWheelHandler>(
 		[](std::shared_ptr<IMouseWheelHandler> handler)
 		{
 			handler->OnMouseWheel(mouseData);
@@ -86,16 +83,11 @@ void MouseModule::UpdateMove()
 
 	isUpdated = true;
 
-	//Logger::LogInfo("WPos: [x: {}, y: {}]", mouseData.windowPosition.x, mouseData.windowPosition.y);
-	//Logger::LogInfo("MPos: [x: {}, y: {}]", mouseData.mappedPosition.x, mouseData.mappedPosition.y);
-
 	std::weak_ptr<GameObject> firstEndUser;
 	std::stack<sf::FloatRect> maskStack;
 	users.clear();
 
-	EventController::CallGameObjects(
-		GameObject::GetRoot(),
-		true,
+	EventController::CallAllGameObjects(
 		[&](std::shared_ptr<GameObject> e) { // выполняется первым
 			if (e->HasComponent<Mask>()) {
 				if (maskStack.empty()) {
@@ -177,9 +169,7 @@ void MouseModule::CallMouseButtonPressed(sf::Event::MouseButtonEvent e)
 	}
 
 
-	EventController::CallGameObjects(
-		GameObject::GetRoot(),
-		true,
+	EventController::CallAllGameObjects(
 		[](std::shared_ptr<GameObject> go) {
 			EventController::Execute<IMousePressHandler>(
 				go,
@@ -224,9 +214,7 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 	}
 
 
-	EventController::CallGameObjects(
-		GameObject::GetRoot(),
-		true,
+	EventController::CallAllGameObjects(
 		[](std::shared_ptr<GameObject> go) {
 			EventController::Execute<IMouseReleaseHandler>(
 				go,
@@ -251,6 +239,7 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 
 void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
 {
+	mouseData.delta = Vector2(e.x, e.y) - mouseData.windowPosition;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
 
 	UpdateMove();
@@ -259,8 +248,7 @@ void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
 void MouseModule::CallMouseEntered()
 {
 	outWindow = false;
-	EventController::ExecuteHierarchy<IMouseEnterWindowHandler>(
-		GameObject::GetRoot(),
+	EventController::ExecuteAllHierarchy<IMouseEnterWindowHandler>(
 		[](std::shared_ptr<IMouseEnterWindowHandler> handler)
 		{
 			handler->OnMouseEnterWindow();
@@ -271,8 +259,7 @@ void MouseModule::CallMouseEntered()
 void MouseModule::CallMouseLeft()
 {
 	outWindow = true;
-	EventController::ExecuteHierarchy<IMouseLeaveWindowHandler>(
-		GameObject::GetRoot(),
+	EventController::ExecuteAllHierarchy<IMouseLeaveWindowHandler>(
 		[](std::shared_ptr<IMouseLeaveWindowHandler> handler)
 		{
 			handler->OnMouseLeaveWindow();
@@ -297,6 +284,7 @@ void MouseModule::UpdateLogic()
 		}
 	}
 	isUpdated = false;
+	mouseData.delta = 0;
 }
 
 void MouseModule::Init()

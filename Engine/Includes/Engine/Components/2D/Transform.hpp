@@ -18,7 +18,12 @@ struct Rect : Object
 	bool IsZero() const { return !(left || top || right || bottom); }
 	float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
 
-	EMPTYCLASSREGISTER(Rect)
+	CLASSREGISTER1(Rect)
+	DEFINEVAR(Rect, left)
+	DEFINEVAR(Rect, top)
+	DEFINEVAR(Rect, right)
+	DEFINEVAR(Rect, bottom)
+	CLASSREGISTER2()
 };
 
 struct Anchor : Object
@@ -30,7 +35,10 @@ struct Anchor : Object
 	Vector2 Minus() const { return Maximum-Minimum; }
 	Vector2 Minimum{ 0.5f,0.5f }, Maximum{0.5f,0.5f};
 
-	EMPTYCLASSREGISTER(Anchor)
+	CLASSREGISTER1(Anchor)
+	DEFINEVAR(Anchor, Minimum)
+	DEFINEVAR(Anchor, Maximum)
+	CLASSREGISTER2()
 };
 
 struct Transform : public Component, 
@@ -113,9 +121,9 @@ struct Transform : public Component,
 
 	static bool PopTransformUpdate();
 
+	Vector2 pos, size;
 private:
 	static inline bool isTransformUpdated{ false };
-	Vector2 pos, size;
 	Anchor anchor;
 
 	void ShiftPoses(Vector2);
@@ -124,5 +132,21 @@ private:
 	void Shift(Rect);
 	static void Shift(std::shared_ptr<Transform>, Rect);
 
-	EMPTYCLASSREGISTER(Transform)
+	void SetterPosition(Vector2 const& p) {
+		SetGlobalPosition(p, Transform::Point::LU);
+	}
+
+	void SetterSize(Vector2 const& s) {
+		SetSize(s, Transform::Point::LU);
+	}
+
+	CLASSREGISTER1(Transform)
+	PRIORITY(-1)
+
+	DEFINEMETHOD(Transform, SetterPosition)
+	DEFINEMETHOD(Transform, SetterSize)
+	DEFINEVARSETTER(Transform, pos, SetterPosition)
+	DEFINEVARSETTER(Transform, size, SetterSize)
+	DEFINEVAR(Transform, anchor)
+	CLASSREGISTER2()
 };

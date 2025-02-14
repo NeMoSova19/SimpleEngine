@@ -16,6 +16,11 @@ Vector2::Vector2(float x, float y)
 	this->y = y;
 }
 
+Vector2::Vector2(float x)
+{
+	this->x = this->y = x;
+}
+
 bool Vector2::operator<(const Vector2& v)
 {
 	return (x < v.x) && (y < v.y);
@@ -61,10 +66,21 @@ void Vector2::operator += (const Vector2& v)
 	x += v.x;
 	y += v.y;
 }
+void Vector2::operator+=(const float v)
+{
+	x += v;
+	y += v;
+}
 void Vector2::operator -= (const Vector2& v)
 {
 	x -= v.x;
 	y -= v.y;
+}
+
+void Vector2::operator-=(const float v)
+{
+	x -= v;
+	y -= v;
 }
 
 Vector2& Vector2::operator = (const Vector2& v)
@@ -85,14 +101,30 @@ Vector2 Vector2::operator + (const Vector2& v) const
 {
 	return { x + v.x, y + v.y };
 }
+Vector2 Vector2::operator+(const float v) const
+{
+	return { x + v, y + v };
+}
 Vector2 Vector2::operator - (const Vector2& v) const
 {
 	return { x - v.x, y - v.y };
 }
 
+Vector2 Vector2::operator-(const float v) const
+{
+	return { x - v, y - v };
+}
+
 Vector2 Vector2::operator-() const
 {
 	return { -x, -y };
+}
+
+Vector2& Vector2::DivideTermWise(Vector2 const& with)
+{
+	x /= with.x;
+	y /= with.y;
+	return *this;
 }
 
 Vector2& Vector2::MultiplyTermWise(Vector2 const& with)
@@ -117,6 +149,14 @@ float Vector2::Length() const
 float Vector2::LengthSquared() const
 {
 	return x * x + y * y;
+}
+Vector2 Vector2::DivideTermWise(Vector2 const& a, Vector2 const& b)
+{
+	return Vector2(a.x / b.x, a.y / b.y);
+}
+Vector2 Vector2::MultiplyTermWise(Vector2 const& a, Vector2 const& b)
+{
+	return Vector2(a.x * b.x, a.y * b.y);
 }
 Vector2 Vector2::Perpendicular() const
 {

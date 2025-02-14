@@ -139,6 +139,7 @@ LRESULT CALLBACK CustomWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
 	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
 }
 
+
 void Windower::Create(Vector2 size, std::wstring name)
 {
 	sf::ContextSettings cs;
@@ -151,6 +152,8 @@ void Windower::Create(Vector2 size, std::wstring name)
 	rw.setFramerateLimit(60);
 	rw.setActive(true);
 	glEnable(GL_TEXTURE_2D);
+
+	viewPort.create(1, 1);
 
 	//InitializeDragAndDrop(rw.getSystemHandle()); // Инициализация OLE Drag-and-Drop
 	
@@ -167,33 +170,49 @@ void Windower::Create(Vector2 size, std::wstring name)
 	ImGuiIO& io = ImGui::GetIO(); (void)io;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	io.ConfigDebugHighlightIdConflicts = false;
+
+	// Добавляем пользовательский шрифт
+	float fontSize = 14.0f; // Размер шрифта
+	io.Fonts->AddFontFromFileTTF(R"(Engine\Bin\Fonts\consola.ttf)", fontSize, 0, io.Fonts->GetGlyphRangesCyrillic());
+	
+	// После добавления шрифтов нужно пересоздать текстуры
+	io.Fonts->Build();
 
 	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
 	//ImGui::StyleColorsClassic();
-
+	
 	// Setup Platform/Renderer backends
 	ImGui_ImplWin32_InitForOpenGL(rw.getSystemHandle());
 	ImGui_ImplOpenGL3_Init();
+
 }
 
 void Windower::Clear(RGBA const& col)
 {
 	rw.clear(col);
+	viewPort.clear(col);
 	//glClearColor(col.r/255.f, col.g/255.f, col.b/255.f, col.a/255.f);
 	//glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-bool show_demo_window = true;
-bool show_another_window = false;
-
 void Windower::Display()
 {
 	PerformanceProfiler prof("Windower::Display");
-
 	ImGui::Render();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+	// Update and Render additional Platform Windows
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+	{
+		ImGui::UpdatePlatformWindows();
+		ImGui::RenderPlatformWindowsDefault();
+
+	}
 
 	// Present
 	rw.display();
@@ -321,12 +340,7 @@ void Windower::CheckEvents()
 			WindowModule::CallResized({ (float)size.x, (float)size.y }, { (float)e.size.width, (float)e.size.height });
 			size = { (uint32_t)e.size.width, (uint32_t)e.size.height };
 			break;
-		//{
-		//	sf::View v({ -(float)e.size.width/2, -(float)e.size.height/2, (float)e.size.width, (float)e.size.height });
-		//	rw.setView(v);
-		//	//glViewport(0, 0, e.size.width, e.size.height);
-		//	break;
-		//}
+
         case sf::Event::EventType::LostFocus:             
 			WindowModule::CallLostFocus(e);
 			break;
@@ -389,100 +403,9 @@ void Windower::CheckEvents()
 	*/
 }
 
-//Vector2 Windower::GetMousePosition()
-//{
-//	return sf::Mouse::getPosition(rw);
-//}
-//
-//Vector2 Windower::WinPosToCoords(Vector2 const& pos)
-//{
-//	return rw.mapPixelToCoords(pos);
-//}
-//Vector2 Windower::WinPosToGlobal(Vector2 const& pos)
-//{
-//	return pos + rw.getPosition();
-//}
-
 void Windower::SetMouseCursor(MouseCursor mc)
 {
 	sf::Cursor cur;
 	cur.loadFromSystem(sf::Cursor::Type(mc));
 	rw.setMouseCursor(cur);
 }
-
-
-//void Windower::Draw(sf::RectangleShape rect, sf::RenderStates rs)
-//{
-//	rw.draw(rect, rs);
-//}
-//
-//void Windower::Draw(sf::VertexArray va, RenderStates rs)
-//{
-//	if (!rs.shader) {
-//		rs.shader = &shader;
-//	}
-//	
-//	rs.shader->setUniform("hasTexture", (bool)rs.texture);
-//	
-//	if (MaskStack.empty()) {
-//		rs.shader->setUniform("useMask", false);
-//	}
-//	else {
-//		rs.shader->setUniform("useMask", true);
-//		sf::FloatRect ir(MaskStack.top());
-//		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
-//		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
-//		rs.shader->setUniform("mask", vec4);
-//	}
-//
-//	sf::RenderStates _rs;
-//	_rs.texture = rs.texture;
-//	_rs.shader = rs.shader;
-//	rw.draw(va, _rs);
-//}
-//
-//void Windower::Draw(sf::Text txt, RenderStates rs)
-//{
-//	if (!rs.shader) {
-//		rs.shader = &shader;
-//	}
-//
-//	rs.shader->setUniform("hasTexture", true);
-//
-//	if (MaskStack.empty()) {
-//		rs.shader->setUniform("useMask", false);
-//	}
-//	else {
-//		rs.shader->setUniform("useMask", true);
-//		sf::FloatRect ir(MaskStack.top());
-//		sf::Vector2i p = rw.mapCoordsToPixel({ ir.left, ir.top });
-//		sf::Glsl::Vec4 vec4(p.x, rw.getSize().y - p.y, ir.width, ir.height);
-//		rs.shader->setUniform("mask", vec4);
-//	}
-//
-//	sf::RenderStates _rs;
-//	_rs.texture = rs.texture;
-//	_rs.shader = rs.shader;
-//	rw.draw(txt, _rs);
-//}
-//
-//
-//void Windower::Draw(Vertex3* va, size_t size, sf::PrimitiveType pt, sf::RenderStates rs)
-//{
-//}
-//
-//void Windower::PushMask(sf::FloatRect const& m)
-//{
-//	if (MaskStack.empty()) {
-//		MaskStack.push(m);
-//	}
-//	else {
-//		MaskStack.push(Mask::Combine(MaskStack.top(), m));
-//	}
-//}
-//
-//void Windower::PopMask()
-//{
-//	MaskStack.pop();
-//}
-//

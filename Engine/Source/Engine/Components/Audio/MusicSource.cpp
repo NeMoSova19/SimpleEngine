@@ -13,15 +13,15 @@
 void SourceAudio::Awake() {
     engine.SetSpatialPosition(Vector2::zero);
     engine.SetVolume(0.3f);
-    engine.SetMinDistance(0);
-    engine.SetMaxDistance(600);
-    auto& s = engine.AddSound("Engine\\Bin\\Audio\\music2.mp3");
+    engine.SetMinDistance(300);
+    engine.SetMaxDistance(800);
+    auto& s = engine.AddSound("Audio/music2.mp3");
 }
 
 void SourceAudio::OnDraft(Draft& dr) {
     dr.SetColor(RGBA::Pink);
-    dr.DrawCircle(GetGameObject()->transform->GetPosition(), engine.minRadius);
-    dr.DrawCircle(GetGameObject()->transform->GetPosition(), engine.maxRadius);
+    dr.DrawCircleFrame(GetGameObject()->transform->GetPosition(), engine.minRadius);
+    dr.DrawCircleFrame(GetGameObject()->transform->GetPosition(), engine.maxRadius);
 }
 
 void SourceAudio::OnEditable(EditData ed) {

@@ -3,8 +3,9 @@
 
 
 
+
 void FileManagerGUI::OnGUI() {
-    ImGui::Begin("File Manager", NULL);
+    ImGui::Begin("File Manager");
 
     ImGui::Text("Current Path: %s", current_path.string().c_str());
     ImGui::Separator();
@@ -62,8 +63,9 @@ void FileManagerGUI::OnGUI() {
         // Реализация Drag & Drop для текущего элемента
         if (!is_directory && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID)) {
             // Устанавливаем переносимый путь как payload
-            const std::string path = entry.path().string();
-            ImGui::SetDragDropPayload("FILE_PATH", path.c_str(), path.size() + 1); // Добавляем 1 для '\0'
+            static fs::path path;
+            path = entry.path();
+            ImGui::SetDragDropPayload("FILE_PATH", &path, sizeof(path));
             ImGui::Text("Dragging: %s", name.c_str());
             ImGui::EndDragDropSource();
         }
@@ -101,7 +103,8 @@ void FileManagerGUI::OnGUI() {
 
 void FileManagerGUI::Awake()
 {
-    IsActive = false;
+    //IsActive = false;
+    current_path = fs::current_path();
     RefreshDirectory();
 }
 

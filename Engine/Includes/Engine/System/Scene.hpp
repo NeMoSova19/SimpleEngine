@@ -1,6 +1,57 @@
 #pragma once
+#include <Engine/System/Text.hpp>
+#include <nlohmann/json.hpp>
+#include <filesystem>
+#include <string>
+#include <memory>
 
-struct Scene
-{
+struct GameObject;
+class SceneManager;
+
+using Json = nlohmann::json;
+namespace fs = std::filesystem;
+
+class Scene {
+    friend SceneManager;
+
+private:
+    Text name;     // имя сцены
+    fs::path filePath{};          // Путь к файлу сцены
+    std::shared_ptr<GameObject> root{ nullptr }; // Корневой объект сцены (уникальный владелец)
+    bool isLoaded{ false };       // Флаг загруженности
+    bool isActive{ false };       // Флаг активности
+    
+    bool isSecure{ false };
+
+    explicit Scene(Text name);            // Создание нового
+    explicit Scene(const fs::path& path); // Из файла
+
+    Scene(Scene const&) = delete;
+
+public:
+
+    Text GetName() const;
+    void SetName(Text name);
+
+    bool Reload();
+    bool Save();
+
+    std::shared_ptr<GameObject> GetRoot() const;
+
+    bool IsLoaded() const;
+    bool IsActive() const;
+    bool IsSecure() const;
+
+    void SetActive(bool active);
+
+private:
+    static bool FindInScenes(std::string const& fileName);
+
+    static std::string FixFileName(std::string const& fileName);
+
+    void LoadFromFile();
+
+    void SaveToFile();
+
+    void RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root);
 };
-

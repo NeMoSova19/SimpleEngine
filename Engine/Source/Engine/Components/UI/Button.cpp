@@ -69,7 +69,7 @@ void Button::OnMousePressObject(MouseData data)
 		GetGameObject()->GetComponent<Image>()->SetColor(NormalColor*TouchColor);
 
 	for (auto u : FOnMousePress) {
-			u(this, data);
+		u(this, data);
 	}
 }
 

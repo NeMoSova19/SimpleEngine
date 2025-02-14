@@ -3,7 +3,7 @@
 #include <Discord/discord.h>
 #pragma comment (lib, "discord.lib")
 
-struct Discord : public virtual Object, public Component {
+struct Discord : public Component {
 	
 	bool isInitialized{ false };
 
@@ -15,5 +15,7 @@ struct Discord : public virtual Object, public Component {
 
 	DiscordState state;
 
-	EMPTYCLASSREGISTER(Discord)
+	CLASSREGISTER1(Discord)
+	ADDBASE(Component)
+	CLASSREGISTER2()
 };

@@ -14,14 +14,11 @@ void AABB::OnDraft(Draft& draft) {
 		draft.SetColor(RGBA::Yellow);
 
 	draft.DrawRectFrame(GetTopLeft() + size / 2.f, size);
-	
-	// Временное решение WIP
-	Collider::OnDraft(draft);
 }
 
 void AABB::OnCollisionStay(CollisionInfoForCollider const& ci)
 {
-	GetGameObject()->transform->Move(ci.normal * ci.depth);
+	//GetGameObject()->transform->Move(ci.normal * ci.depth);
 }
 
 //void AABB::OnCollision(CollisionInfo const& ci)

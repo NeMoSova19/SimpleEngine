@@ -53,5 +53,10 @@ protected:
 	
 	bool _IsPressed { false };
 
-	EMPTYCLASSREGISTER(Button)
+	CLASSREGISTER1(Button)
+	DEFINEVAR(Button, _IsPressed)
+	DEFINEVAR(Button, NormalColor)
+	DEFINEVAR(Button, HoverColor)
+	DEFINEVAR(Button, TouchColor)
+	CLASSREGISTER2()
 };

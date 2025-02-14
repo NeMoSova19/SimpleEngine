@@ -3,6 +3,7 @@
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/System/Logger.hpp>
+#include <Engine/System/SceneManager.hpp>
 
 template<typename T>
 concept IsIBaseEventData = std::is_base_of_v<IBaseEventData, T>;
@@ -37,6 +38,14 @@ struct EventController {
 
 		for (auto& child : root->GetChildren()) {
 			ExecuteHierarchy(child, func);
+		}
+	}
+
+	template<IsIBaseEventHandler T>
+	static void ExecuteAllHierarchy(std::function<void(std::shared_ptr<T>)> func) 
+	{
+		for (auto& u : SceneManager::GetScenes()) {
+			ExecuteHierarchy(u->GetRoot(), func);
 		}
 	}
 
@@ -95,7 +104,14 @@ struct EventController {
 			for (auto& i : go->GetChildren()) {
 				CallComponents<T>(i, andChilds, userFuncComponent);
 			}
+	}
 
+	template<class T>
+	static void CallAllComponents(std::function<void(std::shared_ptr<T>)> userFuncComponent) 
+	{
+		for (auto& u : SceneManager::GetScenes()) {
+			CallComponents<T>(u->GetRoot(), true, userFuncComponent);
+		}
 	}
 
 	template<class T>
@@ -134,27 +150,27 @@ struct EventController {
 
 
 	template<class T>
-	static size_t CallComponentsPair2(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go1, size_t minPos, std::shared_ptr<GameObject> go2 = GameObject::_Root, size_t nowPos = 0) {
-		if (!go2->GetActive()) return nowPos + go2->childrenCount + 1;
+	static size_t CallComponentsPair2(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go1, size_t minPos, std::shared_ptr<GameObject> go2 = GameObject::GetRoot(), size_t nowPos = 0) {
+		if (!go2->GetActive()) return nowPos + go2->GetChildrenCount() + 1;
 
 		if (nowPos > minPos) {
 			CallComponentsPairEx<T>(userFuncComponent, go1, go2);
 		}
 
 		for (auto& i : go2->GetChildren()) {
-			if (nowPos + i->childrenCount + 1 > minPos) {
+			if (nowPos + i->GetChildrenCount() + 1 > minPos) {
 				nowPos = CallComponentsPair2<T>(userFuncComponent, go1, minPos, i, nowPos + 1);
 				continue;
 			}
 
-			nowPos += i->childrenCount + 1;
+			nowPos += i->GetChildrenCount() + 1;
 		}
 
 		return nowPos;
 	}
 
 	template<class T>
-	static size_t CallComponentsPair(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go = GameObject::_Root, size_t pos = 0) {
+	static size_t CallComponentsPair(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent, std::shared_ptr<GameObject> go = GameObject::GetRoot(), size_t pos = 0) {
 		if (!go->GetActive()) return pos + 1;
 	
 		CallComponentsPair2<T>(userFuncComponent, go, pos);
@@ -178,6 +194,13 @@ struct EventController {
 		userFuncAfter(go);
 	}
 
+	static void CallAllGameObjects(std::function<void(std::shared_ptr<GameObject>)> userFuncBefore, std::function<void(std::shared_ptr<GameObject>)> userFuncAfter)
+	{
+		for (auto& u : SceneManager::GetScenes()) {
+			CallGameObjects(u->GetRoot(), true, userFuncBefore, userFuncAfter);
+		}
+	}
+
 	static void CallGameObjects(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>)> userFunc) {
 		if (!go->GetActive()) return;
 		userFunc(go);
@@ -186,6 +209,13 @@ struct EventController {
 			for (auto& i : go->GetChildren()) {
 				CallGameObjects(i, andChilds, userFunc);
 			}
+	}
+
+	static void CallAllGameObjects(std::function<void(std::shared_ptr<GameObject>)> userFunc) 
+	{
+		for (auto& u : SceneManager::GetScenes()) {
+			CallGameObjects(u->GetRoot(), true, userFunc);
+		}
 	}
 
 	template<class T>

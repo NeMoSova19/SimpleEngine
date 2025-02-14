@@ -18,15 +18,16 @@ void Line::OnDraft(Draft& draft) {
     else
         draft.SetColor(RGBA::PoisonGreen);
 
-    draft.DrawLine(pointA, pointB);
+    const Vector2 globalPos = GetGameObject()->transform->GetGlobalPosition();
+    draft.DrawLine(globalPos + pointA, globalPos + pointB);
 }
 
 void Line::FixedUpdate()
 {
-    Vector2 dir = pointB - pointA;
-    dir.SetNormalize();
-    Vector2 step = dir.Perpendicular();
-    pointB += (step*2);
+    //Vector2 dir = pointB - pointA;
+    //dir.SetNormalize();
+    //Vector2 step = dir.Perpendicular();
+    //pointB += (step*2);
 }
 
 Vector2 Line::GetInfPointA() const {

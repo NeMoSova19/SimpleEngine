@@ -3,11 +3,11 @@
 #include <ImGUI/ImGUI.hpp>
 
 void ProfilerGUI::Awake() {
-	IsActive = false;
+	//IsActive = false;
 }
 
 void ProfilerGUI::OnGUI() {
-	if (IsActive) {
+	if (GetActive()) {
 		// Заголовок окна и начальные настройки
 		ImGui::Begin("Performance Profiler");
 

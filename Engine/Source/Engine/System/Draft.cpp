@@ -34,6 +34,11 @@ void Draft::DrawRectFrame(Vector2 center, Vector2 size) {
     DrawRectFrame(center.x - size.x / 2, center.y - size.y / 2, center.x + size.x / 2, center.y + size.y / 2);
 }
 
+void Draft::DrawRectFrameEx(Vector2 center, Vector2 size)
+{
+    DrawRectFrameEx(center.x - size.x / 2, center.y - size.y / 2, center.x + size.x / 2, center.y + size.y / 2);
+}
+
 void Draft::DrawRectFrame(float left, float top, float right, float bottom) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
@@ -49,6 +54,28 @@ void Draft::DrawRectFrame(float left, float top, float right, float bottom) {
     frame.va[2].position = { right, bottom };
     frame.va[3].position = { left, bottom };
     frame.va[4].position = { left, top };
+}
+
+void Draft::DrawRectFrameEx(float left, float top, float right, float bottom)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.va.setPrimitiveType(sf::LineStrip);
+    frame.va.resize(8);
+    for (int i = 0; i < 8; i++) {
+        frame.va[i].color = color;
+    }
+
+    frame.va[0].position = { left, top };
+    frame.va[1].position = { right, top };
+    frame.va[2].position = { right, bottom };
+    frame.va[3].position = { left, bottom };
+    frame.va[4].position = { left, top };
+
+    frame.va[5].position = { right, (top + bottom) / 2 };
+    frame.va[6].position = { left, (top + bottom) / 2 };
+    frame.va[7].position = { right, bottom };
 }
 
 void Draft::DrawCircle(Vector2 center, float radius, size_t count) {

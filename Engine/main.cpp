@@ -1,3 +1,4 @@
+#if 1
 #include <Engine/Window/Windower.hpp>
 
 #include <Engine/System/PerformanceProfiler.hpp>
@@ -26,7 +27,10 @@
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Components/Particles/ParticleSystem.hpp>
-
+#include <numbers>
+#include <ImGUI/imgui.h>
+#include <Engine/System/SceneManager.hpp>
+#include <Editor/ProjectData.hpp>
 
 
 // Дмитрий: GUI
@@ -37,6 +41,8 @@
 #include <Editor/Components/Statistics.hpp>
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <Editor/Components/AllComponentsGUI.hpp>
+#include <Editor/Components/InspectorGUI.hpp>
+#include <Editor/Components/OverViewPortGUI.hpp>
 
 // Даниил: аудио
 #include <Engine/Components/Audio/SoundSource.hpp>
@@ -51,10 +57,14 @@
 #include <Engine/Components/Physics/Line.hpp>
 #include <Engine/Components/Physics/RigidBody.hpp>
 #include <Engine/Components/Physics/Point.hpp>
+#include <Engine/System/Locale.hpp>
 
 
 
+void CreateEditor();
 void CreateObjects();
+void Logics();
+void EditorCreation();
 
 
 //#include <cuda_runtime.h>
@@ -67,7 +77,6 @@ void CreateObjects();
 // Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
 // Добавить пониженный update фпс при выходе окна из фокуса
 // Генерация файлов для сериализуемых классов
-// Добавить сохранения
 // Вернуться к EventController когда он действительно понадобится 
 
 // добавить для компонентов  
@@ -79,20 +88,68 @@ void CreateObjects();
 // * collapse last
 // * collapse all
 
+// доделать клавиши мыши
 
 
+// понять где падает производительность
+// добавить профилировщик памяти
+// добавить параметры для полей: inspector invisible
+// проверить правильно ли GameObject считает количество дочерних объектов GameObject::childrenCount
+// добавить базовые классы для сериализации (ADDBASE(__base__))
+// сделать чтобы все руты у сцен имели 1 общий рут (Главный рут) для использования перебора всех пар объектов со всех сцен
+// добавить .hpp файл с заготовками для инспектора
+// улучшить инспектор
+// доделать Hierarchy
+// компиляция ядра в .lib файл и его линковка в остальных "проектах"
+
+
+
+std::vector<std::wstring> GetArgs(LPSTR lpCmdLine) 
+{
+	int argc;
+	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+
+	std::vector<std::wstring> args(argc);
+
+	// Выводим аргументы командной строки
+	std::wcout << L"Count args: " << argc << std::endl;
+	for (int i = 0; i < argc; ++i) {
+		std::wcout << L"Arg [" << i << "]: " << argv[i] << std::endl;
+		args[i] = argv[i];
+	}
+
+	// Освобождаем память, выделенную функцией CommandLineToArgvW
+	LocalFree(argv);
+
+	return args;
+}
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
 
 	srand(time(NULL));
 	std::ios_base::sync_with_stdio(false);
-	std::locale::global(std::locale(".UTF8"));
+	Locale::SetGlobalLocale(Locale::utf8);
+	Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
 
-	Logger::Init();
-	GameObject::Init();
-	Compiler::Init();
-
-	//ResourceManager::SetProjectPath(LR"(external\local-path)");
+	{
+		auto args = GetArgs(lpCmdLine);
+		if (args.size() == 2) {
+			ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
+			Logger::Init();
+			Compiler::Init();
+			ResourceManager::DirectoryWatcherInit();
+			EditorCreation();
+			projectData.LoadProject(args[1]);
+		}
+		else {
+			ResourceManager::SetProjectPath(fs::path(args[0]).parent_path());
+			Logger::Init();
+			Compiler::Init();
+			ResourceManager::DirectoryWatcherInit();
+			Logger::LogErr("Вы работаете не в проекте!");
+		}
+	}
+	
 	Windower::Create({ 800,800 }, L"SimEngine");
 	Windower::SetFrameRate(0);
 	MouseModule::Init();
@@ -101,11 +158,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	updateTime.SetFps(60);
 	fixedUpdateTime.SetFps(60);
 
-	CreateObjects();
-	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
+	Logics();
+
+	EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
-	//TestSoundSource();
+	Windower::Maximize();
+	
 
 	while (true) {
 		fixedUpdateTime.Update();
@@ -114,8 +173,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			fixedUpdateTime.UpdateFrameTime();
 			fixedUpdateTime.Reset();
 
-			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
-			Collider::Calculate();
+			if (OverViewPortGUI::physicsActive) {
+				EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
+				Collider::Calculate();
+			}
 		}
 
 		updateTime.Update();
@@ -127,10 +188,28 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			Windower::CheckEvents();
 			if (!Windower::IsOpen()) break;
 
-			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
-			EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
-
+			EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->Update(); });
+			EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
+			
 			Camera::RenderAll();
+			{
+				ImGui::Begin("GameWindow");
+				{
+					auto tex = (ImTextureID)Windower::GetViewPort().getTexture().getNativeHandle();
+					ImGui::BeginChild("GameRender");
+					
+					ImVec2 wsize = ImGui::GetWindowSize();
+					auto sceneSize = Windower::GetViewPort().getSize();
+					ImGui::Image(tex, wsize, ImVec2(0, 1), ImVec2(1, 0));
+					
+					if (sceneSize.x != wsize.x || sceneSize.y != wsize.y) {
+						if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+							Windower::GetViewPort().create(wsize.x, wsize.y);
+					}
+					ImGui::EndChild();
+				}
+				ImGui::End();
+			}
 			Windower::Display();
 		}
 
@@ -144,94 +223,105 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	return 0;
 }
 
-void CreateObjects() {
-	GameObject::GetRoot()->AddComponent<MainWindow>();
-	GameObject::GetRoot()->AddComponent<Statistics>();
-	GameObject::GetRoot()->AddComponent<Console>();
-	GameObject::GetRoot()->AddComponent<Hierarchy>();
-	GameObject::GetRoot()->AddComponent<ProfilerGUI>();
-	GameObject::GetRoot()->AddComponent<FileManagerGUI>();
-	GameObject::GetRoot()->AddComponent<Discord>();
-	GameObject::GetRoot()->AddComponent<AllComponentsGUI>();
-	//GameObject::GetRoot()->AddComponent<ParticleSystem>()->SetCount(10000);
-	//GameObject::GetRoot()->AddComponent<AudioGUI>();
+void EditorCreation() {
+	Logger::SetLogLevel(Logger::LogLevel::Info);
+	SceneManager::CreateNewScene("Editor", true);
 	
-	
-	//auto camera2 = GameObject::Create(L"Camera2");
-	//auto cam2 = camera2->AddComponent<Camera>();
-	//camera2->AddComponent<Controller2>();
-	//
-	//cam2->SetCameraActive(true);
-	//cam2->SetSize(400, 200);
-	//cam2->SetViewport(0.6f, 0.f, 0.4f, 0.2f);
-	//cam2->SetBgColor({ 80,177,120 });
-	//
-	//auto block = GameObject::Create(L"block");
-	//block->AddComponent<Image>()->SetColor(RGBA::Amber);
-	//
-	//auto block2 = GameObject::Create();
-	//block2->AddComponent<Image>()->SetColor(HSVA(123,127,127));
-	//block2->AddComponent<Button>();
-	//block2->SetParent(block);
-	//
-	//block->transform->SetLocalPosition({ 0,0 });
-	//block->transform->SetSize({ 300,300 });
-	//
-	//block2->transform->SetSize({ 150,150 });
-	
-	auto camera1 = GameObject::Create("Camera1");
-	auto cam1 = camera1->AddComponent<Camera>();
+	auto inst = GameObject::Create("EditorInstance");
+	inst->AddComponent<MainWindow>();
+	inst->AddComponent<Statistics>();
+	inst->AddComponent<Console>();
+	inst->AddComponent<Hierarchy>();
+	inst->AddComponent<ProfilerGUI>();
+	inst->AddComponent<FileManagerGUI>();
+	inst->AddComponent<Discord>();
+	inst->AddComponent<AllComponentsGUI>();
+	inst->AddComponent<InspectorGUI>();
+	inst->AddComponent<OverViewPortGUI>();
 
-
-	//auto sourceAudio = GameObject::Create("SourceAudio");
-	//auto comp_sa = sourceAudio->AddComponent<SourceAudio>();
-	//
-	//auto audioListener = GameObject::Create("AudioListener");
-	//auto comp_al = audioListener->AddComponent<AudioListener>();
-	//audioListener->AddComponent<Controller3>();
-	//comp_al->ConnectWith(comp_sa);
-	//
-	//camera1->SetParent(audioListener);
-	//audioListener->AddComponent<Controller>();
-
-	auto caps = GameObject::Create("Capsule");
-	auto comp_caps = caps->AddComponent<Capsule>();
-	comp_caps->Init({ 100, 250 });
-	caps->AddComponent<ControllerWASD>();
-	camera1->SetParent(caps);
-	//comp_caps->isTrigger = true;
-
-	//auto aabb1 = GameObject::Create("AABB1");
-	//auto comp_aabb1 = aabb1->AddComponent<AABB>();
-	//comp_aabb1->Init({ 250, 250 });
-
-	auto aabb2 = GameObject::Create("AABB");
-	auto comp_aabb2 = aabb2->AddComponent<AABB>();
-	comp_aabb2->Init({ 150, 150 });
-	aabb2->transform->SetGlobalPosition({ 400,0 });
-	//comp_aabb2->isTrigger = true;
-	aabb2->AddComponent<ControllerIJKL>();
-
-	//auto aabb = GameObject::Create("Point");
-	//auto comp_aabb = aabb->AddComponent<Point>();
-	////comp_aabb->isTrigger = true;
-	//aabb->AddComponent<ControllerArrow>();
-
-	auto circle = GameObject::Create("Circle");
-	auto comp_circle = circle->AddComponent<Circle>();
-	comp_circle->Init(100);
-	//comp_circle->isTrigger = true;
-	circle->AddComponent<ControllerTFGH>();
-	//camera1->SetParent(circle);
-
-	auto line = GameObject::Create("Line");
-	auto comp_line = line->AddComponent<Line>();
-	comp_line->Init({-500,-500}, {1000,0});
-	//comp_line->isTrigger = true;
-
-	//auto line1 = GameObject::Create("Line2");
-	//auto comp_line1 = line1->AddComponent<Line>();
-	//comp_line1->Init({ -500,-550 }, { 1000,-50 });
-	//comp_line1->isTrigger = true;
-	
+	auto camera = GameObject::Create("EditorCamera");
+	auto cam = camera->AddComponent<Camera>();
+	cam->SetGridVisible();
 }
+
+void Logics() {
+	//GameObject::FindByName("Camera")->GetComponent<Camera>()->target = GameObject::FindByName("Image");
+
+	//GameObject::FindByName("Listener")->GetComponent<AudioListener>()->ConnectWith(GameObject::FindByName("Audio")->GetComponent<SourceAudio>());
+}
+
+
+
+
+#else
+
+
+
+
+#include <Engine/Window/Windower.hpp>
+#include <Engine/System/Time.hpp>
+#include <Engine/System/SceneManager.hpp>
+#include <Engine/Components/MainWindow.hpp>
+#include <Engine/Events/EventController.hpp>
+#include <Engine/Events/MouseModule.hpp>
+#include <Selecter/Components/SelecterGUI.hpp>
+#include <Engine/FileManager/ResourceManager.hpp>
+#include <Windows.h>
+
+void CreateObjects();
+
+int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
+
+	srand(time(NULL));
+	std::ios_base::sync_with_stdio(false);
+	std::locale::global(std::locale(".UTF8"));
+
+	Logger::Init();
+
+	Windower::Create({ 800,800 }, L"Selecter");
+	Windower::SetFrameRate(0);
+	MouseModule::Init();
+
+	updateTime.SetFps(60);
+
+	CreateObjects();
+	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
+	GameObject::programStarted = true;
+
+	while (true) {
+		updateTime.Update();
+		if (updateTime.NeedUpdate()) {
+			updateTime.UpdateFrameTime();
+			updateTime.Reset();
+
+			Windower::Clear();
+			Windower::CheckEvents();
+			if (!Windower::IsOpen()) break;
+
+			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
+			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
+			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
+
+			Camera::RenderAll();
+			Windower::Display();
+		}
+
+		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
+		if (m > 2ms)
+			std::this_thread::sleep_for(m - 2ms);
+
+	}
+	GameObject::DestroyAll();
+
+	return 0;
+}
+
+
+void CreateObjects() {
+	SceneManager::CreateNewScene("Selecter");
+
+	GameObject::GetRoot()->AddComponent<MainWindow>();
+	GameObject::GetRoot()->AddComponent<SelecterGUI>();
+}
+
+#endif

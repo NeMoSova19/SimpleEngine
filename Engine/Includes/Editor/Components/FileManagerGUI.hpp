@@ -1,4 +1,5 @@
 #pragma once
+#include <Engine/FileManager/ResourceManager.hpp>
 #include <Engine/System/Component.hpp>
 #include <filesystem>
 #include <set>
@@ -21,7 +22,7 @@ struct FileManagerComparator {
 
 struct FileManagerGUI : public virtual GraphicComponent {
 
-    fs::path current_path{fs::current_path()};
+    fs::path current_path;
     fs::path copy_file;
     std::string selected_file;
     std::string rename_file;
@@ -34,5 +35,6 @@ struct FileManagerGUI : public virtual GraphicComponent {
 	void OnGUI() override;
 
     void RefreshDirectory();
-    
+
+    EMPTYCLASSREGISTER(FileManagerGUI)
 };

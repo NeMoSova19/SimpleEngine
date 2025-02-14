@@ -1,9 +1,8 @@
 #pragma once
-#include <Engine/Serialization/Object.hpp>
-#include <Engine/Serialization/Type.hpp>
+#include <Engine/System/Draft.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 #include <Engine/System/StandartTypes.hpp>
-#include <Engine/System/Draft.hpp>
+#include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Components/Physics/CollisionInfo.hpp>
 
 
@@ -11,18 +10,19 @@ struct GameObject;
 
 struct Component : public virtual Object
 {
-	Component(const Component&) = delete;
-	Component& operator=(const Component&) = delete;
-	Component() = default;
-
-	bool IsActive{ true };
-	std::weak_ptr<GameObject> gameObject;
 	friend struct GameObject;
 
-	virtual ~Component() {}; 
+	Component() = default;
+	Component(const Component&) = delete;
+	Component& operator=(const Component&) = delete;
+
+	std::weak_ptr<GameObject> gameObject;
+
+	virtual ~Component() {}
+	
 	std::shared_ptr<GameObject> GetGameObject() const;
-	bool GetActive() { return IsActive; }
-	void SetActive(bool b) { IsActive = b; }
+	bool GetActive() const { return isActive; }
+	void SetActive(bool b) { isActive = b; }
 																								   
 	virtual void Awake()		{};                     // вызывается при добавлении скрипта к объекту				   | ok
 	virtual void Start()		{};                     // вызывается при Старте программы							   | ok
@@ -37,11 +37,16 @@ struct Component : public virtual Object
 	virtual void OnCollisionEnter(CollisionInfoForCollider const&) {}  // 
 	virtual void OnCollisionStay(CollisionInfoForCollider const&) {}   // вызывается при пересечении с коллайдером					  
 	virtual void OnCollisionExit(CollisionInfoForCollider const&) {}   // 
-
 	
 	virtual void OnDestroy()	{};                     // вызывается при удалении скрипта							   | ok
 
-	EMPTYCLASSREGISTER(Component)
+private:
+	bool isActive{ true };
+
+	CLASSREGISTER1(Component)
+	ADDBASE(Object)
+	DEFINEVAR(Component, isActive)
+	CLASSREGISTER2()
 };
 
 struct Camera;
@@ -62,5 +67,7 @@ private:
 	RenderStates rs;
 	sf::VertexArray va;
 
-	EMPTYCLASSREGISTER(GraphicComponent)
+	CLASSREGISTER1(GraphicComponent)
+	ADDBASE(Component)
+	CLASSREGISTER2()
 };

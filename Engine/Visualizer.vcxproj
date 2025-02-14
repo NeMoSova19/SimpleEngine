@@ -12,6 +12,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
+    <ClCompile Include="Source\Engine\Components\MainWindow.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticClassInfo.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticEnumInfo.cpp" />
+    <ClCompile Include="Source\Engine\System\SaveManager.cpp" />
+    <ClCompile Include="Includes\ImGUI\ImGuiFileDialog.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_stdlib.cpp" />
     <ClCompile Include="Source\Discord\achievement_manager.cpp" />
     <ClCompile Include="Source\Discord\activity_manager.cpp" />
     <ClCompile Include="Source\Discord\application_manager.cpp" />
@@ -31,6 +37,8 @@
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
+    <ClCompile Include="Source\Editor\Components\InspectorGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\OverViewPortGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Statistics.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui.cpp" />
@@ -40,6 +48,7 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
+    <ClCompile Include="Source\Editor\ProjectData.cpp" />
     <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
     <ClCompile Include="Source\Engine\Components\Discord.cpp" />
     <ClCompile Include="Source\Engine\Components\Particles\ParticleSystem.cpp" />
@@ -62,6 +71,7 @@
     <ClCompile Include="Source\Engine\System\Encoding.cpp" />
     <ClCompile Include="Source\Engine\System\Locale.cpp" />
     <ClCompile Include="Source\Engine\System\MultyText.cpp" />
+    <ClCompile Include="Source\Engine\System\SceneManager.cpp" />
     <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
     <ClCompile Include="Source\Engine\System\Text.cpp" />
     <ClCompile Include="Source\Miniaudio\miniaudio.c" />
@@ -93,7 +103,6 @@
     <ClCompile Include="Source\Engine\Events\Events.cpp" />
     <ClCompile Include="Source\Engine\FileManager\DirectoryWatcher.cpp" />
     <ClCompile Include="Source\Engine\FileManager\ResourceManager.cpp" />
-    <ClCompile Include="Source\Engine\Resources\TextResource.cpp" />
     <ClCompile Include="Source\Engine\System\GameObject.cpp" />
     <ClCompile Include="Source\Engine\System\Logger.cpp" />
     <ClCompile Include="Source\Engine\System\Scene.cpp" />
@@ -102,6 +111,7 @@
     <ClCompile Include="Source\Engine\System\Vector2.cpp" />
     <ClCompile Include="Source\Engine\System\Vector3.cpp" />
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
+    <ClCompile Include="Source\Selecter\Components\SelecterGUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Includes\Discord\achievement_manager.h" />
@@ -124,9 +134,11 @@
     <ClInclude Include="Includes\Editor\Components\AllComponentsGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\InspectorGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\OverViewPortGUI.hpp" />
+    <ClInclude Include="Includes\Editor\ProjectData.hpp" />
     <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Example.hpp" />
     <ClInclude Include="Includes\Engine\Components\Particles\ParticleSystem.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
@@ -142,16 +154,26 @@
     <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
     <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
     <ClInclude Include="Includes\Engine\Serialization\Defines.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Function.hpp" />
     <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Serialization.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticClassInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
     <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
     <ClInclude Include="Includes\Engine\System\Converter.hpp" />
     <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
     <ClInclude Include="Includes\Engine\System\Exception.hpp" />
     <ClInclude Include="Includes\Engine\System\Locale.hpp" />
     <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
+    <ClInclude Include="Includes\Engine\System\SaveManager.hpp" />
+    <ClInclude Include="Includes\Engine\System\SceneManager.hpp" />
     <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
     <ClInclude Include="Includes\Engine\System\Text.hpp" />
+    <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialog.h" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialogConfig.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_stdlib.h" />
     <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
     <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
@@ -190,7 +212,6 @@
     <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
     <ClInclude Include="Includes\Engine\Resources\Resource.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\TextResource.hpp" />
     <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
     <ClInclude Include="Includes\Engine\System\Logger.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\ResourceManager.hpp" />
@@ -211,6 +232,7 @@
     <ClInclude Include="Includes\ImGUI\imstb_textedit.h" />
     <ClInclude Include="Includes\ImGUI\imstb_truetype.h" />
     <ClInclude Include="Includes\INI\ini.h" />
+    <ClInclude Include="Includes\Selecter\Components\SelecterGUI.hpp" />
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
     <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />

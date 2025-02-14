@@ -8,5 +8,7 @@ struct Point : Collider
 
 	Vector2 GetPosition() const;
 
-	EMPTYCLASSREGISTER(Point);
+	CLASSREGISTER1(Point)
+		ADDBASE(Collider)
+		CLASSREGISTER2()
 };
