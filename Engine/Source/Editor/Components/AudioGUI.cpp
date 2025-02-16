@@ -15,8 +15,7 @@ void AudioGUI::OnDestroy()
 }
 
 void AudioGUI::OnGUI() {
-    ImGui::Begin("Audio Player");
-
+    if (ImGui::Begin("Audio Player")) {
 
         // Отображение имени трека
         ImGui::Text("Track");
@@ -24,7 +23,7 @@ void AudioGUI::OnGUI() {
         static float pos{ 0 };
 
         // Ползунок для отображения текущей позиции
-        if (ImGui::SliderFloat("##Position", &engine_pos, 0.0f, 50.f, "Position: %.2f sec")) 
+        if (ImGui::SliderFloat("##Position", &engine_pos, 0.0f, 50.f, "Position: %.2f sec"))
         {
             pos = engine_pos;
         }
@@ -62,7 +61,7 @@ void AudioGUI::OnGUI() {
             engine.sounds.front().SetGlobalLeftInPcmFrames(engine.sounds.front().GetGlobalLeftInPcmFrames() + 48000);
         }
         ImGui::SameLine();
-        ImGui::Text(std::format("P1 at {} sec", engine.sounds.front().GetGlobalLeftInPcmFrames()/48000.f).c_str());
+        ImGui::Text(std::format("P1 at {} sec", engine.sounds.front().GetGlobalLeftInPcmFrames() / 48000.f).c_str());
 
 
 
@@ -83,7 +82,7 @@ void AudioGUI::OnGUI() {
         ImGui::SameLine();
         ImGui::Text(std::format("P2 at {} sec", engine.sounds.front().GetGlobalRightInPcmFrames() / 48000.f).c_str());
 
-        
+
 
 
         // P3
@@ -183,6 +182,6 @@ void AudioGUI::OnGUI() {
             }
             ImGui::NewLine();
         }
-
+    }
     ImGui::End();
 }

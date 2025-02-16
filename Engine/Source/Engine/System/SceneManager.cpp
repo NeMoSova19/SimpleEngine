@@ -1,5 +1,7 @@
 #include <Engine/System/SceneManager.hpp>
 #include <Editor/ProjectData.hpp>
+#include <Engine/System/GameObject.hpp>
+#include <queue>
 
 const std::list<std::shared_ptr<Scene>>& SceneManager::GetScenes()
 {
@@ -14,11 +16,21 @@ std::shared_ptr<Scene> SceneManager::GetLastScene()
 
 void SceneManager::Save()
 {
-	projectData.SaveProject();
+	std::queue<std::shared_ptr<Scene>> q;
+	projectData.loadedScenes.clear();
 	for (auto& u : scenes) {
+		if (!u->IsSecure()) {
+			u->Save();
+			projectData.loadedScenes.emplace_back(u->filePath);
+		}
+	}
+	for (auto& u : scenesOnDelete) {
 		if (!u->IsSecure())
 			u->Save();
 	}
+	scenesOnDelete.clear();
+
+	projectData.SaveProject();
 }
 
 void SceneManager::Reload()
@@ -29,11 +41,21 @@ void SceneManager::Reload()
 	}
 }
 
-void SceneManager::CreateNewScene(Text name, bool security)
+void SceneManager::CreateNewScene(Text const& name, bool security)
 {
 	auto scene = scenes.emplace_back(new Scene(name));
 	scene->isSecure = security;
 	projectData.loadedScenes.emplace_back(scene->filePath);
+}
+
+void SceneManager::DeleteScene(Text const& name)
+{
+	for (auto& u : scenes) {
+		if (u->GetName() == name) {
+			u->Delete();
+			return;
+		}
+	}
 }
 
 void SceneManager::LoadScene(fs::path const& path)

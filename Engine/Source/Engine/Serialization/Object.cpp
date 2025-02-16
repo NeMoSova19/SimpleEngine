@@ -57,7 +57,7 @@ std::shared_ptr<Object> Object::GetObjectByUUID(std::string uuid)
     return nullptr;
 }
 
-void Object::SetUUID(std::string uuid)
+void Object::SetUUID(std::string const& uuid)
 {
     objects.erase(uuid);
     this->uuid = uuid;

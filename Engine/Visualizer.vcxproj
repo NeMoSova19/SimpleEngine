@@ -11,6 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\Editor\Components\ViewportGUI.cpp" />
     <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
     <ClCompile Include="Source\Engine\Components\MainWindow.cpp" />
     <ClCompile Include="Source\Engine\Serialization\StaticClassInfo.cpp" />
@@ -136,6 +137,7 @@
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\InspectorGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\OverViewPortGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp" />
     <ClInclude Include="Includes\Editor\ProjectData.hpp" />
     <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
@@ -169,6 +171,7 @@
     <ClInclude Include="Includes\Engine\System\SceneManager.hpp" />
     <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
     <ClInclude Include="Includes\Engine\System\Text.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Viewport.hpp" />
     <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
     <ClInclude Include="Includes\ImGUI\ImGuiFileDialog.h" />

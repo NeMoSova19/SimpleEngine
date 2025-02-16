@@ -219,7 +219,6 @@ void SelecterGUI::OnGUI() {
     if (ImGuiFileDialog::Instance()->Display("FindProjectDialog")) {
         if (ImGuiFileDialog::Instance()->IsOk()) {
             std::string filePathName = ImGuiFileDialog::Instance()->GetFilePathName();
-            std::string filePath = ImGuiFileDialog::Instance()->GetCurrentPath();
 
             projects.insert(filePathName);
 

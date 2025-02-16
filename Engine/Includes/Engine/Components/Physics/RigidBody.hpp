@@ -22,6 +22,7 @@ struct RigidBody : Component {
 	void NewDirection(Vector2 dirNormalized);
 
 	CLASSREGISTER1(RigidBody)
+	ADDBASE(Component)
 	DEFINEVAR(RigidBody, mass)
 	DEFINEVAR(RigidBody, velocity)
 	DEFINEVAR(RigidBody, force)

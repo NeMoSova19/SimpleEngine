@@ -44,7 +44,7 @@ void CustomInputFieldFloat(Type& type, const char* label, const char* uid, float
     if (ImGui::IsItemActive()) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
         /////////////////////////////////////////////////////////
-        auto io = ImGui::GetIO();
+        auto& io = ImGui::GetIO();
         if (io.MousePos.x < 5) {
             sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
             skipNext = 2;
@@ -162,7 +162,7 @@ void CustomInputFieldDouble(const char* label, const char* uid, double* value, f
     if (ImGui::IsItemActive()) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
         /////////////////////////////////////////////////////////
-        auto io = ImGui::GetIO();
+        auto& io = ImGui::GetIO();
         if (io.MousePos.x < 5) {
             sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
             skipNext = 2;
@@ -267,7 +267,7 @@ void CustomInputFieldIntegral(const char* label, const char* uid, T* value, T mi
     if (ImGui::IsItemActive()) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
         /////////////////////////////////////////////////////////
-        auto io = ImGui::GetIO();
+        auto& io = ImGui::GetIO();
         if (io.MousePos.x < 5) {
             sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
             skipNext = 2;
@@ -417,14 +417,46 @@ void DrawRawPointer(std::string const& name, Type& var, size_t id) {
 }
 
 void DrawSmartPointer(std::string const& name, Type& var, size_t id) {
+    if (!var.IsTypeCastedToObject()) return; 
+    std::shared_ptr<Object> ptr = var.CastToSharedObject();
+
     ImGui::Text(name.c_str());
     ImGui::NextColumn();
-    Object* ptr = var.CastToObject();
-    if (ptr) {
-        ImGui::Text(ptr->GetTypeName().c_str());
+
+    if (ImGui::Button(std::format("{} [{}]##{}", (size_t)ptr.get(), var.pointerTypeName, (size_t)ptr.get()).c_str())) {
+        ImGui::OpenPopup("Select object");
     }
-    else {
-        ImGui::Text("nullptr");
+
+    if (ImGui::BeginPopupModal("Select object", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+        ImGui::BeginChild("ObjectList", ImVec2(400, 300), true);
+        if (ImGui::Button("None")) {
+            var.ResetShared(); 
+            ImGui::EndChild();
+            ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+            return;
+        }
+        for (auto& u : GameObject::GetAllInstances()) {
+            if (var.pointerTypeID == u.second->GetHashCode()) {
+                if (ImGui::Button(std::format("{}##{}",u.second->GetName().string(), u.first).c_str())) {
+                    var.ResetShared(u.second->GetSharedPtr<Object>());
+                    ImGui::EndChild();
+                    ImGui::CloseCurrentPopup();
+                    ImGui::EndPopup();
+                    ImGui::NextColumn();
+                    return;
+                }
+            }
+        }
+
+        ImGui::EndChild();
+
+        if (ImGui::Button("Close")) {
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup();
     }
     ImGui::NextColumn();
 }
@@ -588,114 +620,114 @@ void RecursiveVisitClassInfo(std::shared_ptr<StaticClassInfo> root, std::functio
 void InspectorGUI::OnGUI()
 {
     static bool dragging{ false };
-    ImGui::Begin("Inspector");
+    if (ImGui::Begin("Inspector")) {
 
-    if (!Hierarchy::selectedObject.expired()) {
-        auto obj = Hierarchy::selectedObject.lock();
-        
-        // Редактирование имени объекта
-        std::string objName{ obj->GetName() };
-        if (ImGui::InputText("###ObjectName", &objName)) 
-        {
-            obj->SetName(objName);
-        }
-        {
-            ImGui::SameLine();
-            bool objActive = obj->GetActive();
-            if (ImGui::Checkbox("##ObjectToggle", &objActive)) {
-                obj->SetActive(objActive);
+        if (!Hierarchy::selectedObject.expired()) {
+            auto obj = Hierarchy::selectedObject.lock();
+
+            // Редактирование имени объекта
+            std::string objName{ obj->GetName() };
+            if (ImGui::InputText("###ObjectName", &objName))
+            {
+                obj->SetName(objName);
             }
-        }
-        ImGui::NewLine();
-
-        // Отображение компонентов в столбик
-        for (auto& val : obj->GetComponentsSorted()) {
-            bool alive = true;
-            std::string headerLabel = val.component->GetTypeName() + "###" + std::to_string(val.hash) + val.component->GetUUID();
-
-            // Заголовок компонента с кнопкой троеточия
-            if (ImGui::CollapsingHeader(headerLabel.c_str(), &alive, ImGuiTreeNodeFlags_DefaultOpen)) {
-                if(val.component->GetTypeName() != "Transform") {
-                    ImGui::SameLine();
-                    bool objActive = val.component->GetActive();
-                    if (ImGui::Checkbox(std::format("##{}", val.component->GetUUID()).c_str(), &objActive)) {
-                        val.component->SetActive(objActive);
-                    }
+            {
+                ImGui::SameLine();
+                bool objActive = obj->GetActive();
+                if (ImGui::Checkbox("##ObjectToggle", &objActive)) {
+                    obj->SetActive(objActive);
                 }
-                ImGui::Columns(2, "VariableTable");
-                
-                // Отображение свойств компонента
-                RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&val](std::shared_ptr<StaticClassInfo> ci)
-                    {
-                        Object* obj = dynamic_cast<Object*>(val.component.get());
-                        if (ci->inspectorView) {
-                            ci->inspectorView(obj, obj->GetTypeName(), (size_t)obj);
+            }
+            ImGui::NewLine();
+
+            // Отображение компонентов в столбик
+            for (auto& val : obj->GetComponentsSorted()) {
+                bool alive = true;
+                std::string headerLabel = val.component->GetTypeName() + "###" + std::to_string(val.hash) + val.component->GetUUID();
+
+                // Заголовок компонента с кнопкой троеточия
+                if (ImGui::CollapsingHeader(headerLabel.c_str(), &alive, ImGuiTreeNodeFlags_DefaultOpen)) {
+                    if (val.component->GetTypeName() != "Transform") {
+                        ImGui::SameLine();
+                        bool objActive = val.component->GetActive();
+                        if (ImGui::Checkbox(std::format("##{}", val.component->GetUUID()).c_str(), &objActive)) {
+                            val.component->SetActive(objActive);
                         }
-                        else {
-                            for (auto& [name, type] : ci->methods) {
-                                DrawTypeVariable(name, type(obj), (size_t)obj);
+                    }
+                    ImGui::Columns(2, "VariableTable");
+
+                    // Отображение свойств компонента
+                    RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&val](std::shared_ptr<StaticClassInfo> ci)
+                        {
+                            Object* obj = dynamic_cast<Object*>(val.component.get());
+                            if (ci->inspectorView) {
+                                ci->inspectorView(obj, obj->GetTypeName(), (size_t)obj);
+                            }
+                            else {
+                                for (auto& [name, type] : ci->methods) {
+                                    DrawTypeVariable(name, type(obj), (size_t)obj);
+                                }
+                            }
+
+                            //for (auto& [name, type] : ci->methods) {
+                            //    DrawTypeVariable(name, type(val.component.get()));
+                            //}
+                        });
+
+                    //if (CountFunctions(val.component->GetStaticClassInfo()) != 0) {
+                    //    ImGui::Columns(1); // Возвращаемся к одному столбцу
+                    //    ImGui::NewLine();
+                    //    ImGui::Text("Functions:");
+                    //    ImGui::Separator();
+                    //    ImGui::Columns(2, "VariableTable");
+                    //
+                    //    // functions
+                    //    RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&val](std::shared_ptr<StaticClassInfo> ci)
+                    //        {
+                    //            for (auto& [name, type] : ci->methods2) {
+                    //                DrawFunctions(name, type(val.component.get()));
+                    //            }
+                    //        });
+                    //}
+                    // Завершаем таблицу
+                    ImGui::Columns(1); // Возвращаемся к одному столбцу
+                }
+                if (!alive) {
+                    obj->DeleteComponent(val.hash);
+                    break;
+                }
+            }
+
+            ImGui::NewLine();
+
+            // Выпадающий список для добавления нового компонента
+            static std::string searchQuery; // Переменная для хранения поискового запроса
+            if (ImGui::Button("Add Component")) {
+                ImGui::OpenPopup("AddComponentPopup");
+            }
+
+            if (ImGui::BeginPopup("AddComponentPopup")) {
+                // Поисковая строка
+                ImGui::InputText("Search", &searchQuery);
+
+                // Список доступных компонентов
+                for (const auto& [key, value] : StaticClassInfo::typeRegistry) {
+                    if (value->isComponent && !obj->HasComponent(key)) {
+                        // Фильтрация по поисковому запросу
+                        if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
+                            if (ImGui::Selectable(value->name.c_str())) {
+                                obj->AddComponent(key);
+                                searchQuery.clear(); // Очистить поиск после выбора
+                                ImGui::CloseCurrentPopup();
                             }
                         }
-
-                        //for (auto& [name, type] : ci->methods) {
-                        //    DrawTypeVariable(name, type(val.component.get()));
-                        //}
-                    });
-
-                //if (CountFunctions(val.component->GetStaticClassInfo()) != 0) {
-                //    ImGui::Columns(1); // Возвращаемся к одному столбцу
-                //    ImGui::NewLine();
-                //    ImGui::Text("Functions:");
-                //    ImGui::Separator();
-                //    ImGui::Columns(2, "VariableTable");
-                //
-                //    // functions
-                //    RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&val](std::shared_ptr<StaticClassInfo> ci)
-                //        {
-                //            for (auto& [name, type] : ci->methods2) {
-                //                DrawFunctions(name, type(val.component.get()));
-                //            }
-                //        });
-                //}
-                // Завершаем таблицу
-                ImGui::Columns(1); // Возвращаемся к одному столбцу
-            }
-            if (!alive) {
-                obj->DeleteComponent(val.hash);
-                break;
-            }
-        }
-
-        ImGui::NewLine();
-
-        // Выпадающий список для добавления нового компонента
-        static std::string searchQuery; // Переменная для хранения поискового запроса
-        if (ImGui::Button("Add Component")) {
-            ImGui::OpenPopup("AddComponentPopup");
-        }
-
-        if (ImGui::BeginPopup("AddComponentPopup")) {
-            // Поисковая строка
-            ImGui::InputText("Search", &searchQuery);
-
-            // Список доступных компонентов
-            for (const auto& [key, value] : StaticClassInfo::typeRegistry) {
-                if (value->isComponent && !obj->HasComponent(key)) {
-                    // Фильтрация по поисковому запросу
-                    if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
-                        if (ImGui::Selectable(value->name.c_str())) {
-                            obj->AddComponent(key);
-                            searchQuery.clear(); // Очистить поиск после выбора
-                            ImGui::CloseCurrentPopup();
-                        }
                     }
                 }
-            }
 
-            ImGui::EndPopup();
+                ImGui::EndPopup();
+            }
         }
     }
-
     ImGui::End();
 }
 

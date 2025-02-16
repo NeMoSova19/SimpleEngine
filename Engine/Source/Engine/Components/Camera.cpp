@@ -9,6 +9,9 @@
 
 void Camera::Update()
 {
+	if (target) {
+		GetGameObject()->transform->SetGlobalPosition(target->transform->GetGlobalPosition());
+	}
 }
 
 void Camera::FixedUpdate()
@@ -21,23 +24,7 @@ void Camera::OnMouseMove(MouseData md)
 	if (GetGameObject()->GetName() != "EditorCamera") return;
 
 	if (md.keys[(int)MouseData::MouseButton::Middle] == MouseData::ButtonState::Press) {
-
-		//Vector2 rsize = Vector2(height / aspectRatio.y * aspectRatio.x, height) * scale;
-		//Vector2 pos = GetGameObject()->transform->GetGlobalPosition();
-		//float
-		//	left = pos.x - rsize.x / 2,
-		//	right = pos.x + rsize.x / 2,
-		//	top = pos.y - rsize.y / 2,
-		//	bottom = pos.y + rsize.y / 2;
-		//
-		//if (md.mappedPosition.x >= left && md.mappedPosition.x <= right && md.mappedPosition.y >= top && md.mappedPosition.y <= bottom) {
-		auto winSize = Windower::GetSize();
-		auto viewSize = renderTarget->getSize();
-		auto realSize = Vector2(height / viewSize.y * viewSize.x, height) * scale;
-		auto delta = Vector2::MultiplyTermWise(Vector2::DivideTermWise(-md.delta, winSize), realSize);
-		GetGameObject()->transform->Move(delta);
-
-		//}
+		GetGameObject()->transform->Move(ScreenToWorld(0)-ScreenToWorld(md.delta));
 	}
 }
 
@@ -46,22 +33,12 @@ void Camera::OnMouseWheel(MouseData md)
 	if (!GetActive()) return;
 	if (GetGameObject()->GetName() != "EditorCamera") return;
 
-	//Vector2 rsize = Vector2(height / aspectRatio.y * aspectRatio.x, height) * scale;
-	//Vector2 pos = GetGameObject()->transform->GetGlobalPosition();
-	//float
-	//	left = pos.x - rsize.x / 2,
-	//	right = pos.x + rsize.x / 2,
-	//	top = pos.y - rsize.y / 2,
-	//	bottom = pos.y + rsize.y / 2;
-	//
-	//if (md.mappedPosition.x >= left && md.mappedPosition.x <= right && md.mappedPosition.y >= top && md.mappedPosition.y <= bottom) {
 	if (md.wheel.y > 0) {
 		SetScale(scale * 0.95);
 	}
 	else {
 		SetScale(scale * 1.05);
 	}
-	//}
 }
 
 void Camera::Awake() {
@@ -116,6 +93,20 @@ void Camera::OnDraft(Draft& draft)
 	//draft.DrawEllipse(GetGameObject()->transform->GetGlobalPosition(), width / 2.f, height / 2.f, 128);
 }
 
+std::shared_ptr<Camera> Camera::GetActiveCamera()
+{
+	for (auto& u : instances) {
+		auto lock = u.lock();
+		if (lock->GetActive()) return lock;
+	}
+	return nullptr;
+}
+
+sf::View Camera::GetView()
+{
+	return view;
+}
+
 Vector2 Camera::GetTopLeft() const
 {
 	auto size = renderTarget->getSize();
@@ -152,11 +143,9 @@ float Camera::GetRight() const
 
 void Camera::Render()
 {
-	PerformanceProfiler prof("Camera::Render");
 	if (!GetActive()) return;
 	//sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
 
-	//sf::View view;
 	auto size = renderTarget->getSize();
 	view.setSize(height / size.y * size.x * scale, height * scale);
 	view.setCenter(gameObject.lock()->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
@@ -215,7 +204,7 @@ void Camera::Render()
 	
 
 	{
-		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::Draw");
+		PerformanceProfiler pp(std::format("{}::Draw",GetGameObject()->GetName().string()));
 		EventController::CallAllComponents<GraphicComponent>(
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
@@ -225,7 +214,7 @@ void Camera::Render()
 	}
 
 	{
-		PerformanceProfiler prof(this->GetGameObject()->GetName()+"::OnDraft");
+		PerformanceProfiler pp(std::format("{}::Draft",GetGameObject()->GetName().string()));
 		EventController::CallAllComponents<GraphicComponent>(
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
@@ -294,7 +283,7 @@ void Camera::RenderAll()
 
 			auto lock = u.lock();
 
-			sortedCameras.insert({ lock->depth, lock });
+			sortedCameras.emplace(lock->depth, lock);
 		}
 
 		for (auto& [key, value] : sortedCameras) {
@@ -310,7 +299,7 @@ void Camera::RenderAll()
 
 	Windower::GetRenderTarget()->setActive();
 	{
-		PerformanceProfiler prof("OnGUI");
+		PerformanceProfiler pp("OnGui");
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
@@ -326,28 +315,35 @@ void Camera::RenderAll()
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 {
-	std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
+	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+		std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
 
-	for (auto& u : instances) {
-		if (u.expired()) continue;
+		for (auto& u : instances) {
+			if (u.expired()) continue;
+			auto lock = u.lock();
+			if (!lock->GetActive()) continue;
+			sortedCameras.emplace(lock->depth, lock);
+		}
 
-		auto lock = u.lock();
+		for (auto& [key, value] : sortedCameras) {
+			sf::Viewport* vp = dynamic_cast<sf::Viewport*>(value->renderTarget);
+			const Vector2 delta = (vp ? Vector2(vp->pos) : 0);
+			sf::FloatRect rect = (sf::FloatRect)value->renderTarget->getViewport(value->view); // 
 
-		sortedCameras.insert({ lock->depth, lock });
+			Vector2 d = point - Vector2(rect.left, rect.top) - delta;
+			if (d.x >= 0 && d.y >= 0 && d.x <= rect.width && d.y <= rect.height)
+			{
+				return value;
+			}
+		}
+
 	}
-
-	std::shared_ptr<Camera> selectedCamera = nullptr;
-
-	for (auto& [key, value] : sortedCameras) {
-		sf::FloatRect rect = (sf::FloatRect)value->renderTarget->getViewport(value->view);
-		Vector2 d = point - Vector2(rect.left, rect.top);
-		if (d.x >= 0 && d.y >= 0 && d.x <= rect.width && d.y <= rect.height)
-		{
-			selectedCamera = value;
+	else {
+		for (auto& cam : instances) {
+			return cam.lock();
 		}
 	}
-
-	return selectedCamera;
+	return nullptr;
 }
 
 void Camera::OnWindowResized(Vector2 prevSize, Vector2 newSize)
@@ -357,4 +353,20 @@ void Camera::OnWindowResized(Vector2 prevSize, Vector2 newSize)
 	//this->size.MultiplyTermWise(dsize);
 	//view.setSize(size.x * scale, size.y * scale);
 	//view.setViewport({ view_x, view_y, view_w, view_h });
+}
+
+Vector2 Camera::WorldToScreen(const Vector2& worldPos) const
+{
+	return renderTarget->mapCoordsToPixel(worldPos, view);
+}
+
+Vector2 Camera::ScreenToWorld(const Vector2& screenPos) const
+{
+	sf::Viewport* viewport = dynamic_cast<sf::Viewport*>(renderTarget);
+	if (viewport) {
+		auto p = Vector2(int(screenPos.x - viewport->pos.x), int(screenPos.y - viewport->pos.y));
+		p = viewport->mapPixelToCoords({ int(p.x), int(p.y) }, view);
+		return p;
+	}
+	return renderTarget->mapPixelToCoords(screenPos, view);
 }

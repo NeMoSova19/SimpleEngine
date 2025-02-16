@@ -11,32 +11,36 @@
 
 GameObject::GameObject(Text name) : name(name) {
 	Logger::LogDbg(name + " created");
-	
+	instances[GetUUID()] = this;
 }
 
 GameObject::~GameObject() {
+	for (auto& u : children) {
+		u.reset();
+	}
+
 	for (auto comp : components) {
 		comp.second->OnDestroy();
 	}
-	components.clear();
 	transform.reset();
 
+	instances.erase(GetUUID());
 	Logger::LogDbg(name + " destroyed");
 }
 
-std::shared_ptr<GameObject> GameObject::Create(Text name) {
+std::shared_ptr<GameObject> GameObject::Create(Text const& name) {
 	auto go = std::make_shared<GameObject>(name);
 	auto root = GetRoot();
 	if (root) {
 		go->parent = root;
 		root->children.push_back(go);
-		root->childrenCount++;
+		//root->childrenCount++;
 	}
 	go->transform = go->AddComponent<Transform>();
 	return go;
 }
 
-std::shared_ptr<GameObject> GameObject::CreateRoot(Text name)
+std::shared_ptr<GameObject> GameObject::CreateRoot(Text const& name)
 {
 	auto go = std::make_shared<GameObject>(name);
 	go->transform = go->AddComponent<Transform>();
@@ -44,14 +48,14 @@ std::shared_ptr<GameObject> GameObject::CreateRoot(Text name)
 	return go;
 }
 
-std::shared_ptr<GameObject> GameObject::CreateOnParent(Text name, std::shared_ptr<GameObject> parent)
+std::shared_ptr<GameObject> GameObject::CreateOnParent(Text const& name, std::shared_ptr<GameObject> parent)
 {
 	auto go = std::make_shared<GameObject>(name);
 	auto root = parent;
 	if (root) {
 		go->parent = root;
 		root->children.push_back(go);
-		root->childrenCount++;
+		//root->childrenCount++;
 	}
 	go->transform = go->AddComponent<Transform>();
 	return go;
@@ -75,7 +79,7 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 			newChildLock = *it;
 			parentLock->children.erase(it);
 	
-			parentLock->childrenCount -= 1 + this->childrenCount;
+			//RecursiveUpdateCounters(parentLock, - 1 - this->childrenCount);
 			break;
 		}
 	}
@@ -86,8 +90,8 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 		for (auto it = newParentParentLock->children.begin(); it != newParentParentLock->children.end(); it++) {
 			if (*it == newParentLock) {
 				newParentParentLock->children.erase(it);
-		
-				newParentParentLock->childrenCount -= 1 + newParentLock->childrenCount;
+				//RecursiveUpdateCounters(newParentParentLock, - 1 - newParentLock->childrenCount);
+				//newParentParentLock->childrenCount -= 1 + newParentLock->childrenCount;
 				break;
 			}
 		}
@@ -95,12 +99,14 @@ void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 
 	newChildLock->parent = newParentLock;
 	newParentLock->children.emplace_back(newChildLock);
-	newParentLock->childrenCount += 1 + newChildLock->childrenCount;
+	//RecursiveUpdateCounters(newParentLock, 1 + newChildLock->childrenCount);
+	//newParentLock->childrenCount += 1 + newChildLock->childrenCount;
 
 	if (found) {
 		newParentLock->parent = parentLock;
 		parentLock->children.emplace_back(newParentLock);
-		parentLock->childrenCount += 1 + newParentLock->childrenCount;
+		//RecursiveUpdateCounters(parentLock, 1 + newParentLock->childrenCount);
+		//parentLock->childrenCount += 1 + newParentLock->childrenCount;
 	}
 
 }
@@ -140,6 +146,13 @@ void GameObject::UnParent() {
 	SetParent(GetRoot());
 }
 
+void GameObject::SetUUID(std::string const& uuid_)
+{
+	instances.erase(GetUUID());
+	Object::SetUUID(uuid_);
+	instances[uuid_] = this;
+}
+
 void GameObject::Delete() {
 	std::shared_ptr<GameObject> me;
 	if (parent.expired()) return;
@@ -166,12 +179,12 @@ void GameObject::DeleteChildren()
 	children.clear();
 }
 
-void GameObject::DestroyAll()
-{
-	for (auto& u : SceneManager::GetScenes()) {
-		u->GetRoot()->Delete();
-	}
-}
+//void GameObject::DestroyAll()
+//{
+//	for (auto& u : SceneManager::GetScenes()) {
+//		u->GetRoot()->Delete();
+//	}
+//}
 
 void GameObject::PrintHierarchy(int depth, std::shared_ptr<GameObject> go) {
 	for (int i = 0; i < depth; ++i)
@@ -343,6 +356,12 @@ std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 
 	return comp;
 }
+//void GameObject::RecursiveUpdateCounters(std::shared_ptr<GameObject> start, size_t shift)
+//{
+//	if (!start) return;
+//	start->childrenCount += shift;
+//	RecursiveUpdateCounters(start->parent.lock(), shift);
+//}
 std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> comp, size_t hash)
 {
 	if (components.contains(hash))
@@ -362,18 +381,12 @@ std::shared_ptr<Component> GameObject::AddComponent(std::shared_ptr<Component> c
 
 bool GameObject::HasComponent(size_t hash)
 {
-	if (!this) {
-		throw std::exception("HasComponent: using an uninitialized object");
-	}
 	return components.contains(hash);
 }
 
 
 std::shared_ptr<Component> GameObject::GetComponent(size_t hash)
 {
-	if (!this) {
-		throw std::exception("GetComponent: using an uninitialized object");
-	}
 	if (!components.contains(hash)) {
 		throw std::exception("GetComponent: component not found");
 		return nullptr;
@@ -394,7 +407,7 @@ std::multiset<ComponentWithPriorityID> GameObject::GetComponentsSorted()
 {
 	std::multiset<ComponentWithPriorityID> comp;
 	for (auto i : components) {
-		comp.insert(ComponentWithPriorityID(i.second, i.first));
+		comp.emplace(i.second, i.first);
 	}
 	return comp;
 }
@@ -440,7 +453,7 @@ void GameObject::DeleteComponent(size_t hash) // логичная функция
 //}
 
 
-std::shared_ptr<GameObject> GameObject::FindByName(Text name)
+std::shared_ptr<GameObject> GameObject::FindByName(Text const& name)
 {
 	std::shared_ptr<GameObject> find;
 	for (auto& u : SceneManager::GetScenes()) {
@@ -450,7 +463,7 @@ std::shared_ptr<GameObject> GameObject::FindByName(Text name)
 	return nullptr;
 }
 
-bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_ptr<GameObject> _now, Text _name)
+bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_ptr<GameObject> _now, Text const& _name)
 {
 	if (_now->name == _name) {
 		_find = _now;

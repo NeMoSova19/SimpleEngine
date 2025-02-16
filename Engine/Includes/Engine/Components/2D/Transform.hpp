@@ -121,10 +121,11 @@ struct Transform : public Component,
 
 	static bool PopTransformUpdate();
 
-	Vector2 pos, size;
 private:
-	static inline bool isTransformUpdated{ false };
+	Vector2 pos, size;
+	float rotation;
 	Anchor anchor;
+	static inline bool isTransformUpdated{ false };
 
 	void ShiftPoses(Vector2);
 	static void ShiftPoses(std::shared_ptr<Transform>, Vector2);
@@ -148,5 +149,6 @@ private:
 	DEFINEVARSETTER(Transform, pos, SetterPosition)
 	DEFINEVARSETTER(Transform, size, SetterSize)
 	DEFINEVAR(Transform, anchor)
+	DEFINEVAR(Transform, rotation)
 	CLASSREGISTER2()
 };

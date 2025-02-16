@@ -444,9 +444,11 @@ struct TypeInfo {
     concepts::CharTypeMask from_ss_      {0};
     size_t  sizeof_           {0};
 
-    size_t      typeID        { 0 }; // hash_type
-    std::string typeName      {   }; // hash_name
-    std::string typeRawName   {   }; // hash_raw_name
+    size_t      typeID          { 0 }; // hash_type
+    size_t      pointerTypeID   { 0 }; // hash_type
+    std::string typeName        {   }; // hash_name
+    std::string pointerTypeName {   }; // hash_name
+    std::string typeRawName     {   }; // hash_raw_name
 
    // std::shared_ptr<TypeInfo>
    //     first_type { nullptr },
@@ -481,8 +483,18 @@ struct TypeInfo {
         type.to_ss_ = concepts::is_to_string_stream<T>();
         type.from_ss_ = concepts::is_from_string_stream<T>();
         type.sizeof_ = concepts::sizeof_safe<T>();
-        type.null_ = type.constant_ || type.string_view_ != concepts::CharType::none || !(type.smartPointer_ ||  type.to_ss_ && type.from_ss_ || type.integral_ || type.unsigned_ || type.float_ || type.bool_ || type.pair_ || type.enum_ || type.baseObject_ || type.begin_end_ || type.cbegin_cend_ || type.char_ != concepts::CharType::none || type.string_ != concepts::CharType::none);
+        type.null_ = type.constant_ || type.string_view_ != concepts::CharType::none || !(type.smartPointer_ ||  (type.to_ss_ && type.from_ss_) || type.integral_ || type.unsigned_ || type.float_ || type.bool_ || type.pair_ || type.enum_ || type.baseObject_ || type.begin_end_ || type.cbegin_cend_ || type.char_ != concepts::CharType::none || type.string_ != concepts::CharType::none);
         
+        if constexpr (concepts::_is_smart_pointer<T>) {
+            if constexpr (concepts::_is_smart_pointer_object_base<T>) {
+                type.pointerTypeName = T::element_type::GetTypeName_();
+            }
+            else {
+                type.pointerTypeName = typeid(T::element_type).name();
+            }
+            type.pointerTypeID = typeid(T::element_type).hash_code();
+        }
+
         //if (type.to_ss_ && type.from_ss_) {
         //
         //}
@@ -540,12 +552,16 @@ struct Type : TypeInfo {
         typeID = other.typeID;
         typeName = other.typeName;
         typeRawName = other.typeRawName;
+        pointerTypeID = other.pointerTypeID;
+        pointerTypeName = other.pointerTypeName;
 
         ptr = other.ptr;
         isTemporary = other.isTemporary;
         cnt_references = other.cnt_references;
         if (isTemporary) cnt_references->count++;
+        _is_type_casted_to_object = other._is_type_casted_to_object;
 
+        _cast_to_object = other._cast_to_object;
         _copy = other._copy;
         _setter = other._setter;
         _delete = other._delete;
@@ -557,6 +573,8 @@ struct Type : TypeInfo {
         _to_json = other._to_json;
         _from_json = other._from_json;
         _cast_to_object = other._cast_to_object;
+        _cast_to_shared_object = other._cast_to_shared_object;
+        _reset_shared = other._reset_shared;
 
     }
     Type(TypeInfo&& ti) : TypeInfo(ti) {}
@@ -600,12 +618,16 @@ struct Type : TypeInfo {
         typeID = other.typeID;
         typeName = other.typeName;
         typeRawName = other.typeRawName;
+        pointerTypeID = other.pointerTypeID;
+        pointerTypeName = other.pointerTypeName;
 
         ptr = other.ptr;
         isTemporary = other.isTemporary;
         cnt_references = other.cnt_references;
         if (isTemporary) cnt_references->count++;
+        _is_type_casted_to_object = other._is_type_casted_to_object;
 
+        _cast_to_object = other._cast_to_object;
         _copy = other._copy;
         _setter = other._setter;
         _delete = other._delete;
@@ -617,6 +639,8 @@ struct Type : TypeInfo {
         _to_json = other._to_json;
         _from_json = other._from_json;
         _cast_to_object = other._cast_to_object;
+        _cast_to_shared_object = other._cast_to_shared_object;
+        _reset_shared = other._reset_shared;
 
         return *this;
     };
@@ -672,8 +696,19 @@ struct Type : TypeInfo {
         if constexpr (concepts::_is_base_of_object<T>)
         {
             type._cast_to_object = [&]() { return dynamic_cast<Object*>(&val); };
+            type._is_type_casted_to_object = true;
         }
-
+        if constexpr (concepts::_is_smart_pointer<T> && !concepts::_is_weak_pointer<T>)
+        {
+            type._is_null_pointer = [&]() -> bool { if (val) return true; return false; };
+            if constexpr (concepts::_is_smart_pointer_object_base<T>) 
+            {
+                type._cast_to_object = [&]() { return dynamic_cast<Object*>(val.get()); };
+                type._cast_to_shared_object = [&]() {return std::dynamic_pointer_cast<Object>(val); };
+                type._is_type_casted_to_object = true;
+                type._reset_shared = [&](std::shared_ptr<Object> ptr) {val = std::dynamic_pointer_cast<T::element_type>(ptr); };
+            }
+        }
 
         //if constexpr (!concepts::is_const_v<T>) {
 
@@ -1028,13 +1063,31 @@ struct Type : TypeInfo {
         return _cast_to_object();
     }
 
+    std::shared_ptr<Object> CastToSharedObject() {
+        return _cast_to_shared_object();
+    }
+
+    bool IsNullPointer() const {
+        return _is_null_pointer();
+    }
+
+    bool IsTypeCastedToObject() const {
+        return _is_type_casted_to_object;
+    }
+
+    void ResetShared(std::shared_ptr<Object> ptr = nullptr) {
+        _reset_shared(ptr);
+    }
+
 private:
+    bool _is_type_casted_to_object{ false };
     bool isTemporary{ false };
     ReferenceCounter* cnt_references{ nullptr };
     void* ptr{ nullptr };
 
     std::function<void()> _delete{ []() {} };
 
+    std::function<bool()> _is_null_pointer{ []() { return false; } };
     std::function<Function()> _setter;
     std::function<Type()> _copy;
     std::function<TypeIterator()> _begin{ []() { return TypeIterator(); } };
@@ -1045,6 +1098,8 @@ private:
     std::function<Json()> _to_json{ []() { return Json(); } };
     std::function<void(Json)> _from_json{ [](Json) { } };
     std::function<Object* ()> _cast_to_object{ []() {return nullptr; } };
+    std::function<std::shared_ptr<Object> ()> _cast_to_shared_object{ []() {return nullptr; } };
+    std::function<void(std::shared_ptr<Object>)> _reset_shared{ [](std::shared_ptr<Object>) { } };
 };
 
 

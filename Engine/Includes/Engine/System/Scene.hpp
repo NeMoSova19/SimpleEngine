@@ -20,6 +20,7 @@ private:
     std::shared_ptr<GameObject> root{ nullptr }; // Корневой объект сцены (уникальный владелец)
     bool isLoaded{ false };       // Флаг загруженности
     bool isActive{ false };       // Флаг активности
+    bool isDeleted{ false };
     
     bool isSecure{ false };
 
@@ -33,6 +34,7 @@ public:
     Text GetName() const;
     void SetName(Text name);
 
+    bool Delete();
     bool Reload();
     bool Save();
 
@@ -52,6 +54,8 @@ private:
     void LoadFromFile();
 
     void SaveToFile();
+
+    void DeleteFile();
 
     void RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root);
 };

@@ -70,7 +70,7 @@ void DropDown::Create(std::vector<std::string> vs)
 void DropDown::Create(std::vector<std::wstring> vs) {
 	Clear();
 	size_t cnt{ 0 };
-	for (auto u : vs) {
+	for (auto& u : vs) {
 		lists[cnt] = __Create(cnt, u);
 		cnt++;
 	}

@@ -53,9 +53,9 @@ struct VISUALIZER_DLL GameObject : Object {
     virtual ~GameObject();
 
     // Статические методы создания объектов
-    static std::shared_ptr<GameObject> Create(Text name = "GameObject");
-    static std::shared_ptr<GameObject> CreateRoot(Text name);
-    static std::shared_ptr<GameObject> CreateOnParent(Text name, std::shared_ptr<GameObject> parent);
+    static std::shared_ptr<GameObject> Create(Text const& name = "GameObject");
+    static std::shared_ptr<GameObject> CreateRoot(Text const& name);
+    static std::shared_ptr<GameObject> CreateOnParent(Text const& name, std::shared_ptr<GameObject> parent);
 
     // Методы управления иерархией
     void UnParent();
@@ -69,9 +69,10 @@ struct VISUALIZER_DLL GameObject : Object {
     //std::shared_ptr<GameObject> GetSharedPtr();
 
     // Методы удаления объектов
+    void SetUUID(std::string const& uuid) override;
     void Delete();
     void DeleteChildren();
-    static void DestroyAll();
+    //static void DestroyAll();
 
     // Методы работы с компонентами
     std::shared_ptr<Component> AddComponent(size_t hash);
@@ -106,7 +107,7 @@ struct VISUALIZER_DLL GameObject : Object {
     void DeleteComponent(size_t hash);
 
     // Методы поиска объектов
-    static std::shared_ptr<GameObject> FindByName(Text name);
+    static std::shared_ptr<GameObject> FindByName(Text const& name);
     static void PrintHierarchy(int depth = 0, std::shared_ptr<GameObject> go = GetRoot());
 
     // Методы управления состоянием
@@ -115,13 +116,13 @@ struct VISUALIZER_DLL GameObject : Object {
 
     // Методы работы с именем
     Text GetName() { return this->name; }
-    void SetName(Text name) { this->name = name; }
+    void SetName(Text const& name) { this->name = name; }
 
     // Методы доступа к детям
-    size_t GetChildrenCount() { return childrenCount; }
     std::list<std::shared_ptr<GameObject>>& GetChildren() { return children; }
     static std::shared_ptr<GameObject> GetRoot(); // private
 
+    static std::unordered_map<std::string, GameObject*>& GetAllInstances() { return instances; }
     
 private:
 
@@ -129,13 +130,14 @@ private:
     std::list<std::shared_ptr<GameObject>>          children;
     std::map<size_t, std::shared_ptr<Component>>    components;
     bool                                            isActive{ true };
-    std::size_t                                     childrenCount{ 0 };
     Text                                            name{ "GameObject" };
+
+    static inline std::unordered_map<std::string, GameObject*> instances{};
 
 
     // Приватные методы
     std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
-    static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text);
+    static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text const&);
     bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
 
     CLASSREGISTER1(GameObject)

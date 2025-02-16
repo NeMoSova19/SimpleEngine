@@ -40,16 +40,36 @@ void Scene::SetName(Text name)
     }
 }
 
+bool Scene::Delete()
+{
+    root.reset();
+    isDeleted = true;
+    
+    std::list<std::shared_ptr<Scene>>::iterator u;
+    for (u = SceneManager::scenes.begin(); u != SceneManager::scenes.end(); u++) {
+        if (u->get() == this) {
+            SceneManager::scenesOnDelete.emplace_back(*u);
+            SceneManager::scenes.erase(u);
+            return true;
+        }
+    }
+
+    return true;
+}
+
 bool Scene::Reload()
 {
-    root->Delete();
-    root = GameObject::CreateRoot(name); // std::shared_ptr<GameObject>(new GameObject(true, name));
+    root = GameObject::CreateRoot(name);
     LoadFromFile();
     return true;
 }
 
 bool Scene::Save()
 {
+    if (isDeleted) {
+        DeleteFile();
+        return true;
+    }
     SaveToFile();
 	return true;
 }
@@ -192,4 +212,9 @@ void Scene::SaveToFile()
             f << data;
         }
     );
+}
+
+void Scene::DeleteFile()
+{
+    ResourceManager::DeleteFile(filePath);
 }

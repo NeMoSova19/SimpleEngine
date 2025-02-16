@@ -40,20 +40,10 @@ struct Camera : public virtual GraphicComponent,
 	void OnWindowResized(Vector2 prevSize, Vector2 newSize) override;
 
 	// ѕреобразуем мировые координаты в экранные с использованием sf::View напр€мую
-	Vector2 WorldToScreen(const Vector2& worldPos) const {
-		renderTarget->setView(view);
-		auto res = renderTarget->mapCoordsToPixel(worldPos);
-		renderTarget->setView(renderTarget->getDefaultView());
-		return res;
-	}
+	Vector2 WorldToScreen(const Vector2& worldPos) const;
 
 	// ѕреобразуем экранные координаты в мировые с использованием sf::View напр€мую
-	Vector2 ScreenToWorld(const Vector2& screenPos) const {
-		renderTarget->setView(view);
-		auto res = renderTarget->mapPixelToCoords(screenPos);
-		renderTarget->setView(renderTarget->getDefaultView());
-		return res;
-	}
+	Vector2 ScreenToWorld(const Vector2& screenPos) const;
 
 	// ”становка области экрана дл€ камеры
 	void SetViewport(float x, float y, float w, float h) {
@@ -61,27 +51,19 @@ struct Camera : public virtual GraphicComponent,
 		view_y = y; 
 		view_w = w; 
 		view_h = h;
-		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
 
 	void SetHeight(float _height) {
 		this->height = _height;
-
-		//view.setSize(size.x * scale, size.y * scale);
-		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
 
 	void SetScale(float _scale) {
 		if (_scale < 0.01f) _scale = 0.01f;
 		this->scale = _scale;
-		
-		//view.setSize(size.x * scale, size.y * scale);
-		//view.setViewport({ view_x, view_y, view_w, view_h });
 	}
 
-	//void SetCameraActive(bool b) {
-	//	isActiveCamera = b;
-	//}
+	static std::shared_ptr<Camera> GetActiveCamera();
+	sf::View GetView();
 
 	void SetBgColor(RGBA col) {
 		bgColor = col;
@@ -102,6 +84,10 @@ struct Camera : public virtual GraphicComponent,
 
 	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
 
+	void SetDepth(int16_t d) {
+		depth = d;
+	}
+
 	void SetRenderTarget(sf::RenderTarget* rt) {
 		renderTarget = rt;
 	}
@@ -113,17 +99,9 @@ struct Camera : public virtual GraphicComponent,
 	std::shared_ptr<GameObject> target{ nullptr };
 private: // —войства камеры
 
-
-	// —войство активности камеры: будет ли она использоватьс€ дл€ рендеринга
-	//bool isActiveCamera = true;
-
-	//
 	float height{ 1000 };
 	float rotation{ 0 };
 
-	// –азмеры камеры (ширина и высота области видимости)
-	// Vector2 size{ 800,800 };
-	
 	//
 	bool gridVisible{ false };
 

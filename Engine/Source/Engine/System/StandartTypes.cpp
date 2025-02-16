@@ -36,7 +36,7 @@ void CustomInputFieldFloat2(Type type, const char* label, const char* uid, float
     if (ImGui::IsItemActive()) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
         /////////////////////////////////////////////////////////
-        auto io = ImGui::GetIO();
+        auto& io = ImGui::GetIO();
         if (io.MousePos.x < 5) {
             sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
             skipNext = 2;

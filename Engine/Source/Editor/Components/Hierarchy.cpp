@@ -11,101 +11,6 @@ void Hierarchy::Awake() {
 	//IsActive = false;
 }
 
-//void Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
-//	ImGui::Indent(10);
-//	for (const auto& u : go->children) {
-//		if (!u) continue;
-//
-//		if (ImGui::Selectable(std::format("{}##{}", u->name.string(), u->id).c_str(), !selectedObject.expired() && selectedObject.lock() == u)) {
-//			selectedObject = u;  // Запоминаем выбранный объект
-//		}
-//
-//		if (ImGui::BeginDragDropSource()) {
-//			ImGui::SetDragDropPayload("DND_GAMEOBJECT", &u, sizeof(std::shared_ptr<GameObject>));
-//			ImGui::EndDragDropSource();
-//		}
-//
-//		if (ImGui::BeginDragDropTarget()) {
-//			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_GAMEOBJECT")) {
-//				auto payloadObject = *static_cast<std::shared_ptr<GameObject>*>(payload->Data);
-//
-//				payloadObject->SetParent(u);
-//				ImGui::EndDragDropTarget();
-//				break;
-//			}
-//			ImGui::EndDragDropTarget();
-//		}
-//
-//		// Рекурсивный вызов для дочерних объектов
-//		RecursiveVisit(u);
-//	}
-//	ImGui::Unindent(10);
-//}
-//
-//
-//
-//void Hierarchy::OnGUI() {
-//	ImGui::Begin("Hierarchy", nullptr, ImGuiWindowFlags_AlwaysVerticalScrollbar);
-//
-//	// Открытие контекстного меню при ПКМ на пустом пространстве
-//	if (ImGui::BeginPopupContextWindow("ContextMenu", ImGuiPopupFlags_MouseButtonRight)) {
-//		if (ImGui::MenuItem("Create empty")) {
-//			auto go = GameObject::Create(UID::Generate());
-//			go->transform->SetSize({ 100, 100 });
-//		}
-//		if (ImGui::MenuItem("Create button")) {
-//			auto go = GameObject::Create(UID::Generate());
-//			go->transform->SetSize({ 100, 100 });
-//			go->AddComponent<Button>();
-//			go->AddComponent<Image>()->SetColor(RGBA::Random());
-//		}
-//		if (ImGui::MenuItem("Create image")) {
-//			auto go = GameObject::Create(UID::Generate());
-//			go->transform->SetSize({ 100, 100 });
-//			go->AddComponent<Image>()->SetColor(RGBA::Random());
-//		}
-//		if (ImGui::MenuItem("Create camera")) {
-//			auto go = GameObject::Create(UID::Generate());
-//			go->AddComponent<Camera>();
-//			go->AddComponent<ControllerWASD>();
-//		}
-//		ImGui::EndPopup();
-//	}
-//
-//	ImGui::Selectable("Root", true);
-//	if (ImGui::BeginDragDropTarget()) {
-//		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_GAMEOBJECT")) {
-//			auto payloadObject = *static_cast<std::shared_ptr<GameObject>*>(payload->Data);
-//
-//			payloadObject->SetParent(GameObject::_Root);
-//		}
-//		ImGui::EndDragDropTarget();
-//	}
-//
-//	RecursiveVisit(GameObject::_Root);
-//
-//	ImVec2 contentRegion = ImGui::GetContentRegionAvail(); // Получаем доступное пространство
-//	ImGui::Dummy(ImVec2(contentRegion.x, contentRegion.y)); // Заполняем оставшееся пространство
-//
-//	if (ImGui::BeginDragDropTarget()) {
-//		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_GAMEOBJECT")) {
-//			auto payloadObject = *static_cast<std::shared_ptr<GameObject>*>(payload->Data);
-//
-//			payloadObject->SetParent(GameObject::_Root);
-//		}
-//		ImGui::EndDragDropTarget();
-//	}
-//
-//	// Проверка нажатия клавиши Delete и удаление выбранного объекта
-//	if (!selectedObject.expired() && ImGui::IsKeyPressed(ImGuiKey_Delete)) {
-//		auto lockedObj = selectedObject.lock();
-//		lockedObj->Delete();
-//		selectedObject.reset();  // Сбрасываем выбранный объект после удаления
-//	}
-//
-//	ImGui::End();
-//}
-
 void InvisibleWideSeparator(float height = 1.0f, float width = -1.0f) {
     if (width < 0.0f) {
         width = ImGui::GetContentRegionAvail().x; // Автоматически занимает всю доступную ширину
@@ -149,6 +54,35 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
 
         if (ImGui::IsItemClicked()) {
             selectedObject = u;  // Запоминаем выбранный объект
+        }
+
+        // Проверяем, была ли нажата правая кнопка мыши на этой кнопке
+            if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+                ImGui::OpenPopup(std::format("{}##{}", "game_object_options", u->GetUUID()).c_str());
+            }
+
+        // Отображаем контекстное меню
+        if (ImGui::BeginPopup(std::format("{}##{}", "game_object_options", u->GetUUID()).c_str())) {
+            if (ImGui::MenuItem("Create empty")) {
+                auto go = GameObject::CreateOnParent("Empty", u);
+            }
+            if (ImGui::MenuItem("Create button")) {
+                auto go = GameObject::CreateOnParent("Button", u);
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Button>();
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create image")) {
+                auto go = GameObject::CreateOnParent("Image", u);
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create camera")) {
+                auto go = GameObject::CreateOnParent("Camera", u);
+                go->AddComponent<Camera>();
+                go->AddComponent<ControllerWASD>();
+            }
+            ImGui::EndPopup();
         }
 
         if (ImGui::BeginDragDropSource()) {
@@ -216,6 +150,46 @@ void Hierarchy::VisitScenes()
             scene->GetName().c_str()
         );
 
+        // Проверяем, была ли нажата правая кнопка мыши на этой кнопке
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+            ImGui::OpenPopup(std::format("{}##{}", "scene_options", i).c_str());
+        }
+
+        // Отображаем контекстное меню
+        if (ImGui::BeginPopup(std::format("{}##{}", "scene_options", i).c_str())) {
+            if (ImGui::MenuItem("Rename")) {
+
+            }
+            if (ImGui::MenuItem("Delete")) {
+                scene->Delete();
+                ImGui::EndPopup();
+                if (root_open) {
+                    ImGui::TreePop();
+                }
+                break;
+            }
+            if (ImGui::MenuItem("Create empty")) {
+                auto go = GameObject::CreateOnParent("Empty", scene->GetRoot());
+            }
+            if (ImGui::MenuItem("Create button")) {
+                auto go = GameObject::CreateOnParent("Button", scene->GetRoot());
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Button>();
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create image")) {
+                auto go = GameObject::CreateOnParent("Image", scene->GetRoot());
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create camera")) {
+                auto go = GameObject::CreateOnParent("Camera", scene->GetRoot());
+                go->AddComponent<Camera>();
+                go->AddComponent<ControllerWASD>();
+            }
+            ImGui::EndPopup();
+        }
+
         //if (ImGui::IsItemClicked()) {
         //    selectedObject = scene->GetRoot();  // Запоминаем выбранный объект
         //}
@@ -258,58 +232,66 @@ void Hierarchy::VisitScenes()
 
 
 void Hierarchy::OnGUI() {
-    ImGui::Begin("Hierarchy");
+    if (ImGui::Begin("Hierarchy")) {
 
-    // Открытие контекстного меню при ПКМ на пустом пространстве
-    if (ImGui::BeginPopupContextWindow("ContextMenu", ImGuiPopupFlags_MouseButtonRight)) {
-        if (ImGui::MenuItem("Create empty")) {
-            auto go = GameObject::Create("Empty");
+        VisitScenes();
+
+        // Добавляем невидимый элемент для захвата Drag and Drop в пустом пространстве
+        ImVec2 contentRegion = ImGui::GetContentRegionAvail(); // Получаем доступное пространство
+        ImGui::Dummy(ImVec2(contentRegion.x, contentRegion.y)); // Заполняем оставшееся пространство
+        
+        // Проверяем, была ли нажата правая кнопка мыши на этой кнопке
+        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+            ImGui::OpenPopup(std::format("{}##", "hierarchy_options").c_str());
         }
-        if (ImGui::MenuItem("Create button")) {
-            auto go = GameObject::Create("Button");
-            go->transform->SetSize({ 100, 100 });
-            go->AddComponent<Button>();
-            go->AddComponent<Image>()->SetColor(RGBA::Random());
+
+        // Отображаем контекстное меню
+        if (ImGui::BeginPopup(std::format("{}##", "hierarchy_options").c_str())) {
+            if (ImGui::MenuItem("Create scene")) {
+                SceneManager::CreateNewScene();
+            }
+            if (ImGui::MenuItem("Create empty")) {
+                auto go = GameObject::Create("Empty");
+            }
+            if (ImGui::MenuItem("Create button")) {
+                auto go = GameObject::Create("Button");
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Button>();
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create image")) {
+                auto go = GameObject::Create("Image");
+                go->transform->SetSize({ 100, 100 });
+                go->AddComponent<Image>()->SetColor(RGBA::Random());
+            }
+            if (ImGui::MenuItem("Create camera")) {
+                auto go = GameObject::Create("Camera");
+                go->AddComponent<Camera>();
+                go->AddComponent<ControllerWASD>();
+            }
+            ImGui::EndPopup();
         }
-        if (ImGui::MenuItem("Create image")) {
-            auto go = GameObject::Create("Image");
-            go->transform->SetSize({ 100, 100 });
-            go->AddComponent<Image>()->SetColor(RGBA::Random());
+
+        //if (ImGui::BeginDragDropTarget()) {
+        //    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_GAMEOBJECT")) {
+        //        auto payloadObject = *static_cast<std::shared_ptr<GameObject>*>(payload->Data);
+        //        payloadObject->SetParent(GameObject::GetRoot());
+        //    }
+        //    ImGui::EndDragDropTarget();
+        //
+        //}
+
+        // Проверка нажатия клавиши Delete и удаление выбранного объекта
+        if (!selectedObject.expired() && ImGui::IsKeyPressed(ImGuiKey_Delete)) {
+            auto lockedObj = selectedObject.lock();
+            if (lockedObj->parent.expired()) {
+                Logger::LogErr("Это рут, его нельзя удалить!");
+            }
+            else {
+                lockedObj->Delete();
+            }
+            selectedObject.reset();  // Сбрасываем выбранный объект после удаления
         }
-        if (ImGui::MenuItem("Create camera")) {
-            auto go = GameObject::Create("Camera");
-            go->AddComponent<Camera>();
-            go->AddComponent<ControllerWASD>();
-        }
-        ImGui::EndPopup();
     }
-
-    VisitScenes();
-
-    //// Добавляем невидимый элемент для захвата Drag and Drop в пустом пространстве
-    //ImVec2 contentRegion = ImGui::GetContentRegionAvail(); // Получаем доступное пространство
-    //ImGui::Dummy(ImVec2(contentRegion.x, contentRegion.y)); // Заполняем оставшееся пространство
-    //
-    //if (ImGui::BeginDragDropTarget()) {
-    //    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("DND_GAMEOBJECT")) {
-    //        auto payloadObject = *static_cast<std::shared_ptr<GameObject>*>(payload->Data);
-    //        payloadObject->SetParent(GameObject::GetRoot());
-    //    }
-    //    ImGui::EndDragDropTarget();
-    //
-    //}
-
-    // Проверка нажатия клавиши Delete и удаление выбранного объекта
-    if (!selectedObject.expired() && ImGui::IsKeyPressed(ImGuiKey_Delete)) {
-        auto lockedObj = selectedObject.lock();
-        if (lockedObj->parent.expired()) {
-            Logger::LogErr("Это рут, его нельзя удалить!");
-        }
-        else {
-            lockedObj->Delete();
-        }
-        selectedObject.reset();  // Сбрасываем выбранный объект после удаления
-    }
-
     ImGui::End();
 }

@@ -560,7 +560,7 @@ void findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb)
     Vector2 top_left = aabb->GetTopLeft();
     Vector2 bottom_right = aabb->GetBottomRight();
 
-    std::vector<Vector2> points;
+    std::vector<Vector2> points; points.reserve(4);
     Vector2 contact;
     Vector2 contact_edge_point_A;
     Vector2 contact_edge_point_B;

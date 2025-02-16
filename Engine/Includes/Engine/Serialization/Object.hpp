@@ -2,6 +2,7 @@
 #include <Engine/System/UniqueID.hpp>
 #include <Engine/Serialization/Defines.hpp>
 #include <map>
+#include <unordered_map>
 #include <string>
 #include <memory>
 #include <filesystem>
@@ -65,9 +66,9 @@ struct Object : std::enable_shared_from_this<Object>
         return nullptr;
     }
 
-    void SetUUID(std::string uuid);
+    virtual void SetUUID(std::string const& uuid);
     std::string GetUUID();
-    
+    static std::unordered_map<std::string, Object*>& GetAllAbjects() { return objects; }
 
 
     virtual const size_t GetHashCode() const;
@@ -79,12 +80,12 @@ struct Object : std::enable_shared_from_this<Object>
     const static size_t GetHashCode_();
     const static std::string GetTypeName_();
     static std::shared_ptr<Object> New_();
-    template<class ...Args> 
-    static std::shared_ptr<Object> New_(Args... args) {
-        if constexpr (std::is_constructible_v<Object, Args...>) {
-            return std::shared_ptr<Object>(new Object(args...));
-        } return nullptr;
-    }
+    //template<class ...Args> 
+    //static std::shared_ptr<Object> New_(Args... args) {
+    //    if constexpr (std::is_constructible_v<Object, Args...>) {
+    //        return std::shared_ptr<Object>(new Object(args...));
+    //    } return nullptr;
+    //}
 
 private: 
     static inline struct _ {
@@ -93,5 +94,5 @@ private:
     } __init_class__;
 
     std::string uuid;
-    static inline std::map<std::string, Object*> objects;
+    static inline std::unordered_map<std::string, Object*> objects;
 };

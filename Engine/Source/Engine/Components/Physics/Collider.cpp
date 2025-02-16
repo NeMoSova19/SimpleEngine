@@ -125,9 +125,12 @@ void Collider::OnDraftColliders(Draft& draft) {
 	// Временное отображение WIP
 	for (auto& info : collisionQueue._Get_container()) {
 		draft.SetColor(RGBA::Red);
-		
-		draft.DrawCircle(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), 5, 16);
-		draft.DrawRay(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), info.normal, info.depth);
+
+		if (!info.thisCollider->gameObject.expired())
+		{
+			draft.DrawCircle(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), 5, 16);
+			draft.DrawRay(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), info.normal, info.depth);
+		}
 
 		draft.SetColor(RGBA::Cyan);
 		for (auto& cp : info.contactPoints) {

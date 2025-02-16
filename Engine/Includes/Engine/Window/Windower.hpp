@@ -6,6 +6,7 @@
 #include <stack>
 #include <map>
 #include <Engine/Settings.hpp>
+#include <Engine/Window/Viewport.hpp>
 
 
 enum class MouseCursor {
@@ -51,10 +52,10 @@ struct VISUALIZER_DLL Windower
 	static sf::RenderTarget* GetRenderTarget() {
 		return &rw;
 	}
-	static sf::RenderTarget* GetViewPortPtr() {
+	static sf::Viewport* GetViewPortPtr() {
 		return &viewPort;
 	}
-	static sf::RenderTexture& GetViewPort() {
+	static sf::Viewport& GetViewPort() {
 		return viewPort;
 	}
 
@@ -63,7 +64,7 @@ private:
 	static inline sf::Vector2u size;
 	static inline bool isFullScreen{ false };
 	static inline sf::RenderWindow rw;
-	static inline sf::RenderTexture viewPort;
+	static inline sf::Viewport viewPort;
 	//static inline sf::Shader shader;
 	//static inline std::stack<sf::FloatRect> MaskStack;
 };

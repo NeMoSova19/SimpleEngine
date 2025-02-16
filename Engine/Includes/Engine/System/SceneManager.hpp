@@ -16,6 +16,7 @@ class SceneManager {
 
 private:
     static inline std::list<std::shared_ptr<Scene>> scenes;
+    static inline std::list<std::shared_ptr<Scene>> scenesOnDelete;
 
 public:
     static const std::list<std::shared_ptr<Scene>>& GetScenes();
@@ -25,7 +26,9 @@ public:
 
     static void Reload();
 
-    static void CreateNewScene(Text name = "NewScene", bool security = false);
+    static void CreateNewScene(Text const& name = "NewScene", bool security = false);
+
+    static void DeleteScene(Text const& name);
   
     static void LoadScene(fs::path const& path);
     

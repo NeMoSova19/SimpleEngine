@@ -96,14 +96,14 @@ public: \
         } \
         return nullptr; \
     } \
-    template<class ...Args> \
+    /*template<class ...Args> \
     static std::shared_ptr<__type> New_(Args... args) \
     { \
         if constexpr (std::is_constructible_v<__type, Args...>) { \
             return std::make_shared<__type>(args...); \
         } \
         return nullptr; \
-    } \
+    }*/ \
 private: \
     static inline \
         struct _ { \

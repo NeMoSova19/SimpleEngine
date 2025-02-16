@@ -201,7 +201,6 @@ void Windower::Clear(RGBA const& col)
 
 void Windower::Display()
 {
-	PerformanceProfiler prof("Windower::Display");
 	ImGui::Render();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -328,7 +327,6 @@ Vector2 Windower::GetPosition()
 
 void Windower::CheckEvents()
 {
-	PerformanceProfiler prof("Windower::CheckEvents");
 	sf::Event e;
 	while (rw.pollEvent(e)) {
 		switch (e.type)
