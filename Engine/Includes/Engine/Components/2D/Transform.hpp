@@ -134,19 +134,24 @@ private:
 	static void Shift(std::shared_ptr<Transform>, Rect);
 
 	void SetterPosition(Vector2 const& p) {
-		SetGlobalPosition(p, Transform::Point::LU);
+		SetGlobalPosition(p, Point::CC);
 	}
 
 	void SetterSize(Vector2 const& s) {
-		SetSize(s, Transform::Point::LU);
+		SetSize(s);
+	}
+
+	Vector2 GetterPosition() {
+		return GetGlobalPosition(Point::CC);
 	}
 
 	CLASSREGISTER1(Transform)
 	PRIORITY(-1)
 
 	DEFINEMETHOD(Transform, SetterPosition)
+	DEFINEMETHOD(Transform, GetterPosition)
 	DEFINEMETHOD(Transform, SetterSize)
-	DEFINEVARSETTER(Transform, pos, SetterPosition)
+	DEFINEVARSETTERGETTER(Transform, pos, SetterPosition, GetterPosition)
 	DEFINEVARSETTER(Transform, size, SetterSize)
 	DEFINEVAR(Transform, anchor)
 	DEFINEVAR(Transform, rotation)

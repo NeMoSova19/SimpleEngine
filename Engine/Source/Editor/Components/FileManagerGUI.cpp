@@ -7,8 +7,6 @@
 void FileManagerGUI::OnGUI() {
     if (ImGui::Begin("File Manager")) {
 
-        ImGui::Text("Current Path: %s", current_path.string().c_str());
-        ImGui::Separator();
 
         if (ImGui::Button("Back") && current_path.has_parent_path()) {
             current_path = current_path.parent_path();
@@ -16,9 +14,9 @@ void FileManagerGUI::OnGUI() {
         }
 
         ImGui::SameLine();
-        if (ImGui::Button("Refresh")) {
-            RefreshDirectory();
-        }
+        
+        ImGui::Text(current_path.string().c_str());
+
         ImGui::Separator();
 
         ImGui::BeginChild("FileList", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
@@ -107,6 +105,11 @@ void FileManagerGUI::Awake()
     //IsActive = false;
     current_path = fs::current_path();
     RefreshDirectory();
+}
+
+void FileManagerGUI::Start()
+{
+    ResourceManager::AddCallbackOnFileSystemEdit(std::bind(&FileManagerGUI::RefreshDirectory, this));
 }
 
 void FileManagerGUI::RefreshDirectory() {

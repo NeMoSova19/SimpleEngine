@@ -560,10 +560,20 @@ void DrawObject(std::string const& name, Type& var, size_t id) {
 void DrawTypeVariable(std::string const& name, Type _var, size_t id) {
     Type var;
     if (_var.HasSetter()) {
-        var = _var.Copy();
+        if (_var.HasGetter()) {
+            var = _var.GetGetter()({});
+        }
+        else {
+            var = _var.Copy();
+        }
     }
     else {
-        var = _var;
+        if (_var.HasGetter()) {
+            var = _var.GetGetter()({});
+        }
+        else {
+            var = _var;
+        }
     }
 
     if (var.null_) { DrawNull(name); }

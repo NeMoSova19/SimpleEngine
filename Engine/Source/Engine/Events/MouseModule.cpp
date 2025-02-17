@@ -302,3 +302,28 @@ void MouseModule::Init()
 	}
 	outWindow = true;
 }
+
+std::vector<std::shared_ptr<GameObject>> MouseModule::CastPointer()
+{
+	cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+
+	if (!cam) return {};
+	
+	Vector2 mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+
+	std::vector<std::shared_ptr<GameObject>> objects;
+
+	EventController::CallAllGameObjects(
+		[&](std::shared_ptr<GameObject> e) {
+
+			if (e->transform->Contains(mouseData.mappedPosition))
+			{
+				if (e->GetActive()) {
+					objects.emplace_back(e);
+				}
+			}
+		}
+	);
+
+	return objects;
+}

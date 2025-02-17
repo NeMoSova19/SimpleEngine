@@ -59,6 +59,7 @@ struct Camera : public virtual GraphicComponent,
 
 	void SetScale(float _scale) {
 		if (_scale < 0.01f) _scale = 0.01f;
+		if (_scale > 10000.f) _scale = 10000.f;
 		this->scale = _scale;
 	}
 

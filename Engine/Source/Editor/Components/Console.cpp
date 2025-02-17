@@ -15,11 +15,7 @@ void Console::OnGUI() {
             Logger::ClearHistory();
         }
 
-        ImGui::SameLine();
-
-        if (ImGui::Button("Save dump")) {
-            GameObject::PrintHierarchy();
-        }
+        ImGui::Separator();
 
         ImGui::BeginChild("LogArea", ImVec2(0, 0));
         std::string formatted_string;

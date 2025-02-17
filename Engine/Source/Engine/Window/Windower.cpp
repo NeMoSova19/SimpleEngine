@@ -9,6 +9,7 @@
 #include <Engine/Events/MouseModule.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Windows.h>
+#include <Editor/Components/OverViewPortGUI.hpp>
 
 WNDPROC originalWindowProc = nullptr;
 

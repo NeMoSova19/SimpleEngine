@@ -32,6 +32,8 @@ struct FileManagerGUI : public virtual GraphicComponent {
 
     void Awake() override;
 
+    void Start() override;
+
 	void OnGUI() override;
 
     void RefreshDirectory();

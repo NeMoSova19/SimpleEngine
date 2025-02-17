@@ -148,7 +148,7 @@ void Camera::Render()
 
 	auto size = renderTarget->getSize();
 	view.setSize(height / size.y * size.x * scale, height * scale);
-	view.setCenter(gameObject.lock()->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
+	view.setCenter(gameObject.lock()->transform->GetGlobalPosition());  // Центрируем камеру на начальные координаты
 	view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
 	view.setRotation(0);
 

@@ -265,6 +265,8 @@ void ResourceManager::DirectoryWatcherInit()
 
 void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std::vector<std::filesystem::path>& name)
 {
+    for (auto& u : onFileSystemEdit) { u(); }
+
     std::string u8str = _to_ANSI(name[0].wstring());
 
     switch (action)
@@ -290,4 +292,9 @@ void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std
         Logger::LogDbg("File action: {}", (int)action);
         break;
     }
+}
+
+void ResourceManager::AddCallbackOnFileSystemEdit(std::function<void()> f)
+{
+    onFileSystemEdit.emplace_back(f);
 }

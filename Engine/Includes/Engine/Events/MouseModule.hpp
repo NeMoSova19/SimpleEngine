@@ -17,6 +17,8 @@ struct MouseModule {
 	static void UpdateLogic();
 	static void Init();
 
+	static std::vector<std::shared_ptr<GameObject>> CastPointer();
+
 private:
 	static void UpdateMove();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);

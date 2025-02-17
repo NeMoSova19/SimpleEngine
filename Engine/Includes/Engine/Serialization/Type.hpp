@@ -564,6 +564,7 @@ struct Type : TypeInfo {
         _cast_to_object = other._cast_to_object;
         _copy = other._copy;
         _setter = other._setter;
+        _getter = other._getter;
         _delete = other._delete;
         _begin = other._begin;
         _end = other._end;
@@ -630,6 +631,7 @@ struct Type : TypeInfo {
         _cast_to_object = other._cast_to_object;
         _copy = other._copy;
         _setter = other._setter;
+        _getter = other._getter;
         _delete = other._delete;
         _begin = other._begin;
         _end = other._end;
@@ -1006,8 +1008,12 @@ struct Type : TypeInfo {
         return type;
     }
 
-    Type& SetSetter(Function func);
+    Type& SetGetter(Function func);
+    Function GetGetter();
+    bool HasGetter();
 
+
+    Type& SetSetter(Function func);
     Function GetSetter();
     bool HasSetter();
 
@@ -1089,6 +1095,7 @@ private:
 
     std::function<bool()> _is_null_pointer{ []() { return false; } };
     std::function<Function()> _setter;
+    std::function<Function()> _getter;
     std::function<Type()> _copy;
     std::function<TypeIterator()> _begin{ []() { return TypeIterator(); } };
     std::function<TypeIterator()> _end{ []() { return TypeIterator(); } };

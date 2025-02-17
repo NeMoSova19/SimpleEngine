@@ -76,8 +76,12 @@ public:
     static void DirectoryWatcherInit();
 
     static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
+
+    static void AddCallbackOnFileSystemEdit(std::function<void()> f);
     
     static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
+
+    static inline std::list<std::function<void()>> onFileSystemEdit;
 };
 
 

@@ -695,5 +695,8 @@
     <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
+    <ClInclude Include="Includes\Editor\Components\ViewportSelecter.hpp">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

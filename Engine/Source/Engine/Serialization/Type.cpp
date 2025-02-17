@@ -27,6 +27,24 @@ TypeIterator::TypeIterator()
     compare = [&](TypeIterator const& other) { return other.it == nullptr; };
 }
 
+Type& Type::SetGetter(Function func)
+{
+    _getter = [func]() -> Function {return func; };
+    return *this;
+}
+
+Function Type::GetGetter()
+{
+    if (_getter) return _getter();
+    return Function();
+}
+
+bool Type::HasGetter()
+{
+    if (_getter) return true;
+    return false;
+}
+
 Type& Type::SetSetter(Function func)
 {
     _setter = [func]() -> Function {return func; };
