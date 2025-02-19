@@ -29,12 +29,15 @@ struct FileManagerGUI : public virtual GraphicComponent {
     std::set<fs::directory_entry, FileManagerComparator> directory_entries;
     const float icon_width = 80.0f;
     const float icon_height = 25.0f;
+    std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator callback;
 
     void Awake() override;
 
     void Start() override;
 
 	void OnGUI() override;
+
+    void OnDestroy() override;
 
     void RefreshDirectory();
 

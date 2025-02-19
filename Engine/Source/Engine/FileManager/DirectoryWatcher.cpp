@@ -63,6 +63,7 @@ void DirectoryWatcher::watchDirectory() {
 }
 
 void DirectoryWatcher::handleDirectoryChanges(char* buffer) {
+    if (stopWatching_) return;
     FILE_NOTIFY_INFORMATION* fni = reinterpret_cast<FILE_NOTIFY_INFORMATION*>(buffer);
     std::vector<std::filesystem::path> paths;
     DWORD action = fni->Action;

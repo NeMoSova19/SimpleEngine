@@ -32,6 +32,8 @@ public:
     // Если файл существует то вернет полный путь до него
     static fs::path CreateFile(fs::path path);
 
+    static fs::path CreateFolder(fs::path path);
+
     // Удалить файл
     static bool DeleteFile(fs::path path);
 
@@ -77,11 +79,12 @@ public:
 
     static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
 
-    static void AddCallbackOnFileSystemEdit(std::function<void()> f);
+    static std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f);
+    static void EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it);
     
     static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
 
-    static inline std::list<std::function<void()>> onFileSystemEdit;
+    static inline std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>> onFileSystemEdit;
 };
 
 

@@ -78,6 +78,7 @@ void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
         break;
     }
 
+
     threadSync.lock();
 
     if (!history.empty()) {

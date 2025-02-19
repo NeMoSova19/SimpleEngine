@@ -5,6 +5,7 @@
 #include <Editor/Components/AudioGUI.hpp>
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/Statistics.hpp>
+#include <Editor/Components/CompileGUI.hpp>
 #include <Editor/Components/ViewportGUI.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/InspectorGUI.hpp>
@@ -43,15 +44,16 @@ void EditorCreation();
 /*
 TODO первоочередные:
 --------------------
-добавить .hpp файл с заготовками для инспектора | сделать мышку невидимой и не перемещать ее (захват при перетаскивании)
-добавить возможность перетаскивать, масштабировать и вращать объекты в редакторе
+обновление файлового менеджера при создании/удалении папок
+сделать приближение камеры в центр указателя мыши
+
+добавить возможность изменять размер и вращать объекты в редакторе
 отключить обработку или отправку событий в редакторе до старта
 расширить функционал Hierarchy
 
 Если зажаты клавиши клавиатуры и в этот момент переключить фокус на другое окно и отпустить кнопку, то система не принимает отпущенную клавишу
 -> Сделать отпускание клавиш при потере фокуса окна
 
-Сделать обновление файлового менеджера при изменении/добавлении файлов в проекте
 
 TODO второстепенные:
 --------------------
@@ -105,7 +107,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	std::ios_base::sync_with_stdio(false);
 	Locale::SetGlobalLocale(Locale::utf8);
 	Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
-
 	{
 		auto args = GetArgs(lpCmdLine);
 		if (args.size() == 2) {
@@ -197,17 +198,18 @@ void EditorCreation() {
 	SceneManager::CreateNewScene("Editor", true);
 	
 	auto inst = GameObject::Create("EditorInstance");
-	inst->AddComponent<MainWindow>();
-	inst->AddComponent<Statistics>();
 	inst->AddComponent<Console>();
-	inst->AddComponent<Hierarchy>();
-	inst->AddComponent<ProfilerGUI>();
-	inst->AddComponent<FileManagerGUI>();
 	inst->AddComponent<Discord>();
-	inst->AddComponent<AllComponentsGUI>();
-	inst->AddComponent<InspectorGUI>();
-	inst->AddComponent<OverViewPortGUI>();
+	inst->AddComponent<Hierarchy>();
+	inst->AddComponent<CompileGUI>();
+	inst->AddComponent<Statistics>();
+	inst->AddComponent<MainWindow>();
 	inst->AddComponent<ViewportGUI>();
+	inst->AddComponent<ProfilerGUI>();
+	inst->AddComponent<InspectorGUI>();
+	inst->AddComponent<FileManagerGUI>();
+	inst->AddComponent<OverViewPortGUI>();
+	inst->AddComponent<AllComponentsGUI>();
 
 	auto camera = GameObject::Create("EditorCamera");
 	auto cam = camera->AddComponent<Camera>();

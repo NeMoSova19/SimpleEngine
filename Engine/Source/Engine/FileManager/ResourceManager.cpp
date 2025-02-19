@@ -18,10 +18,16 @@ fs::path ResourceManager::CreateFile(fs::path path) {
     std::ofstream file(path);
 
     if (!file.is_open())
-        return "";
+        return path;
 
     file.close();
 
+    return path;
+}
+
+fs::path ResourceManager::CreateFolder(fs::path path)
+{
+    fs::create_directories(path);
     return path;
 }
 
@@ -265,36 +271,23 @@ void ResourceManager::DirectoryWatcherInit()
 
 void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std::vector<std::filesystem::path>& name)
 {
-    for (auto& u : onFileSystemEdit) { u(); }
 
     std::string u8str = _to_ANSI(name[0].wstring());
 
-    switch (action)
-    {
-    case DirectoryWatcher::FILE_ADDED:
-        Logger::LogDbg("File added: {}", u8str);
-        break;
-    case DirectoryWatcher::FILE_REMOVED:
-        Logger::LogDbg("File removed: {}", u8str);
-        break;
-    case DirectoryWatcher::FILE_MODIFIED:
-        Logger::LogDbg("File modified: {}", u8str);
-        break;
-    case DirectoryWatcher::FILE_RENAMED:
-    {
+    if (action == DirectoryWatcher::FileEventType::FILE_RENAMED) {
         std::string u8str2 = _to_ANSI(name[1].wstring());
-
-        Logger::LogDbg("File renamed from: {}", u8str);
-        Logger::LogDbg("File renamed to: {}", u8str2);
-        break;
+        for (auto& u : onFileSystemEdit) { u(action, u8str, u8str2); }
+        return;
     }
-    default:
-        Logger::LogDbg("File action: {}", (int)action);
-        break;
-    }
+    for (auto& u : onFileSystemEdit) { u(action, u8str, ""); }
+}
+std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator ResourceManager::AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f)
+{
+    onFileSystemEdit.emplace_front(f);
+    return onFileSystemEdit.begin();
 }
 
-void ResourceManager::AddCallbackOnFileSystemEdit(std::function<void()> f)
+void ResourceManager::EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it)
 {
-    onFileSystemEdit.emplace_back(f);
+    onFileSystemEdit.erase(it);
 }

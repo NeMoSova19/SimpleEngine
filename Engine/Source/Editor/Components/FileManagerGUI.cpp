@@ -1,29 +1,79 @@
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <ImGUI/ImGUI.hpp>
-
-
+#include <Engine/FileManager/ResourceManager.hpp>
 
 
 void FileManagerGUI::OnGUI() {
     if (ImGui::Begin("File Manager")) {
 
-
-        if (ImGui::Button("Back") && current_path.has_parent_path()) {
+        if (ImGui::Button("Back") && current_path.has_parent_path() && current_path != fs::current_path()) {
             current_path = current_path.parent_path();
             RefreshDirectory();
         }
 
         ImGui::SameLine();
-        
-        ImGui::Text(current_path.string().c_str());
-
+        std::string rel = current_path.string(); rel = rel.substr(fs::current_path().parent_path().string().size() + 1);
+        ImGui::Text(rel.c_str());
         ImGui::Separator();
 
         ImGui::BeginChild("FileList", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
-        if (ImGui::BeginPopupContextWindow("ContextMenu", ImGuiPopupFlags_MouseButtonRight)) {
-            if (ImGui::MenuItem("Create")) {
-                // Логика создания нового файла
+        ImGuiWindow* current = GImGui->CurrentWindow;
+
+        if (ImGui::BeginPopupContextWindow("EmptyContextMenu", ImGuiPopupFlags_MouseButtonRight)) {
+            if (ImGui::MenuItem("New File")) {
+                ImGui::OpenPopupEx(current->GetID("Create File"));
+            }
+            if (ImGui::MenuItem("New Folder")) {
+                ImGui::OpenPopupEx(current->GetID("Create Folder"));
+            }
+            if (ImGui::MenuItem("New Script")) {
+                ImGui::OpenPopupEx(current->GetID("New Script"));
+            }
+            ImGui::EndPopup();
+        }
+
+        if (ImGui::BeginPopupModal("Create File", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            static std::string buf;
+            ImGui::InputText("File Name", &buf);
+
+            if (ImGui::Button("Create")) {
+                ResourceManager::CreateFile(current_path / buf);
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel")) {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
+
+        if (ImGui::BeginPopupModal("Create Folder", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            static std::string buf;
+            ImGui::InputText("Folder Name", &buf);
+
+            if (ImGui::Button("Create")) {
+                ResourceManager::CreateFolder(current_path / buf);
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel")) {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::EndPopup();
+        }
+
+        if (ImGui::BeginPopupModal("New Script", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            static std::string buf;
+            ImGui::InputText("Script Name", &buf);
+
+            if (ImGui::Button("Create")) {
+                ResourceManager::CreateFile(current_path / buf);
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel")) {
+                ImGui::CloseCurrentPopup();
             }
             ImGui::EndPopup();
         }
@@ -41,10 +91,8 @@ void FileManagerGUI::OnGUI() {
             bool is_directory = entry.is_directory();
             std::string unique_name = name + "##" + std::to_string(index);
 
-            // Цвет кнопки в зависимости от типа (директория или файл)
             ImGui::PushStyleColor(ImGuiCol_Button, is_directory ? dir_color : file_color);
 
-            // Отображение элемента
             if (ImGui::Button(unique_name.c_str(), ImVec2(icon_width, icon_height))) {
                 if (is_directory) {
                     current_path /= name;
@@ -58,9 +106,7 @@ void FileManagerGUI::OnGUI() {
             }
             ImGui::PopStyleColor(1);
 
-            // Реализация Drag & Drop для текущего элемента
             if (!is_directory && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID)) {
-                // Устанавливаем переносимый путь как payload
                 static fs::path path;
                 path = entry.path();
                 ImGui::SetDragDropPayload("FILE_PATH", &path, sizeof(path));
@@ -68,23 +114,39 @@ void FileManagerGUI::OnGUI() {
                 ImGui::EndDragDropSource();
             }
 
-            // Контекстное меню по правому клику
             if (ImGui::BeginPopupContextItem(unique_name.c_str())) {
+                if (ImGui::MenuItem("Open")) {
+                    system(std::format("start {}", entry.path().string()).c_str());
+                }
                 if (ImGui::MenuItem("Rename")) {
                     rename_file = name;
-                    ImGui::OpenPopup("Rename File");
-                }
-                if (ImGui::MenuItem("Copy")) {
-                    copy_file = entry.path();
+                    ImGui::OpenPopupEx(current->GetID(std::format("Rename File##{}", index).c_str()));
                 }
                 if (ImGui::MenuItem("Delete")) {
                     fs::remove(entry.path());
-                    RefreshDirectory();
+                    ImGui::EndPopup();
+                    break;
                 }
                 ImGui::EndPopup();
             }
 
-            // Переход к следующему элементу в строке
+            if (ImGui::BeginPopupModal(std::format("Rename File##{}", index).c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                static std::string buf;
+                ImGui::InputText("New Name", &buf);
+
+                if (ImGui::Button("Rename")) {
+                    fs::rename(current_path / rename_file, current_path / buf);
+                    ImGui::CloseCurrentPopup();
+                    ImGui::EndPopup();
+                    break;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Cancel")) {
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndPopup();
+            }
+
             items_in_row++;
             if (items_in_row < columns) {
                 ImGui::SameLine();
@@ -98,18 +160,23 @@ void FileManagerGUI::OnGUI() {
         ImGui::EndChild();
     }
     ImGui::End();
+
+}
+
+void FileManagerGUI::OnDestroy()
+{
+    ResourceManager::EraseCallbackOnFileSystemEdit(callback);
 }
 
 void FileManagerGUI::Awake()
 {
-    //IsActive = false;
     current_path = fs::current_path();
     RefreshDirectory();
 }
 
 void FileManagerGUI::Start()
 {
-    ResourceManager::AddCallbackOnFileSystemEdit(std::bind(&FileManagerGUI::RefreshDirectory, this));
+    callback = ResourceManager::AddCallbackOnFileSystemEdit([this](DirectoryWatcher::FileEventType, fs::path, fs::path) {RefreshDirectory(); });
 }
 
 void FileManagerGUI::RefreshDirectory() {

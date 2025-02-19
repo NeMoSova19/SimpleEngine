@@ -31,14 +31,21 @@ void Camera::OnMouseMove(MouseData md)
 void Camera::OnMouseWheel(MouseData md)
 {
 	if (!GetActive()) return;
-	if (GetGameObject()->GetName() != "EditorCamera") return;
+	auto go = GetGameObject();
+	if (go->GetName() != "EditorCamera") return;
 
+	Vector2 m1 = ScreenToWorld(md.windowPosition);
+	Vector2 cPos = go->transform->GetGlobalPosition();
+	float dScale = 1;
 	if (md.wheel.y > 0) {
-		SetScale(scale * 0.95);
+		dScale = 0.95f;
 	}
 	else {
-		SetScale(scale * 1.05);
+		dScale = 1.05f;
 	}
+	SetScale(scale * dScale);
+
+	go->transform->Move((m1 - cPos) * (1 - dScale));
 }
 
 void Camera::Awake() {
@@ -47,18 +54,6 @@ void Camera::Awake() {
 	auto me = go->GetComponent<Camera>();
 	instances.push_back(me);
 	index = instances.size() - 1;
-
-	//view.setSize(sf::Vector2f(renderTarget->getSize()));
-	//view.setSize(size.x * scale, size.y * scale);
-	//view.setCenter(go->transform->GetGlobalPosition(Transform::Point::LU));  // Центрируем камеру на начальные координаты
-	//view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
-
-	//if (isShaderLoaded) return;
-	//isShaderLoaded = true;
-	//if (!shader.loadFromFile("Shaders/3.vert", "Shaders/3.frag")) 
-	//{
-	//
-	//}
 }
 
 void Camera::OnDestroy() {
@@ -85,12 +80,6 @@ void Camera::OnDraft(Draft& draft)
 	draft.SetColor(RGBA::Red);
 	auto size = renderTarget->getSize();
 	draft.DrawRectFrame(GetGameObject()->transform->GetGlobalPosition(), Vector2(height / size.y * size.x, height) * scale + Vector2{ 1,1 });
-
-	//draft.SetColor(RGBA::Yellow);
-	//draft.DrawLine(GetGameObject()->transform->GetGlobalPosition(), MouseModule::GetMappedWindowPos());
-	//draft.SetColor(RGBA::Red);
-	//draft.DrawRay(GetGameObject()->transform->GetGlobalPosition(), (MouseModule::GetMappedWindowPos()- GetGameObject()->transform->GetGlobalPosition()).SetNormalize(), 200.f);
-	//draft.DrawEllipse(GetGameObject()->transform->GetGlobalPosition(), width / 2.f, height / 2.f, 128);
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCamera()

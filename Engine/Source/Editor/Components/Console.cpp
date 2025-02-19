@@ -18,15 +18,15 @@ void Console::OnGUI() {
         ImGui::Separator();
 
         ImGui::BeginChild("LogArea", ImVec2(0, 0));
-        std::string formatted_string;
 
         for (const auto& [data, count] : Logger::GetHistory()) {
+            Text formatted_string;
             if (count.count > 1)
-                formatted_string = std::format("{} {} ({})", data.time.string(), data.text.u8string(), count.count);
+                formatted_string = std::format("{} {} ({})", data.time.string(), data.text.string(), count.count);
             else
-                formatted_string = std::format("{} {}", data.time.string(), data.text.u8string());
+                formatted_string = std::format("{} {}", data.time.string(), data.text.string());
 
-            ImGui::TextColored({ data.color.r / 255.f, data.color.g / 255.f, data.color.b / 255.f, 1.f }, formatted_string.c_str());
+            ImGui::TextColored({ data.color.r / 255.f, data.color.g / 255.f, data.color.b / 255.f, 1.f }, formatted_string.u8string().c_str());
             ImGui::NewLine();
         }
 

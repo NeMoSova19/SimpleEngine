@@ -27,9 +27,6 @@ struct RenderStates {
 	sf::Texture* texture{nullptr};
 };
 
-void CustomInputFieldFloat2(Type type, const char* label, const char* uid, float* value, float step = 0.1f, float maxWidth = 150.0f);
-
-
 
 struct VISUALIZER_DLL HSVA : Object
 {
@@ -250,11 +247,18 @@ struct VISUALIZER_DLL Vector2 : Object
 		auto ptr = dynamic_cast<Vector2*>(obj);
 		if (!ptr) return; // Если объект не является RGBA, выходим
 
-		CustomInputFieldFloat2(Type::GetType(ptr->x), "X", std::format("##Vector2::X{}{}", name, id).c_str(), &ptr->x, .01f, 100.f);
+		ImGui::LabelTextEx("X", std::format("##Vector2::X{}{}", name, id).c_str(), &ptr->x, .01f);
 		ImGui::SameLine();
-		CustomInputFieldFloat2(Type::GetType(ptr->y), "Y", std::format("##Vector2::Y{}{}", name, id).c_str(), &ptr->y, .01f, 100.f);
+		ImGui::PushItemWidth(100);
+		ImGui::InputFieldEx(std::format("##Vector2::X{}{}", name, id).c_str(), &ptr->x);
+		ImGui::PopItemWidth();
+		ImGui::SameLine();
+		ImGui::LabelTextEx("Y", std::format("##Vector2::Y{}{}", name, id).c_str(), &ptr->y, .01f);
+		ImGui::SameLine();
+		ImGui::PushItemWidth(100);
+		ImGui::InputFieldEx(std::format("##Vector2::Y{}{}", name, id).c_str(), &ptr->y);
+		ImGui::PopItemWidth();
 		ImGui::NextColumn();
-
 		};
 	CLASSREGISTER2()
 };

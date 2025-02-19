@@ -11,313 +11,7 @@ void InspectorGUI::Awake()
 	//IsActive = false;
 }
 
-bool IsValidInputChar(char c) {
-    return std::isdigit(c) || c == '.' || c == ',' || c == '-' || c == '+';
-}
 
-void CustomInputFieldFloat(Type& type, const char* label, const char* uid, float* value, float step = 0.1f, float maxWidth = 150.0f) {
-    static int16_t skipNext{ 0 };
-    
-    ImGui::PushID(uid); // Уникальный ID для избежания конфликтов
-
-    // Начинаем группу для объединения текста, поля ввода и слайдера
-    ImGui::BeginGroup();
-
-
-    ImVec2 textSize = ImGui::CalcTextSize(label);
-    textSize.y += 6;
-
-    // Временно задаём прозрачные цвета для кнопки
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));         // Прозрачный фон
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0, 0, 0, 0)); // Прозрачный при наведении
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0, 0, 0, 0));  // Прозрачный при нажатии
-
-    ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(-1.0f, 0.5f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-
-    ImGui::Button(label, textSize);
-
-    ImGui::PopStyleColor(3);
-    ImGui::PopStyleVar(3);
-
-    if (ImGui::IsItemActive()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-        /////////////////////////////////////////////////////////
-        auto& io = ImGui::GetIO();
-        if (io.MousePos.x < 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        if (io.MousePos.x > Windower::GetPosition().x + io.DisplaySize.x - 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        float delta;
-        if (skipNext == 1) {
-            delta = 0;
-        }
-        else {
-            delta = io.MouseDelta.x;
-        }
-        if (skipNext > 0) skipNext--;
-        /////////////////////////////////////////////////////////
-        delta *= std::abs(delta) * step;
-
-        if (type.HasSetter()) {
-            type.GetSetter()({ Type::GetTypeTemp(delta + *value) });
-        }
-        else {
-            *value += delta;
-        }
-    }
-    else if (ImGui::IsItemHovered()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-    }
-
-    // Поле для ручного ввода
-    ImGui::NextColumn();
-    std::string buf{std::to_string(*value)};
-    while (!buf.empty()) {
-        if (buf.ends_with('0'))
-        {
-            buf.pop_back();
-            continue;
-        }
-        if (buf.ends_with('.') || buf.ends_with(','))
-        {
-            buf += '0';
-            break;
-        }
-        break;
-    }
-    if (buf.empty()) buf = '0';
-    for (char c : buf) {
-        if (c == ',')
-        {
-            c = '.';
-            break;
-        }
-    }
-    
-    ImGui::PushItemWidth(maxWidth); // Устанавливаем максимальную ширину поля
-    if (ImGui::InputText("##input", &buf, ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_AutoSelectAll)) {
-        
-        std::string filtered;
-        for (char c : buf) {
-            //if (c == '.') c = ',';
-            if (IsValidInputChar(c)) {
-                filtered += c;
-            }
-        }
-
-        try { 
-            float f = std::stof(filtered);
-
-            if (type.HasSetter()) {
-                type.GetSetter()({ Type::GetType(f) });
-            }
-            else {
-                *value = f; 
-            }
-        }
-        catch (...) { }
-    }
-    ImGui::PopItemWidth(); // Восстанавливаем ширину
-
-    // Завершаем группу
-    ImGui::EndGroup();
-
-    ImGui::PopID(); // Освобождаем уникальный ID
-
-    ImGui::NextColumn();
-}
-
-void CustomInputFieldDouble(const char* label, const char* uid, double* value, float step = 0.1f, float maxWidth = 150.0f) {
-    static int16_t skipNext{ 0 };
-    
-    ImGui::PushID(uid); // Уникальный ID для избежания конфликтов
-
-    // Начинаем группу для объединения текста, поля ввода и слайдера
-    ImGui::BeginGroup();
-
-
-    ImVec2 textSize = ImGui::CalcTextSize(label);
-    textSize.y += 6;
-
-    // Временно задаём прозрачные цвета для кнопки
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));         // Прозрачный фон
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0, 0, 0, 0)); // Прозрачный при наведении
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0, 0, 0, 0));  // Прозрачный при нажатии
-
-    ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(-1.0f, 0.5f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-
-    ImGui::Button(label, textSize);
-
-    ImGui::PopStyleColor(3);
-    ImGui::PopStyleVar(3);
-
-    if (ImGui::IsItemActive()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-        /////////////////////////////////////////////////////////
-        auto& io = ImGui::GetIO();
-        if (io.MousePos.x < 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        if (io.MousePos.x > Windower::GetPosition().x + io.DisplaySize.x - 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        double delta;
-        if (skipNext == 1) {
-            delta = 0;
-        }
-        else {
-            delta = io.MouseDelta.x;
-        }
-        if (skipNext > 0) skipNext--;
-        /////////////////////////////////////////////////////////
-        delta *= std::abs(delta) * step;
-        *value += delta;
-    }
-    else if (ImGui::IsItemHovered()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-    }
-
-    // Поле для ручного ввода
-    ImGui::NextColumn();
-    std::string buf{ std::to_string(*value) };
-    while (!buf.empty()) {
-        if (buf.ends_with('0'))
-        {
-            buf.pop_back();
-            continue;
-        }
-        if (buf.ends_with('.') || buf.ends_with(','))
-        {
-            buf += '0';
-            break;
-        }
-        break;
-    }
-    if (buf.empty()) buf = '0';
-    for (char c : buf) {
-        if (c == ',')
-        {
-            c = '.';
-            break;
-        }
-    }
-
-
-    ImGui::PushItemWidth(maxWidth); // Устанавливаем максимальную ширину поля
-    if (ImGui::InputText("##input", &buf, ImGuiInputTextFlags_CharsNoBlank | ImGuiInputTextFlags_AutoSelectAll)) {
-
-        std::string filtered;
-        for (char c : buf) {
-            if (c == '.') c = ',';
-            if (IsValidInputChar(c)) {
-                filtered += c;
-            }
-        }
-
-        try { *value = std::stod(filtered); }
-        catch (...) { }
-    }
-    ImGui::PopItemWidth(); // Восстанавливаем ширину
-
-    // Завершаем группу
-    ImGui::EndGroup();
-
-    ImGui::PopID(); // Освобождаем уникальный ID
-
-    ImGui::NextColumn();
-}
-
-template<typename T>
-void CustomInputFieldIntegral(const char* label, const char* uid, T* value, T min, T max, float maxWidth = 150.0f) {
-    static int16_t skipNext{ 0 };
-    
-    ImGui::PushID(uid); // Уникальный ID для избежания конфликтов
-
-    // Начинаем группу для объединения текста, поля ввода и слайдера
-    ImGui::BeginGroup();
-
-
-    ImVec2 textSize = ImGui::CalcTextSize(label);
-    textSize.y += 6;
-
-    // Временно задаём прозрачные цвета для кнопки
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));         // Прозрачный фон
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0, 0, 0, 0)); // Прозрачный при наведении
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0, 0, 0, 0));  // Прозрачный при нажатии
-
-    ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(-1.0f, 0.5f));
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-
-    ImGui::Button(label, textSize);
-
-    ImGui::PopStyleColor(3);
-    ImGui::PopStyleVar(3);
-
-    if (ImGui::IsItemActive()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-        /////////////////////////////////////////////////////////
-        auto& io = ImGui::GetIO();
-        if (io.MousePos.x < 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + (int)io.DisplaySize.x - 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        if (io.MousePos.x > Windower::GetPosition().x + io.DisplaySize.x - 5) {
-            sf::Mouse::setPosition({ (int)Windower::GetPosition().x + 15, (int)io.MousePos.y });
-            skipNext = 2;
-        }
-        int64_t delta;
-        if (skipNext == 1) {
-            delta = 0;
-        }
-        else {
-            delta = io.MouseDelta.x;
-        }
-        if (skipNext > 0) skipNext--;
-        /////////////////////////////////////////////////////////
-        delta *= std::abs(delta);
-        if (int64_t(*value) + delta < (int64_t)min) *value = min;
-        else if (int64_t(*value) + delta > (int64_t)max) *value = max;
-        else *value += delta;
-    }
-    else if (ImGui::IsItemHovered()) {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
-    }
-
-    // Поле для ручного ввода
-    ImGui::NextColumn();
-    std::string s{ std::to_string(*value) };
-    
-    ImGui::PushItemWidth(maxWidth); // Устанавливаем максимальную ширину поля
-    if (ImGui::InputText("##input", &s, ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_AutoSelectAll)) {
-        int64_t val;
-        try {
-            val = std::stoll(s);
-            if (val < (int64_t)min) val = min;
-            if (val > (int64_t)max) val = max;
-            *value = (T)val;
-        }
-        catch (...) {  }
-    }
-    ImGui::PopItemWidth(); // Восстанавливаем ширину
-
-    // Завершаем группу
-    ImGui::EndGroup();
-
-    ImGui::PopID(); // Освобождаем уникальный ID
-
-    ImGui::NextColumn();
-}
 
 void DrawTypeVariable(std::string const& name, Type var, size_t id);
 
@@ -345,16 +39,28 @@ void DrawIntegral(std::string const& name, Type& var, size_t id) {
         switch (var.sizeof_)
         {
         case 1:
-            CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<uint8_t>(), (uint8_t)0, (uint8_t)std::numeric_limits<uint8_t>::max(), 100.f);
+            ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<uint8_t>());
+            ImGui::NextColumn();
+            ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<uint8_t>());
+            ImGui::NextColumn();
             return;
         case 2:
-            CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<uint16_t>(), (uint16_t)0, (uint16_t)std::numeric_limits<uint16_t>::max(), 100.f);
+            ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<uint16_t>());
+            ImGui::NextColumn();
+            ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<uint16_t>());
+            ImGui::NextColumn();
             return;
         case 4:
-            CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<uint32_t>(), (uint32_t)0, (uint32_t)std::numeric_limits<uint32_t>::max(), 100.f);
+            ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<uint32_t>());
+            ImGui::NextColumn();
+            ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<uint32_t>());
+            ImGui::NextColumn();
             return;
         case 8:
-            CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<uint64_t>(), (uint64_t)0, (uint64_t)std::numeric_limits<uint64_t>::max(), 100.f);
+            ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<uint64_t>());
+            ImGui::NextColumn();
+            ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<uint64_t>());
+            ImGui::NextColumn();
             return;
         }
     }
@@ -362,16 +68,28 @@ void DrawIntegral(std::string const& name, Type& var, size_t id) {
     switch (var.sizeof_)
     {
     case 1:
-        CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<int8_t>(), (int8_t)std::numeric_limits<int8_t>::min(), (int8_t)std::numeric_limits<int8_t>::max(), 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<int8_t>());
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<int8_t>());
+        ImGui::NextColumn();
         return;
     case 2:
-        CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<int16_t>(), (int16_t)std::numeric_limits<int16_t>::min(), (int16_t)std::numeric_limits<int16_t>::max(), 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<int16_t>());
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<int16_t>());
+        ImGui::NextColumn();
         return;
     case 4:
-        CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<int32_t>(), (int32_t)std::numeric_limits<int32_t>::min(), (int32_t)std::numeric_limits<int32_t>::max(), 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<int32_t>());
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<int32_t>());
+        ImGui::NextColumn();
         return;
     case 8:
-        CustomInputFieldIntegral(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<int64_t>(), (int64_t)std::numeric_limits<int64_t>::min(), (int64_t)std::numeric_limits<int64_t>::max(), 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<int64_t>());
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<int64_t>());
+        ImGui::NextColumn();
         return;
     }
 }
@@ -382,10 +100,16 @@ var.sizeof_;
 */
 void DrawFloat(std::string const& name, Type& var, size_t id) {
     if (var.sizeof_ == 4) {
-        CustomInputFieldFloat(var, name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<float>(), .01f, 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<float>(), 0.01f);
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<float>());
+        ImGui::NextColumn();
     }
     else {
-        CustomInputFieldDouble(name.c_str(), std::format("##{}{}", name, id).c_str(), &var.Get<double>(), .01f, 100.f);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<double>(), 0.01);
+        ImGui::NextColumn();
+        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<double>());
+        ImGui::NextColumn();
     }
 }
 
@@ -498,7 +222,7 @@ void DrawString(std::string const& name, Type& var, size_t id) {
     {
     case concepts::CharType::ansi:
         if (ImGui::InputText(std::format("##{}{}", name, id).c_str(), &var.Get<std::string>())) {
-            std::cout << var.Get<std::string>() << '\n';
+            //std::cout << var.Get<std::string>() << '\n';
         }
         ImGui::NextColumn();
         return;
@@ -657,13 +381,20 @@ void InspectorGUI::OnGUI()
 
                 // Заголовок компонента с кнопкой троеточия
                 if (ImGui::CollapsingHeader(headerLabel.c_str(), &alive, ImGuiTreeNodeFlags_DefaultOpen)) {
+                    // isActive
                     if (val.component->GetTypeName() != "Transform") {
                         ImGui::SameLine();
                         bool objActive = val.component->GetActive();
-                        if (ImGui::Checkbox(std::format("##{}", val.component->GetUUID()).c_str(), &objActive)) {
+                        if (ImGui::Checkbox(std::format("##isActive{}", val.component->GetUUID()).c_str(), &objActive)) {
                             val.component->SetActive(objActive);
                         }
                     }
+                    ImGui::SameLine();
+                    // GoToFile
+                    if (ImGui::Button(std::format("GoToFile##GoToFile{}", val.component->GetUUID()).c_str())) {
+                        system(std::format("start {}", val.component->GetStaticClassInfo()->file).c_str());
+                    }
+
                     ImGui::Columns(2, "VariableTable");
 
                     // Отображение свойств компонента

@@ -6,4 +6,4 @@ struct Console : public virtual GraphicComponent {
 	void OnGUI() override;
 
 	EMPTYCLASSREGISTER(Console)
-};
+}; 
