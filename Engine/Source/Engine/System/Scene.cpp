@@ -138,10 +138,13 @@ void Scene::RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
     for (auto& obj_data : data) {
         Text name;
         std::string uuid; Type uuidT = Type::GetType(uuid);
+        bool isActive; Type isActiveT = Type::GetType(isActive);
         Type::GetType(name).FromJson(obj_data["name"]);
         uuidT.FromJson(obj_data["uuid"]);
-        auto obj = GameObject::CreateOnParent(name, root); // std::make_shared<GameObject>(name, root);// (new GameObject(name, root))->GetSharedPtr();
+        isActiveT.FromJson(obj_data["isActive"]);
+        auto obj = GameObject::CreateOnParent(name, root);
         obj->SetUUID(uuid);
+        obj->SetActive(isActive);
         for (auto& comp_data : obj_data["components"]) {
             size_t hash; Type::GetType(hash).FromJson(comp_data["hash"]);
             uuidT.FromJson(comp_data["uuid"]);
@@ -174,6 +177,7 @@ void RecursiveSaveGO(Json &data, std::shared_ptr<GameObject> go) {
         Json obj_data;
         obj_data["name"] = Type::GetTypeTemp(u->GetName()).ToJson();
         obj_data["uuid"] = Type::GetTypeTemp(u->GetUUID()).ToJson();
+        obj_data["isActive"] = Type::GetTypeTemp(u->GetActive()).ToJson();
         //obj_data["childrenCount"] = Type::GetTypeTemp(u->GetChildrenCount()).ToJson();
         for (auto& pair : u->GetComponentsRef()) {
             Json comp_data;

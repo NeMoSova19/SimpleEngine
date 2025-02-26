@@ -123,6 +123,8 @@ struct VISUALIZER_DLL GameObject : Object {
     static std::shared_ptr<GameObject> GetRoot(); // private
 
     static std::unordered_map<std::string, GameObject*>& GetAllInstances() { return instances; }
+
+    std::shared_ptr<GameObject> Copy();
     
 private:
 

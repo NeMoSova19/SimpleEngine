@@ -8,6 +8,7 @@
 #include <Engine/System/GameObject.hpp>
 #include <numbers>
 #include <source_location>
+#include <Engine/System/PerformanceProfiler.hpp>
 
 
 inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 const& line2A, Vector2 const& line2B) 
@@ -690,8 +691,7 @@ void findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb)
     ciB.normal = -norm_perp;
     ciB.depth = norm_dist;
 
-    Collider::collisionQueue.push(ciA);
-    Collider::collisionQueue.push(ciB);
+    Collider::collisionQueue.push({ ciA, ciB });
 }
 
 
@@ -728,8 +728,7 @@ void findCollision(std::shared_ptr<Line> line, std::shared_ptr<Circle> circle)
     ciB.normal = -norm;
     ciB.depth = circleRadius - len;
 
-    Collider::collisionQueue.push(ciA);
-    Collider::collisionQueue.push(ciB);
+    Collider::collisionQueue.push({ ciA, ciB });
 }
 
 //Сделать
@@ -1038,8 +1037,7 @@ void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
         ciB.depth = len;
     }
 
-    Collider::collisionQueue.push(ciA);
-    Collider::collisionQueue.push(ciB);
+    Collider::collisionQueue.push({ ciA, ciB });
 }
 
 void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
@@ -1106,6 +1104,7 @@ void findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circ
         Vector2 direction = circleCenter2 - circleCenter1; 
         float depth = direction.Length();
         direction /= depth;
+        depth = circle1->radius + circle2->radius - depth;
 
         //// Находим точку на окружности 1, ближайшую к центру окружности 2
         //Vector2 point1 = circleCenter1 + direction * circle1->radius;
@@ -1126,8 +1125,7 @@ void findCollision(std::shared_ptr<Circle> circle1, std::shared_ptr<Circle> circ
         ciB.normal = direction;
         ciB.depth = depth;
 
-        Collider::collisionQueue.push(ciA);
-        Collider::collisionQueue.push(ciB);
+        Collider::collisionQueue.push({ ciA, ciB });
     }
 };
 
@@ -1298,11 +1296,11 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
-        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-        {
-            findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
-        })) return;
+    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
+    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+    //    {
+    //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+    //    })) return;
     
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),

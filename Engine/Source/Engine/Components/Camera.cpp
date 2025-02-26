@@ -1,11 +1,11 @@
-#include <Engine/Components/Camera.hpp>
 #include <Engine/System/Draft.hpp>
+#include <Engine/Components/Camera.hpp>
 #include <Engine/Events/EventController.hpp>
-#include <Engine/Events/MouseModule.hpp>
 #include <Engine/System/PerformanceProfiler.hpp>
-#include <ImGUI/ImGUI.hpp>
-#include <Editor/Components/OverViewPortGUI.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
+#ifdef SIMPLE_EDITOR
+#include <Editor/Components/OverViewPortGUI.hpp>
+#endif
 
 void Camera::Update()
 {
@@ -14,25 +14,29 @@ void Camera::Update()
 	}
 }
 
-void Camera::FixedUpdate()
-{
-}
-
+#ifdef SIMPLE_EDITOR
 void Camera::OnMouseMove(MouseData md)
 {
 	if (!GetActive()) return;
 	if (GetGameObject()->GetName() != "EditorCamera") return;
 
-	if (md.keys[(int)MouseData::MouseButton::Middle] == MouseData::ButtonState::Press) {
+	if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
 		GetGameObject()->transform->Move(ScreenToWorld(0)-ScreenToWorld(md.delta));
 	}
 }
-
 void Camera::OnMouseWheel(MouseData md)
 {
 	if (!GetActive()) return;
 	auto go = GetGameObject();
 	if (go->GetName() != "EditorCamera") return;
+
+	sf::Viewport* vp = dynamic_cast<sf::Viewport*>(renderTarget);
+	const Vector2 delta = (vp ? Vector2(vp->pos) : 0);
+	sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view); // 
+
+	Vector2 d = md.windowPosition - Vector2(rect.left, rect.top) - delta;
+	if (d.x >= 0 && d.y >= 0 && d.x <= rect.width && d.y <= rect.height) {}
+	else return;
 
 	Vector2 m1 = ScreenToWorld(md.windowPosition);
 	Vector2 cPos = go->transform->GetGlobalPosition();
@@ -47,6 +51,7 @@ void Camera::OnMouseWheel(MouseData md)
 
 	go->transform->Move((m1 - cPos) * (1 - dScale));
 }
+#endif
 
 void Camera::Awake() {
 	auto go = gameObject.lock();
@@ -66,20 +71,14 @@ void Camera::OnDestroy() {
 	}
 }
 
-void Camera::OnEditable(EditData data)
-{
-	if (data.state == data.Resize) return;
-
-	auto go = gameObject.lock();
-	//view.setCenter(go->transform->GetGlobalPosition(Transform::Point::CC));
-}
-
 void Camera::OnDraft(Draft& draft)
 {
+#ifdef SIMPLE_EDITOR
 	if (!GetActive()) return;
 	draft.SetColor(RGBA::Red);
 	auto size = renderTarget->getSize();
 	draft.DrawRectFrame(GetGameObject()->transform->GetGlobalPosition(), Vector2(height / size.y * size.x, height) * scale + Vector2{ 1,1 });
+#endif
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCamera()
@@ -133,24 +132,25 @@ float Camera::GetRight() const
 void Camera::Render()
 {
 	if (!GetActive()) return;
-	//sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view);
 
 	auto size = renderTarget->getSize();
 	view.setSize(height / size.y * size.x * scale, height * scale);
 	view.setCenter(gameObject.lock()->transform->GetGlobalPosition());  // Центрируем камеру на начальные координаты
 	view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
 	view.setRotation(0);
-
 	renderTarget->setView(view);
+
 
 	{ 
 		Vector2 rsize = Vector2(height / size.y * size.x, height) * scale;
-		Draft draft(this);
 		Draft draft1(this);
-		draft.SetColor(bgColor);
 		draft1.SetColor(bgColor);
 		draft1.DrawRect(GetGameObject()->transform->GetGlobalPosition(), rsize + Vector2{ 1,1 });
 		DrawDraft(draft1);
+
+#ifdef SIMPLE_EDITOR
+		Draft draft(this);
+		draft.SetColor(bgColor);
 
 		view.setRotation(rotation);
 		renderTarget->setView(view);
@@ -185,8 +185,9 @@ void Camera::Render()
 			{
 				draft.DrawLine({ left, ttop + min_size * i }, { right, ttop + min_size * i });
 			}
-			DrawDraft(draft);
 		}
+		DrawDraft(draft);
+#endif
 		
 	}
 
@@ -266,7 +267,9 @@ void Camera::RenderAll()
 
 	Windower::GetRenderTarget()->setActive(false);
 
+#ifdef SIMPLE_EDITOR
 	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+#endif
 		for (auto& u : instances) {
 			if (u.expired()) continue;
 
@@ -278,6 +281,7 @@ void Camera::RenderAll()
 		for (auto& [key, value] : sortedCameras) {
 			value->Render();
 		}
+#ifdef SIMPLE_EDITOR
 	}
 	else {
 		for (auto& cam : instances) {
@@ -285,6 +289,7 @@ void Camera::RenderAll()
 			break;
 		}
 	}
+#endif
 
 	Windower::GetRenderTarget()->setActive();
 	{
@@ -304,7 +309,9 @@ void Camera::RenderAll()
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 {
+#ifdef SIMPLE_EDITOR
 	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+#endif
 		std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
 
 		for (auto& u : instances) {
@@ -325,23 +332,15 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 				return value;
 			}
 		}
-
+#ifdef SIMPLE_EDITOR
 	}
 	else {
 		for (auto& cam : instances) {
 			return cam.lock();
 		}
 	}
+#endif
 	return nullptr;
-}
-
-void Camera::OnWindowResized(Vector2 prevSize, Vector2 newSize)
-{
-	//Vector2 dsize = Vector2::DivideTermWise(newSize, prevSize);
-	//
-	//this->size.MultiplyTermWise(dsize);
-	//view.setSize(size.x * scale, size.y * scale);
-	//view.setViewport({ view_x, view_y, view_w, view_h });
 }
 
 Vector2 Camera::WorldToScreen(const Vector2& worldPos) const
@@ -351,11 +350,13 @@ Vector2 Camera::WorldToScreen(const Vector2& worldPos) const
 
 Vector2 Camera::ScreenToWorld(const Vector2& screenPos) const
 {
+#ifdef SIMPLE_EDITOR
 	sf::Viewport* viewport = dynamic_cast<sf::Viewport*>(renderTarget);
 	if (viewport) {
 		auto p = Vector2(int(screenPos.x - viewport->pos.x), int(screenPos.y - viewport->pos.y));
 		p = viewport->mapPixelToCoords({ int(p.x), int(p.y) }, view);
 		return p;
 	}
+#endif
 	return renderTarget->mapPixelToCoords(screenPos, view);
 }

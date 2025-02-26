@@ -198,6 +198,66 @@ void Transform::SetGlobalY(float y, Point across)
     SetY(y, Type::Global, across);
 }
 
+void Transform::SetBorderPosition(Vector2 const& p, Type type, Point your_point, Point parent_point)
+{
+    Vector2 tl, ds;
+    switch (your_point)
+    {
+    case Transform::Point::LU:
+        ds = pos - p;
+        tl = p;
+        break;
+    case Transform::Point::CU:
+        break;
+    case Transform::Point::RU:
+        ds = p - pos - Vector2(size.x, 0);
+        ds.y *= -1;
+        tl = Vector2(pos.x, p.y);
+        break;
+    case Transform::Point::LC:
+        break;
+    case Transform::Point::CC:
+        break;
+    case Transform::Point::RC:
+        break;
+    case Transform::Point::LD:
+        ds = p - pos - Vector2(0, size.y);
+        ds.x *= -1;
+        tl = Vector2(p.x, pos.y);
+        break;
+    case Transform::Point::CD:
+        break;
+    case Transform::Point::RD:
+        ds = p - pos - size;
+        tl = pos;
+        break;
+    }
+
+    Vector2 D;
+
+    if (type == Type::Local) {
+        if (GetGameObject()->HasParent()) {
+            D = GetGameObject()->GetParent().lock()->transform->GetGlobalPosition(parent_point);
+        }
+    }
+
+    Vector2 NewPos = D + tl;
+
+    pos = NewPos;
+    size += ds;
+
+}
+
+void Transform::SetGlobalBorderPosition(Vector2 const& p, Point your_point, Point parent_point)
+{
+    SetBorderPosition(p, Type::Global, your_point, parent_point);
+}
+
+void Transform::SetLocalBorderPosition(Vector2 const& p, Point your_point, Point parent_point)
+{
+    SetBorderPosition(p, Type::Local, your_point, parent_point);
+}
+
 void Transform::SetSize(Vector2 const& NewSize, Point across)
 {
     Vector2 d;

@@ -209,6 +209,21 @@ std::shared_ptr<GameObject> GameObject::GetRoot() {
 	return scene ? scene->GetRoot() : nullptr;
 }
 
+std::shared_ptr<GameObject> GameObject::Copy()
+{
+	auto go = GameObject::Create(name + "-copy");
+	go->SetActive(isActive);
+	go->SetParent(parent);
+	for (auto& pair : components) {
+		auto new_comp = go->AddComponent(pair.first);
+		Type::GetType(*new_comp).FromJson(Type::GetType(*pair.second).ToJson());
+	}
+	for (auto& u : children) {
+		u->Copy()->SetParent(go);
+	}
+	return go;
+}
+
 bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from) {
 	if (!from) {
 		for (auto& u : children) {

@@ -2,30 +2,48 @@
 #include <Engine/System/Time.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
+//void RigidBody::FixedUpdate()
+//{
+//	const float deltaTime = fixedUpdateTime.DeltaTimeSeconds();
+//	auto tr = GetGameObject()->transform;
+//	
+//	// добавляем гравитационное ускорение
+//	force += gravity * gravityScale;
+//	// расстояние смещения = средняя скорость за кадр умноженная на время кадра
+//	const Vector2 delta = (velocity + force * deltaTime / 2) * deltaTime;
+//	// фиксируем конечную скорость в кадре
+//	velocity += force * deltaTime;
+//	// двигаем объекты (конвертируем метры в сантиметры движка)
+//	tr->Move(delta*100);
+//	// обнуляем все ускорения
+//	force = Vector2::zero;
+//
+//}
+
 void RigidBody::FixedUpdate()
 {
-	const float deltaTime = fixedUpdateTime.DeltaTimeSeconds();
-	auto tr = GetGameObject()->transform;
-	
-	// добавляем гравитационное ускорение
-	force += gravity * gravityScale;
-	// расстояние смещения = средняя скорость за кадр умноженная на время кадра
-	const Vector2 delta = (velocity + force * deltaTime / 2) * deltaTime;
-	// фиксируем конечную скорость в кадре
-	velocity += force * deltaTime;
-	// двигаем объекты (конвертируем метры в сантиметры движка)
-	tr->Move(delta*100);
-	// обнуляем все ускорения
-	force = Vector2::zero;
+    const float deltaTime = fixedUpdateTime.DeltaTimeSeconds();
+    auto tr = GetGameObject()->transform;
 
-	//if (tr->GetGlobalY() > 0) {
-	//	tr->SetGlobalY(0);
-	//	velocity.y = 0;
-	//}
-	//
-	//std::cout << allTime << ' ' << tr->GetGlobalY() << '\n';
+    // добавляем гравитационное ускорение с учетом массы
+    force += gravity * gravityScale * mass;
 
+    // вычисляем ускорение a = F / m
+    Vector2 acceleration = force / mass;
+
+    // расстояние смещения = средняя скорость за кадр умноженная на время кадра
+    const Vector2 delta = (velocity + acceleration * deltaTime / 2) * deltaTime;
+
+    // фиксируем конечную скорость в кадре
+    velocity += acceleration * deltaTime;
+
+    // двигаем объекты (конвертируем метры в сантиметры движка)
+    tr->Move(delta * 100);
+
+    // обнуляем все силы
+    force = Vector2::zero;
 }
+
 
 void RigidBody::AddForce(Vector2 force)
 {
@@ -40,4 +58,9 @@ void RigidBody::AddVelocity(Vector2 velocity)
 void RigidBody::NewDirection(Vector2 dirNormalized)
 {
 	this->velocity = dirNormalized * this->velocity.Length();
+}
+
+void RigidBody::NewVelocity(Vector2 vel)
+{
+    velocity = vel;
 }

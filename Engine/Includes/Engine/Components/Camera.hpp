@@ -1,28 +1,28 @@
 #pragma once
-#include <Engine/System/PerformanceProfiler.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/Events/IEventOnEditable.hpp>
-#include <Engine/Events/IEventWindow.hpp>
-#include <Engine/Events/IEventMouse.hpp>
 #include <Engine/System/GameObject.hpp>
 #include <Engine/System/Component.hpp>
 #include <Engine/Window/Windower.hpp>
 #include <ImGUI/ImGUI.hpp>
-#include <set>
 
-struct Camera : public virtual GraphicComponent,
-	virtual ITransformEditableHandler,
-	virtual IWindowResizedHandler,
+#ifdef SIMPLE_EDITOR
+#include <Engine/Events/IEventMouse.hpp>
+#endif
+
+struct Camera : public virtual GraphicComponent
+#ifdef SIMPLE_EDITOR
+	,
 	virtual IMouseWheelHandler,
 	virtual IMouseMoveHandler
+#endif
 {
 	void Update() override;
 
-	void FixedUpdate() override;
-
+#ifdef SIMPLE_EDITOR
 	void OnMouseMove(MouseData md) override;
 
 	void OnMouseWheel(MouseData md) override;
+#endif
 
 	// Инициализация камеры
 	void Awake() override;
@@ -30,14 +30,8 @@ struct Camera : public virtual GraphicComponent,
 	// Удаление камеры из списка
 	void OnDestroy() override;
 
-	// Унаследовано через ITransformEditableHandler
-	void OnEditable(EditData) override;
-
 	// отрисовка
 	void OnDraft(Draft&) override;
-
-	// Унаследовано через IWindowResizedHandler
-	void OnWindowResized(Vector2 prevSize, Vector2 newSize) override;
 
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
 	Vector2 WorldToScreen(const Vector2& worldPos) const;

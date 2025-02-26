@@ -11,7 +11,7 @@ struct Collider : GraphicComponent
 	bool triggerState{ false };
 
 	static inline std::queue<CollisionInfoForTrigger> triggerQueue;
-	static inline std::queue<CollisionInfoForCollider> collisionQueue;
+	static inline std::queue<std::pair<CollisionInfoForCollider, CollisionInfoForCollider>> collisionQueue;
 
 	static void Calculate();
 

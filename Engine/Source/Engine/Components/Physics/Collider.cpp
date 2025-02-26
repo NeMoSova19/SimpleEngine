@@ -2,138 +2,190 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/Physics/Intersections.hpp>
 #include <Engine/Components/Physics/RigidBody.hpp>
+#include <Engine/System/PerformanceProfiler.hpp>
 #include <numbers>
 
-std::unordered_map<size_t, std::unordered_map<size_t, bool>> info;
+Vector2 GetReflectedRay(Vector2 normal, Vector2 ray) {
+	ray.SetNormalize();
+	float cos_x = normal.DotProduct(ray); // cos угла между нормалью и падающим лучем
+	float angle = std::acos(cos_x); // угол в радианах
+	int znak = (normal.x * ray.y - normal.y * ray.x) < 0 ? -1 : 1; // узнаем в какую сторону требуется вертеть вектор
 
-//std::pair<size_t, size_t> GetKeyForMap(std::shared_ptr<GameObject> go1, std::shared_ptr<GameObject> go2) {
-//	if (size_t(go1.get()) < size_t(go2.get())) {
-//		return { size_t(go1.get()), size_t(go2.get()) };
-//	}
-//	return { size_t(go2.get()), size_t(go1.get()) };
+	if (angle > std::numbers::pi / 2) //
+	{
+		angle = std::abs(std::numbers::pi - angle);
+	}
+	angle *= znak; // изменяем угол по знаку
+
+	Vector2 newNormal;
+	newNormal.x = normal.x * cos(angle) - normal.y * sin(angle); // вращение вектора на новый угол
+	newNormal.y = normal.x * sin(angle) + normal.y * cos(angle); //
+	return newNormal;
+}
+
+//Vector2 GetReflectedRay(Vector2 normal, Vector2 ray) {
+//	ray.SetNormalize();
+//
+//	return (normal + ray * 2) / 2;
 //}
 
 void Collider::Calculate() {
-		collisionQueue = {};
-		triggerQueue = {};
 
+	collisionQueue = {};
+	triggerQueue = {};
+
+	{
+		PerformanceProfiler pp("Physics::Collision");
 		EventController::CallComponentsPair<Collider>(
-			[](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+			[&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
 			{
 				if (!coll1->isTrigger && !coll2->isTrigger) {
+					//PerformanceProfiler pp("Physics::FindCollision");
 					FindCollision(coll1, coll2);
 				}
 				else {
 					IsIntersection(coll1, coll2);
 				}
-			});
-
-		for (auto& u : collisionQueue._Get_container()) {
-			auto go = u.thisCollider->GetGameObject();
-			if (go->HasComponent<RigidBody>()) {
-				auto rb = go->GetComponent<RigidBody>();
-
-				float speed = rb->velocity.Length();
-				Vector2 normal = rb->velocity / speed;
-				float cos_x = u.normal.DotProduct(normal);
-				float angle = std::acos(cos_x);
-				int znak = (u.normal.x * rb->velocity.y - u.normal.y * rb->velocity.x) < 0 ? -1 : 1;
-
-				if (angle > std::numbers::pi / 2)
-				{
-					angle = std::abs(std::numbers::pi - angle);
-				}
-				angle *= znak;
-
-				Vector2 newNormal;
-				normal = u.normal;
-				newNormal.x = normal.x * cos(angle) - normal.y * sin(angle);
-				newNormal.y = normal.x * sin(angle) + normal.y * cos(angle);
-
-
-				rb->NewDirection(newNormal);
 			}
-			EventController::CallComponents<Component>(go, false, [&](std::shared_ptr<Component> comp)
+		);
+	}
+
+	{
+		PerformanceProfiler pp("Physics::Solver");
+		// Коэффициенты (можно вынести в материалы объектов)
+		float cor = 0.65f;      // 1 - идеальный отскок, 0 - полная остановка
+		float friction = 0.9f;  // 1 - нет трения, 0 - полная потеря касательной скорости
+		float positionCorrection = 0.8f; // Коэффициент коррекции (0.5-0.8)
+
+		for (auto& [A, B] : collisionQueue._Get_container()) {
+			auto go_A = A.thisCollider->GetGameObject();
+			auto go_B = B.thisCollider->GetGameObject();
+
+			if (go_A->HasComponent<RigidBody>() && go_B->HasComponent<RigidBody>()) {
+				auto rb_A = go_A->GetComponent<RigidBody>();
+				auto rb_B = go_B->GetComponent<RigidBody>();
+
+				auto m_A = rb_A->mass;
+				auto m_B = rb_B->mass;
+
+				auto v_A = rb_A->velocity;
+				auto v_B = rb_B->velocity;
+
+				auto n_A = A.normal;
+				auto n_B = B.normal;
+
+				// Разложение скоростей
+				Vector2 v_A_n = n_A * (v_A.DotProduct(n_A));
+				Vector2 v_A_t = v_A - v_A_n;
+
+				Vector2 v_B_n = n_B * (v_B.DotProduct(n_B));
+				Vector2 v_B_t = v_B - v_B_n;
+
+				// Неупругий удар с учетом коэффициента восстановления
+				Vector2 V_A_n = (v_A_n * (m_A - cor * m_B) + v_B_n * (1 + cor) * m_B) / (m_A + m_B);
+				Vector2 V_B_n = (v_B_n * (m_B - cor * m_A) + v_A_n * (1 + cor) * m_A) / (m_A + m_B);
+
+				// Применяем трение к касательным компонентам
+				v_A_t *= friction;
+				v_B_t *= friction;
+
+				// Итоговые скорости
+				Vector2 V_A = V_A_n + v_A_t;
+				Vector2 V_B = V_B_n + v_B_t;
+
+				rb_A->NewVelocity(V_A);
+				rb_B->NewVelocity(V_B);
+
+				const Vector2 correction = A.normal * (A.depth / (m_A + m_B)) * positionCorrection;
+				go_A->transform->Move(correction * m_B);
+				go_B->transform->Move(-correction * m_A);
+			}
+			else if (go_A->HasComponent<RigidBody>()) {
+				auto rb_A = go_A->GetComponent<RigidBody>();
+
+				Vector2 v_A = rb_A->velocity;
+				Vector2 n = A.normal;  // Нормаль коллизии
+
+				// Разложение скорости A
+				Vector2 v_A_n = n * (v_A.DotProduct(n));
+				Vector2 v_A_t = v_A - v_A_n;
+
+				// Учет упругости (B считается статичным с бесконечной массой)
+				Vector2 V_A_n = v_A_n * (-cor);  // Отражение с коэффициентом
+
+				// Применение трения
+				v_A_t *= friction;
+
+				rb_A->NewVelocity(V_A_n + v_A_t);
+				go_A->transform->Move(A.normal * A.depth * positionCorrection);
+			}
+			else if (go_B->HasComponent<RigidBody>()) {
+				auto rb_B = go_B->GetComponent<RigidBody>();
+
+				Vector2 v_B = rb_B->velocity;
+				Vector2 n = B.normal;  // Нормаль коллизии
+
+				// Разложение скорости A
+				Vector2 v_B_n = n * (v_B.DotProduct(n));
+				Vector2 v_B_t = v_B - v_B_n;
+
+				// Учет упругости (B считается статичным с бесконечной массой)
+				Vector2 V_B_n = v_B_n * (-cor);  // Отражение с коэффициентом
+
+				// Применение трения
+				v_B_t *= friction;
+
+				rb_B->NewVelocity(V_B_n + v_B_t);
+				go_B->transform->Move(B.normal * B.depth * positionCorrection);
+			}
+			else {
+
+
+
+			}
+
+			EventController::CallComponents<Component>(go_A, false, [&](std::shared_ptr<Component> comp)
 				{
-					comp->OnCollisionStay(u);
-				});
+					comp->OnCollisionStay(A);
+				}
+			);
+			EventController::CallComponents<Component>(go_B, false, [&](std::shared_ptr<Component> comp)
+				{
+					comp->OnCollisionStay(B);
+				}
+			);
 		}
+	}
 }
 
-
-	//if (collisionInfo.intersection) {
-	//
-	//	// Из CollisionInfo получить CollisionInfoMore (рабочее название)
-	//	// Там просчитывать направление, силу и т.д.
-	//	// Отправлять в OnCollision
-	//	collisionQueue.push(collisionInfo);
-	//
-	//	EventController::CallComponents<Component>(coll1->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnCollision(collisionInfo); });
-	//	EventController::CallComponents<Component>(coll2->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnCollision(collisionInfo); });
-	//
-	//	// Временное отображение WIP
-	//}
-	
-
-
-	//size_t
-	//	go1_id = size_t(coll1->GetGameObject().get()),
-	//	go2_id = size_t(coll2->GetGameObject().get());
-	//
-	//if ())
-	//{
-	//	IntersectionInfo info1(CollisionType::Stay, coll2->GetGameObject());
-	//	IntersectionInfo info2(CollisionType::Stay, coll1->GetGameObject());
-	//
-	//
-	//	if (!info.contains(go1_id) || info.contains(go1_id) && !info[go1_id].contains(go2_id))
-	//	{
-	//		info1.type = CollisionType::Enter;
-	//		info2.type = CollisionType::Enter;
-	//		info[go1_id][go2_id] = true;
-	//		if (coll1->isTrigger)
-	//			coll1->triggerState = true;
-	//		if (coll2->isTrigger)
-	//			coll2->triggerState = true;
-	//	}
-	//
-	//	if (coll1->isTrigger)
-	//		EventController::CallComponents<Component>(coll1->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnTrigger(info1); });
-	//	if (coll2->isTrigger)
-	//		EventController::CallComponents<Component>(coll2->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnTrigger(info2); });
-	//			}
-	//else
-	//{
-	//	IntersectionInfo info1(CollisionType::Exit, coll2->GetGameObject());
-	//	IntersectionInfo info2(CollisionType::Exit, coll1->GetGameObject());
-	//
-	//	if (info.contains(go1_id) && info[go1_id].contains(go2_id)) {
-	//		info[go1_id].erase(go2_id);
-	//		coll1->triggerState = false;
-	//		coll2->triggerState = false;
-	//
-	//		if (coll1->isTrigger)
-	//			EventController::CallComponents<Component>(coll1->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnTrigger(info1); });
-	//		if (coll2->isTrigger)
-	//			EventController::CallComponents<Component>(coll2->GetGameObject(), false, [&](std::shared_ptr<Component> comp) {comp->OnTrigger(info2); });
-	//	}
-	//
-	//}
 
 void Collider::OnDraftColliders(Draft& draft) {
 
 	// Временное отображение WIP
-	for (auto& info : collisionQueue._Get_container()) {
+	for (auto& [u, v] : collisionQueue._Get_container()) {
 		draft.SetColor(RGBA::Red);
 
-		if (!info.thisCollider->gameObject.expired())
+		if (!u.thisCollider->gameObject.expired())
 		{
-			draft.DrawCircle(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), 5, 16);
-			draft.DrawRay(info.thisCollider->GetGameObject()->transform->GetGlobalPosition(), info.normal, info.depth);
+			draft.DrawCircle(u.thisCollider->GetGameObject()->transform->GetGlobalPosition(), 5, 16);
+			draft.DrawRay(u.thisCollider->GetGameObject()->transform->GetGlobalPosition(), u.normal, u.depth);
 		}
 
 		draft.SetColor(RGBA::Cyan);
-		for (auto& cp : info.contactPoints) {
+		for (auto& cp : u.contactPoints) {
+			draft.DrawCircle(cp, 5, 16);
+		}
+
+		draft.SetColor(RGBA::Red);
+
+		if (!v.thisCollider->gameObject.expired())
+		{
+			draft.DrawCircle(v.thisCollider->GetGameObject()->transform->GetGlobalPosition(), 5, 16);
+			draft.DrawRay(v.thisCollider->GetGameObject()->transform->GetGlobalPosition(), v.normal, v.depth);
+		}
+
+		draft.SetColor(RGBA::Cyan);
+		for (auto& cp : v.contactPoints) {
 			draft.DrawCircle(cp, 5, 16);
 		}
 	}

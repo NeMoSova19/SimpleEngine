@@ -35,6 +35,7 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
         } guard;
 
         // Создаем TreeNode для каждого объекта с учетом наличия детей
+        if(!u->GetActive()) ImGui::PushStyleColor(ImGuiCol_Text, { 1.f,1.f,1.f,0.7f });
         bool node_open;
         if (hasChildren) {
             node_open = ImGui::TreeNodeEx(
@@ -51,6 +52,7 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
                 !selectedObject.expired() && selectedObject.lock() == u
             );
         }
+        if (!u->GetActive()) ImGui::PopStyleColor();
 
         if (ImGui::IsItemClicked()) {
             selectedObject = u;  // Запоминаем выбранный объект
@@ -63,6 +65,20 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
 
         // Отображаем контекстное меню
         if (ImGui::BeginPopup(std::format("{}##{}", "game_object_options", u->GetUUID()).c_str())) {
+            if (ImGui::MenuItem("Copy")) {
+                u->Copy();
+                //auto go = GameObject::Create(u->GetName() + "-copy");
+                //go->SetActive(u->GetActive());
+                //go->SetParent(u->GetParent());
+                //for (auto& pair : u->GetComponentsRef()) {
+                //    auto new_comp = go->AddComponent(pair.first);
+                //    Type::GetType(*new_comp).FromJson(Type::GetType(*pair.second).ToJson());
+                //}
+
+                ImGui::EndPopup();
+
+                break;
+            }
             if (ImGui::MenuItem("Create empty")) {
                 auto go = GameObject::CreateOnParent("Empty", u);
             }
@@ -130,7 +146,9 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go) {
 
         // Если узел открыт и у него есть дети, рекурсивно обрабатываем дочерние элементы
         if (node_open && hasChildren) {
+            if (!u->GetActive()) ImGui::PushStyleColor(ImGuiCol_Text, { 1.f,1.f,1.f,0.7f });
             if (RecursiveVisit(u)) return true;
+            if (!u->GetActive()) ImGui::PopStyleColor();
         }
     }
     return false;
@@ -157,9 +175,6 @@ void Hierarchy::VisitScenes()
 
         // Отображаем контекстное меню
         if (ImGui::BeginPopup(std::format("{}##{}", "scene_options", i).c_str())) {
-            if (ImGui::MenuItem("Rename")) {
-
-            }
             if (ImGui::MenuItem("Delete")) {
                 scene->Delete();
                 ImGui::EndPopup();

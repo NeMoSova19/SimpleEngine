@@ -60,6 +60,12 @@ struct Transform : public Component,
 	void SetGlobalX(float x, Point across = Point::CC);
 	void SetGlobalY(float y, Point across = Point::CC);
 	
+	void SetBorderPosition(Vector2 const& p, Type type = Type::Local, Point your_point = Point::CC, Point parent_point = Point::CC);
+	
+	void SetGlobalBorderPosition(Vector2 const& p, Point your_point = Point::CC, Point parent_point = Point::CC);
+	
+	void SetLocalBorderPosition(Vector2 const& p, Point your_point = Point::CC, Point parent_point = Point::CC);
+
 	void SetSize(Vector2 const& p, Point across = Point::CC);
 	void SetWidth(float x, Point across = Point::CC);
 	void SetHeight(float y, Point across = Point::CC);
@@ -134,7 +140,7 @@ private:
 	static void Shift(std::shared_ptr<Transform>, Rect);
 
 	void SetterPosition(Vector2 const& p) {
-		SetGlobalPosition(p, Point::CC);
+		SetLocalPosition(p);
 	}
 
 	void SetterSize(Vector2 const& s) {
@@ -142,7 +148,7 @@ private:
 	}
 
 	Vector2 GetterPosition() {
-		return GetGlobalPosition(Point::CC);
+		return GetLocalPosition();
 	}
 
 	CLASSREGISTER1(Transform)
