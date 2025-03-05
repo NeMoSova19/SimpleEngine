@@ -10,6 +10,7 @@
 #include <ImGUI/ImGUI.hpp>
 #include <Windows.h>
 #include <Editor/Components/OverViewPortGUI.hpp>
+#include <Engine/FileManager/ResourceManager.hpp>
 
 WNDPROC originalWindowProc = nullptr;
 
@@ -177,7 +178,7 @@ void Windower::Create(Vector2 size, std::wstring name)
 
 	// Добавляем пользовательский шрифт
 	float fontSize = 14.0f; // Размер шрифта
-	io.Fonts->AddFontFromFileTTF(R"(Engine\Bin\Fonts\consola.ttf)", fontSize, 0, io.Fonts->GetGlyphRangesCyrillic());
+	io.Fonts->AddFontFromFileTTF((ResourceManager::EnginePath / "Fonts/consola.ttf").string().c_str(), fontSize, 0, io.Fonts->GetGlyphRangesCyrillic());
 	
 	// После добавления шрифтов нужно пересоздать текстуры
 	io.Fonts->Build();

@@ -35,6 +35,7 @@
 
 
 void EditorCreation();
+void PostEditorCreation();
 
 
 //#include <cuda_runtime.h>
@@ -46,10 +47,11 @@ void EditorCreation();
 /*
 TODO первоочередные:
 --------------------
-доделать окошки в файловом менеджере
 связать программу с vs api на c#
+в Transform добавить static переменную специального класса для выбора якорей, связать якори с позиционированием
+доделать окошки в файловом менеджере
 
-обновление файлового менеджера при создании/удалении папок
+обновление файлового менеджера при создании/удалении папок !!!
 
 добавить возможность изменять размер и вращать объекты в редакторе
 отключить обработку или отправку событий в редакторе до старта
@@ -119,22 +121,29 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	{
 		auto args = GetArgs(lpCmdLine);
 		if (args.size() == 2) {
+			auto ep = fs::path(args[0]);
+			if (ep.is_relative()) {
+				ResourceManager::EnginePath = fs::current_path();
+			}
+			else {
+				ResourceManager::EnginePath = fs::path(args[0]).parent_path();
+			}
 			ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
 			Logger::Init();
 			Compiler::Init();
 			ResourceManager::DirectoryWatcherInit();
 			EditorCreation();
 			projectData.LoadProject(args[1]);
+			PostEditorCreation();
 		}
 		else {
+			system("start Selecter.exe");
 			return -1;
-			ResourceManager::SetProjectPath(fs::path(args[0]).parent_path());
-			Logger::Init();
-			Compiler::Init();
-			ResourceManager::DirectoryWatcherInit();
-			Logger::LogErr("Вы работаете не в проекте!");
 		}
 	}
+
+	Logger::LogInfo("Путь до движка: {}", ResourceManager::EnginePath.string());
+	Logger::LogInfo("Путь до проекта: {}", fs::current_path().string());
 	
 	Windower::Create({ 800,800 }, L"SimEngine");
 	Windower::SetFrameRate(0);
@@ -226,6 +235,14 @@ void EditorCreation() {
 	cam->SetBgColor(RGBA(56, 56, 56, 255));
 }
 
+void PostEditorCreation() {
+	if (SceneManager::GetScenes().size() == 1)
+	{
+		SceneManager::CreateNewScene();
+		auto cam = GameObject::Create("Camera");
+		cam->AddComponent<Camera>();
+	}
+}
 
 
 

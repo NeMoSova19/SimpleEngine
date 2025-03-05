@@ -145,9 +145,10 @@ template<class T>
 struct Vector4T {
 	T x, y, z, w;
 };
-struct VISUALIZER_DLL Vector2 : Object
+
+struct Vector2 : Object
 {
-	float x{0}, y{0};
+	float x{ 0 }, y{ 0 };
 
 	Vector2() = default;
 	Vector2(Vector2 const& v);
@@ -176,8 +177,8 @@ struct VISUALIZER_DLL Vector2 : Object
 	void operator /= (float v);
 	void operator += (const Vector2& v);
 	void operator += (const float v);
-	void operator -= (const Vector2& v); 
-	void operator -= (const float v); 
+	void operator -= (const Vector2& v);
+	void operator -= (const float v);
 
 	Vector2& operator = (const Vector2& v);
 	Vector2 operator * (float v) const;
@@ -204,7 +205,7 @@ struct VISUALIZER_DLL Vector2 : Object
 	// вернет инвертированную копию
 	Vector2 Inverse() const;
 	// вернет инвертированный оригинал
-	Vector2& SetInverse(); 
+	Vector2& SetInverse();
 	// вернет нормализованный оригинал
 	Vector2& SetNormalize();
 	// вернет нормализованную копию
@@ -241,8 +242,8 @@ struct VISUALIZER_DLL Vector2 : Object
 	const static Vector2 min;
 
 	CLASSREGISTER1(Vector2)
-	DEFINEVAR(Vector2, x)
-	DEFINEVAR(Vector2, y)
+		DEFINEVAR(Vector2, x)
+		DEFINEVAR(Vector2, y)
 		type->inspectorView = [](Object* obj, std::string name, size_t id) {
 		auto ptr = dynamic_cast<Vector2*>(obj);
 		if (!ptr) return; // Если объект не является RGBA, выходим
@@ -262,6 +263,7 @@ struct VISUALIZER_DLL Vector2 : Object
 		};
 	CLASSREGISTER2()
 };
+
 
 
 struct VISUALIZER_DLL Vector3

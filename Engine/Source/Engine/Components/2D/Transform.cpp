@@ -208,6 +208,10 @@ void Transform::SetBorderPosition(Vector2 const& p, Type type, Point your_point,
         tl = p;
         break;
     case Transform::Point::CU:
+        ds = p - pos;
+        ds.y *= -1;
+        ds.x = 0;
+        tl = Vector2(pos.x, p.y);
         break;
     case Transform::Point::RU:
         ds = p - pos - Vector2(size.x, 0);
@@ -215,10 +219,17 @@ void Transform::SetBorderPosition(Vector2 const& p, Type type, Point your_point,
         tl = Vector2(pos.x, p.y);
         break;
     case Transform::Point::LC:
+        ds = p - pos;
+        ds.y = 0;
+        ds.x *= -1;
+        tl = Vector2(p.x, pos.y);
         break;
     case Transform::Point::CC:
         break;
     case Transform::Point::RC:
+        ds = p - pos - size;
+        ds.y = 0;
+        tl = pos;
         break;
     case Transform::Point::LD:
         ds = p - pos - Vector2(0, size.y);
@@ -226,6 +237,9 @@ void Transform::SetBorderPosition(Vector2 const& p, Type type, Point your_point,
         tl = Vector2(p.x, pos.y);
         break;
     case Transform::Point::CD:
+        ds = p - pos - size;
+        ds.x = 0;
+        tl = pos;
         break;
     case Transform::Point::RD:
         ds = p - pos - size;

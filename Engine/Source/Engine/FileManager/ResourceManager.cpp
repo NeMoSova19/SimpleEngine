@@ -152,7 +152,11 @@ fs::recursive_directory_iterator ResourceManager::DirectoryRecursiveIterator(con
 
 #include <Windows.h>
 
-void ResourceManager::AtomicFileWrite(const fs::path& fileName, std::function<void(std::ofstream&)> func) {
+void ResourceManager::AtomicFileWrite(const fs::path& fileName, std::function<void(std::ofstream&)> func) 
+{
+    if (fileName.has_parent_path() && !fs::exists(fileName.parent_path()))
+        fs::create_directories(fileName.parent_path());
+
     // 1. Создание временного файла
     fs::path tempFileName = fileName;
     tempFileName.replace_extension(tempFileName.extension().wstring() + L".temp");
@@ -202,6 +206,9 @@ void ResourceManager::AtomicFileWrite(const fs::path& fileName, std::function<vo
 }
 
 void ResourceManager::AtomicFileReadEx(const fs::path& fileName, std::function<void(std::ifstream&)> func) {
+
+    if (fileName.has_parent_path() && !fs::exists(fileName.parent_path()))
+        fs::create_directories(fileName.parent_path());
 
     fs::path tempFileName = fileName;
     tempFileName.replace_extension(tempFileName.extension().wstring() + L".temp");

@@ -48,10 +48,16 @@ void ViewportGUI::OnGUI()
 		viewport.pos = { p.x, p.y };
 
 		ImGui::SetCursorScreenPos(imageStartPos);
-		static int i{ 0 };
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 10.0f)); // Увеличиваем отступы
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f); // Закругляем углы
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f, 10.0f)); // Отступы между элементами
+
+		static int i = 0;
 		ImGui::RadioButton("Move##GameWindow", &i, 0);
 		ImGui::RadioButton("Frame##GameWindow", &i, 1);
 		ImGui::RadioButton("Rotate##GameWindow", &i, 2);
+
+		ImGui::PopStyleVar(3); // Возвращаем значения стилей обратно
 
 		ImGui::EndChild();
 
@@ -167,17 +173,27 @@ void ViewportGUI::OnGUI()
 
 					ImDrawList* drawList = ImGui::GetForegroundDrawList();
 
-					// SetBorderPosition
 					// Определяем области для обработки клика
 					ImRect rectTL({ top_left.x - 10,top_left.y - 10 }, { top_left.x + 10,top_left.y + 10 });
 					ImRect rectTR({ bottom_right.x - 5,top_left.y - 5 }, { bottom_right.x + 5,top_left.y + 5 });
 					ImRect rectBL({ top_left.x - 5,bottom_right.y - 5 }, { top_left.x + 5,bottom_right.y + 5 });
 					ImRect rectBR({ bottom_right.x - 5,bottom_right.y - 5 }, { bottom_right.x + 5,bottom_right.y + 5 });
 
+					ImRect rectT({ (top_left.x + bottom_right.x) / 2 - 10, top_left.y - 10 }, { (top_left.x + bottom_right.x) / 2 + 10,top_left.y + 10 });
+					ImRect rectB({ (top_left.x + bottom_right.x) / 2 - 10, bottom_right.y - 10 }, { (top_left.x + bottom_right.x) / 2 + 10,bottom_right.y + 10 });
+					ImRect rectL({ top_left.x - 10, (top_left.y + bottom_right.y) / 2 - 10 }, { top_left.x + 10, (top_left.y + bottom_right.y) / 2 + 10 });
+					ImRect rectR({ bottom_right.x - 10, (top_left.y + bottom_right.y) / 2 - 10 }, { bottom_right.x + 10, (top_left.y + bottom_right.y) / 2 + 10 });
+
 					static bool draggingTL = false;
 					static bool draggingTR = false;
 					static bool draggingBL = false;
 					static bool draggingBR = false;
+
+					static bool draggingL = false;
+					static bool draggingT = false;
+					static bool draggingR = false;
+					static bool draggingB = false;
+					
 					static Vector2 grabDelta;
 
 					if (ImGui::IsMouseHoveringRect(rectTL.Min, rectTL.Max) && ImGui::IsMouseClicked(0)) {
@@ -194,6 +210,22 @@ void ViewportGUI::OnGUI()
 					}
 					else if (ImGui::IsMouseHoveringRect(rectBR.Min, rectBR.Max) && ImGui::IsMouseClicked(0)) {
 						draggingBR = true;
+						isItemClicked = false;
+					}
+					else if (ImGui::IsMouseHoveringRect(rectT.Min, rectT.Max) && ImGui::IsMouseClicked(0)) {
+						draggingT = true;
+						isItemClicked = false;
+					}
+					else if (ImGui::IsMouseHoveringRect(rectL.Min, rectL.Max) && ImGui::IsMouseClicked(0)) {
+						draggingL = true;
+						isItemClicked = false;
+					}
+					else if (ImGui::IsMouseHoveringRect(rectR.Min, rectR.Max) && ImGui::IsMouseClicked(0)) {
+						draggingR = true;
+						isItemClicked = false;
+					}
+					else if (ImGui::IsMouseHoveringRect(rectB.Min, rectB.Max) && ImGui::IsMouseClicked(0)) {
+						draggingB = true;
 						isItemClicked = false;
 					}
 
@@ -213,15 +245,18 @@ void ViewportGUI::OnGUI()
 						object->transform->SetGlobalBorderPosition(Camera::GetActiveCamera()->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), Transform::Point::LD);
 					}
 
-					//else if (draggingTR && ImGui::IsMouseDragging(0)) {
-					//	object->transform->SetGlobalX(Camera::GetActiveCamera()->ScreenToWorld());
-					//}
-					//else if (draggingBL && ImGui::IsMouseDragging(0)) {
-					//	object->transform->SetGlobalY(Camera::GetActiveCamera()->ScreenToWorld());
-					//}
-					//else if (draggingBR && ImGui::IsMouseDragging(0)) {
-					//	object->transform->SetGlobalY(Camera::GetActiveCamera()->ScreenToWorld());
-					//}
+					else if (draggingT) {
+						object->transform->SetGlobalBorderPosition(Camera::GetActiveCamera()->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), Transform::Point::CU);
+					}
+					else if (draggingL) {
+						object->transform->SetGlobalBorderPosition(Camera::GetActiveCamera()->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), Transform::Point::LC);
+					}
+					else if (draggingR) {
+						object->transform->SetGlobalBorderPosition(Camera::GetActiveCamera()->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), Transform::Point::RC);
+					}
+					else if (draggingB) {
+						object->transform->SetGlobalBorderPosition(Camera::GetActiveCamera()->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), Transform::Point::CD);
+					}
 
 					// Сбрасываем флаги, если мышь отпущена
 					if (ImGui::IsMouseReleased(0)) {
@@ -229,6 +264,10 @@ void ViewportGUI::OnGUI()
 						draggingTR = false;
 						draggingBL = false;
 						draggingBR = false;
+						draggingT = false;
+						draggingL = false;
+						draggingR = false;
+						draggingB = false;
 					}
 
 					// Рисуем круги
@@ -236,6 +275,11 @@ void ViewportGUI::OnGUI()
 					drawList->AddCircleFilled({ top_left.x, bottom_right.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
 					drawList->AddCircleFilled({ bottom_right.x, top_left.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
 					drawList->AddCircleFilled({ bottom_right.x, bottom_right.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
+
+					drawList->AddCircleFilled(rectT.GetCenter(), 5, ImGui::GetColorU32({0.9f,0.1f,0,1}));
+					drawList->AddCircleFilled(rectL.GetCenter(), 5, ImGui::GetColorU32({0.9f,0.1f,0,1}));
+					drawList->AddCircleFilled(rectR.GetCenter(), 5, ImGui::GetColorU32({0.9f,0.1f,0,1}));
+					drawList->AddCircleFilled(rectB.GetCenter(), 5, ImGui::GetColorU32({0.9f,0.1f,0,1}));
 				}
 				else if (i == 2) {
 

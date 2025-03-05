@@ -85,6 +85,8 @@ public:
     static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
 
     static inline std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>> onFileSystemEdit;
+
+    static inline fs::path EnginePath;
 };
 
 

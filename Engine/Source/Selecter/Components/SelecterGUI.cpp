@@ -202,8 +202,107 @@ void SelecterGUI::OnGUI() {
             proj.name = projectName;
             proj.path = path;
             proj.date = GetDateTime();
+
             proj.SaveProject();
 
+            ResourceManager::AtomicFileWrite(path.parent_path()/"imgui.ini", [&](std::ofstream& f)
+                {
+                    f << R"([Window][DockSpace]
+Pos=0,0
+Size=1920,991
+Collapsed=0
+
+[Window][Over View Port]
+Pos=237,0
+Size=1153,52
+Collapsed=0
+DockId=0x00000008,0
+
+[Window][Performance Profiler]
+Pos=1390,0
+Size=530,893
+Collapsed=0
+DockId=0x0000000A,2
+
+[Window][Statistics]
+Pos=0,0
+Size=237,181
+Collapsed=0
+DockId=0x00000005,0
+
+[Window][File Manager]
+Pos=237,628
+Size=1153,363
+Collapsed=0
+DockId=0x00000007,1
+
+[Window][Console]
+Pos=237,628
+Size=1153,363
+Collapsed=0
+DockId=0x00000007,0
+
+[Window][Hierarchy]
+Pos=0,181
+Size=237,810
+Collapsed=0
+DockId=0x00000006,0
+
+[Window][Inspector]
+Pos=1390,0
+Size=530,893
+Collapsed=0
+DockId=0x0000000A,0
+
+[Window][All components]
+Pos=1390,0
+Size=530,893
+Collapsed=0
+DockId=0x0000000A,1
+
+[Window][Audio Player]
+Pos=0,607
+Size=275,384
+Collapsed=0
+DockId=0x00000001,0
+
+[Window][GameWindow]
+Pos=237,52
+Size=1153,576
+Collapsed=0
+DockId=0x0000000D,0
+
+[Window][Compile helper]
+Pos=1390,893
+Size=530,98
+Collapsed=0
+DockId=0x0000000E,0
+
+[Window][Debug##Default]
+Pos=60,60
+Size=400,400
+Collapsed=0
+
+[Docking][Data]
+DockSpace           ID=0x14621557 Window=0x3DA2F1DE Pos=0,0 Size=1920,991 Split=X
+  DockNode          ID=0x0000000B Parent=0x14621557 SizeRef=1390,991 Split=X
+    DockNode        ID=0x00000003 Parent=0x0000000B SizeRef=237,991 Split=Y Selected=0x553E127E
+      DockNode      ID=0x00000005 Parent=0x00000003 SizeRef=231,181 Selected=0x553E127E
+      DockNode      ID=0x00000006 Parent=0x00000003 SizeRef=231,810 Selected=0xBABDAE5E
+    DockNode        ID=0x00000004 Parent=0x0000000B SizeRef=1153,991 Split=X
+      DockNode      ID=0x00000001 Parent=0x00000004 SizeRef=236,991 Selected=0xBABDAE5E
+      DockNode      ID=0x00000002 Parent=0x00000004 SizeRef=1684,991 Split=Y
+        DockNode    ID=0x00000008 Parent=0x00000002 SizeRef=1689,52 Selected=0xEA52331B
+        DockNode    ID=0x00000009 Parent=0x00000002 SizeRef=1689,939 Split=Y
+          DockNode  ID=0x0000000D Parent=0x00000009 SizeRef=1207,576 CentralNode=1 Selected=0x834F1B15
+          DockNode  ID=0x00000007 Parent=0x00000009 SizeRef=1207,363 Selected=0xEA83D666
+  DockNode          ID=0x0000000C Parent=0x14621557 SizeRef=530,991 Split=Y Selected=0x36DC96AB
+    DockNode        ID=0x0000000A Parent=0x0000000C SizeRef=530,893 Selected=0x36DC96AB
+    DockNode        ID=0x0000000E Parent=0x0000000C SizeRef=530,98 Selected=0xB9A5898E
+
+)";
+                }
+            );
             SaveProjectsFile();
         }
 
@@ -236,9 +335,10 @@ void SelecterGUI::OnGUI() {
 
 void SelecterGUI::SaveProjectsFile()
 {
-    auto path = ResourceManager::CreateFile("ProjectsInfo.json");
-    std::ofstream f(path);
-    Json data = Type::GetType(*this).ToJson();
-    f << data;
-    f.close();
+    ResourceManager::AtomicFileWrite("ProjectsInfo.json", [&](std::ofstream& f) 
+        {
+            Json data = Type::GetType(*this).ToJson();
+            f << data;
+        }
+    );
 }
