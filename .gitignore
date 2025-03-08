@@ -413,3 +413,5 @@ FodyWeavers.xsd
 /Engine/Lib/Debug/MiniAudio.lib
 /Engine/Lib/Debug/VisualStudioAPI.lib
 /Engine/Bin/ProjectsInfo.json
+/Projects
+/Engine/Bin/imgui.ini
