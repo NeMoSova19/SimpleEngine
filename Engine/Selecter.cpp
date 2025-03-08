@@ -16,7 +16,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	std::ios_base::sync_with_stdio(false);
 	std::locale::global(std::locale(".UTF8"));
 
-	Logger::Init();
+	//Logger::Init();
 
 	Windower::Create({ 800,800 }, L"Selecter");
 	Windower::SetFrameRate(0);
@@ -38,10 +38,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			Windower::CheckEvents();
 			if (!Windower::IsOpen()) break;
 
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
-
 			Camera::RenderAll();
 			Windower::Display();
 		}
@@ -51,7 +47,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m - 2ms);
 
 	}
-	//GameObject::DestroyAll();
 
 	return 0;
 }

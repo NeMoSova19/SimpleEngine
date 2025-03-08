@@ -24,7 +24,7 @@ GameObject::~GameObject() {
 	}
 	transform.reset();
 
-	instances.erase(GetUUID());
+	//instances.erase(GetUUID());
 	Logger::LogDbg(name + " destroyed");
 }
 

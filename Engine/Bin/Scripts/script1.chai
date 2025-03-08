@@ -1,9 +1,0 @@
-def Start(){
-	print(test._id)
-	test._id += 10;
-	print("Start");
-}
-
-def Update(){
-	print("Update");
-}
