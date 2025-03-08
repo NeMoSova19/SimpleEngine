@@ -2,7 +2,7 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/Physics/Intersections.hpp>
 #include <Engine/Components/Physics/RigidBody.hpp>
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 #include <numbers>
 
 Vector2 GetReflectedRay(Vector2 normal, Vector2 ray) {

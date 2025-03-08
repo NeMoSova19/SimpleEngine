@@ -1,6 +1,6 @@
 #include <Engine/Components/Physics/Circle.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 
 void Circle::Init(const float& radius)
 {

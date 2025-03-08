@@ -1,9 +1,9 @@
 #pragma once
 #include <Engine/Events/Events.hpp>
-#include <Engine/System/GameObject.hpp>
-#include <Engine/System/Component.hpp>
-#include <Engine/System/Logger.hpp>
-#include <Engine/System/SceneManager.hpp>
+#include <Engine/Core/GameObject.hpp>
+#include <Engine/Core/Component.hpp>
+#include <Engine/Debug/Logger.hpp>
+#include <Engine/Scene/SceneManager.hpp>
 
 template<typename T>
 concept IsIBaseEventData = std::is_base_of_v<IBaseEventData, T>;

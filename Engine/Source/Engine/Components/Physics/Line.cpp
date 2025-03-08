@@ -1,8 +1,8 @@
 #include <Engine/Components/Physics/Line.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <numeric>
-#include <Engine/Components/Camera.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
 
 void Line::Init(const Vector2& pointa, const Vector2& pointb, const bool infa, const bool infb)
 {

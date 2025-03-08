@@ -405,3 +405,6 @@ FodyWeavers.xsd
 /Engine/Lib/BridgeD.lib
 /Engine/Lib/BridgeR.lib
 /Engine/Bin/BridgeR.dll
+/Engine/Bin/Selecter.exe
+/Engine/Bin/ProjectsInfo.json
+/Engine/imgui.ini

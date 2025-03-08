@@ -3,14 +3,14 @@
 #include <Engine/Components/UI/Mask.hpp>
 #include <SFML/OpenGL.hpp>
 
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Events/WindowModule.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Windows.h>
 #include <Editor/Components/OverViewPortGUI.hpp>
-#include <Engine/FileManager/ResourceManager.hpp>
+#include <Engine/FileManager/FileManager.hpp>
 
 WNDPROC originalWindowProc = nullptr;
 
@@ -190,7 +190,6 @@ void Windower::Create(Vector2 size, std::wstring name)
 	// Setup Platform/Renderer backends
 	ImGui_ImplWin32_InitForOpenGL(rw.getSystemHandle());
 	ImGui_ImplOpenGL3_Init();
-
 }
 
 void Windower::Clear(RGBA const& col)
@@ -203,6 +202,7 @@ void Windower::Clear(RGBA const& col)
 
 void Windower::Display()
 {
+	if (!rw.isOpen()) return;
 	ImGui::Render();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 

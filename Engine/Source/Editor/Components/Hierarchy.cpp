@@ -1,10 +1,10 @@
 #include <Editor/Components/Hierarchy.hpp>
-#include <Engine/System/UniqueID.hpp>
+#include <Engine/Core/UniqueID.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/Controller.hpp>
-#include <Engine/Components/Camera.hpp>
-#include <Engine/Components/2D/Drawers.hpp>
-#include <Engine/System/SceneManager.hpp>
+#include <Engine/Components/Controller/Controller.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
+#include <Engine/Components/2D/Image.hpp>
+#include <Engine/Scene/SceneManager.hpp>
 #include <ImGUI/ImGUI.hpp>
 
 void Hierarchy::Awake() {

@@ -1,8 +1,8 @@
 #include <Editor/Components/OverViewPortGUI.hpp>
 #include <ImGUI/ImGUI.hpp>
-#include <Engine/System/SceneManager.hpp>
-#include <Engine/System/GameObject.hpp>
-#include <Engine/Components/Camera.hpp>
+#include <Engine/Scene/SceneManager.hpp>
+#include <Engine/Core/GameObject.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
 
 void OverViewPortGUI::Awake()
 {

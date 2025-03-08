@@ -1,6 +1,8 @@
 ﻿#pragma once
-#include <Engine/System/Component.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/Component.hpp>
+#include <Engine/Core/GameObject.hpp>
+#include <Engine/Core/Color.hpp>
+#include <Engine/Core/Vector2.hpp>
 
 //struct ParticleItem {
 //	Vector2 pos;

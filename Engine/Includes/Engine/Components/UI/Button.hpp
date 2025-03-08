@@ -1,12 +1,13 @@
 #pragma once
-#include <Engine/System/Component.hpp>
 #include <functional>
-#include <Engine/Settings.hpp>
+//#include <Engine/Settings.hpp>
+#include <Engine/Core/Color.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventMouse.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 
 
-struct VISUALIZER_DLL Button : public virtual Object, public Component, 
+struct Button : public virtual Object, public Component, 
 	public IEventOnEditable,
 	public IMousePressObjectHandler,
 	public IMouseReleaseObjectHandler,

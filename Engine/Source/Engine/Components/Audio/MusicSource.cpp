@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/Components/Audio/MusicSource.hpp>
-#include <Engine/System/Component.hpp>
-#include <Engine/System/Logger.hpp>
+#include <Engine/Core/Component.hpp>
+#include <Engine/Debug/Logger.hpp>
 #include <Miniaudio/miniaudio.h>
 #include <ImGUI/ImGUI.hpp>
 #include <filesystem>

@@ -1,5 +1,6 @@
 #pragma once
-#include <Engine/System/StandartTypes.hpp>
+#include <Engine/Core/Vector2.hpp>
+#include <Engine/Core/Color.hpp>
 #include <SFML/Graphics.hpp>
 #include <functional>
 #include <vector>

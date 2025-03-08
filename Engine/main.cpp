@@ -1,5 +1,3 @@
-#if 1
-
 // Editor/Components
 #include <Editor/Components/Console.hpp>
 #include <Editor/Components/AudioGUI.hpp>
@@ -17,20 +15,23 @@
 
 
 // Engine/Components
-#include <Engine/Components/Discord.hpp>
-#include <Engine/Components/MainWindow.hpp>
+#include <Engine/Components/Discord/Discord.hpp>
+#include <Engine/Components/MainWindow/MainWindow.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 // Engine/System
-#include <Engine/System/Time.hpp>
-#include <Engine/System/Locale.hpp>
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Window/Time.hpp>
+#include <Engine/Localization/Locale.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 // Engine/Events
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
 // Engine/Window
 #include <Engine/Window/Windower.hpp>
 // Engine/MST
-#include <Engine/MST/Compiler.hpp>
+#include <Engine/Serialization/Compiler.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
+#include <Engine/Core/Color.hpp>
+#include <Engine/Scene/SceneManager.hpp>
 
 
 
@@ -207,7 +208,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m-2ms);
 
 	}
-	//GameObject::DestroyAll();
 	return 0;
 }
 
@@ -243,79 +243,3 @@ void PostEditorCreation() {
 		cam->AddComponent<Camera>();
 	}
 }
-
-
-
-
-#else
-
-
-
-
-#include <Engine/Window/Windower.hpp>
-#include <Engine/System/Time.hpp>
-#include <Engine/System/SceneManager.hpp>
-#include <Engine/Components/MainWindow.hpp>
-#include <Engine/Events/EventController.hpp>
-#include <Engine/Events/MouseModule.hpp>
-#include <Selecter/Components/SelecterGUI.hpp>
-#include <Engine/FileManager/ResourceManager.hpp>
-#include <Windows.h>
-
-void CreateObjects();
-
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
-
-	srand(time(NULL));
-	std::ios_base::sync_with_stdio(false);
-	std::locale::global(std::locale(".UTF8"));
-
-	Logger::Init();
-
-	Windower::Create({ 800,800 }, L"Selecter");
-	Windower::SetFrameRate(0);
-	MouseModule::Init();
-
-	updateTime.SetFps(60);
-
-	CreateObjects();
-	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
-	GameObject::programStarted = true;
-
-	while (true) {
-		updateTime.Update();
-		if (updateTime.NeedUpdate()) {
-			updateTime.UpdateFrameTime();
-			updateTime.Reset();
-
-			Windower::Clear();
-			Windower::CheckEvents();
-			if (!Windower::IsOpen()) break;
-
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
-
-			Camera::RenderAll();
-			Windower::Display();
-		}
-
-		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
-		if (m > 2ms)
-			std::this_thread::sleep_for(m - 2ms);
-
-	}
-	//GameObject::DestroyAll();
-
-	return 0;
-}
-
-
-void CreateObjects() {
-	SceneManager::CreateNewScene("Selecter");
-
-	GameObject::GetRoot()->AddComponent<MainWindow>();
-	GameObject::GetRoot()->AddComponent<SelecterGUI>();
-}
-
-#endif

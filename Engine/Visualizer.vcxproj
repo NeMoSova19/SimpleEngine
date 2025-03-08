@@ -11,30 +11,70 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Includes\Editor\Components\CompileGUI.cpp" />
-    <ClCompile Include="Includes\Editor\Components\ViewportGUI.cpp" />
-    <ClCompile Include="Includes\Engine\Components\Controller.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
-    <ClCompile Include="Source\Engine\Components\MainWindow.cpp" />
+    <ClCompile Include="Source\Editor\Components\CompileGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\ViewportGUI.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Image.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Sprite.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\BoneAnimation.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\FlipbookAnimation.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\SpriteAnimator.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Engine\Components\Controller\Controller.cpp" />
+    <ClCompile Include="Source\Engine\Components\Discord\Discord.cpp" />
+    <ClCompile Include="Source\Engine\Components\MainWindow\MainWindow.cpp" />
+    <ClCompile Include="Source\Engine\Components\NavMesh\PathFinding.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\NetworkManager.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\UDPClient.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\UDPServer.cpp" />
+    <ClCompile Include="Source\Engine\Components\Particles\ParticleSystem.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Point.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\RigidBody.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
+    <ClCompile Include="Source\Engine\Core\Color.cpp" />
+    <ClCompile Include="Source\Engine\Core\Component.cpp" />
+    <ClCompile Include="Source\Engine\Core\Draft.cpp" />
+    <ClCompile Include="Source\Engine\Core\GameObject.cpp" />
+    <ClCompile Include="Source\Engine\Core\UniqueID.cpp" />
+    <ClCompile Include="Source\Engine\Core\Vector2.cpp" />
+    <ClCompile Include="Source\Engine\Core\Vector3.cpp" />
+    <ClCompile Include="Source\Engine\Debug\Logger.cpp" />
+    <ClCompile Include="Source\Engine\Debug\StackTrace.cpp" />
+    <ClCompile Include="Source\Engine\Events\EventController.cpp" />
+    <ClCompile Include="Source\Engine\Events\Events.cpp" />
+    <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
+    <ClCompile Include="Source\Engine\FileManager\DirectoryWatcher.cpp" />
+    <ClCompile Include="Source\Engine\FileManager\FileManager.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Converter.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Encoding.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Locale.cpp" />
+    <ClCompile Include="Source\Engine\Localization\MultyText.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Text.cpp" />
+    <ClCompile Include="Source\Engine\Resources\AssetManager.cpp" />
+    <ClCompile Include="Source\Engine\Scene\Scene.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneManager.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Compiler.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\ForDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\LoaderDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Object.cpp" />
     <ClCompile Include="Source\Engine\Serialization\StaticClassInfo.cpp" />
     <ClCompile Include="Source\Engine\Serialization\StaticEnumInfo.cpp" />
-    <ClCompile Include="Source\Engine\System\SaveManager.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Type.cpp" />
     <ClCompile Include="Includes\ImGUI\ImGuiFileDialog.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_stdlib.cpp" />
-    <ClCompile Include="Source\Discord\achievement_manager.cpp" />
-    <ClCompile Include="Source\Discord\activity_manager.cpp" />
-    <ClCompile Include="Source\Discord\application_manager.cpp" />
-    <ClCompile Include="Source\Discord\core.cpp" />
-    <ClCompile Include="Source\Discord\image_manager.cpp" />
-    <ClCompile Include="Source\Discord\lobby_manager.cpp" />
-    <ClCompile Include="Source\Discord\network_manager.cpp" />
-    <ClCompile Include="Source\Discord\overlay_manager.cpp" />
-    <ClCompile Include="Source\Discord\relationship_manager.cpp" />
-    <ClCompile Include="Source\Discord\storage_manager.cpp" />
-    <ClCompile Include="Source\Discord\store_manager.cpp" />
-    <ClCompile Include="Source\Discord\types.cpp" />
-    <ClCompile Include="Source\Discord\user_manager.cpp" />
-    <ClCompile Include="Source\Discord\voice_manager.cpp" />
     <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
@@ -52,69 +92,9 @@
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Source\Editor\ProjectData.cpp" />
-    <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
-    <ClCompile Include="Source\Engine\Components\Discord.cpp" />
-    <ClCompile Include="Source\Engine\Components\Particles\ParticleSystem.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
-    <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\RigidBody.cpp" />
-    <ClCompile Include="Source\Engine\Components\Physics\Point.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\UIText.cpp" />
-    <ClCompile Include="Source\Engine\MST\Compiler.cpp" />
-    <ClCompile Include="Source\Engine\MST\LoaderDll.cpp" />
-    <ClCompile Include="Source\Engine\Serialization\Object.cpp" />
-    <ClCompile Include="Source\Engine\Serialization\Type.cpp" />
-    <ClCompile Include="Source\Engine\System\Converter.cpp" />
-    <ClCompile Include="Source\Engine\System\Encoding.cpp" />
-    <ClCompile Include="Source\Engine\System\Locale.cpp" />
-    <ClCompile Include="Source\Engine\System\MultyText.cpp" />
-    <ClCompile Include="Source\Engine\System\SceneManager.cpp" />
-    <ClCompile Include="Source\Engine\System\StackTrace.cpp" />
-    <ClCompile Include="Source\Engine\System\Text.cpp" />
-    <ClCompile Include="Source\Miniaudio\miniaudio.c" />
-    <ClCompile Include="Source\Engine\Resources\FontResource.cpp" />
-    <ClCompile Include="Source\Engine\Resources\ImageResource.cpp" />
-    <ClCompile Include="Source\Engine\System\Draft.cpp" />
-    <ClCompile Include="Source\Engine\System\UniqueID.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Source\Engine\Components\2D\Drawers.cpp" />
-    <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
-    <ClCompile Include="Source\Engine\Components\Camera.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\ColumnGridLayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\DropDown.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\HorizontalLayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\InputField.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\LayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Scroll.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Slider.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\Toggle.cpp" />
-    <ClCompile Include="Source\Engine\Components\UI\VerticalLayoutGroup.cpp" />
-    <ClCompile Include="Source\Engine\Events\EventController.cpp" />
-    <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
-    <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
-    <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
-    <ClCompile Include="Source\Engine\System\Color.cpp" />
-    <ClCompile Include="Source\Engine\System\Component.cpp" />
-    <ClCompile Include="Source\Engine\Events\Events.cpp" />
-    <ClCompile Include="Source\Engine\FileManager\DirectoryWatcher.cpp" />
-    <ClCompile Include="Source\Engine\FileManager\ResourceManager.cpp" />
-    <ClCompile Include="Source\Engine\System\GameObject.cpp" />
-    <ClCompile Include="Source\Engine\System\Logger.cpp" />
-    <ClCompile Include="Source\Engine\System\Scene.cpp" />
-    <ClCompile Include="Source\Engine\System\StandartTypes.cpp" />
-    <ClCompile Include="Source\Engine\System\Time.cpp" />
-    <ClCompile Include="Source\Engine\System\Vector2.cpp" />
-    <ClCompile Include="Source\Engine\System\Vector3.cpp" />
+    <ClCompile Include="Source\Engine\Window\Time.cpp" />
     <ClCompile Include="Source\Engine\Window\Windower.cpp" />
-    <ClCompile Include="Source\Selecter\Components\SelecterGUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Includes\Discord\achievement_manager.h" />
@@ -143,8 +123,23 @@
     <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\ViewportSelecter.hpp" />
     <ClInclude Include="Includes\Editor\ProjectData.hpp" />
+    <ClInclude Include="Includes\Editor\VisualStudio\VisualStudio.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Image.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Sprite.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\BoneAnimation.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\FlipbookAnimation.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\SpriteAnimator.hpp" />
     <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Discord.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Camera\Camera.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Controller\Controller.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Discord\Discord.hpp" />
+    <ClInclude Include="Includes\Engine\Components\MainWindow\MainWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Components\NavMesh\PathFinding.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\NetworkManager.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\UDPClient.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\UDPServer.hpp" />
     <ClInclude Include="Includes\Engine\Components\Particles\ParticleSystem.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
@@ -153,55 +148,24 @@
     <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Point.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\UIText.hpp" />
-    <ClInclude Include="Includes\Engine\MST\Compiler.hpp" />
-    <ClInclude Include="Includes\Engine\MST\LoaderDll.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\Defines.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\Function.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\Serialization.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\StaticClassInfo.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
-    <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
-    <ClInclude Include="Includes\Engine\System\Converter.hpp" />
-    <ClInclude Include="Includes\Engine\System\Encoding.hpp" />
-    <ClInclude Include="Includes\Engine\System\Exception.hpp" />
-    <ClInclude Include="Includes\Engine\System\Locale.hpp" />
-    <ClInclude Include="Includes\Engine\System\MultyText.hpp" />
-    <ClInclude Include="Includes\Engine\System\SaveManager.hpp" />
-    <ClInclude Include="Includes\Engine\System\SceneManager.hpp" />
-    <ClInclude Include="Includes\Engine\System\StackTrace.hpp" />
-    <ClInclude Include="Includes\Engine\System\Text.hpp" />
-    <ClInclude Include="Includes\Engine\Window\Viewport.hpp" />
-    <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
-    <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
-    <ClInclude Include="Includes\ImGUI\imguiEx.hpp" />
-    <ClInclude Include="Includes\ImGUI\ImGuiFileDialog.h" />
-    <ClInclude Include="Includes\ImGUI\ImGuiFileDialogConfig.h" />
-    <ClInclude Include="Includes\ImGUI\imgui_stdlib.h" />
-    <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
-    <ClInclude Include="Includes\Engine\Components\2D\Drawers.hpp" />
-    <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
-    <ClInclude Include="Includes\Engine\Components\AudioSource.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Camera.hpp" />
-    <ClInclude Include="Includes\Editor\Components\Console.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Controller.hpp" />
-    <ClInclude Include="Includes\Editor\Components\Hierarchy.hpp" />
-    <ClInclude Include="Includes\Editor\Components\Statistics.hpp" />
-    <ClInclude Include="Includes\Engine\Components\Main.hpp" />
-    <ClInclude Include="Includes\Engine\Components\MainWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\DropDown.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\InputField.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\LayoutGroup.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\Scroll.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\Slider.hpp" />
-    <ClInclude Include="Includes\Engine\Components\UI\Toggle.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Color.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Component.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Delegate.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Draft.hpp" />
+    <ClInclude Include="Includes\Engine\Core\GameObject.hpp" />
+    <ClInclude Include="Includes\Engine\Core\UniqueID.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Vector2.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Vector3.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\Exception.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\Logger.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\PerformanceProfiler.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\StackTrace.hpp" />
     <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Events.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
@@ -209,25 +173,38 @@
     <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\FontResource.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\ImageResource.hpp" />
-    <ClInclude Include="Includes\Engine\Settings.hpp" />
-    <ClInclude Include="Includes\Engine\System\Component.hpp" />
-    <ClInclude Include="Includes\Engine\System\Delegate.hpp" />
-    <ClInclude Include="Includes\Engine\Events\Events.hpp" />
-    <ClInclude Include="Includes\Engine\System\Draft.hpp" />
-    <ClInclude Include="Includes\Engine\System\PerformanceProfiler.hpp" />
-    <ClInclude Include="Includes\Engine\System\ResourceManager.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
-    <ClInclude Include="Includes\Engine\Resources\Resource.hpp" />
-    <ClInclude Include="Includes\Engine\System\GameObject.hpp" />
-    <ClInclude Include="Includes\Engine\System\Logger.hpp" />
-    <ClInclude Include="Includes\Engine\FileManager\ResourceManager.hpp" />
-    <ClInclude Include="Includes\Engine\System\Scene.hpp" />
-    <ClInclude Include="Includes\Engine\System\StandartTypes.hpp" />
-    <ClInclude Include="Includes\Engine\System\Time.hpp" />
-    <ClInclude Include="Includes\Engine\System\UniqueID.hpp" />
+    <ClInclude Include="Includes\Engine\FileManager\FileManager.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Converter.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Encoding.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Locale.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\MultyText.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Text.hpp" />
+    <ClInclude Include="Includes\Engine\Scene\Scene.hpp" />
+    <ClInclude Include="Includes\Engine\Scene\SceneManager.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Compiler.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Defines.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Function.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\LoaderDll.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Serialization.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticClassInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
+    <ClInclude Include="Includes\Engine\Settings.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Time.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Viewport.hpp" />
     <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
+    <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
+    <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
+    <ClInclude Include="Includes\ImGUI\imguiEx.hpp" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialog.h" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialogConfig.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_stdlib.h" />
+    <ClInclude Include="Includes\Miniaudio\miniaudio.h" />
+    <ClInclude Include="Includes\Editor\Components\Console.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Hierarchy.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Statistics.hpp" />
     <ClInclude Include="Includes\ImGUI\imconfig.h" />
     <ClInclude Include="Includes\ImGUI\imgui.h" />
     <ClInclude Include="Includes\ImGUI\imgui_impl_metal.h" />
@@ -240,7 +217,6 @@
     <ClInclude Include="Includes\ImGUI\imstb_textedit.h" />
     <ClInclude Include="Includes\ImGUI\imstb_truetype.h" />
     <ClInclude Include="Includes\INI\ini.h" />
-    <ClInclude Include="Includes\Selecter\Components\SelecterGUI.hpp" />
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
     <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />
@@ -303,6 +279,8 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableModules>true</EnableModules>
+      <BuildStlModules>true</BuildStlModules>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -311,11 +289,11 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
-      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(SolutionDir)Lib\release</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>BridgeR.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -347,14 +325,18 @@
       <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableModules>true</EnableModules>
+      <BuildStlModules>true</BuildStlModules>
+      <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\sfml-libs;$(SolutionDir)Lib\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64;$(SolutionDir)Lib\debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>BridgeD.lib;opengl32.lib;sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <IgnoreSpecificDefaultLibraries>MSVCRT;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>

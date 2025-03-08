@@ -1,6 +1,6 @@
 #include <Editor/Components/Statistics.hpp>
-#include <Engine/System/GameObject.hpp>
-#include <Engine/System/Time.hpp>
+#include <Engine/Core/GameObject.hpp>
+#include <Engine/Window/Time.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <windows.h>
 #include <psapi.h>

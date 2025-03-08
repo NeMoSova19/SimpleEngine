@@ -1,8 +1,8 @@
 #include <Editor/Components/Console.hpp>
-#include <Engine/System/Logger.hpp>
+#include <Engine/Debug/Logger.hpp>
 #include <Engine/Window/Windower.hpp>
 #include <ImGUI/ImGUI.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 
 
 

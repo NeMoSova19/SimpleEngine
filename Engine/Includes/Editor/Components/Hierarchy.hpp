@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 
 struct Hierarchy : public virtual GraphicComponent {
 

@@ -5,10 +5,10 @@
 #include <Engine/Components/Physics/Line.hpp>
 #include <Engine/Components/Physics/Point.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <numbers>
 #include <source_location>
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 
 
 inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 const& line2A, Vector2 const& line2B) 

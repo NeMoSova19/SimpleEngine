@@ -1,7 +1,7 @@
 #pragma once
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Miniaudio/miniaudio.h>
-#include <Engine/System/Logger.hpp>
+#include <Engine/Debug/Logger.hpp>
 
 // Налету, для коротких звуков
 struct SoundSource : virtual Component {

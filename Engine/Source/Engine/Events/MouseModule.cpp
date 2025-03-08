@@ -1,8 +1,8 @@
 #include <stack>
 #include <SFML/Window/Event.hpp>
-#include <Engine/System/Logger.hpp>
-#include <Engine/System/Component.hpp>
-#include <Engine/Components/Camera.hpp>
+#include <Engine/Debug/Logger.hpp>
+#include <Engine/Core/Component.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>

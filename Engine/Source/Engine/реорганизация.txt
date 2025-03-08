@@ -1,0 +1,124 @@
+Engine\Source\Engine
+│
+├── Components
+│   ├── 2D
+│   │   ├── Image.cpp
+│   │   ├── Sprite.cpp
+│   │   ├── Transform.cpp
+│   │
+│   ├── Audio
+│   │   ├── MusicSource.cpp
+│   │   ├── SoundSource.cpp
+│   │
+│   ├── Animation                        <-- (НОВОЕ) Анимация
+│   │   ├── SpriteAnimator.cpp           <-- (НОВОЕ) Анимация спрайтов
+│   │   ├── BoneAnimation2D.cpp          <-- (НОВОЕ) 2D-костная анимация
+│   │   ├── FlipbookAnimation.cpp        <-- (НОВОЕ) Покадровая анимация
+│   │
+│   ├── Camera
+│   │   ├── Camera.cpp
+│   │
+│   ├── Controller
+│   │   ├── ControllerWASD.cpp
+│   │   ├── ControllerArrows.cpp
+│   │   ├── Controller-//-.cpp
+│   │
+│   ├── Discord
+│   │   ├── Discord.cpp
+│   │
+│   ├── Network                          <-- (НОВОЕ) Сетевой мультиплеер
+│   │   ├── NetworkManager.cpp           <-- (НОВОЕ) Базовая сетка клиент-сервер
+│   │   ├── UDPClient.cpp                <-- (НОВОЕ) Клиент UDP
+│   │   ├── UDPServer.cpp                <-- (НОВОЕ) Сервер UDP
+│   │
+│   ├── NavMesh2D                        <-- (НОВОЕ) Навигационная сетка 2D
+│   │   ├── Pathfinding2D.cpp            <-- (НОВОЕ) A* поиск пути
+│   │
+│   ├── MainWindow
+│   │   ├── MainWindow.cpp
+│   │
+│   ├── Particles
+│   │   ├── ParticleSystem.cpp
+│   │
+│   ├── Physics
+│   │   ├── AABB.cpp
+│   │   ├── Capsule.cpp
+│   │   ├── Circle.cpp
+│   │   ├── Collider.cpp
+│   │   ├── CollisionInfo.cpp
+│   │   ├── Intersections.cpp
+│   │   ├── Line.cpp
+│   │   ├── Point.cpp
+│   │   ├── RigidBody.cpp
+│   │   ├── SoftBody2D.cpp               <-- (НОВОЕ) Поддержка мягких тел
+│   │   ├── RopePhysics.cpp              <-- (НОВОЕ) Физика веревок/цепей
+│   │   ├── Constraints2D.cpp            <-- (НОВОЕ) Ограничения (пружины, шарниры)
+│   │
+│   ├── UI
+│       ├── Button.cpp
+│       ├── ColumnGridLayoutGroup.cpp
+│       ├── DropDown.cpp
+│       ├── HorizontalLayoutGroup.cpp
+│       ├── InputField.cpp
+│       ├── LayoutGroup.cpp
+│       ├── Mask.cpp
+│       ├── Scroll.cpp
+│       ├── Slider.cpp
+│       ├── Toggle.cpp
+│       ├── UIText.cpp
+│       ├── VerticalLayoutGroup.cpp
+│
+├── Events
+│   ├── EventController.cpp
+│   ├── Events.cpp
+│   ├── KeyboardModule.cpp
+│   ├── MouseModule.cpp
+│   ├── WindowModule.cpp
+│
+├── FileManager
+│   ├── DirectoryWatcher.cpp
+│   ├── ResourceManager.cpp
+│
+├── Serialization
+│   ├── ForDll.cpp
+│   ├── Object.cpp
+│   ├── StaticClassInfo.cpp
+│   ├── StaticEnumInfo.cpp
+│   ├── Type.cpp
+│   ├── Compiler.cpp
+│   ├── LoaderDll.cpp
+│
+├── Debug
+│   ├── Logger.cpp            
+│   ├── StackTrace.cpp        
+│
+├── Localization
+│   ├── Locale.cpp            
+│   ├── MultyText.cpp         
+│   ├── Text.cpp              
+│   ├── Encoding.cpp          
+│   ├── Converter.cpp         
+│
+├── Scene
+│   ├── Scene.cpp             
+│   ├── SceneManager.cpp      
+│   ├── SaveManager.cpp
+│
+├── Core
+│   ├── Component.cpp         
+│   ├── GameObject.cpp        
+│   ├── UniqueID.cpp          
+│   ├── Vector2.cpp           
+│   ├── Vector3.cpp           
+│   ├── Color.cpp             
+│   ├── Draft.cpp             
+│
+├── Window
+│   ├── Windower.cpp
+│   ├── Time.cpp
+│
+├── Resources
+│   ├── AssetManager.cpp                 <-- (НОВОЕ) Централизованное управление ресурсами
+│   ├── FontResource.cpp
+│   ├── ImageResource.cpp
+│   ├── TextResource.cpp

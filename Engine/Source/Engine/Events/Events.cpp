@@ -1,5 +1,5 @@
 #include <Engine/Events/Events.hpp>
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
 

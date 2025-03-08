@@ -1,13 +1,16 @@
-#include <Engine/FileManager/ResourceManager.hpp>
 #include <Selecter/Components/SelecterGUI.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <ImGUI/ImGuiFileDialog.h>
-#include <Engine/System/Time.hpp>
+#include <Engine/Window/Time.hpp>
 #include <nlohmann/json.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <fstream>
 #include <format>
+#include <Engine/FileManager/FileManager.hpp>
+#include <Editor/VisualStudio/VisualStudio.hpp>
 #include <Engine/Window/Windower.hpp>
+#include <Windows.h>
+#include <WinUser.h>
 
 using Json = nlohmann::json;
 
@@ -23,7 +26,7 @@ std::string GetDateTime() {
 
 void SelecterGUI::Awake()
 {
-    auto path = ResourceManager::CreateFile("ProjectsInfo.json");
+    auto path = ResourceManager::CreateFileM("ProjectsInfo.json");
     std::ifstream f(path);
     Json data;
     try {
@@ -67,8 +70,11 @@ void SelecterGUI::OnGUI() {
 
             ImGui::Selectable(std::format("{}##{}", projectData[u].name.string(), i).c_str(), true);
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
-                system((std::string("start engine.exe \"") + u + '"').c_str());
+                //system((std::string("start engine.exe \"") + u + '"').c_str());
+                ShellExecute(NULL, "open", "engine.exe", u.c_str(), NULL, SW_SHOW);
+                ImGui::End();
                 Windower::Close();
+                return;
             }
 
             // Проверяем, была ли нажата правая кнопка мыши на этой кнопке
@@ -89,7 +95,7 @@ void SelecterGUI::OnGUI() {
                 }
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
                 if (ImGui::MenuItem("Force delete")) {
-                    ResourceManager::DeleteFile(fs::path(u).parent_path());
+                    ResourceManager::DeleteFileM(fs::path(u).parent_path());
                     projects.erase(it);
                     SaveProjectsFile();
                     ImGui::PopStyleColor();
@@ -194,7 +200,7 @@ void SelecterGUI::OnGUI() {
         if (ImGui::Button("Create") && !projectName.empty() && !ResourceManager::Exists(calculatedPath)) {
             showInputPopup = false;
 
-            auto path = ResourceManager::CreateFile(pathToNewProject + '\\' + projectName + '\\' + projectName + ".proj");
+            auto path = ResourceManager::CreateFileM(pathToNewProject + '\\' + projectName + '\\' + projectName + ".proj");
                     
             projects.insert(path.string());
 
@@ -304,6 +310,13 @@ DockSpace           ID=0x14621557 Window=0x3DA2F1DE Pos=0,0 Size=1920,991 Split=
                 }
             );
             SaveProjectsFile();
+
+            auto vcproj = VisualStudio::CreateProject(pathToNewProject + '\\' + projectName);
+            if (vcproj) {
+                vcproj->Save();
+                VisualStudio::VisualProject::WaitForVisualStudioToBeReady(*vcproj);
+                vcproj->Close();
+            }
         }
 
         ImGui::SameLine();

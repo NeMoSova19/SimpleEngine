@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
 #include <Engine/Events/Events.hpp>
-#include <Engine/System/StandartTypes.hpp>
+#include <Engine/Core/Vector2.hpp>
 
 struct MouseData {
 	enum class MouseButton : uint8_t // названия клавиш мыши

@@ -1,5 +1,6 @@
 ﻿#include <Engine/Components/Particles/ParticleSystem.hpp>
-#include <Engine/System/Time.hpp>
+#include <Engine/Window/Time.hpp>
+#include <Engine/Core/Color.hpp>
 #include <numbers>
 
 void ParticleSystem::OnDraft(Draft& dr)
