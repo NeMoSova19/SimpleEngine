@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Includes\ImGUI\imgui.cpp" />
+    <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
+    <ClCompile Include="Includes\ImGUI\ImGuiFileDialog.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_draw.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_stdlib.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
+    <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
+    <ClCompile Include="Selecter.cpp" />
+    <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\CompileGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\Console.cpp" />
+    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
+    <ClCompile Include="Source\Editor\Components\InspectorGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\OverViewPortGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
+    <ClCompile Include="Source\Editor\Components\Statistics.cpp" />
+    <ClCompile Include="Source\Editor\Components\ViewportGUI.cpp" />
+    <ClCompile Include="Source\Editor\ProjectData.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Image.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Sprite.cpp" />
+    <ClCompile Include="Source\Engine\Components\2D\Transform.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\BoneAnimation.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\FlipbookAnimation.cpp" />
+    <ClCompile Include="Source\Engine\Components\Animation\SpriteAnimator.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\MusicSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Audio\SoundSource.cpp" />
+    <ClCompile Include="Source\Engine\Components\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Engine\Components\Controller\Controller.cpp" />
+    <ClCompile Include="Source\Engine\Components\Discord\Discord.cpp" />
+    <ClCompile Include="Source\Engine\Components\MainWindow\MainWindow.cpp" />
+    <ClCompile Include="Source\Engine\Components\NavMesh\PathFinding.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\NetworkManager.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\UDPClient.cpp" />
+    <ClCompile Include="Source\Engine\Components\Network\UDPServer.cpp" />
+    <ClCompile Include="Source\Engine\Components\Particles\ParticleSystem.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\AABB.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Capsule.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Circle.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Collider.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\CollisionInfo.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Intersections.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Line.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Point.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\RigidBody.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Button.cpp" />
+    <ClCompile Include="Source\Engine\Components\UI\Mask.cpp" />
+    <ClCompile Include="Source\Engine\Core\Color.cpp" />
+    <ClCompile Include="Source\Engine\Core\Component.cpp" />
+    <ClCompile Include="Source\Engine\Core\Draft.cpp" />
+    <ClCompile Include="Source\Engine\Core\GameObject.cpp" />
+    <ClCompile Include="Source\Engine\Core\UniqueID.cpp" />
+    <ClCompile Include="Source\Engine\Core\Vector2.cpp" />
+    <ClCompile Include="Source\Engine\Core\Vector3.cpp" />
+    <ClCompile Include="Source\Engine\Debug\Logger.cpp" />
+    <ClCompile Include="Source\Engine\Debug\StackTrace.cpp" />
+    <ClCompile Include="Source\Engine\Events\EventController.cpp" />
+    <ClCompile Include="Source\Engine\Events\Events.cpp" />
+    <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\MouseModule.cpp" />
+    <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
+    <ClCompile Include="Source\Engine\FileManager\DirectoryWatcher.cpp" />
+    <ClCompile Include="Source\Engine\FileManager\FileManager.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Converter.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Encoding.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Locale.cpp" />
+    <ClCompile Include="Source\Engine\Localization\MultyText.cpp" />
+    <ClCompile Include="Source\Engine\Localization\Text.cpp" />
+    <ClCompile Include="Source\Engine\Resources\AssetManager.cpp" />
+    <ClCompile Include="Source\Engine\Scene\Scene.cpp" />
+    <ClCompile Include="Source\Engine\Scene\SceneManager.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Compiler.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\ForDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\LoaderDll.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Object.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticClassInfo.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\StaticEnumInfo.cpp" />
+    <ClCompile Include="Source\Engine\Serialization\Type.cpp" />
+    <ClCompile Include="Source\Engine\Window\Time.cpp" />
+    <ClCompile Include="Source\Engine\Window\Windower.cpp" />
+    <ClCompile Include="Source\Selecter\Components\SelecterGUI.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Includes\Editor\Components\AllComponentsGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\CompileGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Console.hpp" />
+    <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Hierarchy.hpp" />
+    <ClInclude Include="Includes\Editor\Components\InspectorGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\OverViewPortGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\Statistics.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ViewportSelecter.hpp" />
+    <ClInclude Include="Includes\Editor\ProjectData.hpp" />
+    <ClInclude Include="Includes\Editor\VisualStudio\VisualStudio.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Image.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Sprite.hpp" />
+    <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\BoneAnimation.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\FlipbookAnimation.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Animation\SpriteAnimator.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Audio\MusicSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Audio\SoundSource.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Camera\Camera.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Controller\Controller.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Discord\Discord.hpp" />
+    <ClInclude Include="Includes\Engine\Components\MainWindow\MainWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Components\NavMesh\PathFinding.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\NetworkManager.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\UDPClient.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Network\UDPServer.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Particles\ParticleSystem.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Point.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
+    <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Color.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Component.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Delegate.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Draft.hpp" />
+    <ClInclude Include="Includes\Engine\Core\GameObject.hpp" />
+    <ClInclude Include="Includes\Engine\Core\UniqueID.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Vector2.hpp" />
+    <ClInclude Include="Includes\Engine\Core\Vector3.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\Exception.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\Logger.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\PerformanceProfiler.hpp" />
+    <ClInclude Include="Includes\Engine\Debug\StackTrace.hpp" />
+    <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Events.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
+    <ClInclude Include="Includes\Engine\Events\IEventWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
+    <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
+    <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
+    <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
+    <ClInclude Include="Includes\Engine\FileManager\FileManager.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Converter.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Encoding.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Locale.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\MultyText.hpp" />
+    <ClInclude Include="Includes\Engine\Localization\Text.hpp" />
+    <ClInclude Include="Includes\Engine\Scene\Scene.hpp" />
+    <ClInclude Include="Includes\Engine\Scene\SceneManager.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Compiler.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Defines.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Function.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\LoaderDll.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Object.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Serialization.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticClassInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
+    <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Time.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Viewport.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
+    <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
+    <ClInclude Include="Includes\ImGUI\imconfig.h" />
+    <ClInclude Include="Includes\ImGUI\imgui.h" />
+    <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
+    <ClInclude Include="Includes\ImGUI\imguiEx.hpp" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialog.h" />
+    <ClInclude Include="Includes\ImGUI\ImGuiFileDialogConfig.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_metal.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_opengl3.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_osx.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_impl_win32.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_internal.h" />
+    <ClInclude Include="Includes\ImGUI\imgui_stdlib.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_rectpack.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_textedit.h" />
+    <ClInclude Include="Includes\ImGUI\imstb_truetype.h" />
+    <ClInclude Include="Includes\Selecter\Components\SelecterGUI.hpp" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{1E1DE0C7-CB14-41B0-8AEB-EC5E0F768985}</ProjectGuid>
+    <RootNamespace>Selecter</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>Selecter</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <ConfigurationType>Application</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)Bin\</OutDir>
+    <IntDir>$(SolutionDir)Temp\$(ProjectName)\$(Configuration)\</IntDir>
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IntDir>$(SolutionDir)Temp\$(ProjectName)\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)Bin\</OutDir>
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableModules>true</EnableModules>
+      <BuildStlModules>true</BuildStlModules>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SIMPLEENGINE_EXTERNAL_LIB)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
+      <EntryPointSymbol>
+      </EntryPointSymbol>
+      <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
+      <AdditionalDependencies>Bridge.lib;opengl32.lib;MiniAudio.lib;VisualStudioAPI.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib</AdditionalDependencies>
+    </Link>
+    <Xdcmake>
+      <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
+    </Xdcmake>
+    <Bscmake>
+      <OutputFile>$(IntDir)$(TargetName).bsc</OutputFile>
+    </Bscmake>
+    <PreBuildEvent>
+      <Command>echo "sborka"</Command>
+    </PreBuildEvent>
+    <PreLinkEvent>
+      <Command>echo "komponovka"</Command>
+    </PreLinkEvent>
+    <PostBuildEvent>
+      <Command>echo "sborka okonchena"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR</PreprocessorDefinitions>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableModules>true</EnableModules>
+      <BuildStlModules>true</BuildStlModules>
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
+      <SubSystem>Windows</SubSystem>
+      <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
+      <AdditionalDependencies>Bridge.lib;opengl32.lib;MiniAudio.lib;VisualStudioAPI.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+    </Link>
+    <Xdcmake>
+      <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
+    </Xdcmake>
+    <Bscmake>
+      <OutputFile>$(IntDir)$(TargetName).bsc</OutputFile>
+    </Bscmake>
+    <PreBuildEvent>
+      <Command>echo "sborka"</Command>
+    </PreBuildEvent>
+    <PreLinkEvent>
+      <Command>echo "komponovka"</Command>
+    </PreLinkEvent>
+    <PostBuildEvent>
+      <Command>echo "sborka okonchena"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

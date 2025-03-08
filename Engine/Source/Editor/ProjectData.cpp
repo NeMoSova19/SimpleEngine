@@ -1,5 +1,5 @@
-#include <Engine/FileManager/ResourceManager.hpp>
-#include <Engine/System/SceneManager.hpp>
+#include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Scene/SceneManager.hpp>
 #include <Editor/ProjectData.hpp>
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -23,7 +23,7 @@ void ProjectData::LoadProject(fs::path const& path)
 
 void ProjectData::SaveProject()
 {
-    auto _path = ResourceManager::CreateFile(path);
+    auto _path = ResourceManager::CreateFileM(path);
     std::ofstream f(_path);
     Json data = Type::GetType(*this).ToJson();
     f << data;

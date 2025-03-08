@@ -1,6 +1,6 @@
 #pragma once
-#include <Engine/System/StandartTypes.hpp>
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Vector2.hpp>
+#include <Engine/Core/Component.hpp>
 
 struct RigidBody : Component {
 

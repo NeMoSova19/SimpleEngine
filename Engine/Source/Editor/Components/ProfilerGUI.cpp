@@ -1,5 +1,5 @@
 #include <Editor/Components/ProfilerGUI.hpp>
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 #include <ImGUI/ImGUI.hpp>
 
 void ProfilerGUI::Awake() {

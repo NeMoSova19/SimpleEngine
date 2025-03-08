@@ -1,13 +1,13 @@
 #include <Engine/Components/2D/Transform.hpp>
-#include <Engine/Components/2D/Drawers.hpp>
+#include <Engine/Components/2D/Image.hpp>
 #include <Engine/Components/UI/Button.hpp>
-#include <Engine/Components/UI/UIText.hpp>
+//#include <Engine/Components/UI/UIText.hpp>
 
 void Button::Start()
 {
-	if (GetGameObject()->HasComponent<TextComponent>()) {
-		GetGameObject()->GetComponent<TextComponent>()->SetText(L"Button");
-	}
+	//if (GetGameObject()->HasComponent<TextComponent>()) {
+		//GetGameObject()->GetComponent<TextComponent>()->SetText(L"Button");
+	//}
 }
 
 void Button::OnEditable(IEventOnEditable::State)

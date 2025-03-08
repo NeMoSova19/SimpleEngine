@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/System/UniqueID.hpp>
+#include <Engine/Core/UniqueID.hpp>
 #include <Engine/Serialization/Defines.hpp>
 #include <map>
 #include <unordered_map>
@@ -59,16 +59,16 @@ struct Object : std::enable_shared_from_this<Object>
     template<class T>
     static std::shared_ptr<T> GetObjectByUUID(std::string uuid)
     {
-        if (objects.contains(uuid))
-        {
-            return objects[uuid]->GetSharedPtr<T>();
-        }
+        //if (objects.contains(uuid))
+        //{
+        //    return objects[uuid]->GetSharedPtr<T>();
+        //}
         return nullptr;
     }
 
     virtual void SetUUID(std::string const& uuid);
     std::string GetUUID();
-    static std::unordered_map<std::string, Object*>& GetAllAbjects() { return objects; }
+    static std::unordered_map<std::string, Object*> GetAllAbjects() { return {}; }
 
 
     virtual const size_t GetHashCode() const;
@@ -94,5 +94,5 @@ private:
     } __init_class__;
 
     std::string uuid;
-    static inline std::unordered_map<std::string, Object*> objects;
+    //static inline std::unordered_map<std::string, Object*> objects;
 };

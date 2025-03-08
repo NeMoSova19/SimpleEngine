@@ -1,5 +1,3 @@
-#if 1
-
 // Editor/Components
 #include <Editor/Components/Console.hpp>
 #include <Editor/Components/AudioGUI.hpp>
@@ -17,24 +15,28 @@
 
 
 // Engine/Components
-#include <Engine/Components/Discord.hpp>
-#include <Engine/Components/MainWindow.hpp>
+#include <Engine/Components/Discord/Discord.hpp>
+#include <Engine/Components/MainWindow/MainWindow.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 // Engine/System
-#include <Engine/System/Time.hpp>
-#include <Engine/System/Locale.hpp>
-#include <Engine/System/PerformanceProfiler.hpp>
+#include <Engine/Window/Time.hpp>
+#include <Engine/Localization/Locale.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 // Engine/Events
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
 // Engine/Window
 #include <Engine/Window/Windower.hpp>
 // Engine/MST
-#include <Engine/MST/Compiler.hpp>
+#include <Engine/Serialization/Compiler.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
+#include <Engine/Core/Color.hpp>
+#include <Engine/Scene/SceneManager.hpp>
 
 
 
 void EditorCreation();
+void PostEditorCreation();
 
 
 //#include <cuda_runtime.h>
@@ -46,10 +48,11 @@ void EditorCreation();
 /*
 TODO первоочередные:
 --------------------
-доделать окошки в файловом менеджере
 связать программу с vs api на c#
+в Transform добавить static переменную специального класса для выбора якорей, связать якори с позиционированием
+доделать окошки в файловом менеджере
 
-обновление файлового менеджера при создании/удалении папок
+обновление файлового менеджера при создании/удалении папок !!!
 
 добавить возможность изменять размер и вращать объекты в редакторе
 отключить обработку или отправку событий в редакторе до старта
@@ -119,22 +122,29 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	{
 		auto args = GetArgs(lpCmdLine);
 		if (args.size() == 2) {
+			auto ep = fs::path(args[0]);
+			if (ep.is_relative()) {
+				ResourceManager::EnginePath = fs::current_path();
+			}
+			else {
+				ResourceManager::EnginePath = fs::path(args[0]).parent_path();
+			}
 			ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
 			Logger::Init();
 			Compiler::Init();
 			ResourceManager::DirectoryWatcherInit();
 			EditorCreation();
 			projectData.LoadProject(args[1]);
+			PostEditorCreation();
 		}
 		else {
+			system("start Selecter.exe");
 			return -1;
-			ResourceManager::SetProjectPath(fs::path(args[0]).parent_path());
-			Logger::Init();
-			Compiler::Init();
-			ResourceManager::DirectoryWatcherInit();
-			Logger::LogErr("Вы работаете не в проекте!");
 		}
 	}
+
+	Logger::LogInfo("Путь до движка: {}", ResourceManager::EnginePath.string());
+	Logger::LogInfo("Путь до проекта: {}", fs::current_path().string());
 	
 	Windower::Create({ 800,800 }, L"SimEngine");
 	Windower::SetFrameRate(0);
@@ -198,7 +208,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m-2ms);
 
 	}
-	//GameObject::DestroyAll();
 	return 0;
 }
 
@@ -226,79 +235,11 @@ void EditorCreation() {
 	cam->SetBgColor(RGBA(56, 56, 56, 255));
 }
 
-
-
-
-
-#else
-
-
-
-
-#include <Engine/Window/Windower.hpp>
-#include <Engine/System/Time.hpp>
-#include <Engine/System/SceneManager.hpp>
-#include <Engine/Components/MainWindow.hpp>
-#include <Engine/Events/EventController.hpp>
-#include <Engine/Events/MouseModule.hpp>
-#include <Selecter/Components/SelecterGUI.hpp>
-#include <Engine/FileManager/ResourceManager.hpp>
-#include <Windows.h>
-
-void CreateObjects();
-
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
-
-	srand(time(NULL));
-	std::ios_base::sync_with_stdio(false);
-	std::locale::global(std::locale(".UTF8"));
-
-	Logger::Init();
-
-	Windower::Create({ 800,800 }, L"Selecter");
-	Windower::SetFrameRate(0);
-	MouseModule::Init();
-
-	updateTime.SetFps(60);
-
-	CreateObjects();
-	EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Start(); });
-	GameObject::programStarted = true;
-
-	while (true) {
-		updateTime.Update();
-		if (updateTime.NeedUpdate()) {
-			updateTime.UpdateFrameTime();
-			updateTime.Reset();
-
-			Windower::Clear();
-			Windower::CheckEvents();
-			if (!Windower::IsOpen()) break;
-
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->FixedUpdate(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->Update(); });
-			//EventController::CallComponents<Component>(GameObject::GetRoot(), true, [](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
-
-			Camera::RenderAll();
-			Windower::Display();
-		}
-
-		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
-		if (m > 2ms)
-			std::this_thread::sleep_for(m - 2ms);
-
+void PostEditorCreation() {
+	if (SceneManager::GetScenes().size() == 1)
+	{
+		SceneManager::CreateNewScene();
+		auto cam = GameObject::Create("Camera");
+		cam->AddComponent<Camera>();
 	}
-	//GameObject::DestroyAll();
-
-	return 0;
 }
-
-
-void CreateObjects() {
-	SceneManager::CreateNewScene("Selecter");
-
-	GameObject::GetRoot()->AddComponent<MainWindow>();
-	GameObject::GetRoot()->AddComponent<SelecterGUI>();
-}
-
-#endif

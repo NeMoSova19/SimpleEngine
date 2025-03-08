@@ -1,6 +1,6 @@
 #pragma once
-#include <Engine/System/Component.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/Component.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <Engine/Events/EventController.hpp>
 
 #include <queue>

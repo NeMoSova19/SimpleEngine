@@ -1,6 +1,6 @@
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <ImGUI/ImGUI.hpp>
-#include <Engine/FileManager/ResourceManager.hpp>
+#include <Engine/FileManager/FileManager.hpp>
 
 
 void FileManagerGUI::OnGUI() {
@@ -38,7 +38,7 @@ void FileManagerGUI::OnGUI() {
             ImGui::InputText("File Name", &buf);
 
             if (ImGui::Button("Create")) {
-                ResourceManager::CreateFile(current_path / buf);
+                ResourceManager::CreateFileM(current_path / buf);
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();
@@ -68,7 +68,7 @@ void FileManagerGUI::OnGUI() {
             ImGui::InputText("Script Name", &buf);
 
             if (ImGui::Button("Create")) {
-                ResourceManager::CreateFile(current_path / buf);
+                ResourceManager::CreateFileM(current_path / buf);
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();
@@ -165,7 +165,7 @@ void FileManagerGUI::OnGUI() {
 
 void FileManagerGUI::OnDestroy()
 {
-    ResourceManager::EraseCallbackOnFileSystemEdit(callback);
+    //ResourceManager::EraseCallbackOnFileSystemEdit(callback);
 }
 
 void FileManagerGUI::Awake()
@@ -176,7 +176,7 @@ void FileManagerGUI::Awake()
 
 void FileManagerGUI::Start()
 {
-    callback = ResourceManager::AddCallbackOnFileSystemEdit([this](DirectoryWatcher::FileEventType, fs::path, fs::path) {RefreshDirectory(); });
+    //callback = ResourceManager::AddCallbackOnFileSystemEdit([this](DirectoryWatcher::FileEventType, fs::path, fs::path) {RefreshDirectory(); });
 }
 
 void FileManagerGUI::RefreshDirectory() {

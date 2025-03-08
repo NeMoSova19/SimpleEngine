@@ -1,6 +1,6 @@
 #pragma once
-#include <Engine/FileManager/ResourceManager.hpp>
-#include <Engine/System/Component.hpp>
+#include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Core/Component.hpp>
 #include <filesystem>
 #include <set>
 

@@ -1,6 +1,6 @@
 #pragma once
 #include <Engine/Events/IEventMouse.hpp>
-#include <Engine/Components/Camera.hpp>
+#include <Engine/Components/Camera/Camera.hpp>
 
 
 

@@ -1,7 +1,7 @@
 #include <Editor/Components/InspectorGUI.hpp>
 #include <Engine/Serialization/Object.hpp>
 #include <Editor/Components/Hierarchy.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <SFML/Window.hpp>
 #include <Engine/Window/Windower.hpp>
@@ -213,7 +213,7 @@ void DrawChar(std::string const& name, Type& var, size_t id) {
     ImGui::NextColumn();
 }
 
-#include <Engine/System/Logger.hpp>
+#include <Engine/Debug/Logger.hpp>
 
 void DrawString(std::string const& name, Type& var, size_t id) {
     ImGui::Text(name.c_str());
@@ -351,6 +351,9 @@ void RecursiveVisitClassInfo(std::shared_ptr<StaticClassInfo> root, std::functio
     func(root);
 }
 
+#include <Editor/VisualStudio/VisualStudio.hpp>
+#include <Engine/FileManager/FileManager.hpp>
+
 void InspectorGUI::OnGUI()
 {
     static bool dragging{ false };
@@ -392,7 +395,12 @@ void InspectorGUI::OnGUI()
                     ImGui::SameLine();
                     // GoToFile
                     if (ImGui::Button(std::format("GoToFile##GoToFile{}", val.component->GetUUID()).c_str())) {
-                        system(std::format("start {}", val.component->GetStaticClassInfo()->file).c_str());
+                        auto proj = VisualStudio::AnyOpenProject(fs::current_path());
+                        if (proj) {
+                            proj->Activate();
+                            proj->OpenItem(val.component->GetStaticClassInfo()->file);
+                        }
+                        //system(std::format("start {}", val.component->GetStaticClassInfo()->file).c_str());
                     }
 
                     ImGui::Columns(2, "VariableTable");

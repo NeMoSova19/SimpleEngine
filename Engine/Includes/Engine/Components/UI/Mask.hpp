@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <Engine/Settings.hpp>
 

@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Engine/Components/Audio/SoundSource.hpp>
 #include <Engine/Components/Audio/MusicSource.hpp>
 

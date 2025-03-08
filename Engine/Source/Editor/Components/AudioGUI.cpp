@@ -1,5 +1,5 @@
 #include <Editor/Components/AudioGUI.hpp>
-#include <Engine/System/GameObject.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <format>
 

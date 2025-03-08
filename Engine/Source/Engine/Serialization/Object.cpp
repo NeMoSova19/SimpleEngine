@@ -5,37 +5,37 @@
 
 Object::Object()
 {
-    uuid = UID::Generate();
-    objects[uuid] = this;
+    //uuid = UID::Generate();
+    //objects[uuid] = this;
 }
 
 Object::Object(Object const& other)
 {
-    uuid = UID::Generate();
-    objects[uuid] = this;
+    //uuid = UID::Generate();
+    //objects[uuid] = this;
 }
 
 Object::Object(Object&& other) noexcept
 {
-    uuid = other.uuid;
-    objects[uuid] = this;
+    //uuid = other.uuid;
+    //objects[uuid] = this;
 }
 
 Object::~Object() {
-    objects.erase(uuid);
+    //objects.erase(uuid);
 }
 
 Object& Object::operator=(Object const& other)
 {
-    uuid = UID::Generate();
-    objects[uuid] = this;
+    //uuid = UID::Generate();
+    //objects[uuid] = this;
     return *this;
 }
 
 Object& Object::operator=(Object&& other) noexcept
 {
-    uuid = other.uuid;
-    objects[uuid] = this;
+    //uuid = other.uuid;
+    //objects[uuid] = this;
     return *this;
 }
 
@@ -50,18 +50,18 @@ std::shared_ptr<Object> Object::GetSharedPtr() {
 
 std::shared_ptr<Object> Object::GetObjectByUUID(std::string uuid)
 {
-    if (objects.contains(uuid))
-    {
-        return objects[uuid]->GetSharedPtr();
-    }
+    //if (objects.contains(uuid))
+    //{
+    //    return objects[uuid]->GetSharedPtr();
+    //}
     return nullptr;
 }
 
 void Object::SetUUID(std::string const& uuid)
 {
-    objects.erase(uuid);
+    //objects.erase(uuid);
     this->uuid = uuid;
-    objects[uuid] = this;
+    //objects[uuid] = this;
 }
 
 std::string Object::GetUUID()

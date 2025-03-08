@@ -1,10 +1,10 @@
 #pragma once
+#include <Engine/Core/Vector2.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
-#include <Engine/System/StandartTypes.hpp>
-#include <Engine/Window/Windower.hpp>
-#include <Engine/System/Component.hpp>
-#include <set>
-#include <Engine/Settings.hpp>
+//#include <Engine/Window/Windower.hpp>
+//#include <set>
+//#include <Engine/Settings.hpp>
 
 struct Rect : Object
 {

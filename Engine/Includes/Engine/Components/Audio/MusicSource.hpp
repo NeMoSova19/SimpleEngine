@@ -1,11 +1,12 @@
 #pragma once
-#include <Engine/System/Component.hpp>
+#include <Engine/Core/Component.hpp>
 #include <Miniaudio/miniaudio.h>
-#include <Engine/System/Logger.hpp>
+#include <Engine/Debug/Logger.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Components/2D/Transform.hpp>
-#include <Miniaudio/miniaudio.h>
-#include <Engine/System/Exception.hpp>
+#include <Engine/Debug/Exception.hpp>
+#include <Engine/Core/Vector2.hpp>
+#include <Engine/Core/Draft.hpp>
 
 namespace fs = std::filesystem;
 
