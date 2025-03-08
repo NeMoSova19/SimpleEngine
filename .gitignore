@@ -413,3 +413,4 @@ FodyWeavers.xsd
 /Engine/Lib/Debug/Discord.lib
 /Engine/Lib/Debug/MiniAudio.lib
 /Engine/Lib/Debug/VisualStudioAPI.lib
+/Engine/Bin/ProjectsInfo.json
