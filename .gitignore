@@ -31,8 +31,7 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
-!/Engine/Includes/Engine/Debug
-!/Engine/Source/Engine/Debug
+
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -400,15 +399,10 @@ FodyWeavers.xsd
 *.sln.iml
 /Compiler2
 *.exp
-/Engine/Bin/Bridge.dll
 /Engine/Bin/Engine.exe
-/Engine/Lib/Bridge.lib
-/Engine/Bin/imgui.ini
-/Engine/Bin/BridgeD.dll
-/Engine/Lib/BridgeD.lib
-/Engine/Lib/BridgeR.lib
-/Engine/Bin/BridgeR.dll
 /Engine/Bin/Selecter.exe
 /Engine/Bin/ProjectsInfo.json
-/Engine/imgui.ini
 /Projects/Seks
+!/Engine/Includes/Engine/Debug
+!/Engine/Source/Engine/Debug
+/Engine/Bin/Bridge.dll
