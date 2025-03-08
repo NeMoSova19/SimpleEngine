@@ -406,3 +406,10 @@ FodyWeavers.xsd
 !/Engine/Includes/Engine/Debug
 !/Engine/Source/Engine/Debug
 /Engine/Bin/Bridge.dll
+!/Engine/Lib/Debug
+!/Engine/Lib/Release
+/Engine/Lib/Debug/Bridge.lib
+*.idb
+/Engine/Lib/Debug/Discord.lib
+/Engine/Lib/Debug/MiniAudio.lib
+/Engine/Lib/Debug/VisualStudioAPI.lib
