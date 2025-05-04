@@ -14,14 +14,14 @@ Scene::Scene(Text _name) : isLoaded(true), isActive(true)
 {
     name = FixFileName(_name);
 	filePath = "Scenes\\" + name.string() + ".scene";
-    root = GameObject::CreateRoot(name); // std::make_shared<GameObject>(true, name);// (new GameObject(true, name))->GetMySharedPtr<GameObject>();
+    root = GameObject::CreateRoot(name);
 	//SaveToFile();
 }
 
 Scene::Scene(const fs::path& path)
 {
 	filePath = path;
-    root = GameObject::CreateRoot(name); //std::make_shared<GameObject>(true, name);// (new GameObject(true, name))->GetMySharedPtr<GameObject>();
+    root = GameObject::CreateRoot(name);
 	LoadFromFile();
 }
 
@@ -137,19 +137,24 @@ std::string Scene::FixFileName(std::string const& fileName)
 void Scene::RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
     for (auto& obj_data : data) {
         Text name;
-        std::string uuid; Type uuidT = Type::GetType(uuid);
-        bool isActive; Type isActiveT = Type::GetType(isActive);
-        Type::GetType(name).FromJson(obj_data["name"]);
-        uuidT.FromJson(obj_data["uuid"]);
-        isActiveT.FromJson(obj_data["isActive"]);
+        std::string uuid; 
+        bool isActive;
+        size_t hash;
+        Typer::Get<Text>()._from_json(&name, obj_data["name"], 0);
+        Typer::Get<std::string>()._from_json(&uuid, obj_data["uuid"], 0);
+        Typer::Get<bool>()._from_json(&isActive, obj_data["isActive"], 0);
+
         auto obj = GameObject::CreateOnParent(name, root);
         obj->SetUUID(uuid);
         obj->SetActive(isActive);
+        
         for (auto& comp_data : obj_data["components"]) {
-            size_t hash; Type::GetType(hash).FromJson(comp_data["hash"]);
-            uuidT.FromJson(comp_data["uuid"]);
+            Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
+            Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
+            
             auto comp = obj->AddComponent(hash);
-            Type::GetType(*comp).FromJson(comp_data["data"]);
+
+            Typer::Get<Component>()._from_json(dynamic_cast<Object*>(comp.get()), comp_data["data"], 0);
             comp->SetUUID(uuid);
         }
         RecursiveLoadGO(obj_data["children"], obj);
@@ -166,8 +171,11 @@ void Scene::LoadFromFile()
                 Type::GetType(name).FromJson(data["name"]);
                 Type::GetType(filePath).FromJson(data["filePath"]);
                 RecursiveLoadGO(data["objects"], root);
+                Type::UpdateJsonPtrs();
             }
-            catch (...) {}
+            catch (...) {
+                std::cout << "Error in Scene::LoadFromFile 160\n";
+            }
         }
     );
 }
@@ -183,7 +191,9 @@ void RecursiveSaveGO(Json &data, std::shared_ptr<GameObject> go) {
             Json comp_data;
             comp_data["hash"] = Type::GetType(pair.first).ToJson();
             comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
-            comp_data["data"] = Type::GetType(*pair.second.get()).ToJson();
+            
+            comp_data["data"] = Typer::Get<Component>()._to_json(dynamic_cast<Object*>(pair.second.get()), 0);
+            //comp_data["data"] = Type::GetType(*pair.second.get()).ToJson();
 
             obj_data["components"].push_back(comp_data);
         }

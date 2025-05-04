@@ -24,7 +24,7 @@ GameObject::~GameObject() {
 	}
 	transform.reset();
 
-	//instances.erase(GetUUID());
+	instances.erase(GetUUID());
 	Logger::LogDbg(name + " destroyed");
 }
 
@@ -149,7 +149,7 @@ void GameObject::UnParent() {
 void GameObject::SetUUID(std::string const& uuid_)
 {
 	instances.erase(GetUUID());
-	Object::SetUUID(uuid_);
+	UUIDObject::SetUUID(uuid_);
 	instances[uuid_] = this;
 }
 

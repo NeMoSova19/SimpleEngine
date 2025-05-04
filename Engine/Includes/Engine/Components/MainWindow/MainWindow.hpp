@@ -1,25 +1,26 @@
 #pragma	once
 #include <Engine/Core/Component.hpp>
-#include <Engine/Window/Windower.hpp>
+#include <Engine/Window/Window.hpp>
 #include <Engine/Events/IEventWindow.hpp>
 #include <Engine/Events/IEventKeyboard.hpp>
 #include <Engine/Window/Time.hpp>
+#include <Engine/Events/Subscribe.hpp>
 
 
-struct MainWindow : public Component, 
-	public virtual IWindowClosedHandler, 
-	public virtual IKeyboardPressHandler,
-	public virtual IWindowGainedFocusHandler,
-	public virtual IWindowLostFocusHandler
+struct MainWindow : public Component
 {
+	void Awake() override;
+
+	void OnKeyPress(KeyData kd);
 	
-	void OnWindowLostFocus() override;
+	void OnWindowClosed();
 
-	void OnWindowGainedFocus() override;
+	void OnWindowLostFocus();
 
-	void OnKeyPress(KeyData kd) override;
+	void OnWindowGainedFocus();
 
-	void OnWindowClosed() override;
+private:
+	Subscribe mainWindow_sub;
 
 	CLASSREGISTER1(MainWindow)
 	ADDBASE(Component)

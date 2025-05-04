@@ -1,6 +1,8 @@
 #pragma once
 #include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Events/Subscribe.hpp>
 #include <Engine/Core/Component.hpp>
+#include <mutex>
 #include <filesystem>
 #include <set>
 
@@ -29,7 +31,8 @@ struct FileManagerGUI : public virtual GraphicComponent {
     std::set<fs::directory_entry, FileManagerComparator> directory_entries;
     const float icon_width = 80.0f;
     const float icon_height = 25.0f;
-    std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator callback;
+    Subscribe fileManager_sub;
+    std::mutex mutex;
 
     void Awake() override;
 
@@ -40,6 +43,8 @@ struct FileManagerGUI : public virtual GraphicComponent {
     void OnDestroy() override;
 
     void RefreshDirectory();
+
+    void OnRefreshDirectory(DirectoryWatcher::FileEventType, fs::path, fs::path);
 
     EMPTYCLASSREGISTER(FileManagerGUI)
 };

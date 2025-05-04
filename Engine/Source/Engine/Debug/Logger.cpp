@@ -1,6 +1,5 @@
 #include <Engine/Debug/Logger.hpp>
 #include <Engine/Debug/StackTrace.hpp>
-#include <SFML/System/Err.hpp>
 #include <sstream>
 #include <iomanip>
 
@@ -189,7 +188,6 @@ void Logger::Init()
     std::cout.rdbuf(&logBufI);
     std::cerr.rdbuf(&logBufE);
     std::clog.rdbuf(&logBufI);
-    sf::err().rdbuf(&logBufE);
 
     std::wcout.rdbuf(&wlogBufI);
     std::wcerr.rdbuf(&wlogBufE);

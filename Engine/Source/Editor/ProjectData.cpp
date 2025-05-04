@@ -12,7 +12,7 @@ void ProjectData::LoadProject(fs::path const& path)
     std::ifstream f(path);
     try {
         Json data = Json::parse(f);
-        Type::GetType(*this).FromJson(data);
+        Typer::Get<ProjectData>()._from_json(dynamic_cast<Object*>(this), data, 0);
     }
     catch (...) {}
     for (auto& u : loadedScenes) {
@@ -25,7 +25,7 @@ void ProjectData::SaveProject()
 {
     auto _path = ResourceManager::CreateFileM(path);
     std::ofstream f(_path);
-    Json data = Type::GetType(*this).ToJson();
+    Json data = Typer::Get<ProjectData>()._to_json(dynamic_cast<Object*>(this), 0);
     f << data;
     f.close();
 }

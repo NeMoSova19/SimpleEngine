@@ -1,0 +1,732 @@
+#include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Events/KeyboardModule.hpp>
+#include <Engine/Events/WindowModule.hpp>
+#include <Engine/Events/MouseModule.hpp>
+#include <Engine/Window/Window.hpp>
+#include <ImGUI/ImGUI.hpp>
+#include <Windows.h>
+//#include <Editor/Components/OverViewPortGUI.hpp>
+//#include <Engine/Debug/PerformanceProfiler.hpp>
+//#include <Engine/Components/2D/Transform.hpp>
+//#include <Engine/Components/UI/Mask.hpp>
+
+
+
+
+
+
+//WNDPROC originalWindowProc = nullptr;
+//
+//class DropTarget : public IDropTarget {
+//public:
+//	DropTarget(HWND hwnd) : m_hWnd(hwnd), m_refCount(1) {
+//		std::cout << "Constructor\n";
+//		dropArea = { 0, 0, 400, 400 }; // Определим область для перетаскивания
+//	}
+//
+//	// IUnknown methods
+//	HRESULT __stdcall QueryInterface(REFIID riid, void** ppvObject) override {
+//		std::cout << "QueryInterface\n";
+//		if (riid == IID_IUnknown || riid == IID_IDropTarget) {
+//			*ppvObject = this;
+//			AddRef();
+//			return S_OK;
+//		}
+//		*ppvObject = nullptr;
+//		return E_NOINTERFACE;
+//	}
+//
+//	ULONG __stdcall AddRef() override {
+//		std::cout << "AddRef\n";
+//		return ++m_refCount;
+//	}
+//
+//	ULONG __stdcall Release() override {
+//		std::cout << "Release\n";
+//		if (--m_refCount == 0) {
+//			delete this;
+//			return 0;
+//		}
+//		return m_refCount;
+//	}
+//
+//	// IDropTarget methods
+//	HRESULT __stdcall DragEnter(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+//		std::cout << "DragEnter\n";
+//		if (IsInDropArea(pt)) {
+//			*pdwEffect = DROPEFFECT_COPY; // Разрешаем перетаскивание
+//			SetCursor(LoadCursor(NULL, IDC_HAND)); // Изменяем курсор
+//		}
+//		else {
+//			*pdwEffect = DROPEFFECT_NONE; // Отклоняем перетаскивание
+//			SetCursor(LoadCursor(NULL, IDC_NO)); // Курсор "запрещено"
+//		}
+//		return S_OK;
+//	}
+//
+//	HRESULT __stdcall DragOver(DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+//		if (IsInDropArea(pt)) {
+//			*pdwEffect = DROPEFFECT_COPY;
+//			SetCursor(LoadCursor(NULL, IDC_HAND));
+//		}
+//		else {
+//			*pdwEffect = DROPEFFECT_NONE;
+//			SetCursor(LoadCursor(NULL, IDC_NO));
+//		}
+//		return S_OK;
+//	}
+//
+//	HRESULT __stdcall DragLeave() override {
+//		std::cout << "DragLeave\n";
+//		SetCursor(LoadCursor(NULL, IDC_ARROW)); // Возвращаем курсор по умолчанию
+//		return S_OK;
+//	}
+//
+//	HRESULT __stdcall Drop(IDataObject* pDataObj, DWORD grfKeyState, POINTL pt, DWORD* pdwEffect) override {
+//		std::cout << "Drop\n";
+//		if (IsInDropArea(pt)) {
+//			STGMEDIUM medium;
+//			FORMATETC format = { CF_HDROP, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
+//
+//			if (SUCCEEDED(pDataObj->GetData(&format, &medium))) {
+//				HDROP hDrop = (HDROP)medium.hGlobal;
+//				UINT fileCount = DragQueryFileA(hDrop, 0xFFFFFFFF, NULL, 0);
+//
+//				if (fileCount > 0) {
+//					char filePath[MAX_PATH];
+//					DragQueryFileA(hDrop, 0, filePath, MAX_PATH);
+//					std::cout << "File dropped: " << filePath << std::endl;
+//				}
+//
+//				DragFinish(hDrop);
+//				ReleaseStgMedium(&medium);
+//				*pdwEffect = DROPEFFECT_COPY;
+//			}
+//			else {
+//				*pdwEffect = DROPEFFECT_NONE;
+//			}
+//		}
+//		else {
+//			*pdwEffect = DROPEFFECT_NONE;
+//		}
+//		return S_OK;
+//	}
+//
+//private:
+//	HWND m_hWnd;
+//	LONG m_refCount;
+//	RECT dropArea;
+//
+//	bool IsInDropArea(POINTL pt) {
+//		POINT cursorPos = { pt.x, pt.y };
+//		ScreenToClient(m_hWnd, &cursorPos);
+//		return PtInRect(&dropArea, cursorPos);
+//	}
+//};
+//
+//void InitializeDragAndDrop(HWND hwnd) {
+//	// Инициализируем OLE
+//	OleInitialize(NULL);
+//
+//	// Создаем и регистрируем наш DropTarget
+//	DropTarget* dropTarget = new DropTarget(hwnd);
+//	RegisterDragDrop(hwnd, dropTarget);
+//}
+//
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+//
+//// Новый обработчик оконных сообщений
+//LRESULT CALLBACK CustomWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+//{
+//	if (ImGui_ImplWin32_WndProcHandler(hwnd, uMsg, wParam, lParam)) return true;
+//
+//	// Вызываем оригинальный обработчик сообщений для остальных событий
+//	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
+//}
+
+
+Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
+	size(size), title(name)
+{
+	WNDCLASSW wc = {};
+	wc.style = CS_OWNDC;
+	wc.lpfnWndProc = (WNDPROC)StaticWndProc;
+	wc.hInstance = NULL;
+	wc.lpszClassName = name.c_str();
+	RegisterClassW(&wc);
+
+	// Получаем рабочую область монитора
+	MONITORINFOEXW monitorInfo = {};
+	monitorInfo.cbSize = sizeof(monitorInfo);
+	GetMonitorInfoW((HMONITOR)monitor.handle, &monitorInfo);
+	RECT rc = monitorInfo.rcWork;
+
+	// Желаемый размер клиентской области
+	RECT rect = { 0, 0, size.x, size.y };
+
+	// Учитываем стили окна (рамки, заголовок и т.д.)
+	AdjustWindowRect(&rect, styles, FALSE);
+
+	// Рассчитываем реальные размеры окна
+	int windowWidth = rect.right - rect.left;
+	int windowHeight = rect.bottom - rect.top;
+
+	// Центрируем окно по центру монитора
+	int windowPosX = rc.left + (rc.right - rc.left - windowWidth) / 2;
+	int windowPosY = rc.top + (rc.bottom - rc.top - windowHeight) / 2;
+
+	pos = { windowPosX, windowPosY };
+
+	// Создание окна
+	hwnd = (intptr_t)CreateWindow(
+		wc.lpszClassName,
+		name.c_str(),
+		styles,
+		windowPosX, windowPosY,
+		windowWidth, windowHeight,
+		nullptr, nullptr,
+		GetModuleHandle(nullptr),
+		reinterpret_cast<LPVOID>(this)
+	);
+
+	if (!hwnd) {
+		std::cerr << "Window create error" << std::endl;
+		throw std::exception("Window create error");
+		return;
+	}
+
+	::ShowWindow((HWND)hwnd, SW_NORMAL);
+
+	hdc = (intptr_t)GetDC((HWND)hwnd);
+	is_running = true;
+
+	PIXELFORMATDESCRIPTOR pfd = { sizeof(PIXELFORMATDESCRIPTOR), 1, PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+				PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0 };
+
+	int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
+	SetPixelFormat((HDC)Window::hdc, pixelFormat, &pfd);
+
+	hglrc = (intptr_t)wglCreateContext((HDC)Window::hdc);
+	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc);
+
+	glewExperimental = GL_TRUE;
+	if (glewInit() != GLEW_OK) {
+		std::cerr << "Failed to initialize GLEW" << std::endl;
+		throw std::exception("Failed to initialize GLEW");
+		return;
+	}
+
+	glEnable(GL_BLEND);
+	glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD); // Уравнения смешивания для RGB и Alpha
+	glBlendFuncSeparate(
+		GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // RGB компоненты
+		GL_ONE, GL_ONE                        // Alpha компонент (если нужно отдельное управление)
+	);
+
+	// Setup Dear ImGui context
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+	io.ConfigDebugHighlightIdConflicts = false;
+	ImGui::GetStyle().ScaleAllSizes(0.75f);
+	
+	// Добавляем пользовательский шрифт
+	float fontSize = 12.0f; // Размер шрифта
+	io.Fonts->AddFontFromFileTTF((ResourceManager::EnginePath / "Fonts/consola.ttf").string().c_str(), fontSize, 0, io.Fonts->GetGlyphRangesCyrillic());
+
+	// После добавления шрифтов нужно пересоздать текстуры
+	io.Fonts->Build();
+
+	// Setup Dear ImGui style
+	ImGui::StyleColorsDark();
+	//ImGui::StyleColorsClassic();
+
+	// Setup Platform/Renderer backends
+	ImGui_ImplOpenGL3_Init();
+	ImGui_ImplWin32_InitForOpenGL((void*)hwnd);
+
+	allOpenedWindows.push_front(this);
+	it = allOpenedWindows.begin();
+}
+
+Window::~Window()
+{
+	allOpenedWindows.erase(it);
+
+	wglMakeCurrent(NULL, NULL);
+	
+	if (hglrc)
+	{
+		wglDeleteContext((HGLRC)hglrc);
+	}
+
+	// Освобождение контекста устройства
+	if (hdc)
+	{
+		ReleaseDC((HWND)hwnd, (HDC)hdc);
+	}
+
+	// Уничтожение окна
+	if (hwnd)
+	{
+		DestroyWindow((HWND)hwnd);
+	}
+
+}
+
+std::shared_ptr<Window> Window::Create(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor)
+{
+	return std::shared_ptr<Window>(new Window(size, name, styles, monitor));
+}
+
+void Window::Display()
+{
+	ImGui::Render();
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+	// Update and Render additional Platform Windows
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+	{
+		ImGui::UpdatePlatformWindows();
+		ImGui::RenderPlatformWindowsDefault();
+
+	}
+
+	::SwapBuffers((HDC)hdc);
+}
+
+void Window::Close()
+{
+	//RevokeDragDrop(rw.getSystemHandle()); // Отмена регистрации Drag-and-Drop
+	//OleUninitialize(); // Деинициализация OLE
+
+	ImGui_ImplOpenGL3_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+
+	PostQuitMessage(0);
+}
+
+bool Window::IsOpen()
+{
+	return is_running;
+}
+
+void Window::Maximize()
+{
+	if (!isFullScreen) {
+		::ShowWindow((HWND)hwnd, SW_MAXIMIZE);
+	}
+}
+
+void Window::Normal()
+{
+	if (isFullScreen) {
+		// Восстанавливаем стандартный стиль окна с рамками и заголовком.
+		// Здесь можно установить WS_OVERLAPPEDWINDOW, но учтите,
+		// что стиль окна может отличаться в зависимости от ваших требований.
+		SetWindowLong((HWND)hwnd, GWL_STYLE, savedStyle);
+
+		// При выходе из полноэкранного режима часто требуется восстановить прежние размеры и позицию окна.
+		// Допустим, мы хотим вернуть окно размером 800x600 и расположить его в позиции (100, 100).
+		SetWindowPos((HWND)hwnd, nullptr, pos.x, pos.y, size.x, size.y, SWP_NOZORDER | SWP_FRAMECHANGED);
+	}
+	else {
+		::ShowWindow((HWND)hwnd, SW_NORMAL);
+	}
+}
+
+void Window::Minimize()
+{
+	::ShowWindow((HWND)hwnd, SW_MINIMIZE);
+}
+
+
+void Window::FullScreen()
+{
+	// Сохраняем текущий стиль окна, если нужно его потом восстановить.
+	// Здесь предполагается, что вы сохраняете предыдущее состояние где-то отдельно.
+	LONG style = GetWindowLong((HWND)hwnd, GWL_STYLE);
+	savedStyle = style;
+	style &= ~(WS_OVERLAPPEDWINDOW); // Убираем стандартные оконные рамки и заголовок
+	SetWindowLong((HWND)hwnd, GWL_STYLE, style);
+
+	// Получаем размеры экрана
+	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+
+	// Переводим окно в полноэкранный режим
+	SetWindowPos((HWND)hwnd, nullptr, 0, 0, screenWidth, screenHeight,
+		SWP_NOZORDER | SWP_FRAMECHANGED);
+}
+
+void Window::SetSize(Vector2i const& s)
+{
+	size = s;
+	SetWindowPos((HWND)hwnd, nullptr, 0, 0, s.x, s.y, SWP_NOZORDER | SWP_NOMOVE);
+}
+
+void Window::SetPosition(Vector2i const& p)
+{
+	pos = p;
+	SetWindowPos((HWND)hwnd, nullptr, p.x, p.y, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+}
+
+void Window::SetCenter(Vector2i const& c)
+{
+	//SetPosition(c - GetSize() / 2);
+}
+
+void Window::Centered()
+{
+	//auto desctop = sf::VideoMode::getDesktopMode();
+	//SetCenter({ desctop.width / 2.f, desctop.height / 2.f });
+}
+
+void Window::SetTitle(std::wstring _title)
+{
+	title = _title;
+	SetWindowTextW((HWND)hwnd, title.c_str());
+}
+
+std::wstring Window::GetTitle()
+{
+	return title;
+}
+
+Vector2i Window::GetSize() const
+{
+	return size;
+}
+
+Vector2i Window::GetPosition() const
+{
+	return pos;
+}
+
+void Window::CheckEvents()
+{
+	MSG msg;
+	while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+	{
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
+	}
+	MouseModule::UpdateLogic();
+	KeyboardModule::UpdateLogic();
+}
+
+
+bool Window::Bind(bool active) const
+{
+	glBindTexture(GL_TEXTURE_2D, 0);
+	return true;
+}
+
+bool Window::BindAsRenderTarget(bool active)
+{
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(size.x * viewport.GetLeft(), size.y * viewport.GetTop(), size.x * viewport.GetWidth(), size.y * viewport.GetHeight());
+	return true;
+}
+
+bool Window::ContainsPoint(Vector2 screenPoint) const
+{
+	return screenPoint.AllMoreEqThan(0) && screenPoint.AllLessEqThan(size);
+}
+
+std::shared_ptr<Camera> Window::GetCamera()
+{
+	return Camera::GetCameraOnRenderTarget(GetSharedPtr<RenderTarget>());
+}
+
+intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t wParam, intptr_t lParam) {
+
+	static bool m_IsMouseLeave{ true };
+	HWND hWnd = (HWND)hWnd_;
+
+	switch (message) {
+
+		/* Создание / разрушение окна */
+
+		// Событие создания окна
+	case WM_CREATE:
+	{
+		Event e(Event::Type::WindowCreate, 0);
+	}
+	break;
+
+	// Событие уничтожения окна
+	case WM_DESTROY:
+	{
+		WindowModule::CallClosed(Event(Event::Type::None));
+		is_running = false;
+		//if (renderThread.joinable()) renderThread.join();
+		PostQuitMessage(0);
+	}
+	break;
+
+	/* Изменение размера окна */
+
+	case WM_SIZE: {
+		Event e(Event::Type::WindowResize);
+
+		Vector2 prevSize = size;
+		size.x = e.size.width  = LOWORD(lParam);
+		size.y = e.size.height = HIWORD(lParam);
+
+		WindowModule::CallResized({ prevSize.x, prevSize.y }, { (float)e.size.width, (float)e.size.height });
+
+		Event::PushToQueue(std::move(e));
+	} break;
+
+	case WM_MOVE: {
+
+		pos.x = LOWORD(lParam);
+		pos.y = HIWORD(lParam);
+
+	} break;
+
+				/* События окна */
+
+				// Событие активации/деактивации окна
+	case WM_ACTIVATE:
+	{
+		Event e(Event::Type::WindowActivate);
+
+		e.windowActivate.ActivationState = LOWORD(wParam);
+		e.windowActivate.Minimized = HIWORD(wParam);
+
+		Event::PushToQueue(std::move(e));
+	}
+	break;
+
+	// Событие установки фокуса
+	case WM_SETFOCUS:
+	{
+		Event e(Event::Type::WindowSetFocus, 0);
+		WindowModule::CallGainedFocus(e);
+	}
+	break;
+
+	// Событие потери фокуса
+	case WM_KILLFOCUS:
+	{
+		Event e(Event::Type::WindowLostFocus, 0);
+		WindowModule::CallLostFocus(e);
+	}
+	break;
+
+	// Событие закрытия окна (например, нажатие кнопки "Закрыть")
+	//case WM_CLOSE:
+	//{
+	//    DestroyWindow(hWnd);    // Инициируем уничтожение окна
+	//}
+	//break;
+
+	/* События мыши */
+
+	// Позиция мыши
+	case WM_MOUSEMOVE: {
+		if (m_IsMouseLeave) {
+			m_IsMouseLeave = false;
+			MouseModule::CallMouseEntered(hWnd_);
+			Event e(Event::Type::MouseEnter, 0);
+		}
+
+		Event e(Event::Type::MouseMove);
+
+		e.mouseMove.x = LOWORD(lParam);
+		e.mouseMove.y = HIWORD(lParam);
+
+		MouseModule::CallMouseMoved(e.mouseMove);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+	case WM_NCMOUSELEAVE:
+	{
+		m_IsMouseLeave = true;
+		MouseModule::CallMouseLeft();
+		Event e(Event::Type::MouseLeave, 0);
+	}
+	break;
+
+	// Левая кнопка 
+	case WM_LBUTTONDOWN: {
+		Event e(Event::Type::MousePress);
+		e.mouseButton.button = Mouse::Button::Left;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonPressed(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+	case WM_LBUTTONUP: {
+		Event e(Event::Type::MouseRelease);
+		e.mouseButton.button = Mouse::Button::Left;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonReleased(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+					 // Правая кнопка
+	case WM_RBUTTONDOWN: {
+		Event e(Event::Type::MousePress);
+		e.mouseButton.button = Mouse::Button::Right;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonPressed(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+	case WM_RBUTTONUP: {
+		Event e(Event::Type::MouseRelease);
+		e.mouseButton.button = Mouse::Button::Right;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonReleased(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+					 // Средняя кнопка
+	case WM_MBUTTONDOWN: {
+		Event e(Event::Type::MousePress);
+		e.mouseButton.button = Mouse::Button::Middle;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonPressed(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+	case WM_MBUTTONUP: {
+		Event e(Event::Type::MouseRelease);
+		e.mouseButton.button = Mouse::Button::Middle;
+		e.mouseButton.x = LOWORD(lParam);
+		e.mouseButton.y = HIWORD(lParam);
+		MouseModule::CallMouseButtonReleased(e.mouseButton);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+					 // Дополнительные кнопки (XBUTTON1/XBUTTON2)
+	case WM_XBUTTONDOWN: {
+		// Проверить, какая кнопка нажата (HIWORD(wParam))
+		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
+			Event e(Event::Type::MousePress);
+			e.mouseButton.button = Mouse::Button::Side1;
+			e.mouseButton.x = LOWORD(lParam);
+			e.mouseButton.y = HIWORD(lParam);
+			MouseModule::CallMouseButtonPressed(e.mouseButton);
+			Event::PushToQueue(std::move(e));
+		}
+		else if (GET_XBUTTON_WPARAM(wParam) == XBUTTON2) {
+			Event e(Event::Type::MouseRelease);
+			e.mouseButton.button = Mouse::Button::Side1;
+			e.mouseButton.x = LOWORD(lParam);
+			e.mouseButton.y = HIWORD(lParam);
+			MouseModule::CallMouseButtonPressed(e.mouseButton);
+			Event::PushToQueue(std::move(e));
+		}
+	} break;
+
+	case WM_XBUTTONUP: {
+		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
+			Event e(Event::Type::MousePress);
+			e.mouseButton.button = Mouse::Button::Side2;
+			e.mouseButton.x = LOWORD(lParam);
+			e.mouseButton.y = HIWORD(lParam);
+			MouseModule::CallMouseButtonReleased(e.mouseButton);
+			Event::PushToQueue(std::move(e));
+		}
+		else if (GET_XBUTTON_WPARAM(wParam) == XBUTTON2) {
+			Event e(Event::Type::MouseRelease);
+			e.mouseButton.button = Mouse::Button::Side2;
+			e.mouseButton.x = LOWORD(lParam);
+			e.mouseButton.y = HIWORD(lParam);
+			MouseModule::CallMouseButtonReleased(e.mouseButton);
+			Event::PushToQueue(std::move(e));
+		}
+	} break;
+
+					 // Колесико мыши
+	case WM_MOUSEWHEEL: {
+		Event e(Event::Type::MouseWheel);
+		e.mouseWheel.delta.y = GET_WHEEL_DELTA_WPARAM(wParam);
+		e.mouseWheel.x = LOWORD(lParam);
+		e.mouseWheel.y = HIWORD(lParam);
+		MouseModule::CallMouseWheelScrolled(e.mouseWheel);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+	case WM_MOUSEHWHEEL: {
+		Event e(Event::Type::MouseWheel);
+		e.mouseWheel.delta.x = GET_WHEEL_DELTA_WPARAM(wParam);
+		e.mouseWheel.x = LOWORD(lParam);
+		e.mouseWheel.y = HIWORD(lParam);
+		MouseModule::CallMouseWheelScrolled(e.mouseWheel);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+					   /* События клавиатуры */
+
+	case WM_SYSKEYDOWN:
+	case WM_KEYDOWN: {
+		Event e(Event::Type::KeyboardPress);
+		e.key.code = static_cast<Keyboard::Key>(wParam);
+		KeyboardModule::CallKeyPressed(e.key);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+	case WM_SYSKEYUP:
+	case WM_KEYUP: {
+		Event e(Event::Type::KeyboardRelease);
+		e.key.code = static_cast<Keyboard::Key>(wParam);
+		KeyboardModule::CallKeyReleased(e.key);
+		Event::PushToQueue(std::move(e));
+	} break;
+
+	case WM_CHAR: {
+		if (wParam != VK_ESCAPE && wParam != VK_BACK) {
+			Event e(Event::Type::KeyboardChar);
+			e.character.character = static_cast<wchar_t>(wParam);
+			KeyboardModule::CallTextEntered(e.character);
+			Event::PushToQueue(std::move(e));
+		}
+	} break;
+
+	default:
+		break;
+	}
+	ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
+	return DefWindowProc(hWnd, message, wParam, lParam);
+}
+
+intptr_t __stdcall Window::StaticWndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam)
+{
+		Window* pThis = nullptr;
+
+		// Извлекаем указатель на класс из данных окна
+		if (message == WM_NCCREATE) {
+			CREATESTRUCT* pCreate = reinterpret_cast<CREATESTRUCT*>(lParam);
+			pThis = static_cast<Window*>(pCreate->lpCreateParams);
+			SetWindowLongPtr((HWND)hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pThis));
+		}
+		else {
+			pThis = reinterpret_cast<Window*>(GetWindowLongPtr((HWND)hWnd, GWLP_USERDATA));
+		}
+
+		// Вызываем нестатический метод, если указатель корректен
+		return pThis ? pThis->WndProc(hWnd, message, wParam, lParam) : DefWindowProc((HWND)hWnd, message, wParam, lParam);
+}
+
+//Vector2 Window::PixelToRelative(Vector2 p)
+//{
+//	return p - Vector2(size.x * viewport.GetLeft(), size.y * viewport.GetTop());
+//}
+//
+//Vector2 Window::RelativeToPixel(Vector2 p)
+//{
+//	return Vector2(size.x * viewport.GetLeft(), size.y * viewport.GetTop()) + p;
+//}

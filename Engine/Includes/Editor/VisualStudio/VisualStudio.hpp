@@ -39,7 +39,7 @@ public:
         void Save();
         void Close();
         void OpenItem(path fileName);
-        void DeleteItem(string fileName);
+        void DeleteItem(path fileName);
         void CreateItem(path fileName);
         static void WaitForVisualStudioToBeReady(VisualProject proj, string item = "File.SaveAll");
     };

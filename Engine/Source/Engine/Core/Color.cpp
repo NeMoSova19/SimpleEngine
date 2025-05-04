@@ -1,7 +1,8 @@
 ﻿#include <Engine/Core/Color.hpp>
 
 
-HSVA::HSVA(uint16_t h, uint8_t s, uint8_t v, uint8_t a) :
+
+HSVA::HSVA(float h, float s, float v, float a) :
 	h(h),
 	s(s),
 	v(v),
@@ -10,46 +11,69 @@ HSVA::HSVA(uint16_t h, uint8_t s, uint8_t v, uint8_t a) :
 
 RGBA HSVA::Convert2RGBA() const
 {
-	uint8_t H = (h / 60) % 6;
-	uint16_t V = (uint16_t)v;
-	uint16_t V1 = (100 - s) * V / 100; // Vmin
-	uint16_t Va = (V - V1) * (h % 60) / 60;
-	uint16_t V2 = V1 + Va; // Vinc
-	uint16_t V3 = V - Va; // Vdec
+	const float H = h * 360.0f;
 
-	V = V * 255 / 100;
-	V1 = V1 * 255 / 100;
-	V2 = V2 * 255 / 100;
-	V3 = V3 * 255 / 100;
+	float c = v * s;
+	float x = c * (1 - fabs(fmod(H / 60.0f, 2) - 1));
+	float m = v - c;
 
-	switch (H)
-	{
-	case 0:
-		return RGBA((uint8_t)V, (uint8_t)V2, (uint8_t)V1, a);
-		break;
-	case 1:
-		return RGBA((uint8_t)V3, (uint8_t)V, (uint8_t)V1, a);
-		break;
-	case 2:
-		return RGBA((uint8_t)V1, (uint8_t)V, (uint8_t)V2, a);
-		break;
-	case 3:
-		return RGBA((uint8_t)V1, (uint8_t)V3, (uint8_t)V, a);
-		break;
-	case 4:
-		return RGBA((uint8_t)V2, (uint8_t)V1, (uint8_t)V, a);
-		break;
-	case 5:
-		return RGBA((uint8_t)V, (uint8_t)V1, (uint8_t)V3, a);
-		break;
-	}
-	return RGBA(0, 0, 0, 255);
+	float r, g, b;
+	if (H < 60)
+		r = c, g = x, b = 0;
+	else if (H < 120)
+		r = x, g = c, b = 0;
+	else if (H < 180)
+		r = 0, g = c, b = x;
+	else if (H < 240)
+		r = 0, g = x, b = c;
+	else if (H < 300)
+		r = x, g = 0, b = c;
+	else
+		r = c, g = 0, b = x;
+
+	return RGBA(r + m, g + m, b + m, a);
+
+
+	//uint8_t H = (h / 60) % 6;
+	//uint16_t V = (uint16_t)v;
+	//uint16_t V1 = (100 - s) * V / 100; // Vmin
+	//uint16_t Va = (V - V1) * (h % 60) / 60;
+	//uint16_t V2 = V1 + Va; // Vinc
+	//uint16_t V3 = V - Va; // Vdec
+
+	//V = V * 255 / 100;
+	//V1 = V1 * 255 / 100;
+	//V2 = V2 * 255 / 100;
+	//V3 = V3 * 255 / 100;
+
+	//switch (H)
+	//{
+	//case 0:
+	//	return RGBA((uint8_t)V, (uint8_t)V2, (uint8_t)V1, a);
+	//	break;
+	//case 1:
+	//	return RGBA((uint8_t)V3, (uint8_t)V, (uint8_t)V1, a);
+	//	break;
+	//case 2:
+	//	return RGBA((uint8_t)V1, (uint8_t)V, (uint8_t)V2, a);
+	//	break;
+	//case 3:
+	//	return RGBA((uint8_t)V1, (uint8_t)V3, (uint8_t)V, a);
+	//	break;
+	//case 4:
+	//	return RGBA((uint8_t)V2, (uint8_t)V1, (uint8_t)V, a);
+	//	break;
+	//case 5:
+	//	return RGBA((uint8_t)V, (uint8_t)V1, (uint8_t)V3, a);
+	//	break;
+	//}
+	//return RGBA(0, 0, 0, 255);
 
 }
 
 std::string HSVA::ToString() const
 {
-	return "HSVA = [" + std::to_string(h) + ", " + std::to_string(s) + ", " + std::to_string(v) + ", " + std::to_string(a) + ']';
+	return std::format("HSVA = [{:.2f}, {:.2f}, {:.2f}, {:.2f}]", h, s, v, a);
 }
 
 HSVA::operator RGBA() const
@@ -57,37 +81,45 @@ HSVA::operator RGBA() const
 	return Convert2RGBA();
 }
 
-HSVA::operator sf::Color() const
-{
-	return static_cast<sf::Color>(Convert2RGBA());
-}
 
 
 
-
-
-RGBA::RGBA(sf::Color sf_col) :
-	r(sf_col.r),
-	g(sf_col.g),
-	b(sf_col.b),
-	a(sf_col.a)
-{}
-
-RGBA::RGBA(uint8_t r, uint8_t g, uint8_t b, uint8_t a) :
-	r(r),
-	g(g),
-	b(b),
-	a(a)
+RGBA::RGBA(float r, float g, float b, float a) :
+	RGBA_(r, g, b, a)
 {}
 
 HSVA RGBA::Convert2HSVA() const
 {
-	auto [min, max] = std::minmax({ r, g, b });
+	float maxVal = fmaxf(r, fmaxf(g, b));
+	float minVal = fminf(r, fminf(g, b));
+	float delta = maxVal - minVal;
+
+	float h = 0.0f, s = 0.0f, v = maxVal;
+
+	if (delta > 0.00001f)
+	{
+		s = delta / maxVal;
+
+		if (maxVal == r)
+			h = 60.0f * fmod((g - b) / delta, 6);
+		else if (maxVal == g)
+			h = 60.0f * ((b - r) / delta + 2);
+		else
+			h = 60.0f * ((r - g) / delta + 4);
+
+		if (h < 0.0f)
+			h += 360.0f;
+	}
+
+	return HSVA(h/360.f, s, v, a);
+
+
+	/*auto [min, max] = std::minmax({ r, g, b });
 
 	float R, G, B, S, V; uint16_t H;
-	R = r / 255.f;
-	G = g / 255.f;
-	B = b / 255.f;
+	R = r;
+	G = g;
+	B = b;
 	auto [MIN, MAX] = std::minmax({ R, G, B });
 
 	if (max == 0) S = 0;
@@ -115,12 +147,12 @@ HSVA RGBA::Convert2HSVA() const
 		H = 60 * (R - G) / (MAX - MIN) + 240;
 	}
 
-	return HSVA(H, (uint8_t)S, (uint8_t)V, a);
+	return HSVA(H, (uint8_t)S, (uint8_t)V, a);*/
 }
 
 std::string RGBA::ToString() const
 {
-	return "RGBA = [" + std::to_string(r) + ", " + std::to_string(g) + ", " + std::to_string(b) + ", " + std::to_string(a) + ']';
+	return std::format("RGBA = [{:.2f}, {:.2f}, {:.2f}, {:.2f}]", r, g, b, a);
 }
 
 RGBA::operator HSVA() const
@@ -128,14 +160,9 @@ RGBA::operator HSVA() const
 	return Convert2HSVA();
 }
 
-RGBA::operator sf::Color() const
-{
-	return { r,g,b,a };
-}
-
 RGBA RGBA::operator*(RGBA const& col) const
 {
-	float k = (float)col.a / (col.a + a);
+	float k = col.a / (col.a + a);
 
 	return RGBA(
 		r + (col.r - r) * k,
@@ -147,7 +174,7 @@ RGBA RGBA::operator*(RGBA const& col) const
 
 RGBA& RGBA::operator*=(RGBA const& col)
 {
-	float k = (float)col.a / (col.a + a);
+	float k = col.a / (col.a + a);
 	
 	r = r + (col.r - r) * k;
 	g = g + (col.g - g) * k;
@@ -228,20 +255,27 @@ void RGBA::Shift()
 	r = g; g = b; b = _r;
 }
 
-RGBA RGBA::Black   { 0,   0,   0   };
-RGBA RGBA::Red     { 255, 0,   0   };
-RGBA RGBA::Green   { 0,   255, 0   };
-RGBA RGBA::Blue	   { 0,   0,   255 };
-RGBA RGBA::Yellow  { 255, 255, 0   };
-RGBA RGBA::Cyan    { 0,   255, 255 };
-RGBA RGBA::Magenta { 255, 0,   255 };
-RGBA RGBA::White   { 255, 255, 255 };
+RGBA RGBA::Black   { 0.0f, 0.0f, 0.0f };
+RGBA RGBA::Red     { 1.0f, 0.0f, 0.0f };
+RGBA RGBA::Green   { 0.0f, 1.0f, 0.0f };
+RGBA RGBA::Blue	   { 0.0f, 0.0f, 1.0f };
+RGBA RGBA::Yellow  { 1.0f, 1.0f, 0.0f };
+RGBA RGBA::Cyan    { 0.0f, 1.0f, 1.0f };
+RGBA RGBA::Magenta { 1.0f, 0.0f, 1.0f };
+RGBA RGBA::White   { 1.0f, 1.0f, 1.0f };
 
-RGBA RGBA::Amber		  { 255, 127, 0   };
-RGBA RGBA::Pink		      { 255, 0,   127 };
-RGBA RGBA::PoisonGreen    { 127, 255, 0   };
-RGBA RGBA::SpringGreen    { 0,   255, 127 };
-RGBA RGBA::Azure		  { 0,   127, 255 };
-RGBA RGBA::Violet		  { 127, 0,   255 };
+RGBA RGBA::Amber		{ 1.0f, 0.5f, 0.0f };
+RGBA RGBA::Pink		    { 1.0f, 0.0f, 0.5f };
+RGBA RGBA::PoisonGreen  { 0.5f, 1.0f, 0.0f };
+RGBA RGBA::SpringGreen  { 0.0f, 1.0f, 0.5f };
+RGBA RGBA::Azure		{ 0.0f, 0.5f, 1.0f };
+RGBA RGBA::Violet		{ 0.5f, 0.0f, 1.0f };
 
-RGBA RGBA::Transparent{ 0, 0, 0, 0 };
+RGBA RGBA::Transparent { 0.0f, 0.0f, 0.0f, 0.0f };
+
+RGBA_::RGBA_(float red, float green, float blue, float alpha) :
+	r(red),
+	g(green),
+	b(blue),
+	a(alpha)
+{}

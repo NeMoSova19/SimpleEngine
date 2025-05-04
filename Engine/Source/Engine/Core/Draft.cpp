@@ -6,7 +6,7 @@ const std::deque<Draft::Frame> Draft::Iterate() const {
     return frameQueue._Get_container();
 }
 
-void Draft::SetColor(sf::Color color) {
+void Draft::SetColor(RGBA color) {
     this->color = color;
 }
 
@@ -18,16 +18,18 @@ void Draft::DrawRect(float left, float top, float right, float bottom) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::TriangleFan);
-    frame.va.resize(4);
+    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
+
     for (int i = 0; i < 4; i++) {
-        frame.va[i].color = color;
+        (*frame.va)[i].color = color;
     }
 
-    frame.va[0].position = { left, top };
-    frame.va[1].position = { right, top };
-    frame.va[2].position = { right, bottom };
-    frame.va[3].position = { left, bottom };
+    (*frame.va)[0].position = { left, top };
+    (*frame.va)[1].position = { right, top };
+    (*frame.va)[2].position = { right, bottom };
+    (*frame.va)[3].position = { left, bottom };
+
+    frame.va->Update();
 }
 
 void Draft::DrawRectFrame(Vector2 center, Vector2 size) {
@@ -43,17 +45,18 @@ void Draft::DrawRectFrame(float left, float top, float right, float bottom) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::LineStrip);
-    frame.va.resize(5);
-    for (int i = 0; i < 5; i++) {
-        frame.va[i].color = color;
+    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::LineLoop);
+
+    for (int i = 0; i < 4; i++) {
+        (*frame.va)[i].color = color;
     }
 
-    frame.va[0].position = { left, top };
-    frame.va[1].position = { right, top };
-    frame.va[2].position = { right, bottom };
-    frame.va[3].position = { left, bottom };
-    frame.va[4].position = { left, top };
+    (*frame.va)[0].position = { left, top };
+    (*frame.va)[1].position = { right, top };
+    (*frame.va)[2].position = { right, bottom };
+    (*frame.va)[3].position = { left, bottom };
+
+    frame.va->Update();
 }
 
 void Draft::DrawRectFrameEx(float left, float top, float right, float bottom)
@@ -61,21 +64,23 @@ void Draft::DrawRectFrameEx(float left, float top, float right, float bottom)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::LineStrip);
-    frame.va.resize(8);
+    frame.va = std::make_shared<Vertex2DArray>(8, PrimitiveType::LineStrip);
+
     for (int i = 0; i < 8; i++) {
-        frame.va[i].color = color;
+        (*frame.va)[i].color = color;
     }
 
-    frame.va[0].position = { left, top };
-    frame.va[1].position = { right, top };
-    frame.va[2].position = { right, bottom };
-    frame.va[3].position = { left, bottom };
-    frame.va[4].position = { left, top };
+    (*frame.va)[0].position = { left, top };
+    (*frame.va)[1].position = { right, top };
+    (*frame.va)[2].position = { right, bottom };
+    (*frame.va)[3].position = { left, bottom };
+    (*frame.va)[4].position = { left, top };
 
-    frame.va[5].position = { right, (top + bottom) / 2 };
-    frame.va[6].position = { left, (top + bottom) / 2 };
-    frame.va[7].position = { right, bottom };
+    (*frame.va)[5].position = { right, (top + bottom) / 2 };
+    (*frame.va)[6].position = { left, (top + bottom) / 2 };
+    (*frame.va)[7].position = { right, bottom };
+
+    frame.va->Update();
 }
 
 void Draft::DrawCircle(Vector2 center, float radius, size_t count) {
@@ -86,8 +91,7 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::TriangleFan);
-    frame.va.resize(count + 1);
+    frame.va = std::make_shared<Vertex2DArray>(count + 1, PrimitiveType::TriangleFan);
 
     float part = 2* std::numbers::pi_v<float> / count;
 
@@ -95,11 +99,13 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
         float angle = i * part;
         float x = center.x + r_x * std::cos(angle);
         float y = center.y + r_y * std::sin(angle);
-        frame.va[i].position = { x, y };
-        frame.va[i].color = color;
+        (*frame.va)[i].position = { x, y };
+        (*frame.va)[i].color = color;
     }
 
-    frame.va[count] = frame.va[0];
+    (*frame.va)[count] = (*frame.va)[0];
+
+    frame.va->Update();
 }
 
 void Draft::DrawCapsule(Vector2 center, Vector2 size)
@@ -107,8 +113,7 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::TriangleFan);
-    frame.va.resize(35);
+    frame.va = std::make_shared<Vertex2DArray>(35, PrimitiveType::TriangleFan);
 
     float part = std::numbers::pi_v<float> / 16;
     float p_2 = std::numbers::pi_v<float> / 2;
@@ -125,8 +130,8 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
         
         x = center.x + delta.x + r * std::cos(angle);
         y = center.y + delta.y + r * std::sin(angle);
-        frame.va[j].position = { x, y };
-        frame.va[j].color = color;
+        (*frame.va)[j].position = { x, y };
+        (*frame.va)[j].color = color;
         j++;
     }
 
@@ -135,25 +140,28 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
 
         x = center.x - delta.x + r * std::cos(angle);
         y = center.y - delta.y + r * std::sin(angle);
-        frame.va[j].position = { x, y };
-        frame.va[j].color = color;
+        (*frame.va)[j].position = { x, y };
+        (*frame.va)[j].color = color;
         j++;
     }
 
-    frame.va[34] = frame.va[0];
+    (*frame.va)[34] = (*frame.va)[0];
+
+    frame.va->Update();
 }
 
 void Draft::DrawLine(Vector2 start, Vector2 end) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::Lines);
-    frame.va.resize(2);
+    frame.va = std::make_shared<Vertex2DArray>(2, PrimitiveType::Lines);
 
-    frame.va[0].position = { start.x, start.y };
-    frame.va[0].color = color;
-    frame.va[1].position = { end.x, end.y };
-    frame.va[1].color = color;
+    (*frame.va)[0].position = { start.x, start.y };
+    (*frame.va)[0].color = color;
+    (*frame.va)[1].position = { end.x, end.y };
+    (*frame.va)[1].color = color;
+
+    frame.va->Update();
 }
 
 void Draft::DrawRay(Vector2 start, Vector2 direction, float length) {
@@ -166,14 +174,15 @@ void Draft::DrawParticles(std::vector<Vector2> const& points)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::Points);
-    frame.va.resize(points.size());
+    frame.va = std::make_shared<Vertex2DArray>(points.size(), PrimitiveType::Points);
 
     for (size_t i = 0; i < points.size(); i++)
     {
-        frame.va[i].position = points[i];
-        frame.va[i].color = color;
+        (*frame.va)[i].position = points[i];
+        (*frame.va)[i].color = color;
     }
+
+    frame.va->Update();
 }
 
 Draft::Frame& Draft::GetRawFrame()
@@ -192,8 +201,7 @@ void Draft::DrawEllipseFrame(Vector2 center, float r_x, float r_y, size_t count)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::LineStrip);
-    frame.va.resize(count + 1);
+    frame.va = std::make_shared<Vertex2DArray>(count + 1, PrimitiveType::LineStrip);
 
     float part = 2 * std::numbers::pi_v<float> / count;
 
@@ -201,11 +209,13 @@ void Draft::DrawEllipseFrame(Vector2 center, float r_x, float r_y, size_t count)
         float angle = i * part;
         float x = center.x + r_x * std::cos(angle);
         float y = center.y + r_y * std::sin(angle);
-        frame.va[i].position = { x, y };
-        frame.va[i].color = color;
+        (*frame.va)[i].position = { x, y };
+        (*frame.va)[i].color = color;
     }
 
-    frame.va[count] = frame.va[0];
+    (*frame.va)[count] = (*frame.va)[0];
+
+    frame.va->Update();
 }
 
 void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
@@ -213,8 +223,7 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va.setPrimitiveType(sf::LineStrip);
-    frame.va.resize(35);
+    frame.va = std::make_shared<Vertex2DArray>(35, PrimitiveType::LineStrip);
 
     float part = std::numbers::pi_v<float> / 16;
     float p_2 = std::numbers::pi_v<float> / 2;
@@ -231,8 +240,8 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
 
         x = center.x + delta.x + r * std::cos(angle);
         y = center.y + delta.y + r * std::sin(angle);
-        frame.va[j].position = { x, y };
-        frame.va[j].color = color;
+        (*frame.va)[j].position = { x, y };
+        (*frame.va)[j].color = color;
         j++;
     }
 
@@ -241,29 +250,32 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
 
         x = center.x - delta.x + r * std::cos(angle);
         y = center.y - delta.y + r * std::sin(angle);
-        frame.va[j].position = { x, y };
-        frame.va[j].color = color;
+        (*frame.va)[j].position = { x, y };
+        (*frame.va)[j].color = color;
         j++;
     }
 
-    frame.va[34] = frame.va[0];
+    (*frame.va)[34] = (*frame.va)[0];
+
+    frame.va->Update();
 }
 
-void Draft::DrawTexture(sf::Texture* texture, Vector2 position, Vector2 size) {
+void Draft::DrawTexture(std::shared_ptr<GPUTexture> texture, Vector2 position, Vector2 size) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
+    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
     frame.texture = texture;
-    frame.va.setPrimitiveType(sf::Quads);
-    frame.va.resize(4);
 
-    frame.va[0].position = { position.x, position.y };
-    frame.va[1].position = { position.x + size.x, position.y };
-    frame.va[2].position = { position.x + size.x, position.y + size.y };
-    frame.va[3].position = { position.x, position.y + size.y };
+    (*frame.va)[0].position = { position.x, position.y };
+    (*frame.va)[1].position = { position.x + size.x, position.y };
+    (*frame.va)[2].position = { position.x + size.x, position.y + size.y };
+    (*frame.va)[3].position = { position.x, position.y + size.y };
 
-    frame.va[0].texCoords = { 0, 0 };
-    frame.va[1].texCoords = { static_cast<float>(texture->getSize().x), 0 };
-    frame.va[2].texCoords = { static_cast<float>(texture->getSize().x), static_cast<float>(texture->getSize().y) };
-    frame.va[3].texCoords = { 0, static_cast<float>(texture->getSize().y) };
+    (*frame.va)[0].uv = { 0, 0 };
+    (*frame.va)[1].uv = { 1, 0 };
+    (*frame.va)[2].uv = { 1, 1 };
+    (*frame.va)[3].uv = { 0, 1 };
+
+    frame.va->Update();
 }

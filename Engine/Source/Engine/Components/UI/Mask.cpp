@@ -1,6 +1,6 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Components/UI/Mask.hpp>
-#include <Engine/Window/Windower.hpp>
+//#include <Engine/Window/Windower.hpp>
 
 void Mask::SetPadding(float left, float top, float right, float bottom)
 {
@@ -25,38 +25,37 @@ void Mask::SetPadding(float left, float top, float right, float bottom)
 //	Windower::PopMask();
 //}
 
-sf::FloatRect Mask::GetRect() const
+Rect Mask::GetRect() const
 {
-	sf::FloatRect ir(gameObject.lock()->transform->GetRect<float>());
-	ir.left += left_p; 
-	ir.top += top_p;
-	ir.width -= left_p + right_p;
-	ir.height -= top_p + bottom_p;
-	return ir;
+	return gameObject.lock()->transform->GetRect();
 }
 
-sf::FloatRect Mask::Combine(sf::FloatRect fr1, sf::FloatRect fr2)
+Rect Mask::Combine(Rect fr1, Rect fr2)
 {
-	float l1, r1, t1, d1;
-	float l2, r2, t2, d2;
+	float l1, r1, t1, d1, w1, h1;
+	float l2, r2, t2, d2, w2, h2;
 
 	l1 = fr1.left;
-	r1 = l1 + fr1.width;
+	r1 = fr1.right;
 	t1 = fr1.top;
-	d1 = t1 + fr1.height;
+	d1 = fr1.bottom;
+	w1 = r1 - l1;
+	h1 = d1 - t1;
 
 	l2 = fr2.left;
-	r2 = l2 + fr2.width;
+	r2 = fr2.right;
 	t2 = fr2.top;
-	d2 = t2 + fr2.height;
+	d2 = fr2.bottom;
+	w2 = r2 - l2;
+	h2 = d2 - t2;
 
 	auto [l_min, l_max] = std::minmax(l1, l2);
 	auto [r_min, r_max] = std::minmax(r1, r2);
 	auto [t_min, t_max] = std::minmax(t1, t2);
 	auto [d_min, d_max] = std::minmax(d1, d2);
 
-	if (r_max - l_min <= fr1.width + fr2.width) {
-		if (d_max - t_min <= fr1.height + fr2.height) {
+	if (r_max - l_min <= w1 + w2) {
+		if (d_max - t_min <= h1 + h2) {
 			return { l_max,t_max,r_min - l_max,d_min - t_max };
 		}
 	}

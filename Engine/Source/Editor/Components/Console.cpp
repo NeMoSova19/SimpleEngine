@@ -1,6 +1,6 @@
 #include <Editor/Components/Console.hpp>
 #include <Engine/Debug/Logger.hpp>
-#include <Engine/Window/Windower.hpp>
+#include <Engine/Window/Window.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Engine/Core/GameObject.hpp>
 
@@ -26,7 +26,7 @@ void Console::OnGUI() {
             else
                 formatted_string = std::format("{} {}", data.time.string(), data.text.string());
 
-            ImGui::TextColored({ data.color.r / 255.f, data.color.g / 255.f, data.color.b / 255.f, 1.f }, formatted_string.u8string().c_str());
+            ImGui::TextColored({ data.color.r, data.color.g, data.color.b, 1.f }, formatted_string.u8string().c_str());
             ImGui::NewLine();
         }
 

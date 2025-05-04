@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <string>
 #include <ImGUI/ImGUI.hpp>
-#include <SFML/Graphics/Color.hpp>
 #include <Engine/Serialization/Serialization.hpp>
 
 #pragma warning (disable: 4244) // преобразование : возможна потеря данных
@@ -16,48 +15,68 @@ struct HSVA;
 
 struct HSVA : Object
 {
-	uint16_t h{ 0 }; // 0..360
-	uint8_t s{ 255 }, v{ 255 }, a{ 255 }; // 0..255
+	float h{ 0.f }, s{ 1.f }, v{ 1.f }, a{ 1.f }; // 0..1
 
 	HSVA() = default;
-	HSVA(uint16_t h, uint8_t s, uint8_t v, uint8_t a = 255);
+
+	HSVA(float h, float s, float v, float a = 1.f);
 	~HSVA() = default;
 
 	RGBA Convert2RGBA() const;
 	std::string ToString() const;
 
 	operator RGBA() const;
-	operator sf::Color() const;
 
 	CLASSREGISTER1(HSVA)
 	DEFINEVAR(HSVA, h)
 	DEFINEVAR(HSVA, s)
 	DEFINEVAR(HSVA, v)
 	DEFINEVAR(HSVA, a)
-		type->inspectorView = [](Object* obj, std::string name, size_t id) {
-		auto ptr = dynamic_cast<HSVA*>(obj);
-		if (!ptr) return; // Если объект не является RGBA, выходим
+		type->inspectorView = [](Type& val, std::string name, size_t id) {
+		HSVA value;
+		if (val._getter) {
+			value = val._getter->Apply().Get<HSVA>();
+		}
+		else {
+			value = val.Get<HSVA>();
+		}
 
-		ImVec4 color((float)ptr->h / 360.0f, (float)ptr->s / 255.0f, (float)ptr->v / 255.0f, (float)ptr->a / 255.0f);
+		bool edited{ false };
+
+		ImVec4 color(value.h, value.s, value.v, value.a);
 
 		if (ImGui::ColorEdit4(std::format("##HSVA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayHSV | ImGuiColorEditFlags_AlphaBar)) {
-			ptr->h = static_cast<uint8_t>(color.x * 360);
-			ptr->s = static_cast<uint8_t>(color.y * 255);
-			ptr->v = static_cast<uint8_t>(color.z * 255);
-			ptr->a = static_cast<uint8_t>(color.w * 255);
+			value.h = color.x;
+			value.s = color.y;
+			value.v = color.z;
+			value.a = color.w;
+			edited = true;
 		}
 		ImGui::NextColumn();
+		
+		if (edited) {
+			if (val._setter) {
+				val._setter->Apply({ Type::GetType(value) });
+			}
+			else {
+				val.Get<HSVA>() = value;
+			}
+		}
+
 		};
 	CLASSREGISTER2()
 };
 
-struct RGBA : Object
-{
-	uint8_t r{ 255 }, g{ 255 }, b{ 255 }, a{ 255 }; // 0..255
+struct RGBA_ {
+	RGBA_() = default;
+	RGBA_(float red, float green, float blue, float alpha = 1.f);
+	float r{ 1.f }, g{ 1.f }, b{ 1.f }, a{ 1.f }; // 0..1
+};
 
+struct RGBA : RGBA_, Object
+{
 	RGBA() = default;
-	RGBA(sf::Color sf_col);
-	RGBA(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha = 255);
+	RGBA(float red, float green, float blue, float alpha = 1.f);
 	~RGBA() = default;
 
 	void Shift();
@@ -65,7 +84,6 @@ struct RGBA : Object
 	std::string ToString() const;
 
 	operator HSVA() const;
-	operator sf::Color() const;
 	RGBA operator* (RGBA const& col) const;
 	RGBA& operator*= (RGBA const& col);
 	RGBA operator >>(size_t n) const;
@@ -101,19 +119,37 @@ struct RGBA : Object
 	DEFINEVAR(RGBA, g)
 	DEFINEVAR(RGBA, b)
 	DEFINEVAR(RGBA, a)
-	type->inspectorView = [](Object* obj, std::string name, size_t id) {
-		auto ptr = dynamic_cast<RGBA*>(obj);
-		if (!ptr) return; // Если объект не является RGBA, выходим
+	type->inspectorView = [](Type& val, std::string name, size_t id) {
+		RGBA value;
+		if (val._getter) {
+			value = val._getter->Apply().Get<RGBA>();
+		}
+		else {
+			value = val.Get<RGBA>();
+		}
 
-		ImVec4 color((float)ptr->r / 255.0f, (float)ptr->g / 255.0f, (float)ptr->b / 255.0f, (float)ptr->a / 255.0f);
+		bool edited{ false };
+
+		ImVec4 color(value.r, value.g, value.b, value.a);
 
 		if (ImGui::ColorEdit4(std::format("##RGBA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_AlphaBar)) {
-			ptr->r = static_cast<uint8_t>(color.x * 255);
-			ptr->g = static_cast<uint8_t>(color.y * 255);
-			ptr->b = static_cast<uint8_t>(color.z * 255);
-			ptr->a = static_cast<uint8_t>(color.w * 255);
+			value.r = color.x;
+			value.g = color.y;
+			value.b = color.z;
+			value.a = color.w;
+			edited = true;
 		}
 		ImGui::NextColumn();
+
+		if (edited) {
+			if (val._setter) {
+				val._setter->Apply({ Type::GetType(value) });
+			}
+			else {
+				val.Get<RGBA>() = value;
+			}
+		}
+
 	};
 	CLASSREGISTER2()
 };

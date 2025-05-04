@@ -1,197 +1,253 @@
 #include <Engine/Core/Draft.hpp>
 #include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Events/EventController.hpp>
+#include <Engine/Events/MouseModule.hpp>
 #include <Engine/Debug/PerformanceProfiler.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
+#include <Engine/Window/Window.hpp>
 #ifdef SIMPLE_EDITOR
 #include <Editor/Components/OverViewPortGUI.hpp>
 #endif
 
 void Camera::Update()
 {
-	if (target) {
-		GetGameObject()->transform->SetGlobalPosition(target->transform->GetGlobalPosition());
-	}
+	if (target.expired()) return;
+
+	GetGameObject()->transform->SetGlobalPosition(target.lock()->transform->GetGlobalPosition());
 }
 
 #ifdef SIMPLE_EDITOR
 void Camera::OnMouseMove(MouseData md)
 {
 	if (!GetActive()) return;
-	if (GetGameObject()->GetName() != "EditorCamera") return;
+	auto go = GetGameObject();
+	if (!go) return;
+	if (go->GetName() != "EditorCamera") return;
 
-	if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
-		GetGameObject()->transform->Move(ScreenToWorld(0)-ScreenToWorld(md.delta));
+	bool contains{ false };
+	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+	{
+		contains = w_ptr->ContainsPoint(md.windowPosition);
+	}
+	//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
+	//	contains = w_ptr->ContainsPoint(md.windowPosition);
+	//}
+
+	if (cameraGrabbed || !cameraGrabbed && contains) 
+	{
+		if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
+			go->transform->Move(ScreenToWorld(0) - ScreenToWorld(md.delta));
+			cameraGrabbed = true;
+		}
+		else if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Release) {
+			cameraGrabbed = false;
+		}
 	}
 }
+
 void Camera::OnMouseWheel(MouseData md)
 {
 	if (!GetActive()) return;
 	auto go = GetGameObject();
 	if (go->GetName() != "EditorCamera") return;
 
-	sf::Viewport* vp = dynamic_cast<sf::Viewport*>(renderTarget);
-	const Vector2 delta = (vp ? Vector2(vp->pos) : 0);
-	sf::FloatRect rect = (sf::FloatRect)renderTarget->getViewport(view); // 
+	bool contains{ false };
+	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+	{
+		contains = w_ptr->ContainsPoint(md.windowPosition);
+	}
+	//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
+	//	contains = w_ptr->ContainsPoint(md.windowPosition);
+	//}
 
-	Vector2 d = md.windowPosition - Vector2(rect.left, rect.top) - delta;
-	if (d.x >= 0 && d.y >= 0 && d.x <= rect.width && d.y <= rect.height) {}
-	else return;
+	if (!contains) return;
 
-	Vector2 m1 = ScreenToWorld(md.windowPosition);
-	Vector2 cPos = go->transform->GetGlobalPosition();
+	//Vector2 m1 = ScreenToWorld(md.windowPosition);
+	//Vector2 cPos = go->transform->GetGlobalPosition();
 	float dScale = 1;
 	if (md.wheel.y > 0) {
-		dScale = 0.95f;
+		dScale = 0.97f;
 	}
 	else {
-		dScale = 1.05f;
+		dScale = 1.03f;
 	}
-	SetScale(scale * dScale);
+	//SetScale(view.GetScale() * dScale);
+	//
+	//go->transform->Move((cPos - m1) * (1 - dScale));
+	
+	float newScale = view.GetScale() * dScale;
 
-	go->transform->Move((m1 - cPos) * (1 - dScale));
+	if (newScale < 0.01f) newScale = 0.01f;
+	if (newScale > 10000.f) newScale = 10000.f;
+
+	view.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
+	go->transform->SetGlobalPosition(view.GetPosition());
 }
 #endif
+
+void Camera::OnEditable(EditData ed)
+{
+	//view.SetPosition(gameObject.lock()->transform->GetGlobalPosition());
+}
 
 void Camera::Awake() {
 	auto go = gameObject.lock();
 
-	auto me = go->GetComponent<Camera>();
-	instances.push_back(me);
-	index = instances.size() - 1;
+	instances.emplace_front(this);
+	index = instances.begin();
+
+	camera_sub += MouseModule::onMouseMove.Add(this, &Camera::OnMouseMove);
+	camera_sub += MouseModule::onMouseWheel.Add(this, &Camera::OnMouseWheel);
 }
 
 void Camera::OnDestroy() {
-	if (!instances.empty()) {
-		if (index != instances.size() - 1) {
-			instances[index] = instances.back();
-			instances[index].lock()->index = index;
-		}
-		instances.pop_back();
-	}
+	instances.erase(index);
 }
 
+#ifdef SIMPLE_EDITOR
 void Camera::OnDraft(Draft& draft)
 {
-#ifdef SIMPLE_EDITOR
 	if (!GetActive()) return;
+
 	draft.SetColor(RGBA::Red);
-	auto size = renderTarget->getSize();
-	draft.DrawRectFrame(GetGameObject()->transform->GetGlobalPosition(), Vector2(height / size.y * size.x, height) * scale + Vector2{ 1,1 });
+	
+	draft.DrawRectFrame(view.GetPosition(), view.GetSize());
+}
 #endif
+
+void Camera::SetHeight(float h) {
+	view.SetHeight(h);
+	GetGameObject()->transform->SetSize(view.GetSize());
+}
+
+void Camera::SetScale(float s)
+{
+	if (s < 0.01f) s = 0.01f;
+	if (s > 10000.f) s = 10000.f;
+	view.SetScale(s);
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCamera()
 {
-	for (auto& u : instances) {
-		auto lock = u.lock();
-		if (lock->GetActive()) return lock;
+#ifdef SIMPLE_EDITOR
+	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+		for (auto& cam : instances) {
+			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+			if (cam->GetActive() && cam != instances.back()) return cam->GetGameObject()->GetComponent<Camera>();
+		}
 	}
+	else {
+		instances.back()->GetGameObject()->GetComponent<Camera>();
+	}
+#else
+	for (auto& cam : instances) {
+		if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+		if (cam->GetActive()) return cam->GetGameObject()->GetComponent<Camera>();
+	}
+#endif
 	return nullptr;
 }
 
-sf::View Camera::GetView()
+View2D Camera::GetView()
 {
 	return view;
-}
-
-Vector2 Camera::GetTopLeft() const
-{
-	auto size = renderTarget->getSize();
-	return GetGameObject()->transform->GetGlobalPosition() - Vector2(height / size.y * size.x, height) / 2;
-}
-
-Vector2 Camera::GetBottomRight() const
-{
-	auto size = renderTarget->getSize();
-	return GetGameObject()->transform->GetGlobalPosition() + Vector2(height / size.y * size.x, height) / 2;
-}
-
-float Camera::GetTop() const
-{
-	return GetGameObject()->transform->GetGlobalY() - height / 2;
-}
-
-float Camera::GetBottom() const 
-{
-	return GetGameObject()->transform->GetGlobalY() + height / 2;
-}
-
-float Camera::GetLeft() const 
-{
-	auto size = renderTarget->getSize();
-	return GetGameObject()->transform->GetGlobalX() - height / size.y * size.x / 2;
-}
-
-float Camera::GetRight() const 
-{
-	auto size = renderTarget->getSize();
-	return GetGameObject()->transform->GetGlobalX() + height / size.y * size.x / 2;
 }
 
 void Camera::Render()
 {
 	if (!GetActive()) return;
 
-	auto size = renderTarget->getSize();
-	view.setSize(height / size.y * size.x * scale, height * scale);
-	view.setCenter(gameObject.lock()->transform->GetGlobalPosition());  // Центрируем камеру на начальные координаты
-	view.setViewport({ view_x, view_y, view_w, view_h });  // Устанавливаем область экрана
-	view.setRotation(0);
-	renderTarget->setView(view);
+	if (renderTarget) {
+		renderTarget->Clear(bgColor);
+	}
+	else {
+		renderTarget = Window::allOpenedWindows.back()->GetSharedPtr<RenderTarget>();
+	}
 
+	Vector2 size = view.GetSize();
+	Vector2 pos = view.GetPosition();
 
 	{ 
-		Vector2 rsize = Vector2(height / size.y * size.x, height) * scale;
-		Draft draft1(this);
-		draft1.SetColor(bgColor);
-		draft1.DrawRect(GetGameObject()->transform->GetGlobalPosition(), rsize + Vector2{ 1,1 });
-		DrawDraft(draft1);
-
-#ifdef SIMPLE_EDITOR
+		Vector2 rsize = size / view.GetScale();
 		Draft draft(this);
 		draft.SetColor(bgColor);
+		draft.DrawRect(pos, rsize + Vector2{ 1,1 });
 
-		view.setRotation(rotation);
-		renderTarget->setView(view);
-
+#ifdef SIMPLE_EDITOR
 		if (gridVisible) 
 		{
 			float
-				left = GetGameObject()->transform->GetGlobalPosition().x - rsize.x / 2,
-				right = GetGameObject()->transform->GetGlobalPosition().x + rsize.x / 2,
-				top = GetGameObject()->transform->GetGlobalPosition().y - rsize.y / 2,
-				bottom = GetGameObject()->transform->GetGlobalPosition().y + rsize.y / 2;
+				left = pos.x - rsize.x / 2,
+				right = pos.x + rsize.x / 2,
+				top = pos.y - rsize.y / 2,
+				bottom = pos.y + rsize.y / 2;
 
+			float max_size = std::max(rsize.x, rsize.y);
 
 			int min_size = 25;
-			int count_x = rsize.x / min_size;
-			int count_y = rsize.y / min_size;
-			while (count_x > 10 && count_y > 10) {
-				count_x = count_x >> 1;
-				count_y = count_y >> 1;
-				min_size = min_size << 1;
-			}
+			float k = int(max_size / min_size / 10); // псевдо квадратичный уровень детализации
+			if (!k) k = 1;
+			// k = (1,2,3,...,inf)
 
-			float lleft = (int(left) / min_size) * min_size;
-			float ttop = (int(top) / min_size) * min_size;
+			int lod = 1 + int(log2f(k)); // уровень детализации
+			float percent_lod = log2f(max_size / min_size / 10.f) - int(log2f(k));
+			
+			// lod = (1,2,3,...,inf)
 
-			draft.SetColor({ 0,0,0,80 });
+			// Basic
+			int real_cell_size = (int)powf(2,lod) * min_size;
+
+			float start_x = (int(left / real_cell_size)) * real_cell_size;
+			float start_y = (int(top  / real_cell_size)) * real_cell_size;
+
+			int count_x = int(rsize.x / real_cell_size);
+			int count_y = int(rsize.y / real_cell_size);
+
+			// Additional
+			int ad_real_cell_size = (int)powf(2, lod - 1) * min_size;
+
+			float ad_start_x = (int(left / ad_real_cell_size)) * ad_real_cell_size;
+			float ad_start_y = (int(top  / ad_real_cell_size)) * ad_real_cell_size;
+
+			int ad_count_x = int(rsize.x / ad_real_cell_size);
+			int ad_count_y = int(rsize.y / ad_real_cell_size);
+
+			/*static int old_lod{ 0 };
+			if (old_lod != lod) {
+				old_lod = lod;
+				std::cout << "-------------\n";
+				std::cout << "Size: " << max_size << '\n';
+				std::cout << "New lod: " << lod << '\n';
+				std::cout << "New cell size: " << real_cell_size << '\n';
+				std::cout << "New count x: " << count_x << '\n';
+				std::cout << "New count y: " << count_y << '\n';
+				std::cout << "-------------\n";
+				std::cout << "-------------\n";
+			}*/
+
+			draft.SetColor({ 0,0,0,0.5f });
 			for (int i = 0; i <= count_x; i++)
 			{
-				draft.DrawLine({ lleft + min_size * i, top }, { lleft + min_size * i, bottom });
+				draft.DrawLine({ start_x + real_cell_size * i, top }, { start_x + real_cell_size * i, bottom });
 			}
 			for (int i = 0; i <= count_y; i++)
 			{
-				draft.DrawLine({ left, ttop + min_size * i }, { right, ttop + min_size * i });
+				draft.DrawLine({ left, start_y + real_cell_size * i }, { right, start_y + real_cell_size * i });
+			}
+
+			draft.SetColor({ 0.0f,0.0f,0.0f, (1.f - percent_lod)/2.f });
+			for (int i = 0; i <= ad_count_x; i++)
+			{
+				draft.DrawLine({ ad_start_x + ad_real_cell_size * i, top }, { ad_start_x + ad_real_cell_size * i, bottom });
+			}
+			for (int i = 0; i <= ad_count_y; i++)
+			{
+				draft.DrawLine({ left, ad_start_y + ad_real_cell_size * i }, { right, ad_start_y + ad_real_cell_size * i });
 			}
 		}
-		DrawDraft(draft);
 #endif
-		
+		DrawDraft(draft);
 	}
-
-	
 
 	{
 		PerformanceProfiler pp(std::format("{}::Draw",GetGameObject()->GetName().string()));
@@ -199,28 +255,27 @@ void Camera::Render()
 			[this](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->GraphicUpdate();
+				if (comp->va->Empty()) return;
 				Draw(comp->va, comp->rs);
 			});
 	}
 
 	{
-		PerformanceProfiler pp(std::format("{}::Draft",GetGameObject()->GetName().string()));
+		PerformanceProfiler pp(std::format("{}::Draft", GetGameObject()->GetName().string()));
+
+		Draft draft(this);
 		EventController::CallAllComponents<GraphicComponent>(
-			[this](std::shared_ptr<GraphicComponent> comp)
+			[this, &draft](std::shared_ptr<GraphicComponent> comp)
 			{
 				if (comp.get() != this)
 				{
-					Draft draft(this);
 					comp->OnDraft(draft);
-					DrawDraft(draft);
 				}
-			});
-			Draft draft(this);
-			Collider::OnDraftColliders(draft);
-			DrawDraft(draft);
+			}
+		);
+		Collider::OnDraftColliders(draft);
+		DrawDraft(draft);
 	}
-
-	renderTarget->setView(renderTarget->getDefaultView());
 }
 
 void ShowDockSpace() {
@@ -263,100 +318,297 @@ void ShowDockSpace() {
 
 void Camera::RenderAll()
 {
-	std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
-
-	Windower::GetRenderTarget()->setActive(false);
+	std::multimap<int8_t, Camera*> sortedCameras;
 
 #ifdef SIMPLE_EDITOR
 	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
 #endif
-		for (auto& u : instances) {
-			if (u.expired()) continue;
+		for (auto& cam : instances) {
+			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
 
-			auto lock = u.lock();
-
-			sortedCameras.emplace(lock->depth, lock);
+			sortedCameras.emplace(cam->depth, cam);
 		}
 
-		for (auto& [key, value] : sortedCameras) {
+		for (auto [key, value] : sortedCameras) {
 			value->Render();
 		}
 #ifdef SIMPLE_EDITOR
 	}
 	else {
-		for (auto& cam : instances) {
-			cam.lock()->Render();
-			break;
+		for (auto cam : instances) {
+			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+			cam->Render();
 		}
 	}
 #endif
 
-	Windower::GetRenderTarget()->setActive();
+	Window::allOpenedWindows.front()->BindAsRenderTarget();
 	{
 		PerformanceProfiler pp("OnGui");
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
 		ShowDockSpace();
-
+	
 		EventController::CallAllComponents<GraphicComponent>(
 			[](std::shared_ptr<GraphicComponent> comp)
 			{
 				comp->OnGUI();
 			});
 	}
+	Window::allOpenedWindows.front()->BindAsRenderTarget(false);
 }
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 {
 #ifdef SIMPLE_EDITOR
 	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
-#endif
-		std::multimap<int8_t, std::shared_ptr<Camera>> sortedCameras;
+		for (auto cam : instances) {
+			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
 
-		for (auto& u : instances) {
-			if (u.expired()) continue;
-			auto lock = u.lock();
-			if (!lock->GetActive()) continue;
-			sortedCameras.emplace(lock->depth, lock);
-		}
-
-		for (auto& [key, value] : sortedCameras) {
-			sf::Viewport* vp = dynamic_cast<sf::Viewport*>(value->renderTarget);
-			const Vector2 delta = (vp ? Vector2(vp->pos) : 0);
-			sf::FloatRect rect = (sf::FloatRect)value->renderTarget->getViewport(value->view); // 
-
-			Vector2 d = point - Vector2(rect.left, rect.top) - delta;
-			if (d.x >= 0 && d.y >= 0 && d.x <= rect.width && d.y <= rect.height)
-			{
-				return value;
+			std::shared_ptr<RenderTarget> ptr = cam->renderTarget;
+			if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(ptr)) {
+				if (w_ptr->ContainsPoint(point))
+					return cam->GetGameObject()->GetComponent<Camera>();
 			}
+			//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
+			//	if (w_ptr->ContainsPoint(point))
+			//		return cam->GetGameObject()->GetComponent<Camera>();
+			//}
 		}
-#ifdef SIMPLE_EDITOR
 	}
 	else {
-		for (auto& cam : instances) {
-			return cam.lock();
+		auto cam = instances.back();
+		std::shared_ptr<RenderTarget> ptr = cam->renderTarget;
+		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(ptr)) {
+			if (w_ptr->ContainsPoint(point))
+				return cam->GetGameObject()->GetComponent<Camera>();
+		}
+		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
+		//	if (w_ptr->ContainsPoint(point))
+		//		return cam->GetGameObject()->GetComponent<Camera>();
+		//}
+	}
+#else
+	for (auto cam : instances) {
+		if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+
+		RenderTarget* ptr = cam->renderTarget;
+		if (Window* w_ptr = dynamic_cast<Window*>(ptr)) {
+			if (w_ptr->ContainsPoint(point))
+				return cam->GetGameObject()->GetComponent<Camera>();
+		}
+		else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
+			if (w_ptr->ContainsPoint(point))
+				return cam->GetGameObject()->GetComponent<Camera>();
 		}
 	}
 #endif
 	return nullptr;
 }
 
+std::shared_ptr<Camera> Camera::GetCameraOnRenderTarget(std::shared_ptr<RenderTarget> target)
+{
+	for (auto cam : Camera::instances) {
+		if (cam->renderTarget == target) {
+			return cam->GetGameObject()->GetComponent<Camera>();
+		}
+	}
+	return nullptr;
+}
+
 Vector2 Camera::WorldToScreen(const Vector2& worldPos) const
 {
-	return renderTarget->mapCoordsToPixel(worldPos, view);
+	if (renderTarget)
+	{
+		Vector2 pos, size;
+
+		// Определяем позицию и размер области отображения
+		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+		{
+			size = w_ptr->GetSize();
+			// Для Window позиция всегда (0,0)
+		}
+		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget))
+		//{
+		//	pos = w_ptr->GetPosition();
+		//	size = w_ptr->GetSize();
+		//}
+
+		// Получаем матрицу вида-проекции (важен порядок умножения!)
+		glm::mat4 viewProjMatrix = view.GetProjectionMatrix() * view.GetViewMatrix();
+
+		// Применяем преобразование к мировой позиции
+		glm::vec4 clipSpacePos = viewProjMatrix * glm::vec4(worldPos.x, worldPos.y, 0.0f, 1.0f);
+
+		// Преобразуем в NDC (Normalized Device Coordinates)
+		glm::vec3 ndcPos = glm::vec3(clipSpacePos) / clipSpacePos.w;
+
+		// Преобразуем NDC в экранные координаты
+		Vector2 screenPos;
+		screenPos.x = ((ndcPos.x + 1.0f) * 0.5f * size.x) + pos.x;
+		screenPos.y = ((1.0f - ndcPos.y) * 0.5f * size.y) + pos.y;
+
+		return screenPos;
+	}
+	return worldPos; // Если renderTarget не задан
 }
 
 Vector2 Camera::ScreenToWorld(const Vector2& screenPos) const
 {
-#ifdef SIMPLE_EDITOR
-	sf::Viewport* viewport = dynamic_cast<sf::Viewport*>(renderTarget);
-	if (viewport) {
-		auto p = Vector2(int(screenPos.x - viewport->pos.x), int(screenPos.y - viewport->pos.y));
-		p = viewport->mapPixelToCoords({ int(p.x), int(p.y) }, view);
-		return p;
+	if (renderTarget) {
+		Vector2 pos, size;
+
+		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+		{
+			size = w_ptr->GetSize();
+		}
+		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
+		//	pos = w_ptr->GetPosition();
+		//	size = w_ptr->GetSize();
+		//}
+
+		Vector2 normalizedScreenPos = screenPos - pos - size / 2;
+		normalizedScreenPos.DivideTermWise(size / 2);
+		normalizedScreenPos.y *= -1;
+		
+		auto res = glm::inverse(view.GetProjectionMatrix() * view.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
+
+		return Vector2(res.x, res.y);
 	}
-#endif
-	return renderTarget->mapPixelToCoords(screenPos, view);
+	return screenPos;
 }
+
+Vector2 Camera::NormalizePointOnScreen(const Vector2& screenPos) const
+{
+	if (renderTarget) {
+		Vector2 pos, size;
+
+		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+		{
+			size = w_ptr->GetSize();
+		}
+		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
+		//	pos = w_ptr->GetPosition();
+		//	size = w_ptr->GetSize();
+		//}
+
+		Vector2 normalizedScreenPos = screenPos - pos - size / 2;
+		normalizedScreenPos.DivideTermWise(size / 2);
+		normalizedScreenPos.y *= -1;
+
+		return normalizedScreenPos;
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+void Camera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
+{
+	if (!rs.shader) {
+		rs.shader = RenderStates::Default.shader;
+	}
+
+	if (!rs.texture) {
+		rs.texture = RenderStates::Default.texture;
+	}
+
+	Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
+	if (oldPos != newPos) {
+		oldPos = newPos;
+		view.SetPosition(newPos);
+	}
+	Vector2i newSize = renderTarget->GetSize();
+	if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
+		oldSize = newSize;
+		view.SetAspectRatio(float(newSize.x) / newSize.y);
+	}
+
+	renderTarget->BindAsRenderTarget();
+	rs.shader->Use();
+	rs.shader->UniformMatrix("model", glm::mat4(1));
+	rs.shader->UniformMatrix("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+
+	rs.texture->Bind();
+
+	va->Draw();
+
+	renderTarget->BindAsRenderTarget(false);
+}
+
+void Camera::DrawDraft(Draft const& draft)
+{
+	Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
+	if (oldPos != newPos) {
+		oldPos = newPos;
+		view.SetPosition(newPos);
+	}
+	Vector2i newSize = renderTarget->GetSize();
+	if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
+		oldSize = newSize;
+		view.SetAspectRatio(float(newSize.x) / newSize.y);
+	}
+
+	renderTarget->BindAsRenderTarget();
+	RenderStates::Default.shader->Use();
+	RenderStates::Default.shader->UniformMatrix("model", glm::mat4(1));
+	RenderStates::Default.shader->UniformMatrix("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+
+	for (auto& frame : draft.Iterate()) {
+		if (frame.texture) {
+			frame.texture->Bind();
+		}
+		else {
+			RenderStates::Default.texture->Bind();
+		}
+		frame.va->Draw();
+	}
+	renderTarget->BindAsRenderTarget(false);
+}
+
+void Camera::SetterHeight(float h)
+{
+	view.SetHeight(h);
+	GetGameObject()->transform->SetSize(view.GetSize());
+}
+
+float Camera::GetterHeight()
+{
+	return view.GetHeight();
+}
+
+void Camera::SetterRotation(float r)
+{
+	view.SetRotation(r);
+}
+
+float Camera::GetterRotation()
+{
+	return view.GetRotation();
+}
+
+void Camera::SetterScale(float s)
+{
+	view.SetScale(s);
+}
+
+float Camera::GetterScale()
+{
+	return view.GetScale();
+}
+
+//void Camera::SetterRenderTarget(std::shared_ptr<RenderTexture> rt)
+//{
+//	renderTarget
+//}
+//
+//float Camera::GetterRenderTarget()
+//{
+//	return 0.0f;
+//}

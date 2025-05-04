@@ -3,8 +3,8 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <ImGUI/ImGUI.hpp>
-#include <SFML/Window.hpp>
-#include <Engine/Window/Windower.hpp>
+//#include <SFML/Window.hpp>
+#include <Engine/Window/Window.hpp>
 
 void InspectorGUI::Awake()
 {
@@ -13,7 +13,7 @@ void InspectorGUI::Awake()
 
 
 
-void DrawTypeVariable(std::string const& name, Type var, size_t id);
+void DrawTypeVariable(std::string const& name, Type& var, size_t id);
 
 bool FindIgnoreCase(std::string a, std::string b) {
     std::transform(a.begin(), a.end(), a.begin(), [](unsigned char c) { return std::tolower(c); });
@@ -34,9 +34,9 @@ var.unsigned_;
 var.sizeof_;
 */
 void DrawIntegral(std::string const& name, Type& var, size_t id) {
-    if (var.unsigned_) {
+    if (var.type->is_unsigned) {
         // unsigned
-        switch (var.sizeof_)
+        switch (var.type->size_in_bytes)
         {
         case 1:
             ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<uint8_t>());
@@ -65,7 +65,7 @@ void DrawIntegral(std::string const& name, Type& var, size_t id) {
         }
     }
     // signed
-    switch (var.sizeof_)
+    switch (var.type->size_in_bytes)
     {
     case 1:
         ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<int8_t>());
@@ -99,16 +99,17 @@ var.constant_;
 var.sizeof_;
 */
 void DrawFloat(std::string const& name, Type& var, size_t id) {
-    if (var.sizeof_ == 4) {
-        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<float>(), 0.01f);
+    
+    if (var.type->size_in_bytes == 4) {
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), var, id, 0.01f);
         ImGui::NextColumn();
-        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<float>());
+        ImGui::InputFieldExF(std::format("##{}{}", name, id).c_str(), var, id);
         ImGui::NextColumn();
     }
     else {
-        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), &var.Get<double>(), 0.01);
+        ImGui::LabelTextEx(name.c_str(), std::format("##{}", id).c_str(), var, id, 0.01);
         ImGui::NextColumn();
-        ImGui::InputFieldEx(std::format("##{}{}", name, id).c_str(), &var.Get<double>());
+        ImGui::InputFieldExD(std::format("##{}{}", name, id).c_str(), var, id);
         ImGui::NextColumn();
     }
 }
@@ -141,48 +142,17 @@ void DrawRawPointer(std::string const& name, Type& var, size_t id) {
 }
 
 void DrawSmartPointer(std::string const& name, Type& var, size_t id) {
-    if (!var.IsTypeCastedToObject()) return; 
-    std::shared_ptr<Object> ptr = var.CastToSharedObject();
-
     ImGui::Text(name.c_str());
     ImGui::NextColumn();
 
-    if (ImGui::Button(std::format("{} [{}]##{}", (size_t)ptr.get(), var.pointerTypeName, (size_t)ptr.get()).c_str())) {
-        ImGui::OpenPopup("Select object");
+    auto ci = StaticClassInfo::GetInfo(var.type->pointer_type_id);
+    if (ci && ci->inspectorViewPtr) {
+        ci->inspectorViewPtr(var, name, id);
     }
-
-    if (ImGui::BeginPopupModal("Select object", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-
-        ImGui::BeginChild("ObjectList", ImVec2(400, 300), true);
-        if (ImGui::Button("None")) {
-            var.ResetShared(); 
-            ImGui::EndChild();
-            ImGui::CloseCurrentPopup();
-            ImGui::EndPopup();
-            return;
-        }
-        for (auto& u : GameObject::GetAllInstances()) {
-            if (var.pointerTypeID == u.second->GetHashCode()) {
-                if (ImGui::Button(std::format("{}##{}",u.second->GetName().string(), u.first).c_str())) {
-                    var.ResetShared(u.second->GetSharedPtr<Object>());
-                    ImGui::EndChild();
-                    ImGui::CloseCurrentPopup();
-                    ImGui::EndPopup();
-                    ImGui::NextColumn();
-                    return;
-                }
-            }
-        }
-
-        ImGui::EndChild();
-
-        if (ImGui::Button("Close")) {
-            ImGui::CloseCurrentPopup();
-        }
-
-        ImGui::EndPopup();
+    else {
+        ImGui::Button(std::format("[{}]##{}", var.type->pointer_type_name, var.GetAddress()).c_str());
+        ImGui::NextColumn();
     }
-    ImGui::NextColumn();
 }
 
 void DrawEnum(std::string const& name, Type& var, size_t id) {
@@ -196,7 +166,7 @@ void DrawChar(std::string const& name, Type& var, size_t id) {
     ImGui::Text(name.c_str());
     ImGui::NextColumn();
     ImGui::PushItemWidth(ImGui::GetFrameHeight());
-    switch (var.char_)
+    switch (var.type->char_type)
     {
     case concepts::CharType::ansi:
     {
@@ -218,7 +188,8 @@ void DrawChar(std::string const& name, Type& var, size_t id) {
 void DrawString(std::string const& name, Type& var, size_t id) {
     ImGui::Text(name.c_str());
     ImGui::NextColumn();
-    switch (var.string_)
+    
+    switch (var.type->string_type)
     {
     case concepts::CharType::ansi:
         if (ImGui::InputText(std::format("##{}{}", name, id).c_str(), &var.Get<std::string>())) {
@@ -237,10 +208,10 @@ void DrawIterableSimple(std::string const& name, Type& var, size_t id) {
     ImGui::NextColumn();
     ImGui::Indent();
     size_t i = 0;
-    for (Type piece : var) {
-        DrawTypeVariable(std::to_string(i), piece, id);
-        i++;
-    }
+    //for (Type piece : var) {
+    //    DrawTypeVariable(std::to_string(i), piece, id);
+    //    i++;
+    //}
     if (ImGui::Button("Add")) {
     }
     ImGui::Unindent();
@@ -252,11 +223,11 @@ void DrawIterablePair(std::string const& name, Type& var, size_t id) {
     ImGui::NextColumn();
     ImGui::NextColumn();
     ImGui::Indent();
-    for (Type piece : var) {
-        std::stringstream ss;
-        ss << piece.first().ToJson();
-        DrawTypeVariable(ss.str(), piece.second(), id);
-    }
+    //for (Type piece : var) {
+    //    std::stringstream ss;
+    //    ss << piece.first().ToJson();
+    //    DrawTypeVariable(ss.str(), piece.second(), id);
+    //}
     ImGui::Unindent();
     ImGui::Separator();
 }
@@ -268,63 +239,64 @@ void DrawObject(std::string const& name, Type& var, size_t id) {
     Object* obj = var.CastToObject();
     auto ci = StaticClassInfo::GetInfo(obj->GetHashCode());
     if (ci->inspectorView) {
-        ci->inspectorView(obj, name, id);
+        ci->inspectorView(var, name, id);
     }
     else {
         ImGui::Indent();
         ImGui::NextColumn();
-        for (auto& [name, type] : ci->methods) {
-            DrawTypeVariable(name, type(obj), id);
+
+        for (auto& p : ci->properties) {
+            Type t = p.GetType(obj);
+            DrawTypeVariable(p.name, t, (size_t)obj);
         }
         ImGui::Unindent();
         ImGui::Separator();
     }
 }
 
-void DrawTypeVariable(std::string const& name, Type _var, size_t id) {
-    Type var;
-    if (_var.HasSetter()) {
-        if (_var.HasGetter()) {
-            var = _var.GetGetter()({});
-        }
-        else {
-            var = _var.Copy();
-        }
-    }
-    else {
-        if (_var.HasGetter()) {
-            var = _var.GetGetter()({});
-        }
-        else {
-            var = _var;
-        }
-    }
-
-    if (var.null_) { DrawNull(name); }
-    else if (var.bool_) { DrawBool(name, var, id); }
-    else if (var.char_ != concepts::CharType::none) { DrawChar(name, var, id); }
-    else if (var.integral_) { DrawIntegral(name, var, id); }
-    else if (var.float_) { DrawFloat(name, var, id); }
-    else if (var.pair_) { DrawPair(name, var, id); }
-    else if (var.rawPointer_) { DrawRawPointer(name, var, id); }
-    else if (var.smartPointer_) { DrawSmartPointer(name, var, id); }
-    else if (var.enum_) { DrawEnum(name, var, id); }
-    else if (var.baseObject_) { DrawObject(name, var, id); }
-    else if (var.string_ != concepts::CharType::none) { DrawString(name, var, id); }
-    else if (var.begin_end_) {
-        if (!var.return_pair_) { DrawIterableSimple(name, var, id); }
+void DrawTypeVariable(std::string const& name, Type& var, size_t id) {
+    //Type var;
+    //if (pd.type._setter) {
+    //    if (pd.type._getter) {
+    //        var = pd.type._getter->Apply();
+    //    }
+    //    else {
+    //        var = _var.Copy();
+    //    }
+    //}
+    //else {
+    //    if (_var._getter) {
+    //        var = _var._getter->Apply();
+    //    }
+    //    else {
+    //        var = _var;
+    //    }
+    //}
+    //if (var.type.is_none) { DrawNull(name); }
+    if (var.type->is_bool) { DrawBool(name, var, id); }
+    else if (var.type->char_type != concepts::CharType::none) { DrawChar(name, var, id); }
+    else if (var.type->is_integral) { DrawIntegral(name, var, id); }
+    else if (var.type->is_floating_point) { DrawFloat(name, var, id); }
+    else if (var.type->is_pair) { DrawPair(name, var, id); }
+    else if (var.type->is_raw_pointer) { DrawRawPointer(name, var, id); }
+    else if (var.type->is_smart_pointer) { DrawSmartPointer(name, var, id); }
+    else if (var.type->is_enum) { DrawEnum(name, var, id); }
+    else if (var.type->is_castable_to_object) { DrawObject(name, var, id); }
+    else if (var.type->string_type != concepts::CharType::none) { DrawString(name, var, id); }
+    else if (var.type->has_begin_end) {
+        if (!var.type->returns_pair) { DrawIterableSimple(name, var, id); }
         DrawIterablePair(name, var, id);
     }
     else {
         ImGui::Text(name.c_str());
         ImGui::NextColumn();
-        ImGui::Text(var.typeName.c_str());
+        ImGui::Text(var.type->type_name.c_str());
         ImGui::NextColumn();
     }
 
-    if (_var.HasSetter()) {
-        _var.CallSetter({ var });
-    }
+    //if (_var._setter) {
+    //    _var._setter->Apply({ var });
+    //}
 
     
 }
@@ -337,7 +309,7 @@ void DrawFunctions(std::string const& name, Function f) {
 }
 
 size_t CountFunctions(std::shared_ptr<StaticClassInfo> sci) {
-    size_t cnt{ sci->methods2.size() };
+    size_t cnt{ sci->methods.size() };
     for (auto& b : sci->bases) {
         cnt += CountFunctions(b.lock());
     }
@@ -406,22 +378,24 @@ void InspectorGUI::OnGUI()
                     ImGui::Columns(2, "VariableTable");
 
                     // Отображение свойств компонента
-                    RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&val](std::shared_ptr<StaticClassInfo> ci)
-                        {
-                            Object* obj = dynamic_cast<Object*>(val.component.get());
-                            if (ci->inspectorView) {
-                                ci->inspectorView(obj, obj->GetTypeName(), (size_t)obj);
-                            }
-                            else {
-                                for (auto& [name, type] : ci->methods) {
-                                    DrawTypeVariable(name, type(obj), (size_t)obj);
+                    Object* obj = dynamic_cast<Object*>(val.component.get());
+                    auto ci = val.component->GetStaticClassInfo();
+                    if (ci->inspectorViewComponent) {
+                        ci->inspectorViewComponent(val.component.get(), obj->GetTypeName(), (size_t)obj);
+                    }
+                    else {
+                        RecursiveVisitClassInfo(val.component->GetStaticClassInfo(), [&obj](std::shared_ptr<StaticClassInfo> ci)
+                            {
+                                for (auto& p : ci->properties) {
+                                    Type t = p.GetType(obj);
+                                    DrawTypeVariable(p.name, t, (size_t)obj);
                                 }
-                            }
 
-                            //for (auto& [name, type] : ci->methods) {
-                            //    DrawTypeVariable(name, type(val.component.get()));
-                            //}
-                        });
+                                //for (auto& [name, type] : ci->methods) {
+                                //    DrawTypeVariable(name, type(val.component.get()));
+                                //}
+                            });
+                    }
 
                     //if (CountFunctions(val.component->GetStaticClassInfo()) != 0) {
                     //    ImGui::Columns(1); // Возвращаемся к одному столбцу

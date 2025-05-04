@@ -80,8 +80,8 @@ void VisualStudio::VisualProject::OpenItem(path fileName) {
     }
 }
 
-void VisualStudio::VisualProject::DeleteItem(string fileName) {
-    path filePath = solutionPath / fileName;
+void VisualStudio::VisualProject::DeleteItem(path fileName) {
+    path filePath = fileName.is_absolute() ? fileName : solutionPath / fileName;
     EnvDTE::ProjectItemPtr pi;
     bool exists = fs::exists(filePath);
     bool inProj = FindItemInProject(project->data->ProjectItems, filePath.filename(), pi);
@@ -94,27 +94,34 @@ void VisualStudio::VisualProject::DeleteItem(string fileName) {
 }
 
 void VisualStudio::VisualProject::CreateItem(path fileName) {
-    path filePath = solutionPath / fileName;
+    path filePath = fileName.is_absolute() ? fileName : solutionPath / fileName;
     bool exists = fs::exists(filePath);
     bool inProj = FindItemInProject(project->data->ProjectItems, filePath.filename());
+
     if (exists && inProj) {
         return;
     }
+
     if (!exists && !inProj) {
-        path fullPath = solutionPath / fileName;
-        if (fullPath.has_parent_path())
-            fs::create_directories(fullPath.parent_path());
-        std::ofstream f(fullPath);
+
+        if (filePath.has_parent_path())
+            fs::create_directories(filePath.parent_path());
+
+        std::ofstream f(filePath);
         if (f.is_open()) {
-            auto item = project->data->ProjectItems->AddFromFile(fullPath.c_str());
-            item->Open("{00000000-0000-0000-0000-000000000000}");
             f.close();
+
+            project->data->ProjectItems->AddFromFile(filePath.c_str());
+            WaitForVisualStudioToBeReady(*this, "File.OpenFile");
+            dte->data->ItemOperations->OpenFile(filePath.string().c_str(), "{00000000-0000-0000-0000-000000000000}");
         }
         return;
     }
+
     if (exists && !inProj) {
-        auto item = project->data->ProjectItems->AddFromFile(fileName.c_str());
-        item->Open("{00000000-0000-0000-0000-000000000000}");
+        auto item = project->data->ProjectItems->AddFromFile(filePath.c_str());
+        WaitForVisualStudioToBeReady(*this, "File.OpenFile");
+        dte->data->ItemOperations->OpenFile(filePath.string().c_str(), "{00000000-0000-0000-0000-000000000000}");
         return;
     }
 }

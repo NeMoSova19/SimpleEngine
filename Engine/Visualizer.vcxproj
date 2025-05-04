@@ -11,7 +11,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderStates.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderTarget.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderTexture.cpp" />
     <ClCompile Include="Source\Editor\Components\CompileGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\ViewportGUI.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Image.cpp" />
@@ -51,6 +55,7 @@
     <ClCompile Include="Source\Engine\Core\Vector3.cpp" />
     <ClCompile Include="Source\Engine\Debug\Logger.cpp" />
     <ClCompile Include="Source\Engine\Debug\StackTrace.cpp" />
+    <ClCompile Include="Source\Engine\Events\Event.cpp" />
     <ClCompile Include="Source\Engine\Events\EventController.cpp" />
     <ClCompile Include="Source\Engine\Events\Events.cpp" />
     <ClCompile Include="Source\Engine\Events\KeyboardModule.cpp" />
@@ -58,6 +63,11 @@
     <ClCompile Include="Source\Engine\Events\WindowModule.cpp" />
     <ClCompile Include="Source\Engine\FileManager\DirectoryWatcher.cpp" />
     <ClCompile Include="Source\Engine\FileManager\FileManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Primitives.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Shader.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Texture.cpp" />
+    <ClCompile Include="Source\Engine\Input\Keyboard.cpp" />
+    <ClCompile Include="Source\Engine\Input\Mouse.cpp" />
     <ClCompile Include="Source\Engine\Localization\Converter.cpp" />
     <ClCompile Include="Source\Engine\Localization\Encoding.cpp" />
     <ClCompile Include="Source\Engine\Localization\Locale.cpp" />
@@ -93,8 +103,14 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="Source\Editor\ProjectData.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Source\Engine\Window\MonitorMode.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\RenderSource.cpp" />
     <ClCompile Include="Source\Engine\Window\Time.cpp" />
-    <ClCompile Include="Source\Engine\Window\Windower.cpp" />
+    <ClCompile Include="Source\Engine\Window\VideoMode.cpp" />
+    <ClCompile Include="Source\Engine\Window\View.cpp" />
+    <ClCompile Include="Source\Engine\Window\Viewport.cpp" />
+    <ClCompile Include="Source\Engine\Window\Window.cpp" />
+    <ClCompile Include="Source\Engine\Window\SubWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Includes\Discord\achievement_manager.h" />
@@ -125,7 +141,6 @@
     <ClInclude Include="Includes\Editor\ProjectData.hpp" />
     <ClInclude Include="Includes\Editor\VisualStudio\VisualStudio.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Image.hpp" />
-    <ClInclude Include="Includes\Engine\Components\2D\Sprite.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Transform.hpp" />
     <ClInclude Include="Includes\Engine\Components\Animation\BoneAnimation.hpp" />
     <ClInclude Include="Includes\Engine\Components\Animation\FlipbookAnimation.hpp" />
@@ -150,8 +165,10 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Point.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Test.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Mask.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Video\Video.hpp" />
     <ClInclude Include="Includes\Engine\Core\Color.hpp" />
     <ClInclude Include="Includes\Engine\Core\Component.hpp" />
     <ClInclude Include="Includes\Engine\Core\Delegate.hpp" />
@@ -164,17 +181,30 @@
     <ClInclude Include="Includes\Engine\Debug\Logger.hpp" />
     <ClInclude Include="Includes\Engine\Debug\PerformanceProfiler.hpp" />
     <ClInclude Include="Includes\Engine\Debug\StackTrace.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Delegate.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Event.hpp" />
     <ClInclude Include="Includes\Engine\Events\EventController.hpp" />
     <ClInclude Include="Includes\Engine\Events\Events.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventKeyboard.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventMouse.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventOnEditable.hpp" />
     <ClInclude Include="Includes\Engine\Events\IEventWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Events\ISubscribe.hpp" />
     <ClInclude Include="Includes\Engine\Events\KeyboardModule.hpp" />
     <ClInclude Include="Includes\Engine\Events\MouseModule.hpp" />
+    <ClInclude Include="Includes\Engine\Events\Subscribe.hpp" />
     <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\FileManager.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\Primitives.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\RenderSource.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\RenderStates.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\RenderTarget.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\Shader.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\stb_image.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\Texture.hpp" />
+    <ClInclude Include="Includes\Engine\Input\Keyboard.hpp" />
+    <ClInclude Include="Includes\Engine\Input\Mouse.hpp" />
     <ClInclude Include="Includes\Engine\Localization\Converter.hpp" />
     <ClInclude Include="Includes\Engine\Localization\Encoding.hpp" />
     <ClInclude Include="Includes\Engine\Localization\Locale.hpp" />
@@ -192,9 +222,12 @@
     <ClInclude Include="Includes\Engine\Serialization\StaticEnumInfo.hpp" />
     <ClInclude Include="Includes\Engine\Serialization\Type.hpp" />
     <ClInclude Include="Includes\Engine\Settings.hpp" />
+    <ClInclude Include="Includes\Engine\Window\MonitorMode.hpp" />
     <ClInclude Include="Includes\Engine\Window\Time.hpp" />
+    <ClInclude Include="Includes\Engine\Window\VideoMode.hpp" />
+    <ClInclude Include="Includes\Engine\Window\View.hpp" />
     <ClInclude Include="Includes\Engine\Window\Viewport.hpp" />
-    <ClInclude Include="Includes\Engine\Window\Windower.hpp" />
+    <ClInclude Include="Includes\Engine\Window\Window.hpp" />
     <ClInclude Include="Includes\ImGUI\dirent\dirent.h" />
     <ClInclude Include="Includes\ImGUI\ImGUI.hpp" />
     <ClInclude Include="Includes\ImGUI\imguiEx.hpp" />
@@ -220,6 +253,8 @@
     <ClInclude Include="Includes\Yaml\Example.hpp" />
     <ClInclude Include="Includes\Yaml\node.hpp" />
     <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\RenderTexture.hpp" />
+    <ClInclude Include="Includes\Engine\Window\SubWindow.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -242,6 +277,7 @@
     <PlatformToolset>v143</PlatformToolset>
     <UseDebugLibraries>true</UseDebugLibraries>
     <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -268,7 +304,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>false</SDLCheck>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR;NOMINMAX;UNICODE;_UNICODE</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
@@ -293,7 +329,7 @@
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -321,8 +357,8 @@
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR;NOMINMAX;UNICODE;_UNICODE</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <EnableModules>true</EnableModules>
@@ -334,7 +370,7 @@
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;sfml-graphics.lib;sfml-window.lib;sfml-system.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
     </Link>

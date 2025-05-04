@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <Engine/Core/Vector2.hpp>
-#include <SFML/Graphics/VertexArray.hpp>
-#include <SFML/Graphics/Texture.hpp>
+#include <Engine/Graphics/Primitives.hpp>
+#include <Engine/Graphics/Texture.hpp>
 #include <queue>
 
 struct Camera;
@@ -9,13 +9,13 @@ struct Camera;
 struct Draft {
     Draft(Camera* camera) : camera(camera) {}
     struct Frame {
-        sf::VertexArray va;
-        sf::Texture* texture{ nullptr };
+        std::shared_ptr<Vertex2DArray> va;
+        std::shared_ptr<GPUTexture> texture;
     };
     Camera* camera{ nullptr };
 
     const std::deque<Frame> Iterate() const;
-    void SetColor(sf::Color color);
+    void SetColor(RGBA color);
 
     // DRAWS
     // NOT FILL
@@ -44,9 +44,9 @@ struct Draft {
     
     
     // TEXTURE
-    void DrawTexture(sf::Texture* texture, Vector2 position, Vector2 size);
+    void DrawTexture(std::shared_ptr<GPUTexture> texture, Vector2 position, Vector2 size);
 
 private:
-    sf::Color color{ sf::Color::White };
+    RGBA color;
     std::queue<Frame> frameQueue;
 };

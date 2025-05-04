@@ -32,4 +32,12 @@ std::shared_ptr<StaticClassInfo> StaticClassInfo::RegisterType(const size_t type
     return (typeRegistry[typeId] = std::make_shared<StaticClassInfo>());
 }
 
+#include <Engine/Serialization/Type.hpp>
+
+Type StaticPropertiesData::GetType(Object* ptr)
+{
+    return Type(getPtr(ptr), type);
+}
+
 #endif
+

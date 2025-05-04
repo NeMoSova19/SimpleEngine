@@ -5,11 +5,6 @@ Vector2::Vector2(const Vector2& v)
 	x = v.x;
 	y = v.y;
 }
-//Vector2::Vector2(const Vector3& v)
-//{
-//	x = v.x;
-//	y = v.y;
-//}
 Vector2::Vector2(float x, float y)
 {
 	this->x = x;
@@ -188,42 +183,42 @@ Vector2 Vector2::Normalize()
 }
 
 
-bool Vector2::AllMoreThen(Vector2 const& other)
+bool Vector2::AllMoreThan(Vector2 const& other) const
 {
 	return this->x > other.x && this->y > other.y;
 }
 
-bool Vector2::AllMoreEqThen(Vector2 const& other)
+bool Vector2::AllMoreEqThan(Vector2 const& other) const
 {
 	return this->x >= other.x && this->y >= other.y;
 }
 
-bool Vector2::AllLessThen(Vector2 const& other)
+bool Vector2::AllLessThan(Vector2 const& other) const
 {
 	return this->x < other.x && this->y < other.y;
 }
 
-bool Vector2::AllLessEqThen(Vector2 const& other)
+bool Vector2::AllLessEqThan(Vector2 const& other) const
 {
 	return this->x <= other.x && this->y <= other.y;
 }
 
-bool Vector2::AnyMoreThen(Vector2 const& other)
+bool Vector2::AnyMoreThan(Vector2 const& other) const
 {
 	return this->x > other.x || this->y > other.y;
 }
 
-bool Vector2::AnyMoreEqThen(Vector2 const& other)
+bool Vector2::AnyMoreEqThan(Vector2 const& other) const
 {
 	return this->x >= other.x || this->y >= other.y;
 }
 
-bool Vector2::AnyLessThen(Vector2 const& other)
+bool Vector2::AnyLessThan(Vector2 const& other) const
 {
 	return this->x < other.x || this->y < other.y;
 }
 
-bool Vector2::AnyLessEqThen(Vector2 const& other)
+bool Vector2::AnyLessEqThan(Vector2 const& other) const
 {
 	return this->x <= other.x || this->y <= other.y;
 }

@@ -1,40 +1,17 @@
 #pragma once
 #include <Engine/Events/IEventWindow.hpp>
+#include <Engine/Events/Delegate.hpp>
+#include <Engine/Events/Event.hpp>
 
 struct WindowModule 
 {
+	static void CallClosed(Event e);
+	static void CallResized(Vector2 prevSize, Vector2 newSize);
+	static void CallLostFocus(Event e);
+	static void CallGainedFocus(Event e);
 
-	static void CallClosed(sf::Event e) {
-		EventController::ExecuteAllHierarchy<IWindowClosedHandler>(
-			[&](std::shared_ptr<IWindowClosedHandler> comp)
-			{
-				comp->OnWindowClosed();
-			}
-		);
-	}
-	static void CallResized(Vector2 prevSize, Vector2 newSize) {
-		EventController::ExecuteAllHierarchy<IWindowResizedHandler>(
-			[&](std::shared_ptr<IWindowResizedHandler> comp)
-			{
-				comp->OnWindowResized(prevSize, newSize);
-			}
-		);
-	}
-	static void CallLostFocus(sf::Event e) {
-		EventController::ExecuteAllHierarchy<IWindowLostFocusHandler>(
-			[&](std::shared_ptr<IWindowLostFocusHandler> comp)
-			{
-				comp->OnWindowLostFocus();
-			}
-		);
-	}
-	static void CallGainedFocus(sf::Event e) {
-		EventController::ExecuteAllHierarchy<IWindowGainedFocusHandler>(
-			[&](std::shared_ptr<IWindowGainedFocusHandler> comp)
-			{
-				comp->OnWindowGainedFocus();
-			}
-		);
-	}
-
+	static inline Delegate<void()> onWindowClosed;
+	static inline Delegate<void(Vector2, Vector2)> onWindowResized;
+	static inline Delegate<void()> onWindowLostFocus;
+	static inline Delegate<void()> onWindowGainedFocus;
 };

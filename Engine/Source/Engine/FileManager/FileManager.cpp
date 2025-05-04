@@ -142,6 +142,15 @@ bool ResourceManager::RenameFile(fs::path const& oldName, fs::path const& newNam
 //}
 
 
+void ResourceManager::IterateOverAllProjectFiles(fs::path extension, std::function<void(fs::path)> f)
+{
+    for (auto& u : fs::recursive_directory_iterator(".")) {
+        if (extension.empty() || u.path().extension() == extension) {
+            f(u.path());
+        }
+    }
+}
+
 fs::directory_iterator ResourceManager::DirectoryIterator(const fs::path& path) {
     return fs::directory_iterator(path);
 }
@@ -207,8 +216,8 @@ void ResourceManager::AtomicFileWrite(const fs::path& fileName, std::function<vo
 
 void ResourceManager::AtomicFileReadEx(const fs::path& fileName, std::function<void(std::ifstream&)> func) {
 
-    if (fileName.has_parent_path() && !fs::exists(fileName.parent_path()))
-        fs::create_directories(fileName.parent_path());
+    //if (fileName.has_parent_path() && !fs::exists(fileName.parent_path()))
+    //    fs::create_directories(fileName.parent_path());
 
     fs::path tempFileName = fileName;
     tempFileName.replace_extension(tempFileName.extension().wstring() + L".temp");
@@ -283,18 +292,20 @@ void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std
 
     if (action == DirectoryWatcher::FileEventType::FILE_RENAMED) {
         std::string u8str2 = _to_ANSI(name[1].wstring());
-        for (auto& u : onFileSystemEdit) { u(action, u8str, u8str2); }
+        onFileSystemEdit(action, u8str, u8str2);
+        //for (auto& u : onFileSystemEdit) { u(action, u8str, u8str2); }
         return;
     }
-    for (auto& u : onFileSystemEdit) { u(action, u8str, ""); }
+    onFileSystemEdit(action, u8str, "");
+    //for (auto& u : onFileSystemEdit) { u(action, u8str, ""); }
 }
-std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator ResourceManager::AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f)
-{
-    onFileSystemEdit.emplace_front(f);
-    return onFileSystemEdit.begin();
-}
-
-void ResourceManager::EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it)
-{
-    onFileSystemEdit.erase(it);
-}
+//std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator ResourceManager::AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f)
+//{
+//    onFileSystemEdit.emplace_front(f);
+//    return onFileSystemEdit.begin();
+//}
+//
+//void ResourceManager::EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it)
+//{
+//    onFileSystemEdit.erase(it);
+//}

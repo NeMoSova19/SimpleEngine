@@ -22,12 +22,13 @@ public: \
             []() \
             { \
                 std::string rawType = typeid(__type).name(); \
-                std::stringstream ss(rawType); \
-                std::string lastWord = "", word; \
-                while (ss >> word) { \
-                    lastWord = word; \
+                if (rawType.starts_with("class")) { \
+                    return rawType.substr(6); \
                 } \
-                return lastWord; \
+                if (rawType.starts_with("struct")) { \
+                    return rawType.substr(7); \
+                } \
+                return rawType; \
             }(); \
         return __class__name__; \
     } \
@@ -63,11 +64,17 @@ private: \
         } \
     } __init_class__;
 
-#define DEFINEVAR(_type, _name) type->methods.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name);});
-#define DEFINEVARSETTER(_type, _name, _setter) type->methods.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name).SetSetter(ptr->GetStaticClassInfo()->methods2[#_setter](ptr));});
-#define DEFINEVARSETTERGETTER(_type, _name, _setter, _getter) type->methods.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name).SetSetter(ptr->GetStaticClassInfo()->methods2[#_setter](ptr)).SetGetter(ptr->GetStaticClassInfo()->methods2[#_getter](ptr));});
-#define DEFINESTATICVAR(_name) type->methods.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(_name);});
-#define DEFINEMETHOD(_type, _name) type->methods2[#_name] = [](Object* ptr){return ::Function::GetFunction(&_type::_name, dynamic_cast<_type*>(ptr)); };
+#define DEFINEVAR(_type, _name) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&(dynamic_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>());
+//#define DEFINEVAR(_type, _name) type->properties.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name);});
+//#define DEFINEVARSETTER(_type, _name, _setter) type->properties.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name).SetSetter(ptr->GetStaticClassInfo()->methods[#_setter](ptr));});
+#define DEFINEVARSETTER(_type, _name, _setter) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&(dynamic_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[#_setter], nullptr);
+#define DEFINEVARGETTER(_type, _name, _getter) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&(dynamic_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), nullptr, type->methods[#_getter]);
+#define DEFINEVARSETTERGETTER(_type, _name, _setter, _getter) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&(dynamic_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[#_setter], type->methods[#_getter]);
+#define DEFINESTATICVARSETTERGETTER(_type, _name, _setter, _getter) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>(), type->methods[#_setter], type->methods[#_getter]);
+//#define DEFINEVARSETTERGETTER(_type, _name, _setter, _getter) type->properties.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(dynamic_cast<_type*>(ptr)->_name).SetSetter(ptr->GetStaticClassInfo()->methods[#_setter](ptr)).SetGetter(ptr->GetStaticClassInfo()->methods[#_getter](ptr));});
+#define DEFINESTATICVAR(_name) type->properties.emplace_back(#_name, [](Object* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>());
+//#define DEFINESTATICVAR(_name) type->properties.emplace_back(#_name, [](Object* ptr){return ::Type::GetType(_name);});
+#define DEFINEMETHOD(_type, _name) type->methods[#_name] = ::Function::GetFunctionWithoutClass(&_type::_name);
 #define ADDBASE(_name) type->AddBase<_name>();
 #define PRIORITY(_val) type->priorityComponent = (size_t)_val;
 #define PATHCOMPONENT(_val) type->pathToComponent = _val;

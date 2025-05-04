@@ -3,71 +3,108 @@
 #include <Engine/Serialization/StaticClassInfo.hpp>
 
 
-Object::Object()
-{
-    //uuid = UID::Generate();
-    //objects[uuid] = this;
-}
-
-Object::Object(Object const& other)
-{
-    //uuid = UID::Generate();
-    //objects[uuid] = this;
-}
-
-Object::Object(Object&& other) noexcept
-{
-    //uuid = other.uuid;
-    //objects[uuid] = this;
-}
-
-Object::~Object() {
-    //objects.erase(uuid);
-}
-
-Object& Object::operator=(Object const& other)
-{
-    //uuid = UID::Generate();
-    //objects[uuid] = this;
-    return *this;
-}
-
-Object& Object::operator=(Object&& other) noexcept
-{
-    //uuid = other.uuid;
-    //objects[uuid] = this;
-    return *this;
-}
-
-std::shared_ptr<Object> Object::GetSharedPtr() {
-    try {
+std::shared_ptr<SharedObject_> SharedObject_::GetSharedPtr() {
+    //try {
         return shared_from_this();
-    }
-    catch (...) {
-        return std::shared_ptr<Object>(this, [](Object*) {});
-    }
+    //}
+    //catch (...) {
+        //return std::shared_ptr<UUIDObject>(this, [](UUIDObject*) {});
+    //}
 }
 
-std::shared_ptr<Object> Object::GetObjectByUUID(std::string uuid)
+void FileObject::SaveFileObject()
 {
-    //if (objects.contains(uuid))
-    //{
-    //    return objects[uuid]->GetSharedPtr();
-    //}
+    ResourceManager::AtomicFileWrite(path, [this](std::ofstream& os) {this->SaveToFile(os); });
+}
+
+fs::path FileObject::GetPath() const
+{
+    return path;
+}
+
+std::unordered_map<fs::path, std::weak_ptr<FileObject>> const& FileObject::GetFileObjects()
+{
+    return objects;
+}
+
+UUIDObject::UUIDObject()
+{
+    uuid = UID::Generate();
+    objects[uuid] = this;
+}
+
+UUIDObject::UUIDObject(UUIDObject const& other)
+{
+    uuid = UID::Generate();
+    objects[uuid] = this;
+}
+
+UUIDObject::UUIDObject(UUIDObject&& other) noexcept
+{
+    uuid = other.uuid;
+    objects[uuid] = this;
+}
+
+UUIDObject::~UUIDObject() {
+    objects.erase(uuid);
+}
+
+UUIDObject& UUIDObject::operator=(UUIDObject const& other)
+{
+    uuid = UID::Generate();
+    objects[uuid] = this;
+    return *this;
+}
+
+UUIDObject& UUIDObject::operator=(UUIDObject&& other) noexcept
+{
+    uuid = other.uuid;
+    objects[uuid] = this;
+    return *this;
+}
+
+
+
+std::shared_ptr<UUIDObject> UUIDObject::GetObjectByUUID(std::string uuid)
+{
+    if (objects.contains(uuid))
+    {
+        return objects[uuid]->GetSharedPtr<UUIDObject>();
+    }
     return nullptr;
 }
 
-void Object::SetUUID(std::string const& uuid)
+bool UUIDObject::HasObjectByUUID(std::string uuid)
 {
-    //objects.erase(uuid);
-    this->uuid = uuid;
-    //objects[uuid] = this;
+    return objects.contains(uuid);
 }
 
-std::string Object::GetUUID()
+void UUIDObject::SetUUID(std::string const& uuid)
+{
+    objects.erase(uuid);
+    this->uuid = uuid;
+    objects[uuid] = this;
+}
+
+std::string UUIDObject::GetUUID()
 {
     return uuid;
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 const size_t Object::GetHashCode() const {

@@ -2,7 +2,7 @@
 #include <Engine/Core/Color.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
-#include <SFML/Graphics/VertexArray.hpp>
+#include <Engine/Graphics/Texture.hpp>
 #include <Engine/Settings.hpp>
 
 
@@ -10,18 +10,18 @@
 struct SourceImage : public virtual Object
 {
 	fs::path pathToImage{};
-	sf::Texture texture;
+	std::shared_ptr<GPUTexture> texture;
 
 	Vector2 topLeft, bottomRight;
 
 	void SetPath(fs::path path) {
 		pathToImage = path;
-		texture.loadFromFile(path.string());
+		texture = GPUTexture::LoadFromFile(path);
 	}
 
 	void Reset() {
 		pathToImage.clear();
-		texture = sf::Texture();
+		texture.reset();
 	}
 
 	static bool ImageValidExtension(std::string ext) {
@@ -39,60 +39,81 @@ struct SourceImage : public virtual Object
 		DEFINEVAR(SourceImage, topLeft)
 		DEFINEVAR(SourceImage, bottomRight)
 		DEFINEVARSETTER(SourceImage, pathToImage, SetPath)
-		type->inspectorView = [](Object* obj, std::string name, size_t id) {
-		auto ptr = dynamic_cast<SourceImage*>(obj);
-		if (!ptr) return;
-		
-		if (ImGui::Button(ptr->pathToImage.empty() ? "None" : ptr->pathToImage.filename().string().c_str())) {
+
+		type->inspectorView = [](Type& val, std::string name, size_t id) {
+		SourceImage value;
+		if (val._getter) {
+			value = val._getter->Apply().Get<SourceImage>();
+		}
+		else {
+			value = val.Get<SourceImage>();
+		}
+
+		bool edited{ false };
+
+		if (ImGui::Button(value.pathToImage.empty() ? "None" : value.pathToImage.filename().string().c_str())) {
 			ImGui::OpenPopup("Select asset");
 		}
 		
 		if (ImGui::BeginDragDropTarget()) {
 			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("FILE_PATH")) {
 				auto payloadObject = *(fs::path*)(payload->Data);
-				ptr->SetPath(payloadObject);
+				value.SetPath(payloadObject);
 			}
 			ImGui::EndDragDropTarget();
 		}
 		
 		if (ImGui::BeginPopupModal("Select asset", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-			std::string searchBuffer;
-			ImGui::InputText("Search", &searchBuffer);
-		
-			ImGui::BeginChild("AssetList", ImVec2(400, 300), true);
-			if (ImGui::Button("None")) {
-				ptr->Reset();
-				ImGui::EndChild();
-				ImGui::CloseCurrentPopup();
-				ImGui::EndPopup();
-				ImGui::NextColumn();
-				return;
-			}
-			for (auto& u : fs::recursive_directory_iterator(fs::current_path())) {
-				if (ImageValidExtension(u.path().extension().string())) {
-					if (searchBuffer.empty() || FindIgnoreCase(u.path().filename().string(), searchBuffer)) {
-						if (ImGui::Button(u.path().filename().string().c_str())) {
-							ptr->SetPath(u.path());
-							ImGui::EndChild();
-							ImGui::CloseCurrentPopup();
-							ImGui::EndPopup();
-							ImGui::NextColumn();
-							return;
+			[&]()
+				{
+					std::string searchBuffer;
+					ImGui::InputText("Search", &searchBuffer);
+
+					ImGui::BeginChild("AssetList", ImVec2(400, 300), true);
+					if (ImGui::Button("None")) {
+						value.Reset();
+						ImGui::EndChild();
+						ImGui::CloseCurrentPopup();
+						ImGui::EndPopup();
+						edited = true;
+						return;
+					}
+					for (auto& u : fs::recursive_directory_iterator(fs::current_path())) {
+						if (ImageValidExtension(u.path().extension().string())) {
+							if (searchBuffer.empty() || FindIgnoreCase(u.path().filename().string(), searchBuffer)) {
+								if (ImGui::Button(u.path().filename().string().c_str())) {
+									value.SetPath(u.path());
+									ImGui::EndChild();
+									ImGui::CloseCurrentPopup();
+									ImGui::EndPopup();
+									edited = true;
+									return;
+								}
+							}
 						}
 					}
-				}
-			}
-		
-			ImGui::EndChild();
-		
-			if (ImGui::Button("Close")) {
-				ImGui::CloseCurrentPopup();
-			}
-		
-			ImGui::EndPopup();
+
+					ImGui::EndChild();
+
+					if (ImGui::Button("Close")) {
+						ImGui::CloseCurrentPopup();
+					}
+
+					ImGui::EndPopup();
+				}();
 		}
 		
 		ImGui::NextColumn();
+
+		if (edited) {
+			if (val._setter) {
+				val._setter->Apply({ Type::GetType(value) });
+			}
+			else {
+				val.Get<SourceImage>() = value;
+			}
+		}
+
 		};
 	CLASSREGISTER2()
 };
@@ -100,7 +121,7 @@ struct SourceImage : public virtual Object
 struct Image : public virtual GraphicComponent
 {
 	// Events
-	void OnDraw(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -109,8 +130,8 @@ struct Image : public virtual GraphicComponent
 	RGBA GetColor();
 	Vector2 GetImageSize();
 
+	RGBA col;
 private:
-	RGBA col{ 255, 255, 255 };
 	SourceImage sourceImage;
 
 	CLASSREGISTER1(Image)
@@ -124,7 +145,7 @@ struct Sprite : public virtual GraphicComponent, public ITransformEditableHandle
 {
 	// Events
 	void OnEditable(EditData state) override;
-	void OnDraw(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -153,7 +174,7 @@ private:
 	size_t column_count{ 1 }, row_count{ 1 }, number{ 0 };
 	float anim_time{ 0 }, total_anim_time{ 0 };
 
-	RGBA col{ 255, 255, 255 };
+	RGBA col;
 	std::string image_path{};
 	
 	void upd();

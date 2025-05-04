@@ -1,5 +1,5 @@
 #include <stack>
-#include <SFML/Window/Event.hpp>
+#include <Engine/Events/Event.hpp>
 #include <Engine/Debug/Logger.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Components/Camera/Camera.hpp>
@@ -7,67 +7,64 @@
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Components/2D/Transform.hpp>
+#include <Windows.h>
+
 
 Vector2 MouseModule::GetMouseWindowPos()
 {
 	return mouseData.windowPosition;
 }
 
-Vector2 MouseModule::GetMappedWindowPos()
+Vector2 MouseModule::GetMouseGlobalPos()
 {
-	return mouseData.mappedPosition;
+	POINT p{ (int)mouseData.windowPosition.x, (int)mouseData.windowPosition.y };
+	ScreenToClient((HWND)hwnd, &p);
+	return {(float)p.x, (float)p.y};
 }
 
-void MouseModule::CallMouseWheelScrolled(sf::Event::MouseWheelScrollEvent e)
+void MouseModule::SetMouseWindowPos(Vector2i pos)
 {
-	mouseData.windowPosition = { (float)e.x, (float)e.y };
+	POINT p{ pos.x, pos.y };
+	ClientToScreen((HWND)hwnd, &p);
+	SetCursorPos(p.x, p.y);
+}
 
-	bool x = e.wheel == sf::Mouse::Wheel::HorizontalWheel;
-	mouseData.wheel = { x * e.delta, !x * e.delta };
+void MouseModule::SetMouseGlobalPos(Vector2i pos)
+{
+	SetCursorPos(pos.x, pos.y);
+}
 
-	EventController::CallAllGameObjects(
-		[](std::shared_ptr<GameObject> go)
-		{
-			EventController::Execute<IMouseWheelHandler>(
-				go,
-				[](std::shared_ptr<IMouseWheelHandler> e)
-				{
-					e->OnMouseWheel(mouseData);
-				}
-			);
-		}
-	);
+//Vector2 MouseModule::GetMappedWindowPos()
+//{
+//	return mouseData.mappedPosition;
+//}
 
-	if (!now_user.expired()) {
-		size_t k = users.size();
+void MouseModule::CallMouseWheelScrolled(Event::MouseWheelEvent e)
+{
+	mouseData.wheel = e.delta;
 
-		for (auto user : users) {
-			k--;
-			EventController::Execute<IMouseWheelObjectHandler>(
-				user.lock(),
-				[](std::shared_ptr<IMouseWheelObjectHandler> e)
-				{
-					e->OnMouseWheelObject(mouseData);
-				}
-			);
-		}
+	onMouseWheel(mouseData);
+
+	for (auto& user : foundUsers) {
+		if (user.expired()) continue;
+
+		EventController::Execute<IMouseWheelObjectHandler>(
+			user.lock(),
+			[](std::shared_ptr<IMouseWheelObjectHandler> e)
+			{
+				e->OnMouseWheelObject(mouseData);
+			}
+		);
 	}
-
-	EventController::ExecuteAllHierarchy<IMouseWheelHandler>(
-		[](std::shared_ptr<IMouseWheelHandler> handler)
-		{
-			handler->OnMouseWheel(mouseData);
-		}
-	);
 }
 
-bool RContains(sf::FloatRect const& r, Vector2 const& p) {
-	return p.x >= r.left && p.x <= r.left + r.width && p.y >= r.top && p.y <= r.top + r.height;
+bool RContains(Rect const& r, Vector2 const& p) {
+	return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
 }
 
-void MouseModule::UpdateMove()
+void MouseModule::RefindUsers()
 {
-	cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	std::shared_ptr<Camera> cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
 
 	if (cam) {
 		if (outWindow) {
@@ -81,11 +78,16 @@ void MouseModule::UpdateMove()
 		mouseData.mappedPosition = Vector2::invalid;
 	}
 
-	isUpdated = true;
+	auto oldFoundUsers = foundUsers;
+	std::set<GameObject*> oldFoundUsersSet;
+	for (auto& u : oldFoundUsers) {
+		if (u.expired()) continue;
+		oldFoundUsersSet.insert(u.lock().get());
+	}
 
-	std::weak_ptr<GameObject> firstEndUser;
-	std::stack<sf::FloatRect> maskStack;
-	users.clear();
+	foundUsers.clear();
+
+	std::stack<Rect> maskStack;
 
 	EventController::CallAllGameObjects(
 		[&](std::shared_ptr<GameObject> e) { // выполняется первым
@@ -98,19 +100,10 @@ void MouseModule::UpdateMove()
 				}
 			}
 
-			EventController::Execute<IMouseMoveHandler>( // OnMouseMove
-				e,
-				[](std::shared_ptr<IMouseMoveHandler> handler)
-				{
-					handler->OnMouseMove(mouseData);
-				}
-			);
-
 			if (e->transform->Contains(mouseData.mappedPosition) && (!maskStack.empty() && RContains(maskStack.top(), mouseData.mappedPosition) || maskStack.empty()))
 			{
 				if (e->GetActive()) {
-					firstEndUser = e;
-					users.emplace_back(firstEndUser);
+					foundUsers.emplace_front(e);
 				}
 			}
 
@@ -122,34 +115,39 @@ void MouseModule::UpdateMove()
 		}
 	);
 
+	std::set<GameObject*> newFoundUsersSet;
+	for (auto& u : foundUsers) {
+		if (u.expired()) continue;
+		newFoundUsersSet.insert(u.lock().get());
+	}
 
-	if (now_user.expired() && !firstEndUser.expired() || now_user.lock() != firstEndUser.lock()) {
-		if (!now_user.expired())
-		{
-			EventController::Execute<IMouseLeaveObjectHandler>( // OnMouseMove
-				now_user.lock(),
-				[](std::shared_ptr<IMouseLeaveObjectHandler> handler)
-				{
-					handler->OnMouseLeaveObject(mouseData);
-				}
-			);
-		}
-		now_user = firstEndUser;
-		if (!now_user.expired())
-		{
-			EventController::Execute<IMouseEnterObjectHandler>( // OnMouseMove
-				now_user.lock(),
-				[](std::shared_ptr<IMouseEnterObjectHandler> handler)
-				{
-					handler->OnMouseEnterObject(mouseData);
-				}
-			);
-		}
+	for (auto& u : oldFoundUsers) {
+		if (u.expired()) continue;
+		if (newFoundUsersSet.contains(u.lock().get())) continue;
+
+		EventController::Execute<IMouseLeaveObjectHandler>(
+			u.lock(),
+			[](std::shared_ptr<IMouseLeaveObjectHandler> e) {
+				e->OnMouseLeaveObject(mouseData);
+			}
+		);
+	}
+
+	for (auto& u : foundUsers) {
+		if (u.expired()) continue;
+		if (oldFoundUsersSet.contains(u.lock().get())) continue;
+
+		EventController::Execute<IMouseEnterObjectHandler>(
+			u.lock(),
+			[](std::shared_ptr<IMouseEnterObjectHandler> e) {
+				e->OnMouseEnterObject(mouseData);
+			}
+		);
 	}
 }
 
 bool MouseModule::NotInUsers(std::shared_ptr<GameObject> go) {
-	for (auto& u : users) {
+	for (auto& u : foundUsers) {
 		if (!u.expired() && u.lock() == go) {
 			return false;
 		}
@@ -157,79 +155,59 @@ bool MouseModule::NotInUsers(std::shared_ptr<GameObject> go) {
 	return true;
 }
 
-void MouseModule::CallMouseButtonPressed(sf::Event::MouseButtonEvent e)
+void MouseModule::CallMouseButtonPressed(Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Press;
-	mouseData.windowPosition = { (float)e.x, (float)e.y };
-	if (cam) {
-		mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
-	}
-	else {
-		mouseData.mappedPosition = Vector2::invalid;
-	}
 
-
-	EventController::CallAllGameObjects(
-		[](std::shared_ptr<GameObject> go) {
-			EventController::Execute<IMousePressHandler>(
-				go,
-				[](std::shared_ptr<IMousePressHandler> e) {
-					e->OnMousePress(mouseData);
-				}
-			);
-			if (NotInUsers(go))
-			{
-				EventController::Execute<IMousePressOutObjectHandler>(
-					go,
-					[](std::shared_ptr<IMousePressOutObjectHandler> e) {
-						e->OnMousePressOutObject(mouseData);
-					}
-				);
-			}
-		}
-	);
-
-	selected_user = now_user;
-
-	if (!now_user.expired()) {
+	onMousePress(mouseData);
+	
+	for (auto& user : foundUsers) {
+		if (user.expired()) continue;
 		EventController::Execute<IMousePressObjectHandler>(
-			now_user.lock(),
+			user.lock(),
 			[](std::shared_ptr<IMousePressObjectHandler> e) {
 				e->OnMousePressObject(mouseData);
 			}
 		);
 	}
 
+	//EventController::CallAllGameObjects(
+	//	[](std::shared_ptr<GameObject> go) {
+	//		if (NotInUsers(go))
+	//		{
+	//			EventController::Execute<IMousePressOutObjectHandler>(
+	//				go,
+	//				[](std::shared_ptr<IMousePressOutObjectHandler> e) {
+	//					e->OnMousePressOutObject(mouseData);
+	//				}
+	//			);
+	//		}
+	//	}
+	//);
+	//
+	//selected_user = now_user;
+	//
+	//if (!now_user.expired()) {
+	//	EventController::Execute<IMousePressObjectHandler>(
+	//		now_user.lock(),
+	//		[](std::shared_ptr<IMousePressObjectHandler> e) {
+	//			e->OnMousePressObject(mouseData);
+	//		}
+	//	);
+	//}
+
 }
 
-void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
+void MouseModule::CallMouseButtonReleased(Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Release;
-	mouseData.windowPosition = { (float)e.x, (float)e.y };
-	if (cam) {
-		mouseData.mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
-	}
-	else {
-		mouseData.mappedPosition = Vector2::invalid;
-	}
 
+	onMouseRelease(mouseData);
 
-	EventController::CallAllGameObjects(
-		[](std::shared_ptr<GameObject> go) {
-			EventController::Execute<IMouseReleaseHandler>(
-				go,
-				[](std::shared_ptr<IMouseReleaseHandler> e) {
-					e->OnMouseRelease(mouseData);
-				}
-			);
-		}
-	);
-
-	selected_user.reset();
-
-	if (!now_user.expired()) {
+	for (auto& user : foundUsers) {
+		if (user.expired()) continue;
 		EventController::Execute<IMouseReleaseObjectHandler>(
-			now_user.lock(),
+			user.lock(),
 			[](std::shared_ptr<IMouseReleaseObjectHandler> e) {
 				e->OnMouseReleaseObject(mouseData);
 			}
@@ -237,93 +215,89 @@ void MouseModule::CallMouseButtonReleased(sf::Event::MouseButtonEvent e)
 	}
 }
 
-void MouseModule::CallMouseMoved(sf::Event::MouseMoveEvent e)
+void MouseModule::CallMouseMoved(Event::MouseMoveEvent e)
 {
 	mouseData.delta = Vector2(e.x, e.y) - mouseData.windowPosition;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
 
-	UpdateMove();
+	onMouseMove(mouseData);
+
+	RefindUsers();
 }
 
-void MouseModule::CallMouseEntered()
+void MouseModule::CallMouseEntered(intptr_t hWnd)
 {
 	outWindow = false;
-	EventController::ExecuteAllHierarchy<IMouseEnterWindowHandler>(
-		[](std::shared_ptr<IMouseEnterWindowHandler> handler)
-		{
-			handler->OnMouseEnterWindow();
-		}
-	);
+	hwnd = hWnd;
+
+	onMouseEnterWindow(mouseData);
 }
 
 void MouseModule::CallMouseLeft()
 {
 	outWindow = true;
-	EventController::ExecuteAllHierarchy<IMouseLeaveWindowHandler>(
-		[](std::shared_ptr<IMouseLeaveWindowHandler> handler)
-		{
-			handler->OnMouseLeaveWindow();
-		}
-	);
+
+	onMouseLeftWindow(mouseData);
 }
 
 void MouseModule::UpdateLogic()
 {
-	if (Transform::PopTransformUpdate() && !isUpdated) {
-		UpdateMove();
+	if (Transform::PopTransformUpdate()) {
+		RefindUsers();
 	}
-	if (outWindow) {
-		Vector2 mPos = sf::Mouse::getPosition();
-		Vector2 wPos = Windower::GetPosition();
-		Vector2 dPos = mPos - wPos;
-	
-		if (dPos != mouseData.windowPosition) {
-			mouseData.windowPosition = dPos; 
-	
-			UpdateMove();
-		}
-	}
-	isUpdated = false;
+	//if (outWindow) {
+	//	Vector2 mPos = Mouse::GetPosition();
+	//	Vector2 wPos = Windower::GetPosition();
+	//	Vector2 dPos = mPos - wPos;
+	//
+	//	if (dPos != mouseData.windowPosition) {
+	//		mouseData.windowPosition = dPos; 
+	//
+	//		UpdateMove();
+	//	}
+	//}
 	mouseData.delta = 0;
 }
 
 void MouseModule::Init()
 {
-	Vector2 mPos = sf::Mouse::getPosition();
-	Vector2 wPos = Windower::GetPosition();
-	Vector2 wSize = Windower::GetSize();
+	//Vector2 mPos = Vector2::invalid;
+	//Vector2 wPos = Windower::GetPosition();
+	//Vector2 wSize = Windower::GetSize();
 
-	mPos -= wPos;
-	mouseData.windowPosition = mPos;
-
-	if (mPos.x >= 0 && mPos.y >= 0 && mPos.x <= wSize.x && mPos.y <= wSize.y) {
-		outWindow = false;
-		return;
-	}
-	outWindow = true;
+	//mPos -= wPos;
+	//mouseData.windowPosition = mPos;
+	//
+	//if (mPos.x >= 0 && mPos.y >= 0 && mPos.x <= wSize.x && mPos.y <= wSize.y) {
+	//	outWindow = false;
+	//	return;
+	//}
+	//outWindow = true;
 }
 
-std::vector<std::shared_ptr<GameObject>> MouseModule::CastPointer()
+std::list<std::weak_ptr<GameObject>> MouseModule::CastPointer()
 {
-	cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	return foundUsers;
 
-	if (!cam) return {};
-	
-	Vector2 mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
-
-	std::vector<std::shared_ptr<GameObject>> objects;
-
-	EventController::CallAllGameObjects(
-		[&](std::shared_ptr<GameObject> e) {
-
-			if (e->transform->Contains(mouseData.mappedPosition))
-			{
-				if (e->GetActive()) {
-					objects.emplace_back(e);
-				}
-			}
-		}
-	);
-
-	return objects;
+	//cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	//
+	//if (!cam) return {};
+	//
+	//Vector2 mappedPosition = cam->ScreenToWorld(mouseData.windowPosition);
+	//
+	//std::vector<std::shared_ptr<GameObject>> objects;
+	//
+	//EventController::CallAllGameObjects(
+	//	[&](std::shared_ptr<GameObject> e) {
+	//
+	//		if (e->transform->Contains(mouseData.mappedPosition))
+	//		{
+	//			if (e->GetActive()) {
+	//				objects.emplace_back(e);
+	//			}
+	//		}
+	//	}
+	//);
+	//
+	//return objects;
 }

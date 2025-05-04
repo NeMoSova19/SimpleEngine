@@ -23,7 +23,7 @@ struct MouseData {
 		Release
 	};
 
-	//Vector2 screenPosition;		// система координат экрана
+	Vector2 screenPosition;		// система координат экрана
 	Vector2 windowPosition{ Vector2::invalid };	// система координат окна
 	Vector2 mappedPosition{ Vector2::invalid };	// система координат мира
 	Vector2 delta{ 0,0 };						// смещение относительно предыдущего положения
@@ -31,23 +31,9 @@ struct MouseData {
 	std::array<ButtonState, (size_t)MouseButton::Count> 
 			keys;				// 5 клавиш мыши
 
+	std::array<float, (size_t)MouseButton::Count> times;
+
 	Vector2 wheel;				// смещение прокрутки
-};
-
-struct IMouseMoveHandler : virtual IBaseEventHandler {
-	virtual void OnMouseMove(MouseData) = 0;
-};
-
-struct IMouseWheelHandler : virtual IBaseEventHandler {
-	virtual void OnMouseWheel(MouseData) = 0;
-};
-
-struct IMousePressHandler : virtual IBaseEventHandler {
-	virtual void OnMousePress(MouseData) = 0;
-};
-
-struct IMouseReleaseHandler : virtual IBaseEventHandler {
-	virtual void OnMouseRelease(MouseData) = 0;
 };
 
 struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
@@ -58,9 +44,9 @@ struct IMousePressObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMousePressObject(MouseData) = 0;
 };
 
-struct IMousePressOutObjectHandler : virtual IBaseEventHandler {
-	virtual void OnMousePressOutObject(MouseData) = 0;
-};
+//struct IMousePressOutObjectHandler : virtual IBaseEventHandler {
+//	virtual void OnMousePressOutObject(MouseData) = 0;
+//};
 
 struct IMouseReleaseObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseReleaseObject(MouseData) = 0;
@@ -72,12 +58,4 @@ struct IMouseEnterObjectHandler : virtual IBaseEventHandler {
 
 struct IMouseLeaveObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseLeaveObject(MouseData) = 0;
-};
-
-struct IMouseEnterWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseEnterWindow() = 0;
-};
-
-struct IMouseLeaveWindowHandler : virtual IBaseEventHandler {
-	virtual void OnMouseLeaveWindow() = 0;
 };

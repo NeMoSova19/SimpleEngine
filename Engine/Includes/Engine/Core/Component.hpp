@@ -1,13 +1,16 @@
 #pragma once
 #include <Engine/Core/Draft.hpp>
-#include <SFML/Graphics/VertexArray.hpp>
+#include <Engine/Graphics/Primitives.hpp>
+#include <Engine/Graphics/Shader.hpp>
+#include <Engine/Graphics/Texture.hpp>
 #include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Components/Physics/CollisionInfo.hpp>
+#include <Engine/Graphics/RenderStates.hpp>
 
 
 struct GameObject;
 
-struct Component : public virtual Object
+struct Component : public virtual Object, public UUIDObject
 {
 	friend struct GameObject;
 
@@ -27,7 +30,7 @@ struct Component : public virtual Object
 	virtual void Start()		{};                     // вызывается при Старте программы							   | ok
 	virtual void Update()		{};                     // вызывается каждый игровой цик							   | ok
 	virtual void LateUpdate()	{};                     // вызывается после основного Update						   | ok
-	virtual void FixedUpdate()	{};                     // вызывается 50 раз в секунду								   | ok
+	virtual void FixedUpdate()	{};                     // вызывается 60 раз в секунду								   | ok
 	
 	virtual void OnTriggerEnter(CollisionInfoForTrigger const&) {}  // 
 	virtual void OnTriggerStay(CollisionInfoForTrigger const&) {}   // вызывается при пересечении с коллайдером					  
@@ -50,17 +53,13 @@ private:
 
 struct Camera;
 
-struct RenderStates {
-	sf::Shader* shader{nullptr};
-	sf::Texture* texture{nullptr};
-};
 
 
 struct GraphicComponent : public virtual Component
 {
 	friend struct Camera;
 
-	virtual void OnDraw(sf::VertexArray&, RenderStates&) {}; // вызывается для отрисовки сцены								| RenderAll
+	virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены								| RenderAll
 	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	| RenderAll
 	virtual void OnGUI() {};								 // вызывается для отрисовки интерфейса ImGui					| Render
 
@@ -68,9 +67,9 @@ private:
 	void GraphicUpdate() {
 		OnDraw(va, rs);
 	}
-
-	RenderStates rs;
-	sf::VertexArray va;
+	
+	RenderStates rs = RenderStates::Default;
+	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
 
 	CLASSREGISTER1(GraphicComponent)
 	ADDBASE(Component)

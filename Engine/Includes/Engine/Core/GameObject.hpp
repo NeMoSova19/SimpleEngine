@@ -9,6 +9,7 @@
 #include <Engine/Localization/Text.hpp>
 #include <set>
 #include <Engine/Serialization/Serialization.hpp>
+#include <ImGUI/imgui.h>
 
 struct Transform;
 struct Component;
@@ -36,7 +37,8 @@ namespace std {
 
 class Scene;
 
-struct VISUALIZER_DLL GameObject : Object {
+struct VISUALIZER_DLL GameObject : public Object, public UUIDObject
+{
     friend Scene;
 
     // Публичные поля
@@ -143,6 +145,56 @@ private:
     bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
 
     CLASSREGISTER1(GameObject)
-    ADDBASE(Object)
+        ADDBASE(Object)
+        type->inspectorViewPtr = [](Type& var, std::string name, size_t id)
+        {
+            std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
+            std::shared_ptr<GameObject> gameObj = std::dynamic_pointer_cast<GameObject>(obj);
+            size_t ptr_id = var.GetAddress();
+
+            if (gameObj)
+            {
+
+                if (ImGui::Button(std::format("{}##{}", gameObj->GetName().string(), ptr_id).c_str())) {
+                    ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+                }
+            }
+            else
+            {
+                if (ImGui::Button(std::format("None [{}]##{}", var.type->pointer_type_name, ptr_id).c_str())) {
+                    ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+                }
+            }
+
+            if (ImGui::BeginPopupModal(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+                ImGui::BeginChild(std::format("ObjectList", ptr_id).c_str(), ImVec2(400, 300), true);
+                if (ImGui::Button(std::format("None", ptr_id).c_str())) {
+                    var.ResetShared();
+                    ImGui::EndChild();
+                    ImGui::CloseCurrentPopup();
+                    ImGui::EndPopup();
+                    return;
+                }
+
+                for (auto& [_, inst] : instances) {
+                    if (ImGui::Button(std::format("{}##{}", inst->GetName().string(), ptr_id).c_str())) {
+                        var.ResetShared(inst->GetSharedPtr());
+                        ImGui::CloseCurrentPopup();
+                    }
+
+                }
+
+                ImGui::EndChild();
+
+                if (ImGui::Button("Close")) {
+                    ImGui::CloseCurrentPopup();
+                }
+
+                ImGui::EndPopup();
+            }
+
+            ImGui::NextColumn();
+        };
     CLASSREGISTER2()
 };

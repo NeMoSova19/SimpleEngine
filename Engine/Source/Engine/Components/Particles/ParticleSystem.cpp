@@ -9,15 +9,13 @@ void ParticleSystem::OnDraft(Draft& dr)
 	if (!particles.empty())
 	{
 		Draft::Frame& frame = dr.GetRawFrame();
-
-		frame.va.setPrimitiveType(sf::Points);
-		frame.va.resize(particles.size());
+        frame.va = std::make_shared<Vertex2DArray>(particles.size(), PrimitiveType::Points);
 
 		for (size_t i = 0; i < particles.size(); i++)
 		{
-			frame.va[i].position = particles[i].pos;
+            (*frame.va)[i].position = particles[i].pos;
 			//frame.va[i].color = RGBA::Red;
-            frame.va[i].color = particles[i].color;
+            (*frame.va)[i].color = particles[i].color;
 		}
 	}
 }
@@ -47,7 +45,7 @@ void ParticleSystem::FixedUpdate() {
         // Обновляем цвет частицы: от желтого -> красный -> черный
         float t = particles[i].lifeTime / particles[i].maxLifeTime;
         particles[i].color = RGBA::Lerp(RGBA::Yellow, RGBA::Red, t); // Линейная интерполяция цвета
-        particles[i].color.a = static_cast<uint8_t>(particles[i].alpha * 255); // Обновляем прозрачность
+        particles[i].color.a = static_cast<uint8_t>(particles[i].alpha); // Обновляем прозрачность
 
         // Если время жизни частицы истекло, возрождаем её
         if (particles[i].lifeTime >= particles[i].maxLifeTime) {

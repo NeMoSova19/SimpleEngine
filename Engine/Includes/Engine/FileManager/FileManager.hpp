@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/FileManager/DirectoryWatcher.hpp>
+#include <Engine/Events/Delegate.hpp>
 
 
 #ifdef CopyFile
@@ -54,6 +55,8 @@ public:
     // Чтение текста из файла
     //static std::string ReadTextFromFile(fs::path path);
 
+    static void IterateOverAllProjectFiles(fs::path extension, std::function<void(fs::path)> f);
+
     // Итерация по директории (обычная)
     static fs::directory_iterator DirectoryIterator(const fs::path& path);
 
@@ -72,12 +75,13 @@ public:
 
     static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
 
-    static std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f);
-    static void EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it);
+    //static std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f);
+    //static void EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it);
     
     static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
 
-    static inline std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>> onFileSystemEdit;
+    //static inline std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>> onFileSystemEdit;
+    static inline Delegate<void(DirectoryWatcher::FileEventType, fs::path, fs::path)> onFileSystemEdit;
 
     static inline fs::path EnginePath;
 };

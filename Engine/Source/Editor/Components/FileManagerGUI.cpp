@@ -1,9 +1,14 @@
 #include <Editor/Components/FileManagerGUI.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Engine/FileManager/FileManager.hpp>
+#include <Editor/VisualStudio/VisualStudio.hpp>
 
+extern bool IsCPPExtension(fs::path ext);
 
 void FileManagerGUI::OnGUI() {
+    static std::string script_name;
+    static std::string script_path;
+
     if (ImGui::Begin("File Manager")) {
 
         if (ImGui::Button("Back") && current_path.has_parent_path() && current_path != fs::current_path()) {
@@ -27,8 +32,10 @@ void FileManagerGUI::OnGUI() {
             if (ImGui::MenuItem("New Folder")) {
                 ImGui::OpenPopupEx(current->GetID("Create Folder"));
             }
-            if (ImGui::MenuItem("New Script")) {
-                ImGui::OpenPopupEx(current->GetID("New Script"));
+            if (ImGui::MenuItem("Add C++ script")) {
+                ImGui::OpenPopupEx(current->GetID("Add C++ script"));
+                script_name = "Script";
+                script_path = current_path.string();
             }
             ImGui::EndPopup();
         }
@@ -63,12 +70,38 @@ void FileManagerGUI::OnGUI() {
             ImGui::EndPopup();
         }
 
-        if (ImGui::BeginPopupModal("New Script", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-            static std::string buf;
-            ImGui::InputText("Script Name", &buf);
+        if (ImGui::BeginPopupModal("Add C++ script", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+            ImGui::Text("Name:");
+            ImGui::SameLine();
+            ImGui::InputText("###Script Name", &script_name);
+
+            //ImGui::Text("Path:");
+            //ImGui::SameLine();
+            //ImGui::InputText("###Script Path", &script_path);
+            //ImGui::SameLine();
+            //ImGui::Button("Folder###1212nejwndsfnnsdsdsc");
+
+            ImGui::Text("Header file:");
+            ImGui::SameLine();
+            ImGui::Text(std::format("{}\\{}.hpp", script_path, script_name).c_str());
+
+            ImGui::Text("Source file:");
+            ImGui::SameLine();
+            ImGui::Text(std::format("{}\\{}.cpp", script_path, script_name).c_str());
+
 
             if (ImGui::Button("Create")) {
-                ResourceManager::CreateFileM(current_path / buf);
+
+                auto proj = VisualStudio::AnyOpenProject(fs::current_path());
+                if (proj) {
+                    proj->WaitForVisualStudioToBeReady(*proj, "File.NewFile");
+                    proj->CreateItem(fs::path(script_path) / fs::path(script_name).replace_extension(".cpp"));
+                    proj->WaitForVisualStudioToBeReady(*proj, "File.NewFile");
+                    proj->CreateItem(fs::path(script_path) / fs::path(script_name).replace_extension(".hpp"));
+                    proj->Activate();
+                }
+
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();
@@ -86,6 +119,7 @@ void FileManagerGUI::OnGUI() {
         ImVec4 dir_color{ 255 / 255.f, 190 / 255.f, 56 / 255.f, 1.f };
         ImVec4 file_color{ 99 / 255.f, 35 / 255.f, 251 / 255.f, 1.f };
 
+        mutex.lock();
         for (const auto& entry : directory_entries) {
             const std::string& name = entry.path().filename().string();
             bool is_directory = entry.is_directory();
@@ -123,7 +157,17 @@ void FileManagerGUI::OnGUI() {
                     ImGui::OpenPopupEx(current->GetID(std::format("Rename File##{}", index).c_str()));
                 }
                 if (ImGui::MenuItem("Delete")) {
-                    fs::remove(entry.path());
+                    fs::path cur = entry.path();
+                    if (IsCPPExtension(cur.extension())) {
+                        auto proj = VisualStudio::AnyOpenProject(fs::current_path());
+                        if (proj) {
+                            proj->WaitForVisualStudioToBeReady(*proj, "File.NewFile");
+                            proj->DeleteItem(cur);
+                        }
+                    }
+                    else {
+                        fs::remove(entry.path());
+                    }
                     ImGui::EndPopup();
                     break;
                 }
@@ -156,6 +200,7 @@ void FileManagerGUI::OnGUI() {
             }
             index++;
         }
+        mutex.unlock();
 
         ImGui::EndChild();
     }
@@ -172,11 +217,12 @@ void FileManagerGUI::Awake()
 {
     current_path = fs::current_path();
     RefreshDirectory();
+    fileManager_sub += ResourceManager::onFileSystemEdit.Add(this, &FileManagerGUI::OnRefreshDirectory);
 }
 
 void FileManagerGUI::Start()
 {
-    //callback = ResourceManager::AddCallbackOnFileSystemEdit([this](DirectoryWatcher::FileEventType, fs::path, fs::path) {RefreshDirectory(); });
+    //callback = ResourceManager::AddCallbackOnFileSystemEdit([this]);
 }
 
 void FileManagerGUI::RefreshDirectory() {
@@ -184,5 +230,12 @@ void FileManagerGUI::RefreshDirectory() {
     for (const auto& entry : fs::directory_iterator(current_path)) {
         directory_entries.insert(entry);
     }
+}
+
+void FileManagerGUI::OnRefreshDirectory(DirectoryWatcher::FileEventType, fs::path, fs::path)
+{
+    mutex.lock();
+    RefreshDirectory();
+    mutex.unlock();
 }
 

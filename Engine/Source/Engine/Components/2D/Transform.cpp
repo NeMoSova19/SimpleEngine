@@ -256,10 +256,19 @@ void Transform::SetBorderPosition(Vector2 const& p, Type type, Point your_point,
     }
 
     Vector2 NewPos = D + tl;
+    Vector2 dp{NewPos-pos};
 
     pos = NewPos;
     size += ds;
 
+    if (!ds.IsZero() || !dp.IsZero()) {
+        Shift({dp.x,dp.y,dp.x+ds.x,dp.y+ds.y});
+        
+        EditData data;
+        data.state = EditData::Both;
+     
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
 }
 
 void Transform::SetGlobalBorderPosition(Vector2 const& p, Point your_point, Point parent_point)
@@ -371,6 +380,287 @@ void Transform::SetAnchorMaxX(float x)
 void Transform::SetAnchorMaxY(float y)
 {
     anchor.Maximum.y = y;
+}
+
+void Transform::SetLeftByAnchor(float left)
+{
+    float old_x = pos.x;
+
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        float newLeft = parentTransform->pos.x + parentTransform->size.x * anchor.Minimum.x + left;
+        float delta = newLeft - pos.x;
+        pos.x = newLeft;
+        size.x -= delta;
+    }
+    else {
+        float delta = left - pos.x;
+        pos.x = left;
+        size.x -= delta;
+    }
+    
+    Rect shift;
+    shift.left = pos.x - old_x;
+    shift.top = 0;
+    shift.right = 0;
+    shift.bottom = 0;
+
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Both;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetTopByAnchor(float top)
+{
+    float old_y = pos.y;
+
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        float newTop = parentTransform->pos.y + parentTransform->size.y * anchor.Minimum.y + top;
+        float delta = newTop - pos.y;
+        pos.y = newTop;
+        size.y -= delta;
+    }
+    else {
+        float delta = top - pos.y;
+        pos.y = top;
+        size.y -= delta;
+    }
+    
+    Rect shift;
+    shift.left = 0;
+    shift.top = pos.y - old_y;
+    shift.right = 0;
+    shift.bottom = 0;
+
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Both;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetRightByAnchor(float right)
+{
+    float old_x = size.x;
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        float newRight = parentTransform->pos.x + parentTransform->size.x * anchor.Maximum.x + right;
+        size.x = newRight - pos.x;
+    }
+    else{
+        size.x = right - pos.x;
+    }
+    
+    Rect shift;
+    shift.left = 0;
+    shift.top = 0;
+    shift.right = size.x - old_x;
+    shift.bottom = 0;
+
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Resize;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetBottomByAnchor(float bottom)
+{
+    float old_y = size.y;
+
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        float newBottom = parentTransform->pos.y + parentTransform->size.y * anchor.Maximum.y + bottom;
+        size.y = newBottom - pos.y;
+    }
+    else {
+        size.y = bottom - pos.y;
+    }
+
+    Rect shift;
+    shift.left = 0;
+    shift.top = 0;
+    shift.right = 0;
+    shift.bottom = size.y - old_y;
+    
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Resize;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetXByPivot(float x)
+{
+    float d{ 0 }, D{ 0 }, NewPos{ 0 }, delta{ 0 };
+
+    d = size.x * pivot.x; // наш центер по пивоту
+
+    if (GetGameObject()->HasParent()) {
+        auto transform = GetGameObject()->GetParent().lock()->transform;
+        D = transform->pos.x + transform->size.x * (anchor.Minimum.x + anchor.Maximum.x) / 2; // центер по якорям
+    }
+
+    NewPos = D + x - d;
+
+    delta = NewPos - pos.x;
+    pos.x = NewPos;
+
+    if (delta != 0) {
+        ShiftPoses({ delta, 0 });
+        EditData data;
+        data.state = EditData::Move;
+        
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetYByPivot(float y)
+{
+    float d{ 0 }, D{ 0 }, NewPos{ 0 }, delta{ 0 };
+
+    d = size.y * pivot.y; // наш центер по пивоту
+
+    if (GetGameObject()->HasParent()) {
+        auto transform = GetGameObject()->GetParent().lock()->transform;
+        D = transform->pos.y + transform->size.y * (anchor.Minimum.y + anchor.Maximum.y) / 2; // центер по якорям
+    }
+
+    NewPos = D + y - d;
+
+    delta = NewPos - pos.y;
+    pos.y = NewPos;
+
+    if (delta != 0) {
+        ShiftPoses({ 0, delta });
+        EditData data;
+        data.state = EditData::Move;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetWidthByPivot(float width)
+{
+    float d{size.x * pivot.x - width * pivot.x};
+
+    Rect shift;
+    shift.left = d;
+    shift.top = 0;
+    shift.right = shift.left + width - size.x;
+    shift.bottom = 0;
+
+    size.x = width;
+    pos.x += d;
+
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Both;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+void Transform::SetHeightByPivot(float height)
+{
+    float d{ size.y * pivot.y - height * pivot.y };
+
+    Rect shift;
+    shift.left = 0;
+    shift.top = d;
+    shift.right = 0;
+    shift.bottom = shift.top + height - size.y;
+
+    size.y = height;
+    pos.y += d;
+
+    if (shift.left || shift.top || shift.right || shift.bottom) {
+        Shift(shift);
+        EditData data;
+        data.state = EditData::Both;
+
+        EventController::ExecuteHierarchy<ITransformEditableHandler>(gameObject.lock(), [data](auto comp) {comp->OnEditable(data); });
+    }
+}
+
+float Transform::GetLeftByAnchor()
+{
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        return pos.x - parentTransform->pos.x - parentTransform->size.x * anchor.Minimum.x;
+    }
+
+    return pos.x;
+}
+
+float Transform::GetTopByAnchor()
+{
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        return pos.y - parentTransform->pos.y - parentTransform->size.y * anchor.Minimum.y;
+    }
+
+    return pos.y;
+}
+
+float Transform::GetRightByAnchor()
+{
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        return pos.x + size.x - parentTransform->pos.x - parentTransform->size.x * anchor.Maximum.x;
+    }
+
+    return pos.x + size.x;
+}
+
+float Transform::GetBottomByAnchor()
+{
+    if (GetGameObject()->HasParent()) {
+        auto parentTransform = GetGameObject()->GetParent().lock()->transform;
+        return pos.y + size.y - parentTransform->pos.y - parentTransform->size.y * anchor.Maximum.y;
+    }
+
+    return pos.y + size.y;
+}
+
+float Transform::GetXByPivot()
+{
+    float D{ 0 };
+
+    float d = size.x * pivot.x; // наш центер по пивоту
+
+    if (GetGameObject()->HasParent()) {
+        auto transform = GetGameObject()->GetParent().lock()->transform;
+        D = transform->pos.x + transform->size.x * (anchor.Minimum.x + anchor.Maximum.x) / 2; // центер по якорям
+    }
+
+    return pos.x - D + d;
+}
+
+float Transform::GetYByPivot()
+{
+    float D{ 0 };
+
+    float d = size.y * pivot.y; // наш центер по пивоту
+
+    if (GetGameObject()->HasParent()) {
+        auto transform = GetGameObject()->GetParent().lock()->transform;
+        D = transform->pos.y + transform->size.y * (anchor.Minimum.y + anchor.Maximum.y) / 2; // центер по якорям
+    }
+
+    return pos.y - D + d;
 }
 
 void Transform::Move(Vector2 const& p)

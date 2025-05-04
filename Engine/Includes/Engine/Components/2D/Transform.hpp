@@ -41,11 +41,59 @@ struct Anchor : Object
 	CLASSREGISTER2()
 };
 
+struct AnchorPreset : Object
+{
+	AnchorPreset() = default;
+	AnchorPreset(Anchor* ptr) : anchor(ptr) {};
+	Anchor* anchor{ nullptr };
+
+	CLASSREGISTER1(AnchorPreset)
+		type->inspectorView = [](Type& val, std::string name, size_t id) {
+		AnchorPreset value;
+		if (val._getter) {
+			value = val._getter->Apply().Get<AnchorPreset>();
+		}
+		else {
+			value = val.Get<AnchorPreset>();
+		}
+
+		bool edited{ false };
+
+		edited |= ImGui::LabelTextEx("X", std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
+		ImGui::SameLine();
+		ImGui::PushItemWidth(100);
+		edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x);
+		ImGui::PopItemWidth();
+		ImGui::SameLine();
+		edited |= ImGui::LabelTextEx("Y", std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
+		ImGui::SameLine();
+		ImGui::PushItemWidth(100);
+		edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y);
+		ImGui::PopItemWidth();
+		ImGui::NextColumn();
+
+		if (edited) {
+			if (val._setter) {
+				val._setter->Apply({ Type::GetType(value) });
+			}
+			else {
+				val.Get<AnchorPreset>() = value;
+			}
+		}
+
+		};
+	CLASSREGISTER2()
+};
+
 struct Transform : public Component, 
 	public IEventOnEditable
 {   
 	enum class Type : uint8_t { Local, Global };
-	enum class Point : uint8_t { LU, CU, RU, LC, CC, RC, LD, CD, RD };
+	enum class Point : uint8_t { LU, CU, RU, LC, CC, RC, LD, CD, RD,
+		TL = LU, TM = CU, TR = RU, 
+		ML = LC, C = CC, MR = RC, 
+		BL = LD, BM = CD, BR = RD
+	};
 
 	// Set
 	void SetPosition(Vector2 const& p, Type type = Type::Local, Point your_point = Point::CC, Point parent_point = Point::CC);
@@ -79,7 +127,29 @@ struct Transform : public Component,
 	void SetAnchorMaxY(float y);
 
 
+	//
+	void SetLeftByAnchor(float left);
+	void SetTopByAnchor(float top);
+	void SetRightByAnchor(float right);
+	void SetBottomByAnchor(float bottom);
 
+	void SetXByPivot(float x);
+	void SetYByPivot(float y);
+
+	void SetWidthByPivot(float width);
+	void SetHeightByPivot(float height);
+
+
+
+	float GetLeftByAnchor();
+	float GetTopByAnchor();
+	float GetRightByAnchor();
+	float GetBottomByAnchor();
+
+	float GetXByPivot();
+	float GetYByPivot();
+
+	//
 
 	// Move
 	void Move(Vector2 const& p);
@@ -115,14 +185,13 @@ struct Transform : public Component,
 
 	bool Contains(Vector2 const& p); 
 
-	template<class T>
-	operator sf::Rect<T>() {
-		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
-	}
-
-	template<class T>
-	sf::Rect<T> GetRect() {
-		return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
+	//template<class T>
+	//operator sf::Rect<T>() {
+	//	return sf::Rect<T>((T)pos.x, (T)pos.y, (T)size.x, (T)size.y);
+	//}
+	//
+	Rect GetRect() {
+		return { pos.x, pos.y, pos.x+size.x, pos.y+size.y };
 	}
 
 	static bool PopTransformUpdate();
@@ -131,6 +200,7 @@ private:
 	Vector2 pos, size;
 	float rotation;
 	Anchor anchor;
+	Vector2 pivot{ 0.5f };
 	static inline bool isTransformUpdated{ false };
 
 	void ShiftPoses(Vector2);
@@ -140,15 +210,67 @@ private:
 	static void Shift(std::shared_ptr<Transform>, Rect);
 
 	void SetterPosition(Vector2 const& p) {
-		SetLocalPosition(p);
-	}
-
-	void SetterSize(Vector2 const& s) {
-		SetSize(s);
+		if (anchor.Minimum.x == anchor.Maximum.x) { // posX, width
+			SetXByPivot(p.x);
+		}
+		else { // left, right
+			SetLeftByAnchor(p.x);
+		}
+		if (anchor.Minimum.y == anchor.Maximum.y) { // posY, height
+			SetYByPivot(p.y);
+		}
+		else { // top, bottom
+			SetTopByAnchor(p.y);
+		}
 	}
 
 	Vector2 GetterPosition() {
-		return GetLocalPosition();
+		Vector2 ret;
+		if (anchor.Minimum.x == anchor.Maximum.x) { // posX, width
+			ret.x = GetXByPivot();
+		}
+		else { // left, right
+			ret.x = GetLeftByAnchor();
+		}
+		if (anchor.Minimum.y == anchor.Maximum.y) { // posY, height
+			ret.y = GetYByPivot();
+		}
+		else { // top, bottom
+			ret.y = GetTopByAnchor();
+		}
+		return ret;
+	}
+
+	void SetterSize(Vector2 const& s) {
+		if (anchor.Minimum.x == anchor.Maximum.x) { // posX, width
+			SetWidthByPivot(s.x);
+		}
+		else { // left, right
+			SetRightByAnchor(s.x);
+		}
+		if (anchor.Minimum.y == anchor.Maximum.y) { // posY, height
+			SetHeightByPivot(s.y);
+		}
+		else { // top, bottom
+			SetBottomByAnchor(s.y);
+		}
+	}
+
+	Vector2 GetterSize() {
+		Vector2 ret;
+		if (anchor.Minimum.x == anchor.Maximum.x) { // posX, width
+			ret.x = GetWidth();
+		}
+		else { // left, right
+			ret.x = GetRightByAnchor();
+		}
+		if (anchor.Minimum.y == anchor.Maximum.y) { // posY, height
+			ret.y = GetHeight();
+		}
+		else { // top, bottom
+			ret.y = GetBottomByAnchor();
+		}
+		return ret;
 	}
 
 	CLASSREGISTER1(Transform)
@@ -156,10 +278,15 @@ private:
 
 	DEFINEMETHOD(Transform, SetterPosition)
 	DEFINEMETHOD(Transform, GetterPosition)
+
 	DEFINEMETHOD(Transform, SetterSize)
+	DEFINEMETHOD(Transform, GetterSize)
+
 	DEFINEVARSETTERGETTER(Transform, pos, SetterPosition, GetterPosition)
-	DEFINEVARSETTER(Transform, size, SetterSize)
+	DEFINEVARSETTERGETTER(Transform, size, SetterSize, GetterSize)
+
 	DEFINEVAR(Transform, anchor)
+	DEFINEVAR(Transform, pivot)
 	DEFINEVAR(Transform, rotation)
 	CLASSREGISTER2()
 };

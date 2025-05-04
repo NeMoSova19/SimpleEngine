@@ -1,4 +1,4 @@
-#include <Engine/Components/2D/Sprite.hpp>
+#include <Engine/Components/2D/Image.hpp>
 #include <Engine/Components/2D/Transform.hpp>
 
 
@@ -10,7 +10,7 @@ void Sprite::OnEditable(EditData state)
 	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);*/
 }
 
-void Sprite::OnDraw(sf::VertexArray& va, RenderStates&)
+void Sprite::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates&)
 {
 	//if (anim_time != 0) {
 	//	total_anim_time += Time::GetDeltaTime();

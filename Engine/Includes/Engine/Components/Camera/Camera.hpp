@@ -2,27 +2,39 @@
 #include <Engine/Components/2D/Transform.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/Component.hpp>
-#include <Engine/Window/Windower.hpp>
+#include <Engine/Window/Window.hpp>
+#include <Engine/Window/SubWindow.hpp>
 #include <ImGUI/ImGUI.hpp>
 
 #ifdef SIMPLE_EDITOR
 #include <Engine/Events/IEventMouse.hpp>
 #endif
 
-struct Camera : public virtual GraphicComponent
-#ifdef SIMPLE_EDITOR
-	,
-	virtual IMouseWheelHandler,
-	virtual IMouseMoveHandler
-#endif
+#include <glm/gtc/type_ptr.hpp>
+#include <Engine/Graphics/RenderStates.hpp>
+#include <stack>
+#include <Engine/Window/View.hpp>
+#include <Engine/Events/Subscribe.hpp>
+
+
+struct Camera : public virtual GraphicComponent,
+	virtual ITransformEditableHandler
 {
 	void Update() override;
 
 #ifdef SIMPLE_EDITOR
-	void OnMouseMove(MouseData md) override;
+private:
+	Subscribe camera_sub;
 
-	void OnMouseWheel(MouseData md) override;
+public:
+	void OnMouseMove(MouseData md);
+
+	void OnMouseWheel(MouseData md);
+
+	void OnDraft(Draft&) override;
 #endif
+
+	void OnEditable(EditData ed) override;
 
 	// Инициализация камеры
 	void Awake() override;
@@ -30,47 +42,32 @@ struct Camera : public virtual GraphicComponent
 	// Удаление камеры из списка
 	void OnDestroy() override;
 
-	// отрисовка
-	void OnDraft(Draft&) override;
-
 	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
 	Vector2 WorldToScreen(const Vector2& worldPos) const;
 
 	// Преобразуем экранные координаты в мировые с использованием sf::View напрямую
 	Vector2 ScreenToWorld(const Vector2& screenPos) const;
+	
+	Vector2 NormalizePointOnScreen(const Vector2& screenPos) const;
 
-	// Установка области экрана для камеры
-	void SetViewport(float x, float y, float w, float h) {
-		view_x = x; 
-		view_y = y; 
-		view_w = w; 
-		view_h = h;
-	}
+	void SetHeight(float height);
 
-	void SetHeight(float _height) {
-		this->height = _height;
-	}
-
-	void SetScale(float _scale) {
-		if (_scale < 0.01f) _scale = 0.01f;
-		if (_scale > 10000.f) _scale = 10000.f;
-		this->scale = _scale;
-	}
+	void SetScale(float _scale);
 
 	static std::shared_ptr<Camera> GetActiveCamera();
-	sf::View GetView();
+	View2D GetView();
 
 	void SetBgColor(RGBA col) {
 		bgColor = col;
 	}
 
-	Vector2 GetTopLeft() const;
-	Vector2 GetBottomRight() const;
+	//Vector2 GetTopLeft() const;
+	//Vector2 GetBottomRight() const;
 
-	float GetTop() const;
-	float GetBottom() const;
-	float GetLeft() const;
-	float GetRight() const;
+	//float GetTop() const;
+	//float GetBottom() const;
+	//float GetLeft() const;
+	//float GetRight() const;
 
 	// Рендер сцены через текущую камеру
 	void Render();
@@ -79,121 +76,86 @@ struct Camera : public virtual GraphicComponent
 
 	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
 
+	static std::shared_ptr<Camera> GetCameraOnRenderTarget(std::shared_ptr<RenderTarget> target);
+
 	void SetDepth(int16_t d) {
 		depth = d;
 	}
 
-	void SetRenderTarget(sf::RenderTarget* rt) {
-		renderTarget = rt;
-	}
+	//void SetRenderTarget(RenderTarget* rt) {
+	//	renderTarget = rt;
+	//}
 
 	void SetGridVisible(bool _b = true) {
 		gridVisible = _b;
 	}
 
-	std::shared_ptr<GameObject> target{ nullptr };
-private: // Свойства камеры
-
-	float height{ 1000 };
-	float rotation{ 0 };
-
-	//
-	bool gridVisible{ false };
-
-	//
-	float
-		view_x{ 0.f },
-		view_y{ 0.f },
-		view_w{ 1.f },
-		view_h{ 1.f };
-
-	// Увеличение/уменьшение масштаба
-	float scale = 1.0f;
-
-	// Камера с меньшей глубиной рендерятся первой depth = [-127..127]
-	int16_t depth = 0.0f;
-
-	// Основной объект SFML для камеры
-	sf::View view;
-
-	//
-	sf::RenderTarget* renderTarget = Windower::GetViewPortPtr();
-
-	// Статический вектор для хранения всех камер
-	static inline std::vector<std::weak_ptr<Camera>> instances;
-
-	// Индекс камеры в списке для быстрого удаления
-	size_t index;
-
-	//
-	RGBA bgColor{ 80, 120, 177 };
-
-	bool isShaderLoaded{ false };
+	std::weak_ptr<GameObject> target;
 
 private:
-	
-	void Draw(sf::VertexArray const& va, RenderStates rs)
-	{
-		if (!rs.shader) {
-			rs.shader = &shader;
-		}
+	View2D view;
+	int16_t depth = 0.0f;
+	bool gridVisible{ false };
+	RGBA bgColor{ 80 / 250.f, 120 / 250.f, 177 / 250.f };
+	bool cameraGrabbed{ false };
+	std::shared_ptr<RenderTarget> renderTarget{ Window::allOpenedWindows.back()->GetSharedPtr<RenderTarget>() };
 
-		rs.shader->setUniform("hasTexture", (bool)rs.texture);
+	Vector2 oldPos{ 0 };
+	Vector2i oldSize{ 0 };
 
-		if (MaskStack.empty()) {
-			rs.shader->setUniform("useMask", false);
-		}
-		else {
-			rs.shader->setUniform("useMask", true);
-			sf::FloatRect ir(MaskStack.top());
-			sf::Vector2i p = ScreenToWorld({ ir.left, ir.top });
-			sf::Glsl::Vec4 vec4(p.x, renderTarget->getSize().y - p.y, ir.width, ir.height);
-			rs.shader->setUniform("mask", vec4);
-		}
+	std::list<Camera*>::iterator index;
+	static inline std::list<Camera*> instances;
 
-		sf::RenderStates _rs;
-		_rs.texture = rs.texture;
-		_rs.shader = rs.shader;
-		renderTarget->draw(va, _rs);
-	}
+	static inline float height{ 0 };	// not used in code but used in reflection
+	static inline float rotation{ 0 };	// not used in code but used in reflection
+	static inline float scale{ 0 };		// not used in code but used in reflection
+	//static inline std::shared_ptr<RenderTexture> targetToDraw{ nullptr };
 
-	void DrawDraft(Draft const& draft)
-	{
-		sf::RenderStates _rs;
-		_rs.shader = sf::RenderStates::Default.shader;
+	void Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs);
 
-		for (auto& frame : draft.Iterate()) {
-			if (frame.texture) {
-				_rs.texture = frame.texture;
-			}
-			else {
-				_rs.texture = sf::RenderStates::Default.texture;
-			}
+	void DrawDraft(Draft const& draft);
 
-			renderTarget->draw(frame.va, _rs);
-		}
-	}
+	static inline std::stack<Rect> MaskStack;
 
-	static inline sf::Shader shader;
-	static inline std::stack<sf::FloatRect> MaskStack;
+	void  SetterHeight(float h);
+	float GetterHeight();
+
+	void  SetterRotation(float r);
+	float GetterRotation();
+
+	void  SetterScale(float s);
+	float GetterScale();
+
+	//void  SetterRenderTarget(std::shared_ptr<RenderTexture> rt);
+	//float GetterRenderTarget();
 
 	CLASSREGISTER1(Camera)
 		ADDBASE(GraphicComponent)
-		type->methods2["SetScale"] = [](Object* ptr) 
-		{
-			return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
-		};
+		//type->methods2["SetScale"] = [](Object* ptr) 
+		//{
+		//	return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
+		//};
 
+		DEFINEMETHOD(Camera, SetterHeight)
+		DEFINEMETHOD(Camera, GetterHeight)
+
+		DEFINEMETHOD(Camera, SetterRotation)
+		DEFINEMETHOD(Camera, GetterRotation)
+
+		DEFINEMETHOD(Camera, SetterScale)
+		DEFINEMETHOD(Camera, GetterScale)
+
+		//DEFINEMETHOD(Camera, SetterRenderTarget)
+		//DEFINEMETHOD(Camera, GetterRenderTarget)
+
+		DEFINEVAR(Camera, renderTarget)
+
+		DEFINESTATICVARSETTERGETTER(Camera, height, SetterHeight, GetterHeight)
+		DEFINESTATICVARSETTERGETTER(Camera, rotation, SetterRotation, GetterRotation)
+		DEFINESTATICVARSETTERGETTER(Camera, scale, SetterScale, GetterScale)
+		//DEFINESTATICVARSETTERGETTER(Camera, targetToDraw, SetterRenderTarget, GetterRenderTarget)
 
 		DEFINEVAR(Camera, target)
-		DEFINEVAR(Camera, height)
-		DEFINEVAR(Camera, rotation)
-
-		DEFINEVAR(Camera, scale)
-		DEFINEVAR(Camera, view_x)
-		DEFINEVAR(Camera, view_y)
-		DEFINEVAR(Camera, view_w)
-		DEFINEVAR(Camera, view_h)
 		DEFINEVAR(Camera, depth)
 		DEFINEVAR(Camera, bgColor)
 		DEFINEVAR(Camera, gridVisible)

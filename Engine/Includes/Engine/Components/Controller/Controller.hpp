@@ -5,10 +5,15 @@
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Window/Time.hpp>
 
-struct ControllerWASD : public Component,
-	public IKeyboardPressHandler,
-	public IKeyboardReleaseHandler
+struct ControllerWASD : public Component
 {
+	Subscribe controller_sub;
+
+	void Awake() override {
+		controller_sub += KeyboardModule::onKeyPress.Add(this, &ControllerWASD::OnKeyPress);
+		controller_sub += KeyboardModule::onKeyRelease.Add(this, &ControllerWASD::OnKeyRelease);
+	}
+
 	void FixedUpdate() override {
 		auto go = GetGameObject();
 		Vector2 dir{ dirs[2] * (-1.f) + dirs[3] * 1.f,dirs[0] * (-1.f) + dirs[1] * 1.f };
@@ -18,25 +23,25 @@ struct ControllerWASD : public Component,
 		go->transform->Move(dir.SetNormalize() * (fixedUpdateTime.GetUpdateTimeNow().count() / 1000000000.f) * speed);
 	}
 
-	void OnKeyPress(KeyData kd) override {
+	virtual void OnKeyPress(KeyData kd) {
 
 		switch (kd.code)
 		{
-		case sf::Keyboard::W: dirs[0] = true; break;
-		case sf::Keyboard::S: dirs[1] = true; break;
-		case sf::Keyboard::A: dirs[2] = true; break;
-		case sf::Keyboard::D: dirs[3] = true; break;
+		case Keyboard::Key::W: dirs[0] = true; break;
+		case Keyboard::Key::S: dirs[1] = true; break;
+		case Keyboard::Key::A: dirs[2] = true; break;
+		case Keyboard::Key::D: dirs[3] = true; break;
 		}
 
 	}
 
-	void OnKeyRelease(KeyData kd) override {
+	virtual void OnKeyRelease(KeyData kd) {
 		switch (kd.code)
 		{
-		case sf::Keyboard::W: dirs[0] = false; break;
-		case sf::Keyboard::S: dirs[1] = false; break;
-		case sf::Keyboard::A: dirs[2] = false; break;
-		case sf::Keyboard::D: dirs[3] = false; break;
+		case Keyboard::Key::W: dirs[0] = false; break;
+		case Keyboard::Key::S: dirs[1] = false; break;
+		case Keyboard::Key::A: dirs[2] = false; break;
+		case Keyboard::Key::D: dirs[3] = false; break;
 		}
 	}
 
@@ -55,14 +60,15 @@ struct ControllerArrow : ControllerWASD
 		speed = 700.f;
 	}
 
+
 	void OnKeyPress(KeyData kd) override {
 
 		switch (kd.code)
 		{
-		case sf::Keyboard::Up: dirs[0] = true; break;
-		case sf::Keyboard::Down: dirs[1] = true; break;
-		case sf::Keyboard::Left: dirs[2] = true; break;
-		case sf::Keyboard::Right: dirs[3] = true; break;
+		case Keyboard::Key::Up: dirs[0] = true; break;
+		case Keyboard::Key::Down: dirs[1] = true; break;
+		case Keyboard::Key::Left: dirs[2] = true; break;
+		case Keyboard::Key::Right: dirs[3] = true; break;
 		}
 
 	}
@@ -70,10 +76,10 @@ struct ControllerArrow : ControllerWASD
 	void OnKeyRelease(KeyData kd) override {
 		switch (kd.code)
 		{
-		case sf::Keyboard::Up: dirs[0] = false; break;
-		case sf::Keyboard::Down: dirs[1] = false; break;
-		case sf::Keyboard::Left: dirs[2] = false; break;
-		case sf::Keyboard::Right: dirs[3] = false; break;
+		case Keyboard::Key::Up: dirs[0] = false; break;
+		case Keyboard::Key::Down: dirs[1] = false; break;
+		case Keyboard::Key::Left: dirs[2] = false; break;
+		case Keyboard::Key::Right: dirs[3] = false; break;
 		}
 	}
 
@@ -92,10 +98,10 @@ struct ControllerTFGH : ControllerWASD
 
 		switch (kd.code)
 		{
-		case sf::Keyboard::T: dirs[0] = true; break;
-		case sf::Keyboard::G: dirs[1] = true; break;
-		case sf::Keyboard::F: dirs[2] = true; break;
-		case sf::Keyboard::H: dirs[3] = true; break;
+		case Keyboard::Key::T: dirs[0] = true; break;
+		case Keyboard::Key::G: dirs[1] = true; break;
+		case Keyboard::Key::F: dirs[2] = true; break;
+		case Keyboard::Key::H: dirs[3] = true; break;
 		}
 
 	}
@@ -103,10 +109,10 @@ struct ControllerTFGH : ControllerWASD
 	void OnKeyRelease(KeyData kd) override {
 		switch (kd.code)
 		{
-		case sf::Keyboard::T: dirs[0] = false; break;
-		case sf::Keyboard::G: dirs[1] = false; break;
-		case sf::Keyboard::F: dirs[2] = false; break;
-		case sf::Keyboard::H: dirs[3] = false; break;
+		case Keyboard::Key::T: dirs[0] = false; break;
+		case Keyboard::Key::G: dirs[1] = false; break;
+		case Keyboard::Key::F: dirs[2] = false; break;
+		case Keyboard::Key::H: dirs[3] = false; break;
 		}
 	}
 
@@ -126,10 +132,10 @@ struct ControllerIJKL : ControllerWASD
 
 		switch (kd.code)
 		{
-		case sf::Keyboard::I: dirs[0] = true; break;
-		case sf::Keyboard::K: dirs[1] = true; break;
-		case sf::Keyboard::J: dirs[2] = true; break;
-		case sf::Keyboard::L: dirs[3] = true; break;
+		case Keyboard::Key::I: dirs[0] = true; break;
+		case Keyboard::Key::K: dirs[1] = true; break;
+		case Keyboard::Key::J: dirs[2] = true; break;
+		case Keyboard::Key::L: dirs[3] = true; break;
 		}
 
 	}
@@ -137,10 +143,10 @@ struct ControllerIJKL : ControllerWASD
 	void OnKeyRelease(KeyData kd) override {
 		switch (kd.code)
 		{
-		case sf::Keyboard::I: dirs[0] = false; break;
-		case sf::Keyboard::K: dirs[1] = false; break;
-		case sf::Keyboard::J: dirs[2] = false; break;
-		case sf::Keyboard::L: dirs[3] = false; break;
+		case Keyboard::Key::I: dirs[0] = false; break;
+		case Keyboard::Key::K: dirs[1] = false; break;
+		case Keyboard::Key::J: dirs[2] = false; break;
+		case Keyboard::Key::L: dirs[3] = false; break;
 		}
 	}
 
@@ -161,20 +167,20 @@ struct ControllerADJump : ControllerWASD
 
 		switch (kd.code)
 		{
-		case sf::Keyboard::W: 
+		case Keyboard::Key::W:
 		{
 			if (GetGameObject()->HasComponent<RigidBody>()) {
 				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 0,-5 });
 			}
 		}
 			break;
-		case sf::Keyboard::A: 
+		case Keyboard::Key::A:
 		{
 			if (GetGameObject()->HasComponent<RigidBody>()) {
 				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ -1,0 });
 			}
 		} break;
-		case sf::Keyboard::D: 
+		case Keyboard::Key::D:
 		{
 			if (GetGameObject()->HasComponent<RigidBody>()) {
 				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 1,0 });
@@ -207,27 +213,31 @@ struct ControllerADJump : ControllerWASD
 	CLASSREGISTER2()
 };
 
-struct Controller3 : public Component,
-	public IKeyboardPressHandler,
-	public IKeyboardReleaseHandler
+struct Controller3 : public Component
 {
-	void FixedUpdate() override;
+	Subscribe controller_sub;
 
-	void OnKeyPress(KeyData kd) override {
-
-		switch (kd.code)
-		{
-		case sf::Keyboard::Left: dirs[0] = true; break;
-		case sf::Keyboard::Right: dirs[1] = true; break;
-		}
-
+	void Awake() override {
+		controller_sub += KeyboardModule::onKeyPress.Add(this, &Controller3::OnKeyPress);
+		controller_sub += KeyboardModule::onKeyRelease.Add(this, &Controller3::OnKeyRelease);
 	}
 
-	void OnKeyRelease(KeyData kd) override {
+	void FixedUpdate() override;
+
+	void OnKeyPress(KeyData kd) {
+
 		switch (kd.code)
 		{
-		case sf::Keyboard::Left: dirs[0] = false; break;
-		case sf::Keyboard::Right: dirs[1] = false; break;
+		case Keyboard::Key::Left: dirs[0] = true; break;
+		case Keyboard::Key::Right: dirs[1] = true; break;
+		}
+	}
+
+	void OnKeyRelease(KeyData kd) {
+		switch (kd.code)
+		{
+		case Keyboard::Key::Left: dirs[0] = false; break;
+		case Keyboard::Key::Right: dirs[1] = false; break;
 		}
 	}
 

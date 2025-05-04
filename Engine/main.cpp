@@ -18,6 +18,7 @@
 #include <Engine/Components/Discord/Discord.hpp>
 #include <Engine/Components/MainWindow/MainWindow.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
+#include <Engine/Components/Video/Video.hpp>
 // Engine/System
 #include <Engine/Window/Time.hpp>
 #include <Engine/Localization/Locale.hpp>
@@ -26,7 +27,7 @@
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
 // Engine/Window
-#include <Engine/Window/Windower.hpp>
+#include <Engine/Window/Window.hpp>
 // Engine/MST
 #include <Engine/Serialization/Compiler.hpp>
 #include <Engine/Components/Camera/Camera.hpp>
@@ -48,7 +49,11 @@ void PostEditorCreation();
 /*
 TODO первоочередные:
 --------------------
-связать программу с vs api на c#
+сделать моментальную паузу при запуске
+на паузе сделать перемещение на кадр вперед (можно задать количество кадров)
+зажатие кнопки скипа 
+
+Вынести папку VisualStudio из Editor на папку выше
 в Transform добавить static переменную специального класса для выбора якорей, связать якори с позиционированием
 доделать окошки в файловом менеджере
 
@@ -93,7 +98,7 @@ Logger режимы:
 */
 
 
-std::vector<std::wstring> GetArgs(LPSTR lpCmdLine) 
+std::vector<std::wstring> GetArgs() 
 {
 	int argc;
 	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
@@ -113,15 +118,21 @@ std::vector<std::wstring> GetArgs(LPSTR lpCmdLine)
 	return args;
 }
 
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
+std::shared_ptr<Window> windowPtr;
+//std::shared_ptr<SubWindow> subWindowPtr;
 
+
+//int wmain(int argc, wchar_t* argv[]) {
+int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
 	srand(time(NULL));
 	std::ios_base::sync_with_stdio(false);
 	Locale::SetGlobalLocale(Locale::utf8);
 	Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
+
 	{
-		auto args = GetArgs(lpCmdLine);
-		if (args.size() == 2) {
+		auto args = GetArgs();
+		args.push_back(LR"(external\local-path\test.proj)");
+		if (args.size() >= 2) {
 			auto ep = fs::path(args[0]);
 			if (ep.is_relative()) {
 				ResourceManager::EnginePath = fs::current_path();
@@ -133,21 +144,23 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			Logger::Init();
 			Compiler::Init();
 			ResourceManager::DirectoryWatcherInit();
+
+			windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
+			//windowPtr->SetViewport({ 0.2f, 0.4f,0.1f, 0.3f });
+			RenderStates::Default = RenderStates(LoadShaderFromText(RenderStates::defaultVertexShaderSource2d, RenderStates::defaultFragmentShaderSource), GPUTexture::LoadEmpty());
+
 			EditorCreation();
 			projectData.LoadProject(args[1]);
 			PostEditorCreation();
 		}
 		else {
-			system("start Selecter.exe");
+			//system("start Selecter.exe");
 			return -1;
 		}
 	}
-
 	Logger::LogInfo("Путь до движка: {}", ResourceManager::EnginePath.string());
 	Logger::LogInfo("Путь до проекта: {}", fs::current_path().string());
 	
-	Windower::Create({ 800,800 }, L"SimEngine");
-	Windower::SetFrameRate(0);
 	MouseModule::Init();
 	
 	fixedUpdateTime.SetUpperLimit(false);
@@ -157,8 +170,22 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->Start(); });
 	GameObject::programStarted = true;
 
-	Windower::Maximize();
-	
+	windowPtr->Maximize();
+	//window.FullScreen();
+
+	//for (auto monitor : MonitorMode::GetAllAvailable()) {
+	//	std::cout << std::format("Monitor: id={}, name={}, prim={}\n", monitor.id, monitor.name, monitor.isPrimary);
+	//	for (auto video : VideoMode::GetAllAvailable(monitor)) {
+	//		std::cout << std::format("\tVideoMode: width={}, height={}, depth={}, fps={}\n", video.width, video.height, video.bitsPerPixel, video.refreshRate);
+	//	}
+	//}
+
+	auto mainMonitor = MonitorMode::GetPrimary();
+	auto videoModes = VideoMode::GetAllAvailable(mainMonitor);
+	mainMonitor.SetDisplayResolution(videoModes[0], *videoModes[0].refreshRate.rbegin());
+
+	//window.FullScreen();
+	//windowPtr->Maximize();
 
 	while (true) {
 		fixedUpdateTime.Update();
@@ -178,12 +205,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			updateTime.UpdateFrameTime();
 			updateTime.Reset();
 
-			Windower::Clear();
+			windowPtr->Clear(RGBA::Black);
 			{
 				PerformanceProfiler pp("Events");
-				Windower::CheckEvents();
+				windowPtr->CheckEvents();
 			}
-			if (!Windower::IsOpen()) break;
+			if (!windowPtr->IsOpen()) break;
 
 			{
 				PerformanceProfiler pp("Updates");
@@ -195,11 +222,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			}
 			
 			{
+				//subWindowPtr->Clear(RGBA::White);
 				Camera::RenderAll();
+				//subWindowPtr->Draw(windowPtr);
 			}
 			{
 				PerformanceProfiler pp("Display");
-				Windower::Display();
+				windowPtr->Display();
 			}
 		}
 
@@ -208,31 +237,40 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m-2ms);
 
 	}
+	mainMonitor.ResetDisplayResolution();
 	return 0;
 }
+
+#include <Engine/Components/Test.hpp>
 
 void EditorCreation() {
 	Logger::SetLogLevel(Logger::LogLevel::Info);
 	SceneManager::CreateNewScene("Editor", true);
-	
+
 	auto inst = GameObject::Create("EditorInstance");
+	//inst->AddComponent<Test>();
 	inst->AddComponent<Console>();
 	inst->AddComponent<Discord>();
 	inst->AddComponent<Hierarchy>();
 	inst->AddComponent<CompileGUI>();
 	inst->AddComponent<Statistics>();
 	inst->AddComponent<MainWindow>();
-	inst->AddComponent<ViewportGUI>();
+	//inst->AddComponent<ViewportGUI>();
 	inst->AddComponent<ProfilerGUI>();
 	inst->AddComponent<InspectorGUI>();
 	inst->AddComponent<FileManagerGUI>();
 	inst->AddComponent<OverViewPortGUI>();
 	inst->AddComponent<AllComponentsGUI>();
 
+	
+	//subWindowPtr->SetPosition({900, 470});
+	//subWindowPtr->Resize({ 240,55 });
+
 	auto camera = GameObject::Create("EditorCamera");
 	auto cam = camera->AddComponent<Camera>();
 	cam->SetGridVisible();
-	cam->SetBgColor(RGBA(56, 56, 56, 255));
+	cam->SetBgColor(RGBA(56 / 255.f, 56 / 255.f, 56 / 255.f, 1.f));
+	cam->SetHeight(windowPtr->GetSize().y);
 }
 
 void PostEditorCreation() {

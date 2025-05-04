@@ -30,9 +30,3 @@ struct Vector3
 	Vector3 operator + (const Vector3& v) const;
 	Vector3 operator - (const Vector3& v) const;
 };
-
-//struct Vertex3 {
-//	Vector3 m_position;
-//	RGBA m_color;
-//	Vector2 m_uv;
-//};

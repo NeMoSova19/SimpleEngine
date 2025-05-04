@@ -22,7 +22,8 @@ bool IsDiscordRunning() {
 
     // Проходим по всем процессам и ищем Discord
     do {
-        if (_stricmp(pe32.szExeFile, "Discord.exe") == 0) {
+        //_stricmp
+        if (_wcsicmp(pe32.szExeFile, L"Discord.exe") == 0) {
             CloseHandle(hProcessSnap);
             return true;
         }

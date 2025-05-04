@@ -1,35 +1,55 @@
 #pragma once
+#include <Engine/Events/Event.hpp>
 #include <Engine/Events/IEventMouse.hpp>
 #include <Engine/Components/Camera/Camera.hpp>
-
+#include <Engine/Events/Delegate.hpp>
 
 
 struct MouseModule {
 
 	static Vector2 GetMouseWindowPos();
-	static Vector2 GetMappedWindowPos();
-	static void CallMouseWheelScrolled (sf::Event::MouseWheelScrollEvent e);
-	static void CallMouseButtonPressed (sf::Event::MouseButtonEvent e);
-	static void CallMouseButtonReleased (sf::Event::MouseButtonEvent e);
-	static void CallMouseMoved (sf::Event::MouseMoveEvent e);
-	static void CallMouseEntered ();
+	static Vector2 GetMouseGlobalPos();
+
+	static void SetMouseWindowPos(Vector2i pos);
+	static void SetMouseGlobalPos(Vector2i pos);
+
+	static void CallMouseWheelScrolled (Event::MouseWheelEvent e);
+	static void CallMouseButtonPressed (Event::MouseButtonEvent e);
+	static void CallMouseButtonReleased (Event::MouseButtonEvent e);
+	static void CallMouseMoved (Event::MouseMoveEvent e);
+	static void CallMouseEntered (intptr_t hWnd);
 	static void CallMouseLeft ();
 	static void UpdateLogic();
 	static void Init();
 
-	static std::vector<std::shared_ptr<GameObject>> CastPointer();
+	static std::list<std::weak_ptr<GameObject>> CastPointer();
+
+	static inline Delegate<void(MouseData)> onMousePress;
+	static inline Delegate<void(MouseData)> onMouseRelease;
+	static inline Delegate<void(MouseData)> onMouseWheel;
+	static inline Delegate<void(MouseData)> onMouseMove;
+	static inline Delegate<void(MouseData)> onMouseEnterWindow;
+	static inline Delegate<void(MouseData)> onMouseLeftWindow;
 
 private:
-	static void UpdateMove();
+	static void RefindUsers();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);
 
-	static inline std::shared_ptr<Camera> cam{ nullptr };
+	static inline intptr_t hwnd{ 0 };
 	static inline MouseData mouseData;
 	static inline bool outWindow;
-	static inline bool isUpdated{ false };
-	static inline std::unordered_map<MouseData::MouseButton, float> times; // отсчет для нажатых клавиш с момента нажатия
 
-	static inline std::vector<std::weak_ptr<GameObject>> users;
-	static inline std::weak_ptr<GameObject> now_user;
-	static inline std::weak_ptr<GameObject> selected_user;
+	//static inline std::vector<std::weak_ptr<GameObject>> users;
+	//static inline std::weak_ptr<GameObject> now_user;
+	//static inline std::weak_ptr<GameObject> selected_user;
+
+	static inline std::list<std::weak_ptr<GameObject>> foundUsers;
+
+	// хранить все найденные объекты
+	// если мышь сдвинулась, то объекты уже не валидны, но мы не перерассчитываем!
+	// если произведен клик или скрол, то начинаем поиск объектов и делаем флаг валидным
+	// если произошел клик или скролл и при этом флаг валидный то вызываем действие к уже найденным объектам
+
+	// добавить событие клик onClick которое сработает при быстром нажатии
+	// добавить событие клик onHold которое сработает при долгом нажатии
 };

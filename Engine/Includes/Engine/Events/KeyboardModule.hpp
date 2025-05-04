@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/Events/IEventKeyboard.hpp>
 #include <Engine/Events/EventController.hpp>
+#include <Engine/Events/Delegate.hpp>
 
 struct KeyboardModule {
 
@@ -8,54 +9,16 @@ struct KeyboardModule {
 	static inline KeysData keysData;
 	static inline KeyData keyData;
 
-	static void CallTextEntered(sf::Event::TextEvent e) 
-	{
-		textData.unicode = e.unicode;
+	static void CallTextEntered(Event::CharEvent e);
 
-		EventController::ExecuteAllHierarchy<IKeyboardTextEnterHandler>(
-			[&](std::shared_ptr<IKeyboardTextEnterHandler> comp)
-			{
-				comp->OnTextEnter(textData);
-			}
-		);
-	}
-	static void CallKeyPressed(sf::Event::KeyEvent e) 
-	{
-		if (keysData.keys.contains(e.code)) return;
-		keysData.keys.insert(e.code);
-
-		keyData = e;
-
-		EventController::ExecuteAllHierarchy<IKeyboardPressHandler>(
-			[](std::shared_ptr<IKeyboardPressHandler> comp)
-			{
-				comp->OnKeyPress(keyData);
-			}
-		);
-
-	}
+	static void CallKeyPressed(Event::KeyEvent e);
 	
-	static void CallKeyReleased(sf::Event::KeyEvent e) 
-	{
-		keysData.keys.erase(e.code);
-		keyData = e;
-
-		EventController::ExecuteAllHierarchy<IKeyboardReleaseHandler>(
-			[](std::shared_ptr<IKeyboardReleaseHandler> comp)
-			{
-				comp->OnKeyRelease(keyData);
-			}
-		);
-	}
+	static void CallKeyReleased(Event::KeyEvent e);
 	
-	static void UpdateLogic() {
-		if (keysData.keys.empty()) return;
+	static void UpdateLogic();
 
-		EventController::ExecuteAllHierarchy<IKeyboardAnyKeysHandler>(
-			[](std::shared_ptr<IKeyboardAnyKeysHandler> comp)
-			{
-				comp->OnAnyKeysPress(keysData);
-			}
-		);
-	}
+	static inline Delegate<void(KeyData)> onKeyPress;
+	static inline Delegate<void(KeyData)> onKeyRelease;
+	static inline Delegate<void(KeysData)> onAnyKeysPress;
+	static inline Delegate<void(TextData)> onTextEnter;
 };

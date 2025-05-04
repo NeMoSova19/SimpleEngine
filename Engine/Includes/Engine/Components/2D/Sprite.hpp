@@ -3,7 +3,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
-#include <SFML/Graphics/VertexArray.hpp>
+#include <Engine/Graphics/Texture.hpp>
 //#include <Engine/Settings.hpp>
 
 
@@ -11,18 +11,18 @@
 struct SourceImage : public virtual Object
 {
 	fs::path pathToImage{};
-	sf::Texture texture;
+	std::shared_ptr<GPUTexture> texture;
 
 	Vector2 topLeft, bottomRight;
 
 	void SetPath(fs::path path) {
 		pathToImage = path;
-		texture.loadFromFile(path.string());
+		texture = GPUTexture::LoadFromFile(path);
 	}
 
 	void Reset() {
 		pathToImage.clear();
-		texture = sf::Texture();
+		texture.reset();
 	}
 
 	static bool ImageValidExtension(std::string ext) {
@@ -101,7 +101,7 @@ struct SourceImage : public virtual Object
 struct Image : public virtual GraphicComponent
 {
 	// Events
-	void OnDraw(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -111,7 +111,7 @@ struct Image : public virtual GraphicComponent
 	Vector2 GetImageSize();
 
 private:
-	RGBA col{ 255, 255, 255 };
+	RGBA col;
 	SourceImage sourceImage;
 
 	CLASSREGISTER1(Image)
@@ -125,7 +125,7 @@ struct Sprite : public virtual GraphicComponent, public ITransformEditableHandle
 {
 	// Events
 	void OnEditable(EditData state) override;
-	void OnDraw(sf::VertexArray&, RenderStates&) override;
+	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -154,7 +154,7 @@ private:
 	size_t column_count{ 1 }, row_count{ 1 }, number{ 0 };
 	float anim_time{ 0 }, total_anim_time{ 0 };
 
-	RGBA col{ 255, 255, 255 };
+	RGBA col;
 	std::string image_path{};
 	
 	void upd();
