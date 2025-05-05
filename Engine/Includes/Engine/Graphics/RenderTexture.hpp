@@ -16,7 +16,7 @@ public:
     Vector2i constexpr GetSize() const override;
 
 private:
-    unsigned int texture;  // Текстура, к которой привязан FBO
+    //unsigned int texture;  // Текстура, к которой привязан FBO
     unsigned int rbo;      // Renderbuffer для глубины и стэнсила (опционально)
 
     // Вспомогательная функция для выделения памяти для текстуры и renderbuffer

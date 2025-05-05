@@ -255,12 +255,13 @@ void EditorCreation() {
 	inst->AddComponent<CompileGUI>();
 	inst->AddComponent<Statistics>();
 	inst->AddComponent<MainWindow>();
-	//inst->AddComponent<ViewportGUI>();
 	inst->AddComponent<ProfilerGUI>();
 	inst->AddComponent<InspectorGUI>();
 	inst->AddComponent<FileManagerGUI>();
 	inst->AddComponent<OverViewPortGUI>();
 	inst->AddComponent<AllComponentsGUI>();
+
+	inst->AddComponent<ViewportGUI>();
 
 	
 	//subWindowPtr->SetPosition({900, 470});
@@ -269,7 +270,7 @@ void EditorCreation() {
 	auto camera = GameObject::Create("EditorCamera");
 	auto cam = camera->AddComponent<Camera>();
 	cam->SetGridVisible();
-	cam->SetBgColor(RGBA(56 / 255.f, 56 / 255.f, 56 / 255.f, 1.f));
+	cam->SetBgColor(RGBA(70 / 255.f, 100 / 255.f, 160 / 255.f, 1.f));
 	cam->SetHeight(windowPtr->GetSize().y);
 }
 

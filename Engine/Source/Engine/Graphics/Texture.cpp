@@ -6,7 +6,7 @@
 
 
 
-GPUTexture::GPUTexture(unsigned int id, int width, int height) : id(id), width(width), height(height) {}
+GPUTexture::GPUTexture(unsigned int id, int width, int height) : width(width), height(height) { this->id = id; }
 
 GPUTexture::~GPUTexture()
 {

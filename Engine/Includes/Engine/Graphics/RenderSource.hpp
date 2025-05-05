@@ -16,5 +16,14 @@ public:
     virtual constexpr Vector2i GetSize() const = 0;
 
     virtual bool Bind(bool active = true) const = 0;
+
+    unsigned int GetHandle() const;
+
+protected:
+    union
+    {
+        unsigned int id{ 0 };
+        unsigned int texture;
+    };
 };
 

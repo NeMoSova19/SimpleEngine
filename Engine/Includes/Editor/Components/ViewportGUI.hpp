@@ -1,11 +1,24 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
+#include <Engine/Serialization/Object.hpp>
+#include <Engine/Graphics/RenderTexture.hpp>
 
-//
-//struct ViewportGUI : public virtual GraphicComponent {
-//	void Awake() override;
-//	void OnGUI() override;
-//	void OnDestroy() override;
-//
-//	EMPTYCLASSREGISTER(ViewportGUI)
-//};
+
+struct ViewportGUI : public virtual GraphicComponent {
+	void Awake() override;
+	void OnGUI() override;
+	void OnDestroy() override;
+
+	bool ContainsPoint(Vector2 point) const;
+	Vector2 GetPosition() const;
+	Vector2 GetSize() const;
+
+	std::shared_ptr<RenderTexture> renderTarget{ FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/ViewPort.rtex") };
+
+	static inline std::list<ViewportGUI*> allOpenedViewports;
+	std::list<ViewportGUI*>::iterator it;
+
+private:
+	Vector2 imagePos;
+	EMPTYCLASSREGISTER(ViewportGUI)
+};

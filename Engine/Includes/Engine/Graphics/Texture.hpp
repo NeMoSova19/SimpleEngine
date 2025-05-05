@@ -63,7 +63,7 @@ public:
 
 private:
 	GPUTexture(unsigned int id, int width, int height);
-	unsigned int id;
+	//unsigned int id;
 	int width, height;
 };
 

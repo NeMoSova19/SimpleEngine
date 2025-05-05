@@ -7,6 +7,7 @@
 #include <Engine/Window/Window.hpp>
 #ifdef SIMPLE_EDITOR
 #include <Editor/Components/OverViewPortGUI.hpp>
+#include <Editor/Components/ViewportGUI.hpp>
 #endif
 
 void Camera::Update()
@@ -29,9 +30,13 @@ void Camera::OnMouseMove(MouseData md)
 	{
 		contains = w_ptr->ContainsPoint(md.windowPosition);
 	}
-	//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
-	//	contains = w_ptr->ContainsPoint(md.windowPosition);
-	//}
+	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+		for (auto viewPort : ViewportGUI::allOpenedViewports) {
+			if (viewPort->renderTarget == w_ptr) {
+				contains |= viewPort->ContainsPoint(md.windowPosition);
+			}
+		}
+	}
 
 	if (cameraGrabbed || !cameraGrabbed && contains) 
 	{
@@ -56,9 +61,13 @@ void Camera::OnMouseWheel(MouseData md)
 	{
 		contains = w_ptr->ContainsPoint(md.windowPosition);
 	}
-	//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
-	//	contains = w_ptr->ContainsPoint(md.windowPosition);
-	//}
+	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+		for (auto viewPort : ViewportGUI::allOpenedViewports) {
+			if (viewPort->renderTarget == w_ptr) {
+				contains |= viewPort->ContainsPoint(md.windowPosition);
+			}
+		}
+	}
 
 	if (!contains) return;
 
@@ -371,10 +380,14 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 				if (w_ptr->ContainsPoint(point))
 					return cam->GetGameObject()->GetComponent<Camera>();
 			}
-			//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
-			//	if (w_ptr->ContainsPoint(point))
-			//		return cam->GetGameObject()->GetComponent<Camera>();
-			//}
+			else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
+				for (auto viewPort : ViewportGUI::allOpenedViewports) {
+					if (viewPort->renderTarget == w_ptr) {
+						if (viewPort->ContainsPoint(point))
+							return cam->GetGameObject()->GetComponent<Camera>();
+					}
+				}
+			}
 		}
 	}
 	else {
@@ -384,10 +397,14 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 			if (w_ptr->ContainsPoint(point))
 				return cam->GetGameObject()->GetComponent<Camera>();
 		}
-		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
-		//	if (w_ptr->ContainsPoint(point))
-		//		return cam->GetGameObject()->GetComponent<Camera>();
-		//}
+		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
+			for (auto viewPort : ViewportGUI::allOpenedViewports) {
+				if (viewPort->renderTarget == w_ptr) {
+					if (viewPort->ContainsPoint(point))
+						return cam->GetGameObject()->GetComponent<Camera>();
+				}
+			}
+		}
 	}
 #else
 	for (auto cam : instances) {
@@ -398,9 +415,13 @@ std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 			if (w_ptr->ContainsPoint(point))
 				return cam->GetGameObject()->GetComponent<Camera>();
 		}
-		else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(ptr)) {
-			if (w_ptr->ContainsPoint(point))
-				return cam->GetGameObject()->GetComponent<Camera>();
+		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
+			for (auto viewPort : ViewportGUI::allOpenedViewports) {
+				if (viewPort->renderTarget == w_ptr) {
+					if (viewPort->ContainsPoint(point))
+						return cam->GetGameObject()->GetComponent<Camera>();
+				}
+			}
 		}
 	}
 #endif
@@ -429,11 +450,15 @@ Vector2 Camera::WorldToScreen(const Vector2& worldPos) const
 			size = w_ptr->GetSize();
 			// Для Window позиция всегда (0,0)
 		}
-		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget))
-		//{
-		//	pos = w_ptr->GetPosition();
-		//	size = w_ptr->GetSize();
-		//}
+		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+			for (auto viewPort : ViewportGUI::allOpenedViewports) {
+				if (viewPort->renderTarget == w_ptr) {
+					size = viewPort->GetSize();
+					pos = viewPort->GetPosition();
+					break;
+				}
+			}
+		}
 
 		// Получаем матрицу вида-проекции (важен порядок умножения!)
 		glm::mat4 viewProjMatrix = view.GetProjectionMatrix() * view.GetViewMatrix();
@@ -463,10 +488,15 @@ Vector2 Camera::ScreenToWorld(const Vector2& screenPos) const
 		{
 			size = w_ptr->GetSize();
 		}
-		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
-		//	pos = w_ptr->GetPosition();
-		//	size = w_ptr->GetSize();
-		//}
+		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+			for (auto viewPort : ViewportGUI::allOpenedViewports) {
+				if (viewPort->renderTarget == w_ptr) {
+					size = viewPort->GetSize();
+					pos = viewPort->GetPosition();
+					break;
+				}
+			}
+		}
 
 		Vector2 normalizedScreenPos = screenPos - pos - size / 2;
 		normalizedScreenPos.DivideTermWise(size / 2);
@@ -488,10 +518,15 @@ Vector2 Camera::NormalizePointOnScreen(const Vector2& screenPos) const
 		{
 			size = w_ptr->GetSize();
 		}
-		//else if (SubWindow* w_ptr = dynamic_cast<SubWindow*>(renderTarget)) {
-		//	pos = w_ptr->GetPosition();
-		//	size = w_ptr->GetSize();
-		//}
+		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+			for (auto viewPort : ViewportGUI::allOpenedViewports) {
+				if (viewPort->renderTarget == w_ptr) {
+					size = viewPort->GetSize();
+					pos = viewPort->GetPosition();
+					break;
+				}
+			}
+		}
 
 		Vector2 normalizedScreenPos = screenPos - pos - size / 2;
 		normalizedScreenPos.DivideTermWise(size / 2);

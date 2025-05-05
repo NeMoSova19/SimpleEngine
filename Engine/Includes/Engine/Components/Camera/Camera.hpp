@@ -98,7 +98,8 @@ private:
 	bool gridVisible{ false };
 	RGBA bgColor{ 80 / 250.f, 120 / 250.f, 177 / 250.f };
 	bool cameraGrabbed{ false };
-	std::shared_ptr<RenderTarget> renderTarget{ Window::allOpenedWindows.back()->GetSharedPtr<RenderTarget>() };
+	//std::shared_ptr<RenderTarget> renderTarget{ Window::allOpenedWindows.back()->GetSharedPtr<RenderTarget>() };
+	std::shared_ptr<RenderTarget> renderTarget{ FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/ViewPort.rtex")};
 
 	Vector2 oldPos{ 0 };
 	Vector2i oldSize{ 0 };
