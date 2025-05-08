@@ -22,7 +22,6 @@
 #endif
 
 struct Type;
-struct Object;
 struct Function;
 struct Component;
 struct FileObject;
@@ -60,37 +59,37 @@ struct SharedObject_ : std::enable_shared_from_this<SharedObject_> {
     }
 };
 
-struct Object
-{
-    // Запрет создания объектов через new
-    //static void* operator new(size_t size) = delete;
-    //static void operator delete(void* ptr) = delete;
-
-    virtual ~Object() = default;
-
-    virtual const size_t GetHashCode() const;
-    virtual const std::string GetTypeName() const;
-    virtual std::shared_ptr<Object> New() const;
-    virtual std::shared_ptr<Object> Copy() const;
-    virtual std::shared_ptr<StaticClassInfo> GetStaticClassInfo() const;
-
-    const static size_t GetHashCode_();
-    const static std::string GetTypeName_();
-    static std::shared_ptr<Object> New_();
-    //template<class ...Args> 
-    //static std::shared_ptr<Object> New_(Args... args) {
-    //    if constexpr (std::is_constructible_v<Object, Args...>) {
-    //        return std::shared_ptr<Object>(new Object(args...));
-    //    } return nullptr;
-    //}
-
-private:
-    static inline struct _ {
-        _();
-        ~_();
-    } __init_class__;
-
-};
+//struct Object
+//{
+//    // Запрет создания объектов через new
+//    //static void* operator new(size_t size) = delete;
+//    //static void operator delete(void* ptr) = delete;
+//
+//    virtual ~Object() = default;
+//
+//    virtual const size_t GetHashCode() const;
+//    virtual const std::string GetTypeName() const;
+//    virtual std::shared_ptr<Object> New() const;
+//    virtual std::shared_ptr<Object> Copy() const;
+//    virtual std::shared_ptr<StaticClassInfo> GetStaticClassInfo() const;
+//
+//    const static size_t GetHashCode_();
+//    const static std::string GetTypeName_();
+//    static std::shared_ptr<Object> New_();
+//    //template<class ...Args> 
+//    //static std::shared_ptr<Object> New_(Args... args) {
+//    //    if constexpr (std::is_constructible_v<Object, Args...>) {
+//    //        return std::shared_ptr<Object>(new Object(args...));
+//    //    } return nullptr;
+//    //}
+//
+//private:
+//    static inline struct _ {
+//        _();
+//        ~_();
+//    } __init_class__;
+//
+//};
 
 struct FileObject : public virtual SharedObject_
 {

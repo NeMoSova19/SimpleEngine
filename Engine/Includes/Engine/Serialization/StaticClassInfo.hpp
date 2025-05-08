@@ -19,7 +19,6 @@
 
 struct Type;
 struct Typer;
-struct Object;
 struct Function;
 struct Component;
 namespace fs = std::filesystem;
@@ -40,21 +39,21 @@ struct StaticPropertiesData {
     static const inline size_t _invalidPadding{ (size_t)-1 };
 
     StaticPropertiesData() = default;
-    StaticPropertiesData(std::string name, std::function<void* (Object*)> getPtr, Typer const* type)
+    StaticPropertiesData(std::string name, std::function<void* (void*)> getPtr, Typer const* type)
         : name(name), getPtr(getPtr), type(type)
     {
     }
-    StaticPropertiesData(std::string name, std::function<void* (Object*)> getPtr, Typer const* type, std::shared_ptr<Function> _setter, std::shared_ptr<Function> _getter)
+    StaticPropertiesData(std::string name, std::function<void* (void*)> getPtr, Typer const* type, std::shared_ptr<Function> _setter, std::shared_ptr<Function> _getter)
         : name(name), getPtr(getPtr), type(type)
     {
         this->type._getter = _getter;
         this->type._setter = _setter;
     }
 
-    Type GetType(Object* ptr);
+    Type GetType(void* ptr);
 
     std::string name{ "none" };
-    std::function<void* (Object*)> getPtr;
+    std::function<void* (void*)> getPtr; // было void* (Object*)
     TyperGS type;
 };
 
@@ -64,44 +63,75 @@ public:
     template<class T>
     static bool                       HasType() { return HasType(typeid(T).hash_code()); }
     static bool                       HasType(const size_t typeId);
+    
     template<class T>
-    static std::shared_ptr<StaticClassInfo> GetInfo() { return GetInfo(typeid(T).hash_code()); }
+    static std::shared_ptr<StaticClassInfo> GetInfo();
     static std::shared_ptr<StaticClassInfo> GetInfo(const size_t typeId);
-    static std::shared_ptr<StaticClassInfo> GetInfo(std::shared_ptr<Object> obj);
 
     std::string   name{ "none" };
-    std::string   file{ "none" };
-    bool          isComponent{ false };
-    size_t        priorityComponent{ 0 };
-    fs::path      pathToComponent{};
+    fs::path      file{ "none" };
+    size_t        priority{ 0 };
+    size_t        hash_code{ 0 };
+    size_t        size_in_bytes{ 0 };
+    bool          is_component{ false };
 
-    std::function<std::shared_ptr<Object>()> Make{ []() {return nullptr; } };
-    std::vector<std::weak_ptr<StaticClassInfo>>  bases;
+    std::vector<std::shared_ptr<StaticClassInfo>>  bases;
     std::list<StaticPropertiesData> properties;
-    //std::vector<std::pair<std::string, std::function<Type(Object*)>>> properties;  // <-- properties
-    std::unordered_map < std::string, std::shared_ptr<Function> > methods; // <-- methods
+    std::unordered_map<size_t, std::function<std::shared_ptr<void>(std::shared_ptr<void>)>> casts;
+    std::function<std::shared_ptr<Component>(std::shared_ptr<void>)> try_cast_to_component;
+    std::function<std::shared_ptr<void>(std::shared_ptr<Component>)> cast_to_derived_from_component;
+    std::function<std::shared_ptr<void>()> make_new;
+
+    std::unordered_map <std::string, std::shared_ptr<Function> > methods; // <-- methods
     std::function<void(Component*, std::string, size_t)> inspectorViewComponent;
     std::function<void(Type&, std::string, size_t)> inspectorView;
     std::function<void(Type&, std::string, size_t)> inspectorViewPtr;
 
-    template<class T>
+    template<class Derived, class ...T>
     void AddBase() {
-        AddBase(GetInfo<T>());
+        (bases.push_back(GetInfo<T>()), ...);
+        casts = {
+            { typeid(T).hash_code(),
+              [](std::shared_ptr<void> ptr) -> std::shared_ptr<void> {
+                auto d = std::static_pointer_cast<Derived>(ptr);
+                auto b = std::dynamic_pointer_cast<T>(d);
+                return std::static_pointer_cast<void>(b);
+            }
+          }...
+        };
     }
 
-    void AddBase(const size_t typeId) {
-        AddBase(GetInfo(typeId));
+    template<class T>
+    static std::shared_ptr<StaticClassInfo> RegisterType(fs::path file = "none");
+
+    template<class T>
+    static void UnregisterType()
+    {
+        GetTypeRegistry().erase(typeid(T).hash_code());
     }
 
-    void AddBase(std::shared_ptr<StaticClassInfo> ptr) {
-        bases.push_back(ptr);
-    }
+    StaticClassInfo(StaticClassInfo&&) = delete;
+    StaticClassInfo(StaticClassInfo const&) = delete;
+    StaticClassInfo& operator = (StaticClassInfo&&) = delete;
+    StaticClassInfo& operator = (StaticClassInfo const&) = delete;
 
-    static std::shared_ptr<StaticClassInfo> RegisterType(const size_t typeId);
-    static void UnregisterType(const size_t typeId);
-    StaticClassInfo() = default;
-    StaticClassInfo(StaticClassInfo&&) = default;
-    BRIDGE_DLL static std::unordered_map<size_t, std::shared_ptr<StaticClassInfo>> typeRegistry; // Class_Hash_Code: StaticClassInfo
+    BRIDGE_DLL static std::unordered_map<size_t, std::shared_ptr<StaticClassInfo>>& GetTypeRegistry();
 private:
-    StaticClassInfo(StaticClassInfo const&) = default;
+    StaticClassInfo() = default;
+
+    template<class T>
+    static std::string BeautifulName() {
+        std::string rawType = typeid(T).name();
+        if (rawType.starts_with("class")) {
+            return rawType.substr(6);
+        }
+        if (rawType.starts_with("struct")) {
+            return rawType.substr(7);
+        }
+        return rawType;
+    }
 };
+
+
+
+

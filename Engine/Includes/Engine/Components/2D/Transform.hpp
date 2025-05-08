@@ -6,7 +6,7 @@
 //#include <set>
 //#include <Engine/Settings.hpp>
 
-struct Rect : Object
+struct Rect
 {
 	Rect() = default;
 	Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
@@ -23,10 +23,10 @@ struct Rect : Object
 	DEFINEVAR(Rect, top)
 	DEFINEVAR(Rect, right)
 	DEFINEVAR(Rect, bottom)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Rect)
 };
 
-struct Anchor : Object
+struct Anchor
 {
 	Anchor() = default;
 	Anchor(float min_x, float min_y, float max_x, float max_y) : Minimum(min_x, min_y), Maximum(max_x, max_y) {}
@@ -38,10 +38,10 @@ struct Anchor : Object
 	CLASSREGISTER1(Anchor)
 	DEFINEVAR(Anchor, Minimum)
 	DEFINEVAR(Anchor, Maximum)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Anchor)
 };
 
-struct AnchorPreset : Object
+struct AnchorPreset
 {
 	AnchorPreset() = default;
 	AnchorPreset(Anchor* ptr) : anchor(ptr) {};
@@ -49,40 +49,59 @@ struct AnchorPreset : Object
 
 	CLASSREGISTER1(AnchorPreset)
 		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		AnchorPreset value;
-		if (val._getter) {
-			value = val._getter->Apply().Get<AnchorPreset>();
-		}
-		else {
-			value = val.Get<AnchorPreset>();
-		}
-
-		bool edited{ false };
-
-		edited |= ImGui::LabelTextEx("X", std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
-		ImGui::SameLine();
-		ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x);
+		//AnchorPreset value;
+		//if (val._getter) {
+		//	value = val._getter->Apply().Get<AnchorPreset>();
+		//}
+		//else {
+		//	value = val.Get<AnchorPreset>();
+		//}
+		//
+		//bool edited{ false };
+		//
+		//edited |= ImGui::LabelTextEx("X", std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
+		//ImGui::SameLine();
+		//ImGui::PushItemWidth(100);
+		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x);
+		//ImGui::PopItemWidth();
+		//ImGui::SameLine();
+		//edited |= ImGui::LabelTextEx("Y", std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
+		//ImGui::SameLine();
+		//ImGui::PushItemWidth(100);
+		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y);
+		//ImGui::PopItemWidth();
+		//ImGui::NextColumn();
+		//
+		//if (edited) {
+		//	if (val._setter) {
+		//		val._setter->Apply({ Type::GetType(value) });
+		//	}
+		//	else {
+		//		val.Get<AnchorPreset>() = value;
+		//	}
+		//}
+		//
+		//
+		//
+		AnchorPreset value = val._getter
+			? val._getter->Apply().Get<AnchorPreset>()
+			: val.Get<AnchorPreset>();
+		bool edited = false;
+		edited |= ImGui::LabelTextEx("X", std::format("##MinX{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
+		ImGui::SameLine(); ImGui::PushItemWidth(100);
+		edited |= ImGui::InputFieldEx(std::format("##MinXInput{}{}", name, id).c_str(), &value.anchor->Minimum.x);
 		ImGui::PopItemWidth();
 		ImGui::SameLine();
-		edited |= ImGui::LabelTextEx("Y", std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
-		ImGui::SameLine();
-		ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y);
+		edited |= ImGui::LabelTextEx("Y", std::format("##MinY{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
+		ImGui::SameLine(); ImGui::PushItemWidth(100);
+		edited |= ImGui::InputFieldEx(std::format("##MinYInput{}{}", name, id).c_str(), &value.anchor->Minimum.y);
 		ImGui::PopItemWidth();
-		ImGui::NextColumn();
-
 		if (edited) {
-			if (val._setter) {
-				val._setter->Apply({ Type::GetType(value) });
-			}
-			else {
-				val.Get<AnchorPreset>() = value;
-			}
+			if (val._setter) val._setter->Apply({ Type::GetType(value) });
+			else              val.Get<AnchorPreset>() = value;
 		}
-
 		};
-	CLASSREGISTER2()
+	CLASSREGISTER2(AnchorPreset)
 };
 
 struct Transform : public Component, 
@@ -288,5 +307,5 @@ private:
 	DEFINEVAR(Transform, anchor)
 	DEFINEVAR(Transform, pivot)
 	DEFINEVAR(Transform, rotation)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Transform)
 };

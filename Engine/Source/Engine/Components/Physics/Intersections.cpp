@@ -1244,43 +1244,49 @@ void findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> c
 
 
 
-bool AndOrCompare(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hashType1, size_t hashType2, std::function<void(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
-    if (coll1->GetHashCode() == hashType1 && coll2->GetHashCode() == hashType2) {
+bool AndOrCompare(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hash1, size_t hash2, size_t hashType1, size_t hashType2, std::function<void(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
+    if (hash1 == hashType1 && hash2 == hashType2) {
         func(coll1, coll2);
         return true; 
     }
-    if (coll1->GetHashCode() == hashType2 && coll2->GetHashCode() == hashType1) {
+    if (hash1 == hashType2 && hash2 == hashType1) {
         func(coll2, coll1);
         return true;
     }
     return false;
 }
 
-bool AndOrCompareBool(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hashType1, size_t hashType2, std::function<bool(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
-    if (coll1->GetHashCode() == hashType1 && coll2->GetHashCode() == hashType2) {
+bool AndOrCompareBool(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2, size_t hash1, size_t hash2, size_t hashType1, size_t hashType2, std::function<bool(std::shared_ptr<Collider>, std::shared_ptr<Collider>)> func) {
+    if (hash1 == hashType1 && hash2 == hashType2) {
         return func(coll1, coll2);
     }
-    if (coll1->GetHashCode() == hashType2 && coll2->GetHashCode() == hashType1) {
+    if (hash1 == hashType2 && hash2 == hashType1) {
         return func(coll2, coll1);
     }
     return false;
 }
 
+template<class T>
+size_t GetHashCode() {
+    static size_t hash = typeid(T).hash_code();
+    return hash;
+}
 
-void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
-    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), AABB::GetHashCode_(),
+
+void FindCollision(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, std::shared_ptr<Collider> coll2) {
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Point>(), GetHashCode<AABB>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
     //    })) return;
     //
-    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), Circle::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Point>(), GetHashCode<Circle>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
     //    })) return;
     //
-    //if (AndOrCompare(coll1, coll2, Point::GetHashCode_(), Capsule::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Point>(), GetHashCode<Capsule>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Point>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
@@ -1288,7 +1294,7 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //
     //
-    ////if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Line::GetHashCode_(),
+    ////if (AndOrCompare(coll1, coll2, GetHashCode<Line>(), GetHashCode<Line>(),
     ////    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     ////    {
     ////        colisionInfo = findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Line>(coll2));
@@ -1296,20 +1302,20 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), AABB::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Line>(), GetHashCode<AABB>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
     //    })) return;
     
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Line>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
     
-    //if (AndOrCompare(coll1, coll2, Line::GetHashCode_(), Capsule::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Line>(), GetHashCode<Capsule>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
@@ -1317,19 +1323,19 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //
     //
-    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<AABB>(), GetHashCode<AABB>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
     //    })) return;
     //
-    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<AABB>(), GetHashCode<Circle>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
     //    })) return;
     //
-    //if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Capsule::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<AABB>(), GetHashCode<Capsule>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
@@ -1337,13 +1343,13 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //
     //
-    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Circle>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
     
-    //if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Capsule::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Circle>(), GetHashCode<Capsule>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
@@ -1351,7 +1357,7 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
     //
     //
     //
-    //if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
+    //if (AndOrCompare(coll1, coll2, GetHashCode<Capsule>(), GetHashCode<Capsule>(),
     //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
     //    {
     //        findCollision(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
@@ -1359,75 +1365,75 @@ void FindCollision(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> co
 }
 
 
-void IsIntersection(std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2) {
-
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), AABB::GetHashCode_(),
+void IsIntersection(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, std::shared_ptr<Collider> coll2) 
+{
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<AABB>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Line::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Line>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Line>(coll2));
         })) return;
     
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Point::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Point>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Point>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Point::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Circle>(), GetHashCode<Point>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Point>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Point::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Capsule>(), GetHashCode<Point>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Point>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Line::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Capsule>(), GetHashCode<Line>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Line>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Circle>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Circle::GetHashCode_(), Line::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Circle>(), GetHashCode<Line>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Circle>(coll1), std::dynamic_pointer_cast<Line>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, AABB::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Circle::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Capsule>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), AABB::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Capsule>(), GetHashCode<AABB>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
         })) return;
 
-    if (AndOrCompare(coll1, coll2, Capsule::GetHashCode_(), Capsule::GetHashCode_(),
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Capsule>(), GetHashCode<Capsule>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
             isIntersection(std::dynamic_pointer_cast<Capsule>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));

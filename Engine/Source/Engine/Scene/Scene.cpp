@@ -152,9 +152,11 @@ void Scene::RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
             Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
             Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
             
+            auto sci = StaticClassInfo::GetInfo(hash);
             auto comp = obj->AddComponent(hash);
 
-            Typer::Get<Component>()._from_json(dynamic_cast<Object*>(comp.get()), comp_data["data"], 0);
+            auto ptr = sci->cast_to_derived_from_component(comp);
+            Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
             comp->SetUUID(uuid);
         }
         RecursiveLoadGO(obj_data["children"], obj);
@@ -192,8 +194,9 @@ void RecursiveSaveGO(Json &data, std::shared_ptr<GameObject> go) {
             comp_data["hash"] = Type::GetType(pair.first).ToJson();
             comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
             
-            comp_data["data"] = Typer::Get<Component>()._to_json(dynamic_cast<Object*>(pair.second.get()), 0);
-            //comp_data["data"] = Type::GetType(*pair.second.get()).ToJson();
+            auto sci = StaticClassInfo::GetInfo(pair.first);
+            auto ptr = sci->cast_to_derived_from_component(pair.second);
+            comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
 
             obj_data["components"].push_back(comp_data);
         }

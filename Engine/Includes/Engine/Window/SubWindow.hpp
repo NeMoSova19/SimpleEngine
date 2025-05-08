@@ -43,7 +43,7 @@ public:
 //
 	CLASSREGISTER1(SubWindow)
 	DEFINEVAR(SubWindow, renderTexture)
-	CLASSREGISTER2()
+	CLASSREGISTER2(SubWindow)
 };
 
 //class SubWindow : public RenderTexture, public GraphicComponent
@@ -93,6 +93,6 @@ public:
 //	//DEFINEVAR(Transform, anchor)
 //	//DEFINEVAR(Transform, pivot)
 //	//DEFINEVAR(Transform, rotation)
-//	CLASSREGISTER2()
+//	CLASSREGISTER2(SubWindow)
 //};
 

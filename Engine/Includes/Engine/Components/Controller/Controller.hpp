@@ -49,9 +49,9 @@ struct ControllerWASD : public Component
 	float speed = 500.f;
 	
 	CLASSREGISTER1(ControllerWASD)
-	ADDBASE(Component)
+	ADDBASES(ControllerWASD, Component)
 	DEFINEVAR(ControllerWASD, speed)
-	CLASSREGISTER2()
+	CLASSREGISTER2(ControllerWASD)
 };
 
 struct ControllerArrow : ControllerWASD
@@ -84,8 +84,8 @@ struct ControllerArrow : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerArrow)
-	ADDBASE(ControllerWASD)
-	CLASSREGISTER2()
+	ADDBASES(ControllerArrow, ControllerWASD)
+	CLASSREGISTER2(ControllerArrow)
 };
 
 struct ControllerTFGH : ControllerWASD
@@ -117,8 +117,8 @@ struct ControllerTFGH : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerTFGH)
-	ADDBASE(ControllerWASD)
-	CLASSREGISTER2()
+	ADDBASES(ControllerTFGH, ControllerWASD)
+	CLASSREGISTER2(ControllerTFGH)
 };
 
 
@@ -151,8 +151,8 @@ struct ControllerIJKL : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerIJKL)
-	ADDBASE(ControllerWASD)
-	CLASSREGISTER2()
+	ADDBASES(ControllerIJKL, ControllerWASD)
+	CLASSREGISTER2(ControllerIJKL)
 };
 
 #include <Engine/Components/Physics/RigidBody.hpp>
@@ -209,8 +209,8 @@ struct ControllerADJump : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerADJump)
-	ADDBASE(ControllerWASD)
-	CLASSREGISTER2()
+	ADDBASES(ControllerADJump, ControllerWASD)
+	CLASSREGISTER2(ControllerADJump)
 };
 
 struct Controller3 : public Component
@@ -245,7 +245,7 @@ struct Controller3 : public Component
 	float speed = 1.f;
 
 	CLASSREGISTER1(Controller3)
-	ADDBASE(Component)
+	ADDBASES(Controller3, Component)
 	DEFINEVAR(Controller3, speed)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Controller3)
 };

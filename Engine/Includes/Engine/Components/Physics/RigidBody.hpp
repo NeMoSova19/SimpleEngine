@@ -23,10 +23,10 @@ struct RigidBody : Component {
 	void NewVelocity(Vector2 vel);
 
 	CLASSREGISTER1(RigidBody)
-	ADDBASE(Component)
+	ADDBASES(RigidBody, Component)
 	DEFINEVAR(RigidBody, mass)
 	DEFINEVAR(RigidBody, velocity)
 	DEFINEVAR(RigidBody, gravityScale)
 	DEFINEVAR(RigidBody, force)
-	CLASSREGISTER2()
+	CLASSREGISTER2(RigidBody)
 };

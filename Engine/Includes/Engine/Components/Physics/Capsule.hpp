@@ -30,7 +30,7 @@ struct Capsule : Collider
 	Vector2 GetAABBBottomRight() const;
 
 	CLASSREGISTER1(Capsule)
-		ADDBASE(Collider)
-		DEFINEVAR(Capsule, size)
-		CLASSREGISTER2()
+	ADDBASES(Capsule, Collider)
+	DEFINEVAR(Capsule, size)
+	CLASSREGISTER2(Capsule)
 };

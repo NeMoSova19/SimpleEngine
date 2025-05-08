@@ -2,7 +2,7 @@
 #include <Engine/Core/Component.hpp>
 #include <Engine/Settings.hpp>
 
-class VISUALIZER_DLL Mask :  public virtual Object, public Component
+class VISUALIZER_DLL Mask : public Component
 {
 public:
 	void SetPadding(float left, float top, float right, float bottom);

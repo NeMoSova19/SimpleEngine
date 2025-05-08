@@ -18,8 +18,8 @@ struct Collider : GraphicComponent
 	static void OnDraftColliders(Draft& draft);
 
 	CLASSREGISTER1(Collider)
-		ADDBASE(GraphicComponent)
-		DEFINEVAR(Collider, isTrigger)
-		DEFINEVAR(Collider, triggerState)
-	CLASSREGISTER2()
+	ADDBASES(Collider, GraphicComponent)
+	DEFINEVAR(Collider, isTrigger)
+	DEFINEVAR(Collider, triggerState)
+	CLASSREGISTER2(Collider)
 };

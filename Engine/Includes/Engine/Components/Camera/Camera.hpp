@@ -131,7 +131,7 @@ private:
 	//float GetterRenderTarget();
 
 	CLASSREGISTER1(Camera)
-		ADDBASE(GraphicComponent)
+		ADDBASES(Camera, GraphicComponent)
 		//type->methods2["SetScale"] = [](Object* ptr) 
 		//{
 		//	return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
@@ -160,5 +160,5 @@ private:
 		DEFINEVAR(Camera, depth)
 		DEFINEVAR(Camera, bgColor)
 		DEFINEVAR(Camera, gridVisible)
-		CLASSREGISTER2()  
+		CLASSREGISTER2(Camera)
 };

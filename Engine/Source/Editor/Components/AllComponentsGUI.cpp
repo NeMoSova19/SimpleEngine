@@ -1,5 +1,5 @@
 #include <Editor/Components/AllComponentsGUI.hpp>
-#include <Engine/Serialization/Object.hpp>
+#include <Engine/Serialization/StaticClassInfo.hpp>
 #include <ImGUI/ImGUI.hpp>
 
 void AllComponentsGUI::Awake()
@@ -11,10 +11,10 @@ void AllComponentsGUI::OnGUI()
 {
 	if (ImGui::Begin("All components", 0, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
 
-		for (auto& [key, value] : StaticClassInfo::typeRegistry) {
+		for (auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
 			ImGui::Text(value->name.c_str());
 			ImGui::SameLine();
-			ImGui::TextColored({ 0,1,0,1 }, value->isComponent ? "Component" : "");
+			ImGui::TextColored({ 0,1,0,1 }, value->is_component ? "Component" : "");
 		}
 
 	}

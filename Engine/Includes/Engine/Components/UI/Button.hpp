@@ -7,7 +7,7 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 
 
-struct Button : public virtual Object, public Component, 
+struct Button : public Component, 
 	public IEventOnEditable,
 	public IMousePressObjectHandler,
 	public IMouseReleaseObjectHandler,
@@ -55,9 +55,10 @@ protected:
 	bool _IsPressed { false };
 
 	CLASSREGISTER1(Button)
+	ADDBASES(Button, Component)
 	DEFINEVAR(Button, _IsPressed)
 	DEFINEVAR(Button, NormalColor)
 	DEFINEVAR(Button, HoverColor)
 	DEFINEVAR(Button, TouchColor)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Button)
 };

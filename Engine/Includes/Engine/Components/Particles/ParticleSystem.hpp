@@ -31,6 +31,6 @@ private:
 	std::vector<ParticleItem> particles;
 
 	CLASSREGISTER1(ParticleSystem)
-	ADDBASE(GraphicComponent)
-	CLASSREGISTER2()
+	ADDBASES(ParticleSystem, GraphicComponent)
+	CLASSREGISTER2(ParticleSystem)
 };

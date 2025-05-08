@@ -16,6 +16,6 @@ struct Discord : public Component {
 	DiscordState state;
 
 	CLASSREGISTER1(Discord)
-	ADDBASE(Component)
-	CLASSREGISTER2()
+	ADDBASES(Discord, Component)
+	CLASSREGISTER2(Discord)
 };

@@ -8,7 +8,7 @@
 
 namespace fs = std::filesystem;
 
-struct ProjectData : Object {
+struct ProjectData {
 	void LoadProject(fs::path const& path);
 	void SaveProject();
 
@@ -27,7 +27,7 @@ struct ProjectData : Object {
 	DEFINEVAR(ProjectData, date)
 	DEFINEVAR(ProjectData, minVersion)
 	DEFINEVAR(ProjectData, loadedScenes)
-	CLASSREGISTER2()
+	CLASSREGISTER2(ProjectData)
 };
 
 extern ProjectData projectData;

@@ -30,10 +30,10 @@ struct Line : Collider
 	float GetFuncY(float x);
 
 	CLASSREGISTER1(Line)
-		ADDBASE(Collider)
-		DEFINEVAR(Line, pointA)
-		DEFINEVAR(Line, pointB)
-		DEFINEVAR(Line, infA)
-		DEFINEVAR(Line, infB)
-		CLASSREGISTER2()
+	ADDBASES(Line, Collider)
+	DEFINEVAR(Line, pointA)
+	DEFINEVAR(Line, pointB)
+	DEFINEVAR(Line, infA)
+	DEFINEVAR(Line, infB)
+	CLASSREGISTER2(Line)
 };

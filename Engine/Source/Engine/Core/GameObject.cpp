@@ -363,7 +363,9 @@ std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 		return components[hash];
 	}
 
-	auto comp = components[hash] = std::dynamic_pointer_cast<Component>(StaticClassInfo::GetInfo(hash)->Make());// Bridge::componentTable[hash].get());
+	auto sci = StaticClassInfo::GetInfo(hash);
+	auto ptr = sci->make_new();
+	auto comp = components[hash] = sci->try_cast_to_component(ptr);
 	comp->gameObject = GetSharedPtr<GameObject>();
 	comp->Awake();
 	if (programStarted)
@@ -433,11 +435,11 @@ const std::map<size_t, std::shared_ptr<Component>>& GameObject::GetComponentsRef
 }
 
 
-void GameObject::DeleteComponent(std::shared_ptr<Component> comp) // не логичная функция
-{
-	components.erase(std::dynamic_pointer_cast<Object>(comp)->GetHashCode());
-	comp->OnDestroy();
-}
+//void GameObject::DeleteComponent(std::shared_ptr<Component> comp) // не логичная функция
+//{
+//	components.erase(std::dynamic_pointer_cast<Object>(comp)->GetHashCode());
+//	comp->OnDestroy();
+//}
 
 
 void GameObject::DeleteComponent(size_t hash) // логичная функция
@@ -495,7 +497,7 @@ bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& _find, std::shared_p
 ComponentWithPriorityID::ComponentWithPriorityID(std::shared_ptr<Component> component, size_t hash) 
 	: component(component), hash(hash)
 {
-	priority = component->GetStaticClassInfo()->priorityComponent;
+	priority = StaticClassInfo::GetInfo(hash)->priority;
 }
 
 bool ComponentWithPriorityID::operator<(const ComponentWithPriorityID& other) const

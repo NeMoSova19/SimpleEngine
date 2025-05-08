@@ -9,6 +9,6 @@ struct Point : Collider
 	Vector2 GetPosition() const;
 
 	CLASSREGISTER1(Point)
-		ADDBASE(Collider)
-		CLASSREGISTER2()
+	ADDBASES(Point, Collider)
+	CLASSREGISTER2(Point)
 };

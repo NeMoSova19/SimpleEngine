@@ -37,7 +37,7 @@ namespace std {
 
 class Scene;
 
-struct VISUALIZER_DLL GameObject : public Object, public UUIDObject
+struct VISUALIZER_DLL GameObject : public UUIDObject
 {
     friend Scene;
 
@@ -105,7 +105,7 @@ struct VISUALIZER_DLL GameObject : public Object, public UUIDObject
     std::multiset<ComponentWithPriorityID> GetComponentsSorted();
     const std::map<size_t, std::shared_ptr<Component>>& GetComponentsRef();
 
-    void DeleteComponent(std::shared_ptr<Component> comp);
+    //void DeleteComponent(std::shared_ptr<Component> comp);
     void DeleteComponent(size_t hash);
 
     // Методы поиска объектов
@@ -145,7 +145,6 @@ private:
     bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
 
     CLASSREGISTER1(GameObject)
-        ADDBASE(Object)
         type->inspectorViewPtr = [](Type& var, std::string name, size_t id)
         {
             std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
@@ -196,5 +195,5 @@ private:
 
             ImGui::NextColumn();
         };
-    CLASSREGISTER2()
+    CLASSREGISTER2(GameObject)
 };

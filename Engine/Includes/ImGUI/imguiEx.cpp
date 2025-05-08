@@ -533,7 +533,7 @@ bool ImGui::InputFieldEx(const char* str_id, uint64_t* value, uint64_t min, uint
 bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t id, float step, float min, float max)
 {
     float delta;
-    Object* ptr = (Object*)id;
+    void* ptr = (void*)id;
     if (LabelTextUniversal(label, str_id, &delta)) {
         delta *= std::abs(delta) * step;
         float value;
@@ -561,7 +561,7 @@ bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t
 bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t id, double step, double min, double max)
 {
     float delta;
-    Object* ptr = (Object*)id;
+    void* ptr = (void*)id;
     if (LabelTextUniversal(label, str_id, &delta)) {
         delta *= std::abs(delta) * step;
         double value;
@@ -800,7 +800,7 @@ bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t
 bool ImGui::InputFieldExF(const char* str_id, Type& val, size_t id, float min, float max)
 {
     float value;
-    Object* ptr = (Object*)id;
+    void* ptr = (void*)id;
     if (val._getter) {
         value = val._getter->Apply({ Type::GetType(ptr) }).Get<float>();
     }
@@ -852,7 +852,7 @@ bool ImGui::InputFieldExF(const char* str_id, Type& val, size_t id, float min, f
 bool ImGui::InputFieldExD(const char* str_id, Type& val, size_t id, double min, double max)
 {
     double value;
-    Object* ptr = (Object*)id;
+    void* ptr = (void*)id;
 
     if (val._getter) {
         value = val._getter->Apply({ Type::GetType(ptr) }).Get<double>();

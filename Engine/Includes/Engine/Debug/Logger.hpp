@@ -93,10 +93,11 @@ struct Logger final {
     Logger(Logger&&) = delete;
     ~Logger() = delete;
 
+
+
     static void Init();
-
-
 private:
+
     static inline std::list<std::pair<LogData, Zero>> history;
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;

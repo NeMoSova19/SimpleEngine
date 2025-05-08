@@ -74,7 +74,6 @@ TODO первоочередные:
 
 TODO второстепенные:
 --------------------
-добавить базовые классы дл€ сериализации (ADDBASE(__base__))
 добавить параметры дл€ полей: inspector invisible
 компил€ци€ €дра в .lib файл и его линковка в остальных "проектах"
 
@@ -132,32 +131,33 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	{
 		auto args = GetArgs();
 		args.push_back(LR"(external\local-path\test.proj)");
-		if (args.size() >= 2) {
-			auto ep = fs::path(args[0]);
-			if (ep.is_relative()) {
-				ResourceManager::EnginePath = fs::current_path();
-			}
-			else {
-				ResourceManager::EnginePath = fs::path(args[0]).parent_path();
-			}
-			ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
-			Logger::Init();
-			Compiler::Init();
-			ResourceManager::DirectoryWatcherInit();
-
-			windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
-			//windowPtr->SetViewport({ 0.2f, 0.4f,0.1f, 0.3f });
-			RenderStates::Default = RenderStates(LoadShaderFromText(RenderStates::defaultVertexShaderSource2d, RenderStates::defaultFragmentShaderSource), GPUTexture::LoadEmpty());
-
-			EditorCreation();
-			projectData.LoadProject(args[1]);
-			PostEditorCreation();
-		}
-		else {
+		if (args.size() < 2) {
 			//system("start Selecter.exe");
 			return -1;
 		}
+
+		auto ep = fs::path(args[0]);
+		if (ep.is_relative()) {
+			ResourceManager::EnginePath = fs::current_path();
+		}
+		else {
+			ResourceManager::EnginePath = fs::path(args[0]).parent_path();
+		}
+
+		ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
+		Logger::Init();
+		//Compiler::Init();
+		ResourceManager::DirectoryWatcherInit();
+
+		windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
+		//windowPtr->SetViewport({ 0.2f, 0.4f,0.1f, 0.3f });
+		RenderStates::Default = RenderStates(LoadShaderFromText(RenderStates::defaultVertexShaderSource2d, RenderStates::defaultFragmentShaderSource), GPUTexture::LoadEmpty());
+
+		EditorCreation();
+		projectData.LoadProject(args[1]);
+		PostEditorCreation();
 	}
+
 	Logger::LogInfo("ѕуть до движка: {}", ResourceManager::EnginePath.string());
 	Logger::LogInfo("ѕуть до проекта: {}", fs::current_path().string());
 	

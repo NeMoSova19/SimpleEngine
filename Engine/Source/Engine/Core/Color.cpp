@@ -85,7 +85,10 @@ HSVA::operator RGBA() const
 
 
 RGBA::RGBA(float r, float g, float b, float a) :
-	RGBA_(r, g, b, a)
+	r(r),
+	g(g),
+	b(b),
+	a(a)
 {}
 
 HSVA RGBA::Convert2HSVA() const
@@ -272,10 +275,3 @@ RGBA RGBA::Azure		{ 0.0f, 0.5f, 1.0f };
 RGBA RGBA::Violet		{ 0.5f, 0.0f, 1.0f };
 
 RGBA RGBA::Transparent { 0.0f, 0.0f, 0.0f, 0.0f };
-
-RGBA_::RGBA_(float red, float green, float blue, float alpha) :
-	r(red),
-	g(green),
-	b(blue),
-	a(alpha)
-{}

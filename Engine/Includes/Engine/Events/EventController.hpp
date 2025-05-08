@@ -192,6 +192,15 @@ struct EventController {
 	}
 
 	template<class T>
+	static std::pair<size_t, std::shared_ptr<T>> TryFindComponentEx(GameObject* ptr) {
+		for (auto& u : ptr->GetComponentsRef()) {
+			std::shared_ptr<T> sptr = std::dynamic_pointer_cast<T>(u.second);
+			if (sptr) return { u.first, sptr };
+		}
+		return { 0, nullptr };
+	}
+
+	template<class T>
 	static void CallComponentsPair(std::function<void(std::shared_ptr<T>, std::shared_ptr<T>)> userFuncComponent) {
 
 		auto& inst = GameObject::GetAllInstances();
@@ -212,6 +221,31 @@ struct EventController {
 				if (!it2comp) continue;
 				
 				userFuncComponent(it1comp, it2comp);
+			}
+		}
+	}
+
+	template<class T>
+	static void CallComponentsPairEx(std::function<void(size_t, std::shared_ptr<T>, size_t, std::shared_ptr<T>)> userFuncComponent) {
+
+		auto& inst = GameObject::GetAllInstances();
+		std::unordered_map<std::string, GameObject*>::iterator it1, it2;
+
+		for (it1 = inst.begin(); it1 != inst.end(); it1++)
+		{
+			if (!it1->second->GetActive()) continue;
+			auto [hash_a, it1comp] = TryFindComponentEx<T>(it1->second);
+			if (!it1comp) continue;
+
+			it2 = it1;
+			it2++;
+			for (; it2 != inst.end(); it2++)
+			{
+				if (!it2->second->GetActive()) continue;
+				auto [hash_b, it2comp] = TryFindComponentEx<T>(it2->second);
+				if (!it2comp) continue;
+
+				userFuncComponent(hash_a, it1comp, hash_b, it2comp);
 			}
 		}
 	}

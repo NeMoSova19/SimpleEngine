@@ -6,9 +6,9 @@
 
 
 struct Vertex2D {
-    Vector2T<float> position;
-    Vector2T<float> uv;
-    RGBA_ color;
+    Vector2 position;
+    Vector2 uv;
+    RGBA color;
 };
 
 //struct Vertex3D {

@@ -6,14 +6,8 @@
 #pragma warning (disable: 4244) // преобразование : возможна потеря данных
 
 struct RGBA;
-struct HSVA;
 
-//struct RenderStates {
-//	sf::Shader* shader{nullptr};
-//	sf::Texture* texture{nullptr};
-//};
-
-struct HSVA : Object
+struct HSVA
 {
 	float h{ 0.f }, s{ 1.f }, v{ 1.f }, a{ 1.f }; // 0..1
 
@@ -33,48 +27,34 @@ struct HSVA : Object
 	DEFINEVAR(HSVA, v)
 	DEFINEVAR(HSVA, a)
 		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		HSVA value;
-		if (val._getter) {
-			value = val._getter->Apply().Get<HSVA>();
-		}
-		else {
-			value = val.Get<HSVA>();
-		}
+		HSVA value = val._getter
+			? val._getter->Apply().Get<HSVA>()
+			: val.Get<HSVA>();
 
-		bool edited{ false };
-
-		ImVec4 color(value.h, value.s, value.v, value.a);
-
-		if (ImGui::ColorEdit4(std::format("##HSVA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayHSV | ImGuiColorEditFlags_AlphaBar)) {
+		ImVec4 color{ value.h, value.s, value.v, value.a };
+		bool edited = ImGui::ColorEdit4(
+			std::format("##HSVA{}{}", name, id).c_str(),
+			(float*)&color,
+			ImGuiColorEditFlags_DisplayHSV | ImGuiColorEditFlags_AlphaBar
+		);
+		if (edited) {
 			value.h = color.x;
 			value.s = color.y;
 			value.v = color.z;
 			value.a = color.w;
-			edited = true;
-		}
-		ImGui::NextColumn();
-		
-		if (edited) {
-			if (val._setter) {
-				val._setter->Apply({ Type::GetType(value) });
-			}
-			else {
-				val.Get<HSVA>() = value;
-			}
-		}
 
+			if (val._setter) val._setter->Apply({ Type::GetType(value) });
+			else              val.Get<HSVA>() = value;
+		}
 		};
-	CLASSREGISTER2()
+	CLASSREGISTER2(HSVA)
 };
 
-struct RGBA_ {
-	RGBA_() = default;
-	RGBA_(float red, float green, float blue, float alpha = 1.f);
-	float r{ 1.f }, g{ 1.f }, b{ 1.f }, a{ 1.f }; // 0..1
-};
 
-struct RGBA : RGBA_, Object
+struct RGBA
 {
+	float r{ 1.f }, g{ 1.f }, b{ 1.f }, a{ 1.f }; // 0..1
+
 	RGBA() = default;
 	RGBA(float red, float green, float blue, float alpha = 1.f);
 	~RGBA() = default;
@@ -120,36 +100,25 @@ struct RGBA : RGBA_, Object
 	DEFINEVAR(RGBA, b)
 	DEFINEVAR(RGBA, a)
 	type->inspectorView = [](Type& val, std::string name, size_t id) {
-		RGBA value;
-		if (val._getter) {
-			value = val._getter->Apply().Get<RGBA>();
-		}
-		else {
-			value = val.Get<RGBA>();
-		}
+		RGBA value = val._getter
+			? val._getter->Apply().Get<RGBA>()
+			: val.Get<RGBA>();
 
-		bool edited{ false };
-
-		ImVec4 color(value.r, value.g, value.b, value.a);
-
-		if (ImGui::ColorEdit4(std::format("##RGBA{}{}", name, id).c_str(), (float*)&color, ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_AlphaBar)) {
+		ImVec4 color{ value.r, value.g, value.b, value.a };
+		bool edited = ImGui::ColorEdit4(
+			std::format("##RGBA{}{}", name, id).c_str(),
+			(float*)&color,
+			ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_AlphaBar
+		);
+		if (edited) {
 			value.r = color.x;
 			value.g = color.y;
 			value.b = color.z;
 			value.a = color.w;
-			edited = true;
-		}
-		ImGui::NextColumn();
 
-		if (edited) {
-			if (val._setter) {
-				val._setter->Apply({ Type::GetType(value) });
-			}
-			else {
-				val.Get<RGBA>() = value;
-			}
+			if (val._setter) val._setter->Apply({ Type::GetType(value) });
+			else              val.Get<RGBA>() = value;
 		}
-
 	};
-	CLASSREGISTER2()
+	CLASSREGISTER2(RGBA)
 };

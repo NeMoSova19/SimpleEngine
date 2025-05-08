@@ -10,7 +10,7 @@
 
 struct GameObject;
 
-struct Component : public virtual Object, public UUIDObject
+struct Component : public UUIDObject
 {
 	friend struct GameObject;
 
@@ -46,9 +46,8 @@ private:
 	bool isActive{ true };
 
 	CLASSREGISTER1(Component)
-	ADDBASE(Object)
 	DEFINEVAR(Component, isActive)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Component)
 };
 
 struct Camera;
@@ -72,6 +71,6 @@ private:
 	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
 
 	CLASSREGISTER1(GraphicComponent)
-	ADDBASE(Component)
-	CLASSREGISTER2()
+	ADDBASES(GraphicComponent, Component)
+	CLASSREGISTER2(GraphicComponent)
 };

@@ -415,3 +415,7 @@ FodyWeavers.xsd
 /Engine/Bin/ProjectsInfo.json
 /Projects
 /Engine/Bin/imgui.ini
+/Engine/Lib/Release/Discord.lib
+/Engine/Lib/Release/MiniAudio.lib
+/Engine/Lib/Release/VisualStudioAPI.lib
+/Engine/Lib/Bridge.lib

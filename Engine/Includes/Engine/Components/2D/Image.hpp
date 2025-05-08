@@ -7,7 +7,7 @@
 
 
 
-struct SourceImage : public virtual Object
+struct SourceImage
 {
 	fs::path pathToImage{};
 	std::shared_ptr<GPUTexture> texture;
@@ -115,7 +115,7 @@ struct SourceImage : public virtual Object
 		}
 
 		};
-	CLASSREGISTER2()
+	CLASSREGISTER2(SourceImage)
 };
 
 struct Image : public virtual GraphicComponent
@@ -135,10 +135,10 @@ private:
 	SourceImage sourceImage;
 
 	CLASSREGISTER1(Image)
-	ADDBASE(GraphicComponent)
+	ADDBASES(Image, GraphicComponent)
 	DEFINEVAR(Image, col)
 	DEFINEVAR(Image, sourceImage)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Image)
 };
 
 struct Sprite : public virtual GraphicComponent, public ITransformEditableHandler
@@ -180,7 +180,7 @@ private:
 	void upd();
 
 	CLASSREGISTER1(Sprite)
-	ADDBASE(GraphicComponent)
+	ADDBASES(Sprite, GraphicComponent)
 	DEFINEVAR(Sprite, col)
 	DEFINEVAR(Sprite, image_path)
 	DEFINEVAR(Sprite, anim_time)
@@ -188,6 +188,6 @@ private:
 	DEFINEVAR(Sprite, column_count)
 	DEFINEVAR(Sprite, row_count)
 	DEFINEVAR(Sprite, number)
-	CLASSREGISTER2()
+	CLASSREGISTER2(Sprite)
 };
 

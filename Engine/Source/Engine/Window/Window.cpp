@@ -3,8 +3,13 @@
 #include <Engine/Events/WindowModule.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Window/Window.hpp>
-#include <ImGUI/ImGUI.hpp>
 #include <Windows.h>
+
+
+#include <ImGui/imgui.h>
+#include <ImGui/imgui_impl_win32.h>
+#include <ImGui/imgui_impl_opengl3.h>
+
 //#include <Editor/Components/OverViewPortGUI.hpp>
 //#include <Engine/Debug/PerformanceProfiler.hpp>
 //#include <Engine/Components/2D/Transform.hpp>
@@ -132,8 +137,10 @@
 //	DropTarget* dropTarget = new DropTarget(hwnd);
 //	RegisterDragDrop(hwnd, dropTarget);
 //}
-//
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+
+
+
 //
 //// Новый обработчик оконных сообщений
 //LRESULT CALLBACK CustomWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -148,12 +155,18 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
 	size(size), title(name)
 {
-	WNDCLASSW wc = {};
-	wc.style = CS_OWNDC;
-	wc.lpfnWndProc = (WNDPROC)StaticWndProc;
-	wc.hInstance = NULL;
-	wc.lpszClassName = name.c_str();
-	RegisterClassW(&wc);
+	WNDCLASSEX wc =
+	{
+	sizeof(WNDCLASSEX),
+	CS_OWNDC, //CS_CLASSDC
+	(WNDPROC)StaticWndProc,
+	0, 0,
+	GetModuleHandle(NULL), NULL, NULL, NULL, NULL,
+	name.c_str(),
+	NULL
+	};
+
+	RegisterClassEx(&wc);
 
 	// Получаем рабочую область монитора
 	MONITORINFOEXW monitorInfo = {};
@@ -185,7 +198,7 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		windowPosX, windowPosY,
 		windowWidth, windowHeight,
 		nullptr, nullptr,
-		GetModuleHandle(nullptr),
+		wc.hInstance,
 		reinterpret_cast<LPVOID>(this)
 	);
 
@@ -200,8 +213,14 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	hdc = (intptr_t)GetDC((HWND)hwnd);
 	is_running = true;
 
-	PIXELFORMATDESCRIPTOR pfd = { sizeof(PIXELFORMATDESCRIPTOR), 1, PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-				PFD_TYPE_RGBA, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0 };
+	PIXELFORMATDESCRIPTOR pfd = 
+	{ 
+		sizeof(PIXELFORMATDESCRIPTOR), 1, 
+		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+		PFD_TYPE_RGBA, 32, 
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+		24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0 
+	};
 
 	int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
 	SetPixelFormat((HDC)Window::hdc, pixelFormat, &pfd);
@@ -226,12 +245,12 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
+	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
 	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-	io.ConfigDebugHighlightIdConflicts = false;
+	//io.ConfigDebugHighlightIdConflicts = false;
 	ImGui::GetStyle().ScaleAllSizes(0.75f);
 	
 	// Добавляем пользовательский шрифт
@@ -246,8 +265,11 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	//ImGui::StyleColorsClassic();
 
 	// Setup Platform/Renderer backends
-	ImGui_ImplOpenGL3_Init();
-	ImGui_ImplWin32_InitForOpenGL((void*)hwnd);
+	ImGui_ImplWin32_Init((void*)hwnd);
+	ImGui_ImplOpenGL3_Init("#version 430 core");
+
+	//ImGui_ImplOpenGL3_Init();
+	//ImGui_ImplWin32_InitForOpenGL((void*)hwnd);
 
 	allOpenedWindows.push_front(this);
 	it = allOpenedWindows.begin();
@@ -289,13 +311,12 @@ void Window::Display()
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 	// Update and Render additional Platform Windows
-	ImGuiIO& io = ImGui::GetIO(); (void)io;
-	if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
-	{
-		ImGui::UpdatePlatformWindows();
-		ImGui::RenderPlatformWindowsDefault();
-
-	}
+	//ImGuiIO& io = ImGui::GetIO();
+	//if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+	//{
+	//	ImGui::UpdatePlatformWindows();
+	//	ImGui::RenderPlatformWindowsDefault();
+	//}
 
 	::SwapBuffers((HDC)hdc);
 }
@@ -445,10 +466,15 @@ std::shared_ptr<Camera> Window::GetCamera()
 	return Camera::GetCameraOnRenderTarget(GetSharedPtr<RenderTarget>());
 }
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
 intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t wParam, intptr_t lParam) {
 
 	static bool m_IsMouseLeave{ true };
 	HWND hWnd = (HWND)hWnd_;
+
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
+		return true;
 
 	switch (message) {
 
@@ -699,7 +725,7 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	default:
 		break;
 	}
-	ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
+	//ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
 	return DefWindowProc(hWnd, message, wParam, lParam);
 }
 

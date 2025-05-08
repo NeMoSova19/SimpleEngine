@@ -16,7 +16,6 @@
 #endif
 
 struct Type;
-struct Object;
 struct Function;
 struct Component;
 namespace fs = std::filesystem;

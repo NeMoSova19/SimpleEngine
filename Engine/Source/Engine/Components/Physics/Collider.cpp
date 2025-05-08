@@ -36,15 +36,15 @@ void Collider::Calculate() {
 
 	{
 		PerformanceProfiler pp("Physics::Collision");
-		EventController::CallComponentsPair<Collider>(
-			[&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+		EventController::CallComponentsPairEx<Collider>(
+			[&](size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, std::shared_ptr<Collider> coll2)
 			{
 				if (!coll1->isTrigger && !coll2->isTrigger) {
 					//PerformanceProfiler pp("Physics::FindCollision");
-					FindCollision(coll1, coll2);
+					FindCollision(hash1, coll1, hash2, coll2);
 				}
 				else {
-					IsIntersection(coll1, coll2);
+					IsIntersection(hash1, coll1, hash2, coll2);
 				}
 			}
 		);

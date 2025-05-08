@@ -2,7 +2,7 @@
 #include <Engine/Graphics/RenderSource.hpp>
 #include <Engine/Window/Viewport.hpp>
 
-class RenderTarget : public RenderSource, public Object {
+class RenderTarget : public RenderSource {
 public:
     RenderTarget() = default;
     RenderTarget(RenderTarget&&) noexcept = default;
@@ -35,7 +35,6 @@ protected:
     static void InspectorViewPtr(Type& var, std::string name, size_t id);
 
     CLASSREGISTER1(RenderTarget)
-    ADDBASE(Object)
     type->inspectorViewPtr = InspectorViewPtr;
-    CLASSREGISTER2()
+    CLASSREGISTER2(RenderTarget)
 };

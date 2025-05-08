@@ -25,8 +25,8 @@ struct AABB : Collider
 	Vector2 GetBottomRight() const;
 
 	CLASSREGISTER1(AABB)
-		ADDBASE(Collider)
-		DEFINEVAR(AABB, size)
-		CLASSREGISTER2()
+	ADDBASES(AABB, Collider)
+	DEFINEVAR(AABB, size)
+	CLASSREGISTER2(AABB)
 };
 
