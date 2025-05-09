@@ -21,10 +21,10 @@ public:
 	static int CreateReflection();
 	static fs::path CompileProject();
 	static inline ProjConf projConf{ 
-		#ifdef NDEBUG
-			ProjConf::Release 
-		#else
+		#ifdef DEBUG
 			ProjConf::Debug
+		#else
+			ProjConf::Release 
 		#endif
 	};
 

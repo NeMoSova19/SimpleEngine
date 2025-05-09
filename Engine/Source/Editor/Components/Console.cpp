@@ -9,8 +9,6 @@
 void Console::OnGUI() {
     if (ImGui::Begin("Console")) {
 
-        //ImGui::SetWindowPos({ 0.f, Windower::GetSize().y - ImGui::GetWindowSize().y });
-
         if (ImGui::Button("Clear")) {
             Logger::ClearHistory();
         }
@@ -27,7 +25,16 @@ void Console::OnGUI() {
                 formatted_string = std::format("{} {}", data.time.string(), data.text.string());
 
             ImGui::TextColored({ data.color.r, data.color.g, data.color.b, 1.f }, formatted_string.u8string().c_str());
-            ImGui::NewLine();
+
+            // Показываем тултип при наведении
+            if (ImGui::IsItemHovered() && !data.stackTrace.empty()) {
+                ImGui::BeginTooltip();
+                ImGui::TextUnformatted(data.stackTrace.u8string().c_str());
+                ImGui::EndTooltip();
+            }
+
+            //ImGui::NewLine();
+            ImGui::Dummy(ImVec2(0.0f, 4.0f));
         }
 
         if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) {

@@ -41,68 +41,68 @@ struct Anchor
 	CLASSREGISTER2(Anchor)
 };
 
-struct AnchorPreset
-{
-	AnchorPreset() = default;
-	AnchorPreset(Anchor* ptr) : anchor(ptr) {};
-	Anchor* anchor{ nullptr };
-
-	CLASSREGISTER1(AnchorPreset)
-		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		//AnchorPreset value;
-		//if (val._getter) {
-		//	value = val._getter->Apply().Get<AnchorPreset>();
-		//}
-		//else {
-		//	value = val.Get<AnchorPreset>();
-		//}
-		//
-		//bool edited{ false };
-		//
-		//edited |= ImGui::LabelTextEx("X", std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
-		//ImGui::SameLine();
-		//ImGui::PushItemWidth(100);
-		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x);
-		//ImGui::PopItemWidth();
-		//ImGui::SameLine();
-		//edited |= ImGui::LabelTextEx("Y", std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
-		//ImGui::SameLine();
-		//ImGui::PushItemWidth(100);
-		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y);
-		//ImGui::PopItemWidth();
-		//ImGui::NextColumn();
-		//
-		//if (edited) {
-		//	if (val._setter) {
-		//		val._setter->Apply({ Type::GetType(value) });
-		//	}
-		//	else {
-		//		val.Get<AnchorPreset>() = value;
-		//	}
-		//}
-		//
-		//
-		//
-		AnchorPreset value = val._getter
-			? val._getter->Apply().Get<AnchorPreset>()
-			: val.Get<AnchorPreset>();
-		bool edited = false;
-		edited |= ImGui::LabelTextEx("X", std::format("##MinX{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
-		ImGui::SameLine(); ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##MinXInput{}{}", name, id).c_str(), &value.anchor->Minimum.x);
-		ImGui::PopItemWidth();
-		ImGui::SameLine();
-		edited |= ImGui::LabelTextEx("Y", std::format("##MinY{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
-		ImGui::SameLine(); ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##MinYInput{}{}", name, id).c_str(), &value.anchor->Minimum.y);
-		ImGui::PopItemWidth();
-		if (edited) {
-			if (val._setter) val._setter->Apply({ Type::GetType(value) });
-			else              val.Get<AnchorPreset>() = value;
-		}
-		};
-	CLASSREGISTER2(AnchorPreset)
-};
+//struct AnchorPreset
+//{
+//	AnchorPreset() = default;
+//	AnchorPreset(Anchor* ptr) : anchor(ptr) {};
+//	Anchor* anchor{ nullptr };
+//
+//	CLASSREGISTER1(AnchorPreset)
+//		type->inspectorView = [](Type& val, std::string name, size_t id) {
+//		//AnchorPreset value;
+//		//if (val._getter) {
+//		//	value = val._getter->Apply().Get<AnchorPreset>();
+//		//}
+//		//else {
+//		//	value = val.Get<AnchorPreset>();
+//		//}
+//		//
+//		//bool edited{ false };
+//		//
+//		//edited |= ImGui::LabelTextEx("X", std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
+//		//ImGui::SameLine();
+//		//ImGui::PushItemWidth(100);
+//		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::X{}{}", name, id).c_str(), &value.anchor->Minimum.x);
+//		//ImGui::PopItemWidth();
+//		//ImGui::SameLine();
+//		//edited |= ImGui::LabelTextEx("Y", std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
+//		//ImGui::SameLine();
+//		//ImGui::PushItemWidth(100);
+//		//edited |= ImGui::InputFieldEx(std::format("##Anchor::Minimum::Y{}{}", name, id).c_str(), &value.anchor->Minimum.y);
+//		//ImGui::PopItemWidth();
+//		//ImGui::NextColumn();
+//		//
+//		//if (edited) {
+//		//	if (val._setter) {
+//		//		val._setter->Apply({ Type::GetType(value) });
+//		//	}
+//		//	else {
+//		//		val.Get<AnchorPreset>() = value;
+//		//	}
+//		//}
+//		//
+//		//
+//		//
+//		AnchorPreset value = val._getter
+//			? val._getter->Apply().Get<AnchorPreset>()
+//			: val.Get<AnchorPreset>();
+//		bool edited = false;
+//		edited |= ImGui::LabelTextEx("X", std::format("##MinX{}{}", name, id).c_str(), &value.anchor->Minimum.x, .01f);
+//		ImGui::SameLine(); ImGui::PushItemWidth(100);
+//		edited |= ImGui::InputFieldEx(std::format("##MinXInput{}{}", name, id).c_str(), &value.anchor->Minimum.x);
+//		ImGui::PopItemWidth();
+//		ImGui::SameLine();
+//		edited |= ImGui::LabelTextEx("Y", std::format("##MinY{}{}", name, id).c_str(), &value.anchor->Minimum.y, .01f);
+//		ImGui::SameLine(); ImGui::PushItemWidth(100);
+//		edited |= ImGui::InputFieldEx(std::format("##MinYInput{}{}", name, id).c_str(), &value.anchor->Minimum.y);
+//		ImGui::PopItemWidth();
+//		if (edited) {
+//			if (val._setter) val._setter->Apply({ Type::GetType(value) });
+//			else              val.Get<AnchorPreset>() = value;
+//		}
+//		};
+//	CLASSREGISTER2(AnchorPreset)
+//};
 
 struct Transform : public Component, 
 	public IEventOnEditable

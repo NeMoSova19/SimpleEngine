@@ -36,6 +36,14 @@ std::string GetStackTraceString(size_t start, size_t end)
 		for (size_t i = 0; i < stackTrace.size(); i++)
 		{
 			const auto& u = stackTrace[i];
+			if (u.name().empty()) continue;
+
+#ifdef DEBUG
+			if (u.source_file().empty()) continue;
+			if (u.source_line() == 0) continue;
+#endif
+			
+
 			ret += std::format("\t{:>4}# {} at {} : {}", i, u.name(), u.source_file(), u.source_line());
 
 			if (i + 1 < stackTrace.size() && stackTrace[i + 1].name() == "invoke_main") {

@@ -625,38 +625,66 @@ void InspectorGUI::OnGUI()
                         ImGui::EndTable();
                     }
                 }
-                if (!alive) {
+                ImGui::PopID();
+                if (!alive && typeName != "Transform") {
                     obj->DeleteComponent(val.hash);
                     break;
                 }
-                ImGui::PopID();
             }
 
             ImGui::NewLine();
 
             // Выпадающий список для добавления нового компонента
-            static std::string searchQuery; // Переменная для хранения поискового запроса
+            static std::string searchQuery{"0921834761Wdxkcksj#!~CXClvroiskc"}; // Переменная для хранения поискового запроса
+            static std::string currentSearchQuery;
+            static std::map<std::string, size_t> list;
+
             if (ImGui::Button("Add Component")) {
                 ImGui::OpenPopup("AddComponentPopup");
             }
 
             if (ImGui::BeginPopup("AddComponentPopup")) {
                 // Поисковая строка
-                ImGui::InputText("Search", &searchQuery);
+                ImGui::InputText("Search", &currentSearchQuery);
 
-                // Список доступных компонентов
-                for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
-                    if (value->is_component && !obj->HasComponent(key)) {
+                if (currentSearchQuery != searchQuery) {
+                    searchQuery = currentSearchQuery;
+
+                    list.clear();
+
+                    // Список доступных компонентов
+                    for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
+                        if (!value->is_component) continue;
+
                         // Фильтрация по поисковому запросу
                         if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
-                            if (ImGui::Selectable(value->name.c_str())) {
-                                obj->AddComponent(key);
-                                searchQuery.clear(); // Очистить поиск после выбора
-                                ImGui::CloseCurrentPopup();
-                            }
+                            list[value->name] = key;
                         }
                     }
                 }
+
+                for (auto& [name, hash] : list) {
+                    if (obj->HasComponent(hash)) continue;
+                    if (ImGui::Selectable(name.c_str())) {
+                        obj->AddComponent(hash);
+                        searchQuery.clear(); // Очистить поиск после выбора
+                        ImGui::CloseCurrentPopup();
+                    }
+                }
+
+                // Список доступных компонентов
+                //for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
+                //    if (value->is_component && !obj->HasComponent(key)) {
+                //        // Фильтрация по поисковому запросу
+                //        if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
+                //            if (ImGui::Selectable(value->name.c_str())) {
+                //                obj->AddComponent(key);
+                //                searchQuery.clear(); // Очистить поиск после выбора
+                //                ImGui::CloseCurrentPopup();
+                //            }
+                //        }
+                //    }
+                //}
 
                 ImGui::EndPopup();
             }

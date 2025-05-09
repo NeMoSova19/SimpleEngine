@@ -72,7 +72,7 @@ void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
         break;
     case 2:
     {
-        ld.stackTrace = "In Function: " + GetStackTraceLastPlaceString(2);
+        ld.stackTrace = "\tIn Function: " + GetStackTraceLastPlaceString(2);
     }
         break;
     }
