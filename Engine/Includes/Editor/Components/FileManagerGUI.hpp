@@ -29,8 +29,8 @@ struct FileManagerGUI : public virtual GraphicComponent {
     std::string selected_file;
     std::string rename_file;
     std::set<fs::directory_entry, FileManagerComparator> directory_entries;
-    const float icon_width = 80.0f;
-    const float icon_height = 25.0f;
+    const float icon_width = 50.0f;
+    const float icon_height = 50.0f;
     Subscribe fileManager_sub;
     std::mutex mutex;
 

@@ -192,8 +192,6 @@ private:
 
                 ImGui::EndPopup();
             }
-
-            ImGui::NextColumn();
         };
     CLASSREGISTER2(GameObject)
 };

@@ -41,13 +41,9 @@ struct SourceImage
 		DEFINEVARSETTER(SourceImage, pathToImage, SetPath)
 
 		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		SourceImage value;
-		if (val._getter) {
-			value = val._getter->Apply().Get<SourceImage>();
-		}
-		else {
-			value = val.Get<SourceImage>();
-		}
+		SourceImage value = val._getter ?
+			val._getter->Apply().Get<SourceImage>() :
+			val.Get<SourceImage>();
 
 		bool edited{ false };
 
@@ -103,8 +99,6 @@ struct SourceImage
 				}();
 		}
 		
-		ImGui::NextColumn();
-
 		if (edited) {
 			if (val._setter) {
 				val._setter->Apply({ Type::GetType(value) });

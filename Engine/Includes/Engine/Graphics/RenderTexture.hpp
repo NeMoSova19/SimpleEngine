@@ -84,8 +84,6 @@ protected:
             
             ImGui::EndPopup();
         }
-
-        ImGui::NextColumn();
         };
     CLASSREGISTER2(RenderTexture)
 };

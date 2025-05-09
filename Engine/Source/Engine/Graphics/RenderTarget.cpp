@@ -73,6 +73,4 @@ void RenderTarget::InspectorViewPtr(Type& var, std::string name, size_t id)
 
         ImGui::EndPopup();
     }
-
-    ImGui::NextColumn();
 };
