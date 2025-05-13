@@ -91,6 +91,8 @@ struct SharedObject_ : std::enable_shared_from_this<SharedObject_> {
 //
 //};
 
+#include <iostream>
+
 struct FileObject : public virtual SharedObject_
 {
     FileObject() = default; 

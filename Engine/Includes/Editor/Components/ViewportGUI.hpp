@@ -13,12 +13,15 @@ struct ViewportGUI : public virtual GraphicComponent {
 	Vector2 GetPosition() const;
 	Vector2 GetSize() const;
 
-	std::shared_ptr<RenderTexture> renderTarget{ FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/ViewPort.rtex") };
+	std::shared_ptr<RenderTarget> renderTarget{ FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/ViewPort.rtex") };
 
 	static inline std::list<ViewportGUI*> allOpenedViewports;
 	std::list<ViewportGUI*>::iterator it;
 
 private:
 	Vector2 imagePos;
-	EMPTYCLASSREGISTER(ViewportGUI)
+	
+	CLASSREGISTER1(ViewportGUI)
+	DEFINEVAR(ViewportGUI, renderTarget)
+	CLASSREGISTER2(ViewportGUI)
 };
