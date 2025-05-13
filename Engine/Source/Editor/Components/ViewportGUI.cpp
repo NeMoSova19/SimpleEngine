@@ -40,18 +40,23 @@ void ViewportGUI::OnGUI()
 	
 	if (renderTarget)
 	{
-		Vector2i target_size = renderTarget->GetSize();
-		if (target_size.x != window_size.x || target_size.y != window_size.y) {
-			renderTarget->Resize({ window_size.x, window_size.y });
-			renderTarget->SaveFileObject();
+		RenderTexture* ptr = dynamic_cast<RenderTexture*>(renderTarget.get());
+		if (ptr) {
+
+			Vector2i target_size = renderTarget->GetSize();
+			if (target_size.x != window_size.x || target_size.y != window_size.y) {
+				ptr->Resize({ window_size.x, window_size.y });
+				ptr->SaveFileObject();
+			}
+
+			// Рисуем текстуру в всё доступное пространство
+			ImGui::Image(renderTarget->GetHandle(), _win_size, ImVec2(0, 1), ImVec2(1, 0));
+
+			ImVec2 image_screen_pos = ImGui::GetItemRectMin();
+			imagePos.x = image_screen_pos.x;
+			imagePos.y = image_screen_pos.y;
+
 		}
-
-		// Рисуем текстуру в всё доступное пространство
-		ImGui::Image(renderTarget->GetHandle(), _win_size, ImVec2(0, 1), ImVec2(1, 0));
-
-		ImVec2 image_screen_pos = ImGui::GetItemRectMin();
-		imagePos.x = image_screen_pos.x;
-		imagePos.y = image_screen_pos.y;
 	}
 
 	ImGui::End();

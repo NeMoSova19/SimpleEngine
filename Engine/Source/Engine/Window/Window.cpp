@@ -10,6 +10,13 @@
 #include <ImGui/imgui_impl_win32.h>
 #include <ImGui/imgui_impl_opengl3.h>
 
+//#include <GL/gl.h>
+//#include <GL/eglew.h>
+#include <GL/glew.h>
+//#include <GL/GLU.h>
+//#include <GL/glxew.h>
+#include <GL/wglew.h>
+
 //#include <Editor/Components/OverViewPortGUI.hpp>
 //#include <Engine/Debug/PerformanceProfiler.hpp>
 //#include <Engine/Components/2D/Transform.hpp>
@@ -151,6 +158,24 @@
 //	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
 //}
 
+HGLRC CreateModernContext(HDC hdc) {
+	// Атрибуты: версия OpenGL 4.5, профиль Core
+	int attribs[] = {
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
+		WGL_CONTEXT_MINOR_VERSION_ARB, 6,
+		WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
+		// Можно добавить флаг отладки:
+		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+		0 // конец списка
+	};
+	
+	HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribs);
+	if (!hglrc) {
+		MessageBoxA(nullptr, "wglCreateContextAttribsARB failed", "Error", MB_OK);
+		exit(1);
+	}
+	return hglrc;
+}
 
 Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
 	size(size), title(name)
@@ -225,8 +250,9 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
 	SetPixelFormat((HDC)Window::hdc, pixelFormat, &pfd);
 
-	hglrc = (intptr_t)wglCreateContext((HDC)Window::hdc);
-	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc);
+	
+	intptr_t hglrc_temp = (intptr_t)wglCreateContext((HDC)Window::hdc);
+	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc_temp);
 
 	glewExperimental = GL_TRUE;
 	if (glewInit() != GLEW_OK) {
@@ -234,6 +260,17 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		throw std::exception("Failed to initialize GLEW");
 		return;
 	}
+	
+	hglrc = (intptr_t)CreateModernContext((HDC)hdc);
+	
+	wglMakeCurrent(nullptr, nullptr);
+	wglDeleteContext((HGLRC)hglrc_temp);
+	wglMakeCurrent((HDC)hdc, (HGLRC)hglrc);
+
+	// 7. Проверим результат
+	const GLubyte* version = glGetString(GL_VERSION);
+	std::cout << "OpenGL version: " << version << std::endl;
+
 
 	glEnable(GL_BLEND);
 	glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD); // Уравнения смешивания для RGB и Alpha

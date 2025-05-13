@@ -160,7 +160,7 @@ void Hierarchy::VisitScenes()
     size_t i{ 0 };
     for (auto& scene : SceneManager::GetScenes()) {
         
-        if (scene->IsSecure()) continue;
+        //if (scene->IsSecure()) continue;
 
         bool root_open = ImGui::TreeNodeEx(
             std::to_string(i++).c_str(),
