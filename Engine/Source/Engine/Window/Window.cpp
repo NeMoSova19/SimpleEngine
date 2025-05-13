@@ -241,6 +241,7 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // RGB компоненты
 		GL_ONE, GL_ONE                        // Alpha компонент (если нужно отдельное управление)
 	);
+	//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
