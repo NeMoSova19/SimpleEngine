@@ -1,36 +1,6 @@
 #include <Engine/Graphics/RenderTexture.hpp>
 #include <iostream>
 
-RenderTexture::RenderTexture()
-{
-    // Создание FBO
-    glGenFramebuffers(1, &fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-
-    // Создание текстуры
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-
-    // Установка параметров фильтрации и обёртки
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-    // Привязка текстуры к FBO в качестве цветового аттачмента
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
-
-    // Создание Renderbuffer для глубины и стэнсила
-    glGenRenderbuffers(1, &rbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-    // Выделение памяти для renderbuffer
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
-
-    // Отвязываем FBO
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-}
-
-
 RenderTexture::RenderTexture(Vector2i size) :
     size(size)
 {
@@ -66,11 +36,6 @@ RenderTexture::RenderTexture(Vector2i size) :
 
     // Отвязываем FBO
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-}
-
-std::shared_ptr<RenderTexture> RenderTexture::Create()
-{
-    return std::shared_ptr<RenderTexture>(new RenderTexture);
 }
 
 std::shared_ptr<RenderTexture> RenderTexture::Create(Vector2i size)

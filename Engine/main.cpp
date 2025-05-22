@@ -118,7 +118,6 @@ std::vector<std::wstring> GetArgs()
 }
 
 std::shared_ptr<Window> windowPtr;
-//std::shared_ptr<SubWindow> subWindowPtr;
 
 
 //int wmain(int argc, wchar_t* argv[]) {
@@ -170,7 +169,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	GameObject::programStarted = true;
 
 	windowPtr->Maximize();
-	//window.FullScreen();
 
 	//for (auto monitor : MonitorMode::GetAllAvailable()) {
 	//	std::cout << std::format("Monitor: id={}, name={}, prim={}\n", monitor.id, monitor.name, monitor.isPrimary);
@@ -221,9 +219,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			}
 			
 			{
-				//subWindowPtr->Clear(RGBA::White);
 				Camera::RenderAll();
-				//subWindowPtr->Draw(windowPtr);
 			}
 			{
 				PerformanceProfiler pp("Display");
@@ -261,10 +257,6 @@ void EditorCreation() {
 	inst->AddComponent<AllComponentsGUI>();
 
 	inst->AddComponent<ViewportGUI>();
-
-	
-	//subWindowPtr->SetPosition({900, 470});
-	//subWindowPtr->Resize({ 240,55 });
 
 	auto camera = GameObject::Create("EditorCamera");
 	auto cam = camera->AddComponent<Camera>();

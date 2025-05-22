@@ -5,8 +5,7 @@
 // Класс RenderTexture наследует RenderTarget и реализует рендеринг в текстуру через FBO
 class RenderTexture : public RenderTarget, public FileObject {
 public:
-    static std::shared_ptr<RenderTexture> Create();
-    static std::shared_ptr<RenderTexture> Create(Vector2i size);
+    static std::shared_ptr<RenderTexture> Create(Vector2i size = {1, 1});
     ~RenderTexture();
 
     bool Bind(bool active = true) const override;
@@ -21,7 +20,7 @@ private:
 
     // Вспомогательная функция для выделения памяти для текстуры и renderbuffer
     void AllocateStorage();
-    RenderTexture();
+
     RenderTexture(Vector2i size);
     
 protected:

@@ -37,10 +37,11 @@ void ViewportGUI::OnGUI()
 	// Получаем размер содержимого окна
 	auto _win_size = ImGui::GetContentRegionAvail();;
 	Vector2i window_size{ (int)_win_size.x, (int)_win_size.y };
-	
+
 	if (renderTarget)
 	{
-		RenderTexture* ptr = dynamic_cast<RenderTexture*>(renderTarget.get());
+		std::shared_ptr<RenderTexture> ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget);
+
 		if (ptr) {
 
 			Vector2i target_size = renderTarget->GetSize();
