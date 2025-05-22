@@ -152,6 +152,63 @@ std::shared_ptr<GPUTexture> GPUTexture::LoadEmpty()
 
 
 
+void GPUTexture::LoadFromFile()
+{
+    static auto settings = TextureCreationSettings();
+    int nrChannels;
+    unsigned char* data = stbi_load(GetPath().string().c_str(), &width, &height, &nrChannels, 0);
+
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, (GLint)settings.unpackAlignment);
+
+    glTexImage2D(GL_TEXTURE_2D, 0,
+        settings.internalFormat,
+        width, height,
+        0,
+        settings.format,
+        GL_UNSIGNED_BYTE,
+        (GLvoid*)data);
+
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, settings.minFilter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, settings.magFilter);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, settings.wrapS);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, settings.wrapT);
+
+    if (settings.generateMipmaps)
+    {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, settings.baseLevel);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, settings.maxLevel);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, settings.lodBias);
+
+        glGenerateMipmap(GL_TEXTURE_2D);
+    }
+
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    stbi_image_free(data);
+}
+
+void GPUTexture::SaveToFile(std::ofstream& s)
+{
+    //Json data;
+    //data["size"] = Type::GetTypeTemp(Vector2(size)).ToJson();
+    //os << data;
+}
+
+
+
+
+
+
+
+
+
+
+
 
 CPUTexture::CPUTexture(int width, int height, unsigned char* data) :
     width(width), height(height), data(data)

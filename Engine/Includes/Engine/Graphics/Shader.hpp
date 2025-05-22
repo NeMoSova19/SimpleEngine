@@ -2,23 +2,60 @@
 #include <memory>
 #include <filesystem>
 #include <glm/fwd.hpp>
+#include <GL/glew.h>
+#include <ImGUI/ImGUI.hpp>
+#include <Engine/Serialization/Serialization.hpp>
 
 namespace fs = std::filesystem;
 
-struct Shader
+struct Shader : public FileObject
 {
+	struct Uniform {
+		std::string name;
+		GLsizei length{ 0 };
+		GLint size{ 0 };
+		GLenum type{ 0 };
+		GLint loc{ 0 };
+	};
+
+	std::vector<Uniform> uniforms;
+
 	Shader(unsigned int id);
 	~Shader();
 
+	uint32_t GetId() const;
+
 	void Use();
-	void UniformMatrix(std::string name, glm::mat4 matrix);
-	void UniformBool(std::string name, bool b);
-	void UniformVec4(std::string name, glm::vec4 const& v);
+
+	bool SetUniform(std::string const& name, bool b); // В GLSL bool читается через целочисленный униформ
+	bool SetUniform(std::string const& name, float b);
+	bool SetUniform(std::string const& name, int b);
+	bool SetUniform(std::string const& name, unsigned int b);
+	bool SetUniform(std::string const& name, double b);
+
+	bool SetUniform(std::string const& name, glm::vec2 const& v);
+	bool SetUniform(std::string const& name, glm::vec3 const& v);
+	bool SetUniform(std::string const& name, glm::vec4 const& v);
+
+	bool SetUniform(std::string const& name, glm::mat4 const& matrix);
+
+	static std::shared_ptr<Shader> Create();
+	static std::shared_ptr<Shader> LoadShaderFromFile(fs::path glslFile);
+	static std::shared_ptr<Shader> LoadShaderFromFile(fs::path vertexFile, fs::path fragmentFile);
+	static std::shared_ptr<Shader> LoadShaderFromText(std::string vertexText, std::string fragmentText);
 
 private:
 	unsigned int id;
+
+	void GetUniforms(GLuint programID);
+	void Recompile();
+	void LoadFromFile() override;
+	void SaveToFile(std::ofstream&) override;
+
+	static void inspectorViewPtr(Type& var, std::string name, size_t id);
+
+	CLASSREGISTER1(Shader)
+		type->inspectorViewPtr = inspectorViewPtr;
+	CLASSREGISTER2(Shader)
 };
 
-
-extern std::shared_ptr<Shader> LoadShaderFromFile(fs::path vertexFile, fs::path fragmentFile);
-extern std::shared_ptr<Shader> LoadShaderFromText(std::string vertexText, std::string fragmentText);

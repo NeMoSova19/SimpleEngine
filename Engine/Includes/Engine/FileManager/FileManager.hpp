@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/FileManager/DirectoryWatcher.hpp>
 #include <Engine/Events/Delegate.hpp>
+#include <set>
 
 
 #ifdef CopyFile
@@ -56,6 +57,7 @@ public:
     //static std::string ReadTextFromFile(fs::path path);
 
     static void IterateOverAllProjectFiles(fs::path extension, std::function<void(fs::path)> f);
+    static void IterateOverAllProjectFiles(std::set<fs::path> extension, std::function<void(fs::path)> f);
 
     // Итерация по директории (обычная)
     static fs::directory_iterator DirectoryIterator(const fs::path& path);

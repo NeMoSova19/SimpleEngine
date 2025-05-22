@@ -27,7 +27,7 @@ private:
 protected:
     Vector2i size;
 
-    void LoadFromFile(Json data) override;
+    void LoadFromFile() override;
     void SaveToFile(std::ofstream&) override;
 
 

@@ -2,7 +2,12 @@
 #include <Engine/Graphics/Shader.hpp>
 #include <Engine/Graphics/Texture.hpp>
 
-const char* RenderStates::defaultVertexShaderSource2d = R"(
+
+
+
+const std::shared_ptr<Shader>& RenderStates::GetDefaultShader()
+{
+    static const char* vertex = R"(
 #version 450 core
 
 layout (location = 0) in vec2 v_position;
@@ -21,7 +26,7 @@ void main() {
     gl_Position = projview * model * vec4(v_position, 0.0, 1.0);
 })";
 
-const char* RenderStates::defaultFragmentShaderSource = R"(
+    static const char* fragment = R"(
 #version 450 core
 
 in vec4 a_color;
@@ -34,7 +39,17 @@ void main() {
     FragColor = a_color * texture(u_texture0, a_texCoord);
 })";
 
-RenderStates RenderStates::Default;
+    static std::shared_ptr<Shader> defaultShader = Shader::LoadShaderFromText(vertex, fragment);
+
+    return defaultShader;
+}
+
+const std::shared_ptr<RenderSource>& RenderStates::GetDefaultTexture()
+{
+    static std::shared_ptr<RenderSource> defaultTexture = GPUTexture::LoadEmpty();
+
+    return defaultTexture;
+}
 
 RenderStates::RenderStates(std::shared_ptr<Shader> sh) :
     shader(sh)

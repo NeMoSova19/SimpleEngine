@@ -67,7 +67,7 @@ private:
 		OnDraw(va, rs);
 	}
 	
-	RenderStates rs = RenderStates::Default;
+	RenderStates rs;
 	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
 
 	CLASSREGISTER1(GraphicComponent)

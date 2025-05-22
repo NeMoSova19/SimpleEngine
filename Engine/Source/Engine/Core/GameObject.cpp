@@ -136,6 +136,21 @@ void GameObject::SetNewPositionInParent(size_t pos)
 	parentLock->children.insert(it, me);
 }
 
+size_t GameObject::GetPositionInParent() const
+{
+	if (parent.expired()) return 0;
+
+	auto parentLock = parent.lock();
+
+	size_t i = 0;
+	for (auto it = parentLock->children.begin(); it != parentLock->children.end(); it++, i++) {
+		if (it->get() == this) {
+			return i;
+		}
+	}
+	return i;
+}
+
 
 void GameObject::SetParent(std::weak_ptr<GameObject> newParentWeak) {
 	if (newParentWeak.expired()) return;
@@ -214,13 +229,23 @@ std::shared_ptr<GameObject> GameObject::Copy()
 	auto go = GameObject::Create(name + "-copy");
 	go->SetActive(isActive);
 	go->SetParent(parent);
+	go->SetNewPositionInParent(GetPositionInParent() + 1);
+
 	for (auto& pair : components) {
 		auto new_comp = go->AddComponent(pair.first);
-		Type::GetType(*new_comp).FromJson(Type::GetType(*pair.second).ToJson());
+
+		auto sci = StaticClassInfo::GetInfo(pair.first);
+		auto ptr = sci->cast_to_derived_from_component(pair.second);
+		Json data = Typer::Get(pair.first)._to_json(ptr.get(), 0);
+
+		auto new_ptr = sci->cast_to_derived_from_component(new_comp);
+		Typer::Get(pair.first)._from_json(new_ptr.get(), data, 0);
 	}
+
 	for (auto& u : children) {
 		u->Copy()->SetParent(go);
 	}
+
 	return go;
 }
 

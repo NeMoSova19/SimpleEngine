@@ -95,8 +95,12 @@ void RenderTexture::AllocateStorage() {
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, size.x, size.y);
 }
 
-void RenderTexture::LoadFromFile(Json data)
+void RenderTexture::LoadFromFile()
 {
+    std::string text = ResourceManager::AtomicFileRead(GetPath());
+    Json data;
+    data = Json::parse(text);
+
     if (data.empty()) return;
  
     if (data.contains("size"))

@@ -151,6 +151,15 @@ void ResourceManager::IterateOverAllProjectFiles(fs::path extension, std::functi
     }
 }
 
+void ResourceManager::IterateOverAllProjectFiles(std::set<fs::path> extension, std::function<void(fs::path)> f)
+{
+    for (auto& u : fs::recursive_directory_iterator(".")) {
+        if (extension.empty() || extension.contains(u.path().extension())) {
+            f(u.path());
+        }
+    }
+}
+
 fs::directory_iterator ResourceManager::DirectoryIterator(const fs::path& path) {
     return fs::directory_iterator(path);
 }

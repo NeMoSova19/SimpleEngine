@@ -63,6 +63,7 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
     void UnParent();
     void SetParent(std::shared_ptr<GameObject> newParentLock);
     void SetNewPositionInParent(size_t pos);
+    size_t GetPositionInParent() const;
     void SetParent(std::weak_ptr<GameObject> newParentWeak);
     std::weak_ptr<GameObject> GetParent() const { return parent; }
     std::shared_ptr<GameObject> GetParentLock() const { return parent.lock(); }

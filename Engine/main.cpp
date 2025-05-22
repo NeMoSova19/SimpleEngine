@@ -130,8 +130,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 
 	{
 		auto args = GetArgs();
-		//args.push_back(LR"(external\local-path\test.proj)");
-		args.push_back(LR"(Projects\test\test.proj)");
+		args.push_back(LR"(external\local-path\test.proj)");
+		//args.push_back(LR"(Projects\test\test.proj)");
 		if (args.size() < 2) {
 			//system("start Selecter.exe");
 			return -1;
@@ -151,8 +151,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		ResourceManager::DirectoryWatcherInit();
 
 		windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
-		//windowPtr->SetViewport({ 0.2f, 0.4f,0.1f, 0.3f });
-		RenderStates::Default = RenderStates(LoadShaderFromText(RenderStates::defaultVertexShaderSource2d, RenderStates::defaultFragmentShaderSource), GPUTexture::LoadEmpty());
 
 		EditorCreation();
 		projectData.LoadProject(args[1]);

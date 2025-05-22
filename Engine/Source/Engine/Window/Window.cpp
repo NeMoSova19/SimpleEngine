@@ -261,11 +261,11 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		return;
 	}
 	
-	hglrc = (intptr_t)CreateModernContext((HDC)hdc);
-	
-	wglMakeCurrent(nullptr, nullptr);
-	wglDeleteContext((HGLRC)hglrc_temp);
-	wglMakeCurrent((HDC)hdc, (HGLRC)hglrc);
+	//hglrc = (intptr_t)CreateModernContext((HDC)hdc);
+	//
+	//wglMakeCurrent(nullptr, nullptr);
+	//wglDeleteContext((HGLRC)hglrc_temp);
+	//wglMakeCurrent((HDC)hdc, (HGLRC)hglrc);
 
 	// 7. Проверим результат
 	const GLubyte* version = glGetString(GL_VERSION);
@@ -304,7 +304,10 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 
 	// Setup Platform/Renderer backends
 	ImGui_ImplWin32_Init((void*)hwnd);
-	ImGui_ImplOpenGL3_Init("#version 430 core");
+	//ImGui_ImplOpenGL3_Init("#version 430 core");
+	ImGui_ImplOpenGL3_Init();
+
+	
 
 	//ImGui_ImplOpenGL3_Init();
 	//ImGui_ImplWin32_InitForOpenGL((void*)hwnd);

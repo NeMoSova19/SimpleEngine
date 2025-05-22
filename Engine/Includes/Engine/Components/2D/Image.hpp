@@ -7,110 +7,110 @@
 
 
 
-struct SourceImage
-{
-	fs::path pathToImage{};
-	std::shared_ptr<GPUTexture> texture;
-
-	Vector2 topLeft, bottomRight;
-
-	void SetPath(fs::path path) {
-		pathToImage = path;
-		texture = GPUTexture::LoadFromFile(path);
-	}
-
-	void Reset() {
-		pathToImage.clear();
-		texture.reset();
-	}
-
-	static bool ImageValidExtension(std::string ext) {
-		return (ext == ".png") || (ext == ".jpg") || (ext == ".bmp");
-	}
-
-	static bool FindIgnoreCase(std::string where, std::string what) {
-		std::transform(where.begin(), where.end(), where.begin(), [](unsigned char c) { return std::tolower(c); });
-		std::transform(what.begin(), what.end(), what.begin(), [](unsigned char c) { return std::tolower(c); });
-		return where.find(what) != std::string::npos;
-	}
-
-	CLASSREGISTER1(SourceImage)
-		DEFINEMETHOD(SourceImage, SetPath)
-		DEFINEVAR(SourceImage, topLeft)
-		DEFINEVAR(SourceImage, bottomRight)
-		DEFINEVARSETTER(SourceImage, pathToImage, SetPath)
-
-		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		SourceImage value = val._getter ?
-			val._getter->Apply().Get<SourceImage>() :
-			val.Get<SourceImage>();
-
-		bool edited{ false };
-
-		if (ImGui::Button(value.pathToImage.empty() ? "None" : value.pathToImage.filename().string().c_str())) {
-			ImGui::OpenPopup("Select asset");
-		}
-		
-		if (ImGui::BeginDragDropTarget()) {
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("FILE_PATH")) {
-				auto payloadObject = *(fs::path*)(payload->Data);
-				value.SetPath(payloadObject);
-			}
-			ImGui::EndDragDropTarget();
-		}
-		
-		if (ImGui::BeginPopupModal("Select asset", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-			[&]()
-				{
-					std::string searchBuffer;
-					ImGui::InputText("Search", &searchBuffer);
-
-					ImGui::BeginChild("AssetList", ImVec2(400, 300), true);
-					if (ImGui::Button("None")) {
-						value.Reset();
-						ImGui::EndChild();
-						ImGui::CloseCurrentPopup();
-						ImGui::EndPopup();
-						edited = true;
-						return;
-					}
-					for (auto& u : fs::recursive_directory_iterator(fs::current_path())) {
-						if (ImageValidExtension(u.path().extension().string())) {
-							if (searchBuffer.empty() || FindIgnoreCase(u.path().filename().string(), searchBuffer)) {
-								if (ImGui::Button(u.path().filename().string().c_str())) {
-									value.SetPath(u.path());
-									ImGui::EndChild();
-									ImGui::CloseCurrentPopup();
-									ImGui::EndPopup();
-									edited = true;
-									return;
-								}
-							}
-						}
-					}
-
-					ImGui::EndChild();
-
-					if (ImGui::Button("Close")) {
-						ImGui::CloseCurrentPopup();
-					}
-
-					ImGui::EndPopup();
-				}();
-		}
-		
-		if (edited) {
-			if (val._setter) {
-				val._setter->Apply({ Type::GetType(value) });
-			}
-			else {
-				val.Get<SourceImage>() = value;
-			}
-		}
-
-		};
-	CLASSREGISTER2(SourceImage)
-};
+//struct SourceImage
+//{
+//	fs::path pathToImage{};
+//	std::shared_ptr<GPUTexture> texture;
+//
+//	Vector2 topLeft, bottomRight;
+//
+//	void SetPath(fs::path path) {
+//		pathToImage = path;
+//		texture = GPUTexture::LoadFromFile(path);
+//	}
+//
+//	void Reset() {
+//		pathToImage.clear();
+//		texture.reset();
+//	}
+//
+//	static bool ImageValidExtension(std::string ext) {
+//		return (ext == ".png") || (ext == ".jpg") || (ext == ".bmp");
+//	}
+//
+//	static bool FindIgnoreCase(std::string where, std::string what) {
+//		std::transform(where.begin(), where.end(), where.begin(), [](unsigned char c) { return std::tolower(c); });
+//		std::transform(what.begin(), what.end(), what.begin(), [](unsigned char c) { return std::tolower(c); });
+//		return where.find(what) != std::string::npos;
+//	}
+//
+//	CLASSREGISTER1(SourceImage)
+//		DEFINEMETHOD(SourceImage, SetPath)
+//		DEFINEVAR(SourceImage, topLeft)
+//		DEFINEVAR(SourceImage, bottomRight)
+//		DEFINEVARSETTER(SourceImage, pathToImage, SetPath)
+//
+//		type->inspectorView = [](Type& val, std::string name, size_t id) {
+//		SourceImage value = val._getter ?
+//			val._getter->Apply().Get<SourceImage>() :
+//			val.Get<SourceImage>();
+//
+//		bool edited{ false };
+//
+//		if (ImGui::Button(value.pathToImage.empty() ? "None" : value.pathToImage.filename().string().c_str())) {
+//			ImGui::OpenPopup("Select asset");
+//		}
+//		
+//		if (ImGui::BeginDragDropTarget()) {
+//			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("FILE_PATH")) {
+//				auto payloadObject = *(fs::path*)(payload->Data);
+//				value.SetPath(payloadObject);
+//			}
+//			ImGui::EndDragDropTarget();
+//		}
+//		
+//		if (ImGui::BeginPopupModal("Select asset", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+//			[&]()
+//				{
+//					std::string searchBuffer;
+//					ImGui::InputText("Search", &searchBuffer);
+//
+//					ImGui::BeginChild("AssetList", ImVec2(400, 300), true);
+//					if (ImGui::Button("None")) {
+//						value.Reset();
+//						ImGui::EndChild();
+//						ImGui::CloseCurrentPopup();
+//						ImGui::EndPopup();
+//						edited = true;
+//						return;
+//					}
+//					for (auto& u : fs::recursive_directory_iterator(fs::current_path())) {
+//						if (ImageValidExtension(u.path().extension().string())) {
+//							if (searchBuffer.empty() || FindIgnoreCase(u.path().filename().string(), searchBuffer)) {
+//								if (ImGui::Button(u.path().filename().string().c_str())) {
+//									value.SetPath(u.path());
+//									ImGui::EndChild();
+//									ImGui::CloseCurrentPopup();
+//									ImGui::EndPopup();
+//									edited = true;
+//									return;
+//								}
+//							}
+//						}
+//					}
+//
+//					ImGui::EndChild();
+//
+//					if (ImGui::Button("Close")) {
+//						ImGui::CloseCurrentPopup();
+//					}
+//
+//					ImGui::EndPopup();
+//				}();
+//		}
+//		
+//		if (edited) {
+//			if (val._setter) {
+//				val._setter->Apply({ Type::GetType(value) });
+//			}
+//			else {
+//				val.Get<SourceImage>() = value;
+//			}
+//		}
+//
+//		};
+//	CLASSREGISTER2(SourceImage)
+//};
 
 struct Image : public virtual GraphicComponent
 {
@@ -125,13 +125,17 @@ struct Image : public virtual GraphicComponent
 	Vector2 GetImageSize();
 
 	RGBA col;
+	std::shared_ptr<Shader> shader;
+	std::shared_ptr<GPUTexture> texture;
 private:
-	SourceImage sourceImage;
+	//SourceImage sourceImage;
 
 	CLASSREGISTER1(Image)
 	ADDBASES(Image, GraphicComponent)
 	DEFINEVAR(Image, col)
-	DEFINEVAR(Image, sourceImage)
+	DEFINEVAR(Image, texture)
+	DEFINEVAR(Image, shader)
+	//DEFINEVAR(Image, sourceImage)
 	CLASSREGISTER2(Image)
 };
 

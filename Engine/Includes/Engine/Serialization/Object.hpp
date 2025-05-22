@@ -33,13 +33,12 @@ template<class T>
 concept FileObjectBased = std::is_base_of_v<FileObject, T>;
 
 /*
-Object                        // для сериализации
 SharedObject_                 // для получения умного указателя
 SharedObject_ -> FileObject   // для получения умного указателя объектов из файлов
 SharedObject_ -> UUIDObject   // для получения умного указателя объектов по uuid
 
-Object, UUIDObject -> Component
-Object, UUIDObject -> GameObject
+UUIDObject -> Component
+UUIDObject -> GameObject
 */
 
 struct SharedObject_ : std::enable_shared_from_this<SharedObject_> {
@@ -110,15 +109,19 @@ struct FileObject : public virtual SharedObject_
 
         auto obj = FileObjectBased::Create(); // std::make_shared<FileObjectBased>();
         objects[pathToFile] = obj;
-
         obj->path = pathToFile;
-        std::string text = ResourceManager::AtomicFileRead(pathToFile);
-        Json data;
-        try {
-            data = Json::parse(text);
-        }
-        catch (...) {}
-        std::dynamic_pointer_cast<FileObject>(obj)->LoadFromFile(data);
+        std::dynamic_pointer_cast<FileObject>(obj)->LoadFromFile();
+
+        //std::string text = ResourceManager::AtomicFileRead(pathToFile);
+        //Json data;
+        //try {
+        //    data = Json::parse(text);
+        //    std::cout << "Json data successful parse\n";
+        //}
+        //catch (...) {
+        //    std::cout << "Json data failure parse\n";
+        //    std::dynamic_pointer_cast<FileObject>(obj)->LoadFromFile();
+        //}
 
         return obj;
     }
@@ -128,11 +131,12 @@ struct FileObject : public virtual SharedObject_
     static std::unordered_map<fs::path, std::weak_ptr<FileObject>> const& GetFileObjects();
 
 protected:
-    virtual void LoadFromFile(Json data) = 0;
+    fs::path path;
+
+    virtual void LoadFromFile() {};
     virtual void SaveToFile(std::ofstream&) = 0;
 
 private:
-    fs::path path;
     static inline std::unordered_map<fs::path, std::weak_ptr<FileObject>> objects;
 };
 

@@ -547,11 +547,11 @@ Vector2 Camera::NormalizePointOnScreen(const Vector2& screenPos) const
 void Camera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
 {
 	if (!rs.shader) {
-		rs.shader = RenderStates::Default.shader;
+		rs.shader = RenderStates::GetDefaultShader();
 	}
 
 	if (!rs.texture) {
-		rs.texture = RenderStates::Default.texture;
+		rs.texture = RenderStates::GetDefaultTexture();
 	}
 
 	Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
@@ -567,8 +567,8 @@ void Camera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
 
 	renderTarget->BindAsRenderTarget();
 	rs.shader->Use();
-	rs.shader->UniformMatrix("model", glm::mat4(1));
-	rs.shader->UniformMatrix("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	rs.shader->SetUniform("model", glm::mat4(1));
+	rs.shader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
 
 	rs.texture->Bind();
 
@@ -590,17 +590,20 @@ void Camera::DrawDraft(Draft const& draft)
 		view.SetAspectRatio(float(newSize.x) / newSize.y);
 	}
 
+	auto& defaultShader = RenderStates::GetDefaultShader();
+	auto& defaultTexture = RenderStates::GetDefaultTexture();
+
 	renderTarget->BindAsRenderTarget();
-	RenderStates::Default.shader->Use();
-	RenderStates::Default.shader->UniformMatrix("model", glm::mat4(1));
-	RenderStates::Default.shader->UniformMatrix("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	defaultShader->Use();
+	defaultShader->SetUniform("model", glm::mat4(1));
+	defaultShader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
 
 	for (auto& frame : draft.Iterate()) {
 		if (frame.texture) {
 			frame.texture->Bind();
 		}
 		else {
-			RenderStates::Default.texture->Bind();
+			defaultTexture->Bind();
 		}
 		frame.va->Draw();
 	}
