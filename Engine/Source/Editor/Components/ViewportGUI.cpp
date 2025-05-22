@@ -10,6 +10,7 @@
 
 void ViewportGUI::Awake()
 {
+	ind = allOpenedViewports.size();
 	allOpenedViewports.push_front(this);
 	it = allOpenedViewports.begin();
 }
@@ -32,7 +33,7 @@ std::shared_ptr<GameObject> ABCDE(std::shared_ptr<GameObject> obj, std::vector<s
 
 void ViewportGUI::OnGUI()
 {
-	ImGui::Begin("GameWindow", nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+	ImGui::Begin(std::format("GameWindow##{}", ind).c_str(), nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
 	// Получаем размер содержимого окна
 	auto _win_size = ImGui::GetContentRegionAvail();;

@@ -100,6 +100,8 @@ struct FileObject : public virtual SharedObject_
     template<class FileObjectBased>
     static std::shared_ptr<FileObjectBased> LoadFileObject(fs::path pathToFile)
     {
+        pathToFile = fs::canonical(pathToFile);
+
         if (pathToFile.empty()) return nullptr;
         if (!fs::exists(pathToFile)) return nullptr;
 

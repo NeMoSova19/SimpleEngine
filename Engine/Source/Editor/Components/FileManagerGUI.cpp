@@ -137,7 +137,7 @@ void FileManagerGUI::OnGUI() {
         ImGui::BeginChild("FileList", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
         ImGuiWindow* current = GImGui->CurrentWindow;
         // Context menus (empty space)
-        if (ImGui::BeginPopupContextWindow("EmptyContextMenu", ImGuiPopupFlags_MouseButtonRight)) {
+        if (ImGui::BeginPopupContextWindow("EmptyContextMenu", ImGuiPopupFlags_MouseButtonRight | ImGuiWindowFlags_NoSavedSettings)) {
             if (ImGui::MenuItem("New File"))            ImGui::OpenPopupEx(current->GetID("Create File"));
             if (ImGui::MenuItem("New Folder"))          ImGui::OpenPopupEx(current->GetID("Create Folder"));
             if (ImGui::MenuItem("Add C++ script")) {
