@@ -13,6 +13,7 @@
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\Material.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderStates.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTarget.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTexture.cpp" />
@@ -196,6 +197,7 @@
     <ClInclude Include="Includes\Engine\Events\WindowModule.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\DirectoryWatcher.hpp" />
     <ClInclude Include="Includes\Engine\FileManager\FileManager.hpp" />
+    <ClInclude Include="Includes\Engine\Graphics\Material.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\Primitives.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\RenderSource.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\RenderStates.hpp" />
