@@ -50,7 +50,7 @@ private:
 	void GetUniforms(GLuint programID);
 	void Recompile();
 	void LoadFromFile() override;
-	void SaveToFile(std::ofstream&) override;
+	void SaveToFile() override;
 
 	static void inspectorViewPtr(Type& var, std::string name, size_t id);
 

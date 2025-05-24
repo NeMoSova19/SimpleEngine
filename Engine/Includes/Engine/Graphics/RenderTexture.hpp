@@ -27,7 +27,7 @@ protected:
     Vector2i size;
 
     void LoadFromFile() override;
-    void SaveToFile(std::ofstream&) override;
+    void SaveToFile() override;
 
     CLASSREGISTER1(RenderTexture)
     ADDBASES(RenderTexture, RenderTarget)

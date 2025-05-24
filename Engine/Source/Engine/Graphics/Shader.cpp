@@ -450,7 +450,7 @@ void Shader::LoadFromFile() {
     GetUniforms(id);
 }
 
-void Shader::SaveToFile(std::ofstream&) {}
+void Shader::SaveToFile() {}
 
 void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
 {

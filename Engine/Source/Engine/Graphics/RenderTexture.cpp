@@ -77,11 +77,14 @@ void RenderTexture::LoadFromFile()
     }
 }
 
-void RenderTexture::SaveToFile(std::ofstream& os)
+void RenderTexture::SaveToFile()
 {
     Json data;
     data["size"] = Type::GetTypeTemp(Vector2(size)).ToJson();
-    os << data;
+    ResourceManager::AtomicFileWrite(GetPath(), [&](std::ofstream& os)
+        {
+            os << data;
+        });
 }
 
 constexpr Vector2i RenderTexture::GetSize() const

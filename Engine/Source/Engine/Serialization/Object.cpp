@@ -14,7 +14,7 @@ std::shared_ptr<SharedObject_> SharedObject_::GetSharedPtr() {
 
 void FileObject::SaveFileObject()
 {
-    ResourceManager::AtomicFileWrite(path, [this](std::ofstream& os) {this->SaveToFile(os); });
+    SaveToFile();
 }
 
 fs::path FileObject::GetPath() const
@@ -25,6 +25,15 @@ fs::path FileObject::GetPath() const
 std::unordered_map<fs::path, std::weak_ptr<FileObject>> const& FileObject::GetFileObjects()
 {
     return objects;
+}
+
+void FileObject::SaveAllFileObjects()
+{
+    for (auto& u : objects) {
+        if (!u.second.expired()) {
+            u.second.lock()->SaveFileObject();
+        }
+    }
 }
 
 UUIDObject::UUIDObject()

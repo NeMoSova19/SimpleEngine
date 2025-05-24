@@ -70,7 +70,7 @@ private:
 protected:
 
 	void LoadFromFile() override;
-	void SaveToFile(std::ofstream&) override;
+	void SaveToFile() override;
 
 
 	CLASSREGISTER1(GPUTexture)

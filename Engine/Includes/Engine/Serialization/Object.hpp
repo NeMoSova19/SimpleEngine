@@ -131,14 +131,16 @@ struct FileObject : public virtual SharedObject_
 
     fs::path GetPath() const;
     static std::unordered_map<fs::path, std::weak_ptr<FileObject>> const& GetFileObjects();
+    static void SaveAllFileObjects();
 
 protected:
-    fs::path path;
 
-    virtual void LoadFromFile() {};
-    virtual void SaveToFile(std::ofstream&) = 0;
+    virtual void LoadFromFile() = 0;
+    virtual void SaveToFile() = 0;
 
 private:
+    fs::path path;
+
     static inline std::unordered_map<fs::path, std::weak_ptr<FileObject>> objects;
 };
 

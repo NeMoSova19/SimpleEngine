@@ -3,6 +3,7 @@
 #include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Graphics/Texture.hpp>
+#include <Engine/Graphics/Material.hpp>
 #include <Engine/Settings.hpp>
 
 
@@ -127,6 +128,7 @@ struct Image : public virtual GraphicComponent
 	RGBA col;
 	std::shared_ptr<Shader> shader;
 	std::shared_ptr<GPUTexture> texture;
+	std::shared_ptr<Material> material;
 private:
 	//SourceImage sourceImage;
 
@@ -135,6 +137,7 @@ private:
 	DEFINEVAR(Image, col)
 	DEFINEVAR(Image, texture)
 	DEFINEVAR(Image, shader)
+	DEFINEVAR(Image, material)
 	//DEFINEVAR(Image, sourceImage)
 	CLASSREGISTER2(Image)
 };

@@ -20,6 +20,7 @@ void MainWindow::OnKeyPress(KeyData kd)
 		if (kd.control) {
 			if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
 				SceneManager::Save();
+				FileObject::SaveAllFileObjects();
 				Logger::LogWarn("Saved");
 			}
 		}

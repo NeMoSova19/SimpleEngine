@@ -192,7 +192,7 @@ void GPUTexture::LoadFromFile()
     stbi_image_free(data);
 }
 
-void GPUTexture::SaveToFile(std::ofstream& s)
+void GPUTexture::SaveToFile()
 {
     //Json data;
     //data["size"] = Type::GetTypeTemp(Vector2(size)).ToJson();
