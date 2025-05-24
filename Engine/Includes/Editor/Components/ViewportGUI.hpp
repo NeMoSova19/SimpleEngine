@@ -20,6 +20,7 @@ struct ViewportGUI : public virtual GraphicComponent {
 
 private:
 	Vector2 imagePos;
+	size_t ind;
 	
 	CLASSREGISTER1(ViewportGUI)
 	DEFINEVAR(ViewportGUI, renderTarget)
