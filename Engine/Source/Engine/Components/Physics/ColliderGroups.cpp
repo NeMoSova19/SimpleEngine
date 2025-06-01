@@ -2,16 +2,99 @@
 #include <ImGUI/ImGUI.hpp>
 
 
+bool ColliderGroup::IsWhiteList() const
+{
+    return isWhiteList;
+}
+
+void ColliderGroup::IsWhiteList(bool flag)
+{
+    isWhiteList = flag;
+}
+
+const std::string& ColliderGroup::GetName() const
+{
+    return name;
+}
+
+const std::unordered_set<std::string>& ColliderGroup::GetList() const
+{
+    return list;
+}
+
+const std::unordered_map<std::string, std::shared_ptr<ColliderGroup>>& ColliderGroup::GetGroupsList() const
+{
+    return groupsList;
+}
+
+std::shared_ptr<ColliderGroup> ColliderGroup::GetDefault() {
+    if (groupsList.contains("Default")) return groupsList["Default"];
+    return groupsList["Default"] = std::shared_ptr<ColliderGroup>(new ColliderGroup("Default"));
+}
+
 bool ColliderGroup::CreateNewGroup(std::string name) {
     if (groupsList.contains(name)) return false;
 	groupsList[name] = std::shared_ptr<ColliderGroup>(new ColliderGroup(name));
     return true;
 }
 
-std::shared_ptr<ColliderGroup> ColliderGroup::GetDefault() {
-	if (groupsList.contains("Default")) return groupsList["Default"];
-	return groupsList["Default"] = std::shared_ptr<ColliderGroup>(new ColliderGroup("Default"));
+bool ColliderGroup::Insert(std::string groupName)
+{
+    if (groupsList.contains(groupName)) {
+        auto groupThis = groupsList[name];
+        auto group = groupsList[groupName];
+
+        if (groupThis->list.contains(groupName)) return false;
+        
+        if (group->isWhiteList == groupThis->isWhiteList)
+        {
+            groupThis->list.insert(groupName);
+            group->list.insert(name);
+        }
+        else
+        {
+            groupThis->list.insert(groupName);
+            group->list.erase(name);
+        }
+
+        return true;
+    }
+    
+    return false;
 }
+
+bool ColliderGroup::Erase(std::string groupName)
+{
+    if (groupsList.contains(groupName)) {
+        auto groupThis = groupsList[name];
+        auto group = groupsList[groupName];
+
+        if (!groupThis->list.contains(groupName)) return false;
+
+        if (group->isWhiteList == groupThis->isWhiteList)
+        {
+            groupThis->list.erase(groupName);
+            group->list.erase(name);
+        }
+        else
+        {
+            groupThis->list.erase(groupName);
+            group->list.insert(name);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+//bool ColliderGroup::DeleteGroup()
+//{
+//    if (groupsList[name] == GetDefault()) return false;
+//
+//    return true;
+//}
+
 
 ColliderGroup::ColliderGroup(std::string name) : name(name) {};
 
