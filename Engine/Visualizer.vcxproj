@@ -13,6 +13,7 @@
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\ColliderGroups.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Material.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderStates.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTarget.cpp" />
@@ -160,6 +161,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\AABB.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Capsule.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Circle.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\ColliderGroups.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Collider.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\CollisionInfo.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
