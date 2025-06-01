@@ -14,12 +14,12 @@ struct ColliderGroup : SharedObject_ {
 
 	// Black - исключение (не сталкиваются) 
 	// White - не исключение (сталкиваются) 
-	bool isBlackList{ false };
+	bool isWhiteList{ false };
 	std::unordered_set<std::string> list;
 
 	static inline std::unordered_map<std::string, std::shared_ptr<ColliderGroup>> groupsList;
 
-	static void CreateNewGroup(std::string name);
+	static bool CreateNewGroup(std::string name);
 
 	static std::shared_ptr<ColliderGroup> GetDefault();
 
