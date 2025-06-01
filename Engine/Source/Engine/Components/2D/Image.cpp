@@ -16,6 +16,8 @@ void Image::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates& rs)
 
 	rs.texture = texture;
 	rs.shader = shader;
+	rs.material = material;
+	
 	//float
 	//	a = sourceImage.topLeft.x,
 	//	b = sourceImage.topLeft.y,

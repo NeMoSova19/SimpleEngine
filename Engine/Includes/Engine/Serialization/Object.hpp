@@ -109,21 +109,10 @@ struct FileObject : public virtual SharedObject_
             return std::dynamic_pointer_cast<FileObjectBased>(objects[pathToFile].lock());
         }
 
-        auto obj = FileObjectBased::Create(); // std::make_shared<FileObjectBased>();
+        auto obj = FileObjectBased::Create();
         objects[pathToFile] = obj;
         obj->path = pathToFile;
         std::dynamic_pointer_cast<FileObject>(obj)->LoadFromFile();
-
-        //std::string text = ResourceManager::AtomicFileRead(pathToFile);
-        //Json data;
-        //try {
-        //    data = Json::parse(text);
-        //    std::cout << "Json data successful parse\n";
-        //}
-        //catch (...) {
-        //    std::cout << "Json data failure parse\n";
-        //    std::dynamic_pointer_cast<FileObject>(obj)->LoadFromFile();
-        //}
 
         return obj;
     }

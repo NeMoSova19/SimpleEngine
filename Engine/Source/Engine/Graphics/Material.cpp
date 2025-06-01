@@ -2,8 +2,139 @@
 #include <Engine/FileManager/FileManager.hpp>
 #include <Engine/Debug/Logger.hpp>
 
+void SetUniformForShader(unsigned int shader_id, std::string name, GLenum type, Type var)
+{
+    GLint loc = glGetUniformLocation(shader_id, name.c_str());
+    if (loc < 0) {
+        Logger::LogInfo("Uniform <{}> '{}' not found", var.type->type_name, name);
+        return;
+    }
+
+    switch (type) {
+    case GL_FLOAT: {
+        glUniform1f(loc, var.Get<GLfloat>());
+        break;
+    }
+    case GL_DOUBLE: {
+        glUniform1d(loc, var.Get<GLdouble>());
+        break;
+    }
+    case GL_FLOAT_VEC2: {
+        break;
+    }
+    case GL_FLOAT_VEC3: {
+        break;
+    }
+    case GL_FLOAT_VEC4: {
+        break;
+    }
+    case GL_INT:
+    case GL_BOOL: {
+        glUniform1i(loc, var.Get<GLfloat>());
+    }
+    case GL_INT_VEC2:
+    case GL_BOOL_VEC2: {
+        break;
+    }
+    case GL_INT_VEC3:
+    case GL_BOOL_VEC3: {
+        break;
+    }
+    case GL_INT_VEC4:
+    case GL_BOOL_VEC4: {
+        break;
+    }
+    case GL_UNSIGNED_INT: {
+        glUniform1ui(loc, var.Get<GLfloat>());
+    }
+    case GL_UNSIGNED_INT_VEC2:
+    case GL_UNSIGNED_INT_VEC3:
+    case GL_UNSIGNED_INT_VEC4: {
+        break;
+    }
+    case GL_FLOAT_MAT2:
+    case GL_FLOAT_MAT3:
+    case GL_FLOAT_MAT4:
+    case GL_FLOAT_MAT2x3:
+    case GL_FLOAT_MAT3x2:
+    case GL_FLOAT_MAT2x4:
+    case GL_FLOAT_MAT4x2:
+    case GL_FLOAT_MAT3x4:
+    case GL_FLOAT_MAT4x3: {
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+Type CreateTypeForShader(GLenum type)
+{
+    switch (type) {
+    case GL_FLOAT: {
+        return Type::GetTypeTemp(GLfloat(0));
+    }
+    case GL_DOUBLE: {
+        return Type::GetTypeTemp(GLdouble(0));
+    }
+    case GL_FLOAT_VEC2: {
+        return Type::null;
+    }
+    case GL_FLOAT_VEC3: {
+        return Type::null;
+    }
+    case GL_FLOAT_VEC4: {
+        return Type::null;
+    }
+    case GL_INT:
+    case GL_BOOL: {
+        return Type::GetTypeTemp(GLint(0));
+    }
+    case GL_INT_VEC2:
+    case GL_BOOL_VEC2: {
+        return Type::null;
+    }
+    case GL_INT_VEC3:
+    case GL_BOOL_VEC3: {
+        return Type::null;
+    }
+    case GL_INT_VEC4:
+    case GL_BOOL_VEC4: {
+        return Type::null;
+    }
+    case GL_UNSIGNED_INT: {
+        return Type::GetTypeTemp(GLuint(0));
+    }
+    case GL_UNSIGNED_INT_VEC2:
+    case GL_UNSIGNED_INT_VEC3:
+    case GL_UNSIGNED_INT_VEC4: {
+        return Type::null;
+    }
+    case GL_FLOAT_MAT2:
+    case GL_FLOAT_MAT3:
+    case GL_FLOAT_MAT4:
+    case GL_FLOAT_MAT2x3:
+    case GL_FLOAT_MAT3x2:
+    case GL_FLOAT_MAT2x4:
+    case GL_FLOAT_MAT4x2:
+    case GL_FLOAT_MAT3x4:
+    case GL_FLOAT_MAT4x3: {
+        return Type::null;
+    }
+    default:
+        return Type::null;
+    }
+}
+
 void Material::Bind()
 {
+    if (shader) {
+        shader->Use();
+
+        for (auto& [key, uniform] : uniforms) {
+            SetUniformForShader(shader->GetId(), key, uniform.first, uniform.second);
+        }
+    }
 }
 
 std::shared_ptr<Material> Material::Create()
@@ -26,9 +157,27 @@ void Material::LoadFromFile()
 
     if (data.contains("shader")) {
         shader = FileObject::LoadFileObject<Shader>(data["shader"]);
+
+        last_shader = shader.get();
+
+        if (last_shader)
+        {
+            for (auto& u : last_shader->uniforms) {
+                Type t = CreateTypeForShader(u.type);
+                uniforms[u.name].first = u.type;
+                uniforms[u.name].second = t;
+            }
+        }
     }
     if (data.contains("texture")) {
         texture = FileObject::LoadFileObject<GPUTexture>(data["texture"]);
+    }
+    if (data.contains("shader-params")) {
+        for (auto& [key, value] : data["shader-params"].items()) {
+            if (uniforms.contains(key)) {
+                uniforms[key].second.FromJson(value);
+            }
+        }
     }
 }
 
@@ -38,11 +187,22 @@ void Material::SaveToFile()
     data["shader"] = shader ? shader->GetPath() : "";
     data["texture"] = texture ? texture->GetPath() : "";
 
+    if (shader) {
+        for (auto& [name, uniform] : uniforms) {
+            data["shader-params"][name] = uniform.second.ToJson();
+        }
+    }
+
     ResourceManager::AtomicFileWrite(GetPath(), [&](std::ofstream& os) 
         {
             os << data;
         });
 }
+
+
+
+
+
 
 
 void Material::inspectorViewPtr(Type& var, std::string name, size_t id)
@@ -53,9 +213,34 @@ void Material::inspectorViewPtr(Type& var, std::string name, size_t id)
 
     if (fileObj)
     {
+        if (fileObj->last_shader != fileObj->shader.get()) 
+        {
+            auto shdr = fileObj->last_shader = fileObj->shader.get();
+
+            if (shdr)
+            {
+                for (auto u : shdr->uniforms) {
+                    Type t = CreateTypeForShader(u.type);
+                    fileObj->uniforms[u.name].first = u.type;
+                    fileObj->uniforms[u.name].second = t;
+                }
+            }
+        }
+    }
+
+
+    if (fileObj)
+    {
         if (ImGui::Button(std::format("{}##{}", fileObj->GetPath().filename().string(), ptr_id).c_str())) {
             ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
         }
+
+        ImGui::Indent();
+        for (auto& [name, uniforms] : fileObj->uniforms) {
+            ImGui::DrawTypeVariable(name, uniforms.second, ptr_id);
+        }
+        ImGui::Unindent();
+
     }
     else
     {

@@ -1,7 +1,9 @@
 #pragma once
 #include <limits>
 #include <stdint.h>
+#include <string>
 
+struct Function;
 struct Type;
 
 // labels
@@ -153,4 +155,43 @@ namespace ImGui {
 
 	// uint64_t
 	extern bool InputFieldExu64(const char* str_id, Type& val, size_t id, uint64_t min = std::numeric_limits<uint64_t>::min(), uint64_t max = std::numeric_limits<uint64_t>::max());
+}
+
+
+
+
+
+
+namespace ImGui {
+
+    void DrawNull(const std::string& name);
+
+    void DrawIntegral(const std::string& name, Type& var, size_t id);
+
+    void DrawFloat(const std::string& name, Type& var, size_t id);
+
+    void DrawBool(const std::string& name, Type& var, size_t id);
+
+    void DrawPair(const std::string& name, Type& var, size_t id);
+
+    void DrawRawPointer(const std::string& name, Type& var, size_t id);
+
+    void DrawSmartPointer(const std::string& name, Type& var, size_t id);
+
+    void DrawEnum(const std::string& name, Type& var, size_t id);
+
+    void DrawChar(const std::string& name, Type& var, size_t id);
+
+	void DrawString(const std::string& name, Type& var, size_t id);
+
+	void DrawIterableSimple(const std::string& name, Type& var, size_t id);
+
+	void DrawIterablePair(const std::string& name, Type& var, size_t id);
+	
+	void DrawObject(const std::string& name, Type& var, size_t id);
+
+	void DrawFunctions(const std::string& name, Function f);
+
+	void DrawTypeVariable(const std::string& name, Type& var, size_t id);
+
 }

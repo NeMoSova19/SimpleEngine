@@ -5,6 +5,8 @@
 #include <Engine/Debug/PerformanceProfiler.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 #include <Engine/Window/Window.hpp>
+#include <Engine/Graphics/Material.hpp>
+
 #ifdef SIMPLE_EDITOR
 #include <Editor/Components/OverViewPortGUI.hpp>
 #include <Editor/Components/ViewportGUI.hpp>
@@ -546,14 +548,6 @@ Vector2 Camera::NormalizePointOnScreen(const Vector2& screenPos) const
 
 void Camera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
 {
-	if (!rs.shader) {
-		rs.shader = RenderStates::GetDefaultShader();
-	}
-
-	if (!rs.texture) {
-		rs.texture = RenderStates::GetDefaultTexture();
-	}
-
 	Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
 	if (oldPos != newPos) {
 		oldPos = newPos;
@@ -565,10 +559,28 @@ void Camera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
 		view.SetAspectRatio(float(newSize.x) / newSize.y);
 	}
 
+	if (!rs.texture) {
+		rs.texture = RenderStates::GetDefaultTexture();
+	}
+
 	renderTarget->BindAsRenderTarget();
-	rs.shader->Use();
-	rs.shader->SetUniform("model", glm::mat4(1));
-	rs.shader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	
+	if (!rs.material)
+	{
+		if (!rs.shader) {
+			rs.shader = RenderStates::GetDefaultShader();
+		}
+
+		rs.shader->Use();
+		rs.shader->SetUniform("model", glm::mat4(1));
+		rs.shader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	}
+	else 
+	{
+		rs.material->Bind();
+		rs.material->shader->SetUniform("model", glm::mat4(1));
+		rs.material->shader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	}
 
 	rs.texture->Bind();
 
