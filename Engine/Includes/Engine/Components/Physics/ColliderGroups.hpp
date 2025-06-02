@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/Serialization/Serialization.hpp>
+#include <Engine/Scene/Scene.hpp>
 
 #include <unordered_set>
 #include <unordered_map>
@@ -46,8 +47,13 @@ private:
 	ColliderGroup(std::string name);
 	static void inspectorViewPtr(Type& var, std::string name, size_t id);
 
+	static void OnLoadData(Json data);
+	static Json OnSaveData();
+
 	CLASSREGISTER1(ColliderGroup)
 		type->inspectorViewPtr = inspectorViewPtr;
+	Scene::onLoadAditions["ColliderGroup"] = OnLoadData;
+	Scene::onSaveAditions["ColliderGroup"] = OnSaveData;
     CLASSREGISTER2(ColliderGroup)
 
 
