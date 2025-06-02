@@ -192,7 +192,7 @@ void ColliderGroup::inspectorViewPtr(Type& var, std::string name, size_t id)
 
             ImGui::InputText("Group list name##gcftyuhjknb", &input, ImGuiInputTextFlags_CharsNoBlank);
             ImGui::SameLine();
-            if (ImGui::Button("Create") && input != "") {
+            if (ImGui::Button("Create")) {
                 if (ColliderGroup::CreateNewGroup(input)) {
                     input = "";
                 }
