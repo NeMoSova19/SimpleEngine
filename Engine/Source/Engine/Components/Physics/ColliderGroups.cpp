@@ -33,6 +33,7 @@ std::shared_ptr<ColliderGroup> ColliderGroup::GetDefault() {
 }
 
 bool ColliderGroup::CreateNewGroup(std::string name) {
+    if (name.empty()) return false;
     if (groupsList.contains(name)) return false;
 	groupsList[name] = std::shared_ptr<ColliderGroup>(new ColliderGroup(name));
     return true;
@@ -191,7 +192,7 @@ void ColliderGroup::inspectorViewPtr(Type& var, std::string name, size_t id)
 
             ImGui::InputText("Group list name##gcftyuhjknb", &input, ImGuiInputTextFlags_CharsNoBlank);
             ImGui::SameLine();
-            if (ImGui::Button("Create")) {
+            if (ImGui::Button("Create") && input != "") {
                 if (ColliderGroup::CreateNewGroup(input)) {
                     input = "";
                 }
