@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <string>
 #include <memory>
+//#include <Engine/Core/Delegate.hpp>
 
 struct GameObject;
 class SceneManager;
@@ -30,6 +31,8 @@ private:
     Scene(Scene const&) = delete;
 
 public:
+    static inline std::unordered_map<std::string, std::function<void(Json)>> onLoadAditions;
+    static inline std::unordered_map<std::string, std::function<Json()>> onSaveAditions;
 
     Text GetName() const;
     void SetName(Text name);

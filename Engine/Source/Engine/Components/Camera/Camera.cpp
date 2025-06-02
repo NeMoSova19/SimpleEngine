@@ -77,10 +77,10 @@ void Camera::OnMouseWheel(MouseData md)
 	//Vector2 cPos = go->transform->GetGlobalPosition();
 	float dScale = 1;
 	if (md.wheel.y > 0) {
-		dScale = 0.97f;
+		dScale = 1.03f;
 	}
 	else {
-		dScale = 1.03f;
+		dScale = 0.97f;
 	}
 	//SetScale(view.GetScale() * dScale);
 	//

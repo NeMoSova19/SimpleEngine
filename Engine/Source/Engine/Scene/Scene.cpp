@@ -173,6 +173,11 @@ void Scene::LoadFromFile()
                 Type::GetType(name).FromJson(data["name"]);
                 Type::GetType(filePath).FromJson(data["filePath"]);
                 RecursiveLoadGO(data["objects"], root);
+                if (data.contains("additions")) {
+                    for (auto& [key, value] : data.items()) {
+                        if (onLoadAditions.contains(key)) onLoadAditions[key](value);
+                    }
+                }
                 Type::UpdateJsonPtrs();
             }
             catch (...) {
@@ -223,6 +228,14 @@ void Scene::SaveToFile()
     data["name"] = Type::GetType(name).ToJson();
     data["filePath"] = Type::GetType(filePath).ToJson();
     RecursiveSaveGO(data["objects"], root);
+    for (auto& [key, value] : onSaveAditions) {
+        data["additions"][key] = value();
+    }
+    if (data.contains("additions")) {
+        for (auto& [key, value] : data.items()) {
+            if (onLoadAditions.contains(key)) onLoadAditions[key](value);
+        }
+    }
 
     ResourceManager::AtomicFileWrite(filePath, [&](std::ofstream& f) 
         {
