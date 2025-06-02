@@ -2,15 +2,98 @@
 #include <ImGUI/ImGUI.hpp>
 
 
-void ColliderGroup::CreateNewGroup(std::string name) {
-	groupsList[name] = std::shared_ptr<ColliderGroup>(new ColliderGroup(name));
+bool ColliderGroup::IsWhiteList() const
+{
+    return isWhiteList;
+}
+
+void ColliderGroup::IsWhiteList(bool flag)
+{
+    isWhiteList = flag;
+}
+
+const std::string& ColliderGroup::GetName() const
+{
+    return name;
+}
+
+const std::unordered_set<std::string>& ColliderGroup::GetList() const
+{
+    return list;
+}
+
+const std::unordered_map<std::string, std::shared_ptr<ColliderGroup>>& ColliderGroup::GetGroupsList() const
+{
+    return groupsList;
 }
 
 std::shared_ptr<ColliderGroup> ColliderGroup::GetDefault() {
-	if (groupsList.contains("Default")) return groupsList["Default"];
-	return groupsList["Default"] = std::shared_ptr<ColliderGroup>(new ColliderGroup("Default"));
+    if (groupsList.contains("Default")) return groupsList["Default"];
+    return groupsList["Default"] = std::shared_ptr<ColliderGroup>(new ColliderGroup("Default"));
 }
 
+bool ColliderGroup::CreateNewGroup(std::string name) {
+    if (groupsList.contains(name)) return false;
+	groupsList[name] = std::shared_ptr<ColliderGroup>(new ColliderGroup(name));
+    return true;
+}
+
+bool ColliderGroup::Insert(std::string groupName)
+{
+    if (groupsList.contains(groupName)) {
+        auto groupThis = groupsList[name];
+        auto group = groupsList[groupName];
+
+        if (groupThis->list.contains(groupName)) return false;
+        
+        if (group->isWhiteList == groupThis->isWhiteList)
+        {
+            groupThis->list.insert(groupName);
+            group->list.insert(name);
+        }
+        else
+        {
+            groupThis->list.insert(groupName);
+            group->list.erase(name);
+        }
+
+        return true;
+    }
+    
+    return false;
+}
+
+bool ColliderGroup::Erase(std::string groupName)
+{
+    if (groupsList.contains(groupName)) {
+        auto groupThis = groupsList[name];
+        auto group = groupsList[groupName];
+
+        if (!groupThis->list.contains(groupName)) return false;
+
+        if (group->isWhiteList == groupThis->isWhiteList)
+        {
+            groupThis->list.erase(groupName);
+            group->list.erase(name);
+        }
+        else
+        {
+            groupThis->list.erase(groupName);
+            group->list.insert(name);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+//bool ColliderGroup::DeleteGroup()
+//{
+//    if (groupsList[name] == GetDefault()) return false;
+//
+//    return true;
+//}
 
 
 ColliderGroup::ColliderGroup(std::string name) : name(name) {};
@@ -18,18 +101,70 @@ ColliderGroup::ColliderGroup(std::string name) : name(name) {};
 void ColliderGroup::inspectorViewPtr(Type& var, std::string name, size_t id)
     {
         std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
-        std::shared_ptr<ColliderGroup> gameObj = std::dynamic_pointer_cast<ColliderGroup>(obj);
+        std::shared_ptr<ColliderGroup> groupObj = std::dynamic_pointer_cast<ColliderGroup>(obj);
         size_t ptr_id = var.GetAddress();
 
-        if (gameObj)
+        if (groupObj)
         {
-
-            if (ImGui::Button(std::format("{}##{}", gameObj->name, ptr_id).c_str())) {
+            if (ImGui::Button(std::format("{}##{}", groupObj->name, ptr_id).c_str())) {
                 ImGui::OpenPopup(std::format("Select group [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
             }
 
-            //ImGui::DrawBool
+            ImGui::Indent();
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextUnformatted("isWhiteList");
+            ImGui::TableSetColumnIndex(1);
 
+            if (ImGui::Checkbox(std::format("##isWhiteList{}", id).c_str(), &groupObj->isWhiteList)) 
+            {
+                for (auto& [name, group] : groupsList) 
+                {
+                    if (group == groupObj) continue;
+                    bool flag = !groupObj->list.contains(name);
+                    if (flag) {
+                        groupObj->list.insert(name);
+                    }
+                    else {
+                        groupObj->list.erase(name);
+                    }
+                }
+            }
+
+            for (auto& [name, group] : groupsList) {
+                if (group == groupObj) continue;
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::TextUnformatted(name.c_str());
+                ImGui::TableSetColumnIndex(1);
+                bool flag = groupObj->list.contains(name);
+                if (ImGui::Checkbox(std::format("##{}{}", name, id).c_str(), &flag)) {
+                    if (group->isWhiteList == groupObj->isWhiteList) 
+                    {
+                        if (flag) {
+                            groupObj->list.insert(name);
+                            group->list.insert(groupObj->name);
+                        }
+                        else {
+                            groupObj->list.erase(name);
+                            group->list.erase(groupObj->name);
+                        }
+                    }
+                    else 
+                    {
+                        if (flag) {
+                            groupObj->list.insert(name);
+                            group->list.erase(groupObj->name);
+                        }
+                        else {
+                            groupObj->list.erase(name);
+                            group->list.insert(groupObj->name);
+                        }
+                    }
+                }
+            }
+
+            ImGui::Unindent();
         }
         else
         {
@@ -54,11 +189,10 @@ void ColliderGroup::inspectorViewPtr(Type& var, std::string name, size_t id)
 
             static std::string input;
 
-            ImGui::InputText("Group list name##gcftyuhjknb", &input);
+            ImGui::InputText("Group list name##gcftyuhjknb", &input, ImGuiInputTextFlags_CharsNoBlank);
             ImGui::SameLine();
             if (ImGui::Button("Create")) {
-                if (!input.empty()) {
-                    ColliderGroup::CreateNewGroup(input);
+                if (ColliderGroup::CreateNewGroup(input)) {
                     input = "";
                 }
             }
