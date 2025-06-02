@@ -13,9 +13,11 @@ void Polygon::OnDraft(Draft& draft) {
     else
         draft.SetColor(RGBA::Yellow);
 
-    draft.DrawLine(vertices[0], vertices[vertices.size() - 1]);
+    Vector2 pos = GetGameObject()->transform->GetGlobalPosition();
+
+    draft.DrawLine(vertices[0] + pos, vertices[vertices.size() - 1] + pos);
     for (size_t i = 1; i < vertices.size(); i++)
-        draft.DrawLine(vertices[i - 1], vertices[i]);
+        draft.DrawLine(vertices[i - 1] + pos, vertices[i] + pos);
 };
 
 std::vector<Vector2> Polygon::GetVertices() const
