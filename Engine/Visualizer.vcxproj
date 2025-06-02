@@ -14,6 +14,7 @@
     <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\ColliderGroups.cpp" />
+    <ClCompile Include="Source\Engine\Components\Physics\Polygon.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Material.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderStates.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTarget.cpp" />
@@ -167,6 +168,7 @@
     <ClInclude Include="Includes\Engine\Components\Physics\Intersections.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Line.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\Point.hpp" />
+    <ClInclude Include="Includes\Engine\Components\Physics\Polygon.hpp" />
     <ClInclude Include="Includes\Engine\Components\Physics\RigidBody.hpp" />
     <ClInclude Include="Includes\Engine\Components\Test.hpp" />
     <ClInclude Include="Includes\Engine\Components\UI\Button.hpp" />
