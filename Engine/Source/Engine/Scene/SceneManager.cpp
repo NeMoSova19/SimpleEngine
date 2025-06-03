@@ -58,6 +58,13 @@ void SceneManager::DeleteScene(Text const& name)
 	}
 }
 
+void SceneManager::DeleteAll()
+{
+	while (!scenes.empty()) {
+		scenes.front()->Delete();
+	}
+}
+
 void SceneManager::LoadScene(fs::path const& path)
 {
 	scenes.emplace_back(new Scene(path));

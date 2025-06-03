@@ -73,6 +73,7 @@ void OverViewPortGUI::OnGUI()
     }
     else {
         if (ImGui::Button("Start")) {
+            FileObject::SaveAllFileObjects();
             SceneManager::Save();
             physicsActive = true;
             pause = false;

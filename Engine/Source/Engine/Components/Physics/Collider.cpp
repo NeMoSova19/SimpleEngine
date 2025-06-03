@@ -40,8 +40,8 @@ void Collider::Calculate() {
 			[&](size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, std::shared_ptr<Collider> coll2)
 			{
 				if (!coll1->isTrigger && !coll2->isTrigger) {
-					//PerformanceProfiler pp("Physics::FindCollision");
-					FindCollision(hash1, coll1, hash2, coll2);
+					//PerformanceProfiler pp("Physics::FindCollision")
+					if (coll1->group->GetList().contains(coll2->group->GetName()) == coll1->group->IsWhiteList()) FindCollision(hash1, coll1, hash2, coll2);
 				}
 				else {
 					IsIntersection(hash1, coll1, hash2, coll2);

@@ -714,6 +714,7 @@ public:
     Type& operator = (Type const& other) noexcept
     {
         this->ptr       = other.ptr;
+        this->type      = other.type;
         this->deleter   = other.deleter;
         return *this;
     }
@@ -724,8 +725,9 @@ public:
         //this->_getter   = std::move(other._getter);
         //this->type      = std::move(other.type);
         //this->deleter   = std::move(other.deleter);
-        this->ptr = other.ptr;
-        this->deleter = other.deleter;
+        this->ptr       = other.ptr;
+        this->type      = other.type;
+        this->deleter   = other.deleter;
         return *this;
     }
 

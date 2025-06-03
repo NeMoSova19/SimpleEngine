@@ -18,6 +18,9 @@ private:
 	void LoadFromFile() override;
 	void SaveToFile() override;
 
+	std::unordered_map<std::string, std::pair<GLenum, Type>> uniforms;
+	Shader* last_shader{ nullptr };
+
 	static void inspectorViewPtr(Type& var, std::string name, size_t id);
 
 	CLASSREGISTER1(Material)

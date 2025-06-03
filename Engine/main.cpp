@@ -129,9 +129,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 
 	{
 		auto args = GetArgs();
+		//args.push_back(LR"(Projects\test\test.proj)");
 		args.push_back(LR"(Projects\Test\test.proj)");
 		//args.push_back(LR"(external\local-path\test.proj)");
 		//args.push_back(LR"(Projects\test\test.proj)");
+		args.push_back(LR"(external\local-path\test.proj)");
 		if (args.size() < 2) {
 			//system("start Selecter.exe");
 			return -1;
@@ -233,11 +235,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m-2ms);
 
 	}
+
 	mainMonitor.ResetDisplayResolution();
+	SceneManager::DeleteAll();
 	return 0;
 }
 
-#include <Engine/Components/Test.hpp>
+//#include <Engine/Components/Test.hpp>
 
 void EditorCreation() {
 	Logger::SetLogLevel(Logger::LogLevel::Info);
