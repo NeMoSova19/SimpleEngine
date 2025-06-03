@@ -130,8 +130,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	{
 		auto args = GetArgs();
 		//args.push_back(LR"(Projects\test\test.proj)");
-		//args.push_back(LR"(Projects\test\test.proj)");
-		args.push_back(LR"(external\local-path\test.proj)");
+		args.push_back(LR"(Projects\test1\test.proj)");
+		//args.push_back(LR"(external\local-path\test.proj)");
 		if (args.size() < 2) {
 			//system("start Selecter.exe");
 			return -1;

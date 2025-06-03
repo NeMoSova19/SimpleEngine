@@ -137,36 +137,44 @@ float Vector2::DotProduct(const Vector2& with) const
 {
 	return x * with.x + y * with.y;
 }
+
 float Vector2::Length() const
 {
 	return sqrtf(LengthSquared());
 }
+
 float Vector2::LengthSquared() const
 {
 	return x * x + y * y;
 }
+
 Vector2 Vector2::DivideTermWise(Vector2 const& a, Vector2 const& b)
 {
 	return Vector2(a.x / b.x, a.y / b.y);
 }
+
 Vector2 Vector2::MultiplyTermWise(Vector2 const& a, Vector2 const& b)
 {
 	return Vector2(a.x * b.x, a.y * b.y);
 }
+
 Vector2 Vector2::Perpendicular() const
 {
 	return { y, -x };
 }
+
 Vector2 Vector2::Inverse() const
 {
 	return { -x, -y };
 }
+
 Vector2& Vector2::SetInverse()
 {
 	x = -x;
 	y = -y;
 	return *this;
 }
+
 Vector2& Vector2::SetNormalize()
 {
 	*this /= Length();
