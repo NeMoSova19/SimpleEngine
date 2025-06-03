@@ -8,19 +8,12 @@ void Polygon::Init(const std::vector<Vector2>& verts)
 }
 
 void Polygon::OnDraft(Draft& draft) {
-    if (triggerState)
-        draft.SetColor(RGBA::Red);
-    else
-        draft.SetColor(RGBA::Yellow);
-
-    draft.DrawLine(vertices[0], vertices[vertices.size() - 1]);
-    for (size_t i = 1; i < vertices.size(); i++)
-        draft.DrawLine(vertices[i - 1], vertices[i]);
+    
 };
 
 std::vector<Vector2> Polygon::GetVertices() const
 {
-    const Vector2 position = GetGameObject()->transform->GetGlobalPosition();
+    const Vector2 position{ GetGameObject()->transform->GetGlobalPosition() };
     std::vector<Vector2> verts;
     verts.reserve(vertices.size());
 
