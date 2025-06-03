@@ -23,7 +23,9 @@ private:
 
 	static void inspectorViewPtr(Type& var, std::string name, size_t id);
 
-	CLASSREGISTER1(Material)
+private: static inline struct _ {
+	_() {
+		auto type = StaticClassInfo::RegisterType<Material>(L"Engine\\Includes\\Engine\\Graphics\\Material.hpp");
 		type->inspectorViewPtr = inspectorViewPtr;
 	CLASSREGISTER2(Material)
 };
