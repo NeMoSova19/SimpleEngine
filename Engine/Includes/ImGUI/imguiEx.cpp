@@ -1129,7 +1129,15 @@ void ImGui::DrawBool(const std::string& name, Type& var, size_t id) {
     ImGui::TableSetColumnIndex(0);
     ImGui::TextUnformatted(name.c_str());
     ImGui::TableSetColumnIndex(1);
-    ImGui::Checkbox(std::format("##{}{}", name, id).c_str(), &var.Get<bool>());
+    if (var._setter) {
+        bool b = var.Get<bool>();
+        if (ImGui::Checkbox(std::format("##{}{}", name, id).c_str(), &b)) {
+            var._setter->Apply({ Type::GetTypeTemp((void*)id), Type::GetTypeTemp(b) });
+        }
+    }
+    else {
+        ImGui::Checkbox(std::format("##{}{}", name, id).c_str(), &var.Get<bool>());
+    }
 }
 
 void ImGui::DrawPair(const std::string& name, Type& var, size_t id) {

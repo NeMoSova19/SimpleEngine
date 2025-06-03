@@ -158,7 +158,10 @@ struct SourceAudio : public virtual GraphicComponent, public virtual ITransformE
 	
 	Engine engine;
 
-	EMPTYCLASSREGISTER(SourceAudio)
+	CLASSREGISTER1(SourceAudio)
+	ADDBASES(SourceAudio, GraphicComponent)
+	DEFINEVAR(SourceAudio, engine)
+	CLASSREGISTER2(SourceAudio)
 };
 
 struct AudioListener : public virtual GraphicComponent, public virtual ITransformEditableHandler {
@@ -174,5 +177,9 @@ struct AudioListener : public virtual GraphicComponent, public virtual ITransfor
 	Listener listener;
 	float angle = 0;
 
-	EMPTYCLASSREGISTER(AudioListener)
+	CLASSREGISTER1(AudioListener)
+	ADDBASES(AudioListener, GraphicComponent)
+	DEFINEVAR(AudioListener, angle)
+	DEFINEVAR(AudioListener, listener)
+	CLASSREGISTER2(AudioListener)
 };
