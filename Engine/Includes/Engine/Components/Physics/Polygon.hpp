@@ -4,7 +4,7 @@
 
 struct Polygon : Collider
 {
-    std::vector<Vector2> vertices;
+    std::vector<Vector2> vertices{ {-100,-100}, {150,-60}, {160, 100}, {0, 160}, {-120,100} };
 
     void Init(const std::vector<Vector2>& verts);
     void OnDraft(Draft&) override;

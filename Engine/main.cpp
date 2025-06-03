@@ -233,11 +233,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			std::this_thread::sleep_for(m-2ms);
 
 	}
+
 	mainMonitor.ResetDisplayResolution();
+	SceneManager::DeleteAll();
 	return 0;
 }
 
-#include <Engine/Components/Test.hpp>
+//#include <Engine/Components/Test.hpp>
 
 void EditorCreation() {
 	Logger::SetLogLevel(Logger::LogLevel::Info);

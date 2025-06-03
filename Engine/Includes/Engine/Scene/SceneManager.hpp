@@ -29,6 +29,8 @@ public:
     static void CreateNewScene(Text const& name = "NewScene", bool security = false);
 
     static void DeleteScene(Text const& name);
+
+    static void DeleteAll();
   
     static void LoadScene(fs::path const& path);
     
