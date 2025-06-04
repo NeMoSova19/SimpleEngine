@@ -11,7 +11,7 @@ struct ConvexHull : Collider
 
     Vector2 GetCenter() const;
     std::vector<Vector2> GetVertices() const;
-
+    size_t GetVerticesSize() const;
 
     CLASSREGISTER1(ConvexHull)
     ADDBASES(ConvexHull, Collider)

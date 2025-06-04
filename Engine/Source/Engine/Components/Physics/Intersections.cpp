@@ -57,6 +57,8 @@ Vector2 TripleProduct(const Vector2& a, const Vector2& b, const Vector2& c) {
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static constexpr float DIR_EPSILON = 1e-6f;
+
 static Vector2 SupportCircle(std::shared_ptr<Collider> c, const Vector2& dir) {
     // Центр окружности + нормализованный dir * радиус
     std::shared_ptr<Circle> circle = std::dynamic_pointer_cast<Circle>(c);
@@ -104,7 +106,7 @@ static Vector2 SupportCapsule(std::shared_ptr<Collider> capsule, const Vector2& 
     // 2) Добавочный вкладыш от «круга» радиуса r: r * normalize(d)
     // Если d ≈ (0,0), просто вернём один из centers
     float len2 = d.LengthSquared();
-    if (len2 < 1e-6f) {
+    if (len2 < DIR_EPSILON) {
         return basePoint;
     }
     Vector2 dirNorm = d * (1.0f / std::sqrt(len2));
@@ -116,7 +118,10 @@ static Vector2 SupportLine(std::shared_ptr<Collider> line, const Vector2& dir) {
     // Линия: возвращаем один из концов, в зависимости от знака proj
     Vector2 pA = l->GetPointA();
     Vector2 pB = l->GetPointB();
-    return (pA.DotProduct(dir) > pB.DotProduct(dir)) ? pA : pB;
+    float dpA = pA.DotProduct(dir);
+    float dpB = pB.DotProduct(dir);
+    if (abs(dpA - dpB) < DIR_EPSILON) return (pA + pB) / 2.f;
+    return (dpA > dpB) ? pA : pB;
 }
 
 static Vector2 SupportPoint(std::shared_ptr<Collider> point, const Vector2& dir) {
@@ -381,29 +386,42 @@ inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 cons
 }
 
 // ok
-inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B, Vector2 const& line2A, Vector2 const& line2B, Vector2& contact)
+inline bool Line_Line(Vector2 const& line1A, Vector2 const& line1B,
+    Vector2 const& line2A, Vector2 const& line2B,
+    Vector2& contact)
 {
-    Vector2 dir1 = line1B - line1A;
-    Vector2 dir2 = line2B - line2A;
+    // Направляющие векторы отрезков
+    Vector2 R = line1B - line1A;
+    Vector2 S = line2B - line2A;
 
-    float d1 = dir1.x * dir2.x;
-    float d2 = dir1.y * dir2.x;
-    float d3 = dir1.x * dir2.y;
+    // Вычисляем детерминант (кросс R × S)
+    float denom = R.x * S.y - R.y * S.x;
 
-    float x = (d1 * (line2A.y - line1A.y) + d2 * line1A.x - d3 * line2A.x) / (d2 - d3);
-    float y = (dir1.y / dir1.x) * (x - line1A.x) + line1A.y;
+    // Если denom == 0, прямые параллельны или коллинеарны – считаем, что пересечения нет.
+    if (std::abs(denom) < 1e-6f) {
+        return false;
+    }
 
-    Vector2 point(x, y);
-    Vector2 dir31 = point - line1A;
-    Vector2 dir32 = point - line2A;
+    // Вектор от начала первой прямой до начала второй
+    Vector2 diff = line2A - line1A;
 
-    float i = dir31.DotProduct(dir1) / dir1.LengthSquared();
-    float j = dir32.DotProduct(dir2) / dir2.LengthSquared();
+    // Параметр t для первой линии и u для второй
+    float t = (diff.x * S.y - diff.y * S.x) / denom;
+    float u = (diff.x * R.y - diff.y * R.x) / denom;
 
-    contact = point;
+    // Проверяем, что параметры лежат в отрезках [0,1]
+    if (t < 0.0f || t > 1.0f || u < 0.0f || u > 1.0f) {
+        return false;
+    }
 
-    return (i >= 0 && i <= 1.f && j >= 0 && j <= 1.f);
+    // Находим точку пересечения P + R * t
+    contact.x = line1A.x + R.x * t;
+    contact.y = line1A.y + R.y * t;
+    return true;
 }
+
+
+
 
 // ok
 inline bool Line_AABB(Vector2 const& lineA, Vector2 const& lineB, Vector2 const& top_left, Vector2 const& bottom_right) {
@@ -725,8 +743,11 @@ void isIntersection(std::shared_ptr<Capsule> caps1, std::shared_ptr<Capsule> cap
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ConvexHull - ConvexHull not tested
-void isIntersection(std::shared_ptr<ConvexHull> hall1, std::shared_ptr<ConvexHull> hall2) {
-    if (!ConvexHull_ConvexHull(hall1->GetVertices(), hall2->GetVertices())) return;
+void isIntersection(std::shared_ptr<ConvexHull> hall1, std::shared_ptr<ConvexHull> hall2) {    
+    if (hall1->GetVerticesSize() + hall1->GetVerticesSize() <= 20)
+        { if (!ConvexHull_ConvexHull(hall1->GetVertices(), hall2->GetVertices())) return; }
+    else
+        if (!GJKIntersect(hall1, SupportConvexHull, hall2, SupportConvexHull)) return;
     Collider::triggerQueue.emplace(hall1, hall2);
     Collider::triggerQueue.emplace(hall2, hall1);
 }
@@ -1535,7 +1556,7 @@ void findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> c
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// (WIP)
+// ok
 void findCollision(std::shared_ptr<ConvexHull> hallA, std::shared_ptr<ConvexHull> hallB)
 {    
     // Получаем мировые вершины
@@ -1572,7 +1593,7 @@ void findCollision(std::shared_ptr<ConvexHull> hallA, std::shared_ptr<ConvexHull
             // Проекция A
             float minA = FLT_MAX;
             float maxA = -FLT_MAX;
-            for (const auto& v : vertsA)
+            for (const auto& v : verts1)
             {
                 float proj = v.DotProduct(axis);
                 minA = std::min(minA, proj);
@@ -1582,7 +1603,7 @@ void findCollision(std::shared_ptr<ConvexHull> hallA, std::shared_ptr<ConvexHull
             // Проекция B
             float minB = FLT_MAX;
             float maxB = -FLT_MAX;
-            for (const auto& v : vertsB)
+            for (const auto& v : verts2)
             {
                 float proj = v.DotProduct(axis);
                 minB = std::min(minB, proj);
@@ -1635,36 +1656,6 @@ void findCollision(std::shared_ptr<ConvexHull> hallA, std::shared_ptr<ConvexHull
     Collider::collisionQueue.push({ ciA, ciB });
 }
 
-// ok
-void findCollision(std::shared_ptr<ConvexHull> hull, std::shared_ptr<Point> point)
-{
-    findCollisionGJK(hull, SupportConvexHull, point, SupportPoint);
-}
-
-// ok
-void findCollision(std::shared_ptr<ConvexHull> hull, std::shared_ptr<Line> line)
-{
-    findCollisionGJK(hull, SupportConvexHull, line, SupportLine);
-}
-
-// ok
-void findCollision(std::shared_ptr<ConvexHull> hull, std::shared_ptr<AABB> aabb)
-{
-    findCollisionGJK(hull, SupportConvexHull, aabb, SupportAABB);
-}
-
-// ok
-void findCollision(std::shared_ptr<ConvexHull> hull, std::shared_ptr<Circle> circle)
-{
-    findCollisionGJK(hull, SupportConvexHull, circle, SupportCircle);
-}
-
-// ok
-void findCollision(std::shared_ptr<ConvexHull> hull, std::shared_ptr<Capsule> capsule)
-{
-    findCollisionGJK(hull, SupportConvexHull, capsule, SupportCapsule);
-}
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -1705,11 +1696,11 @@ void FindCollision(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, 
     //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Line>(coll2));
     //    })) return;
 
-    //if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Line>(), GetHashCode<AABB>(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
-    //    })) return;
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Line>(), GetHashCode<AABB>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            findCollision(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Line>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
@@ -1767,41 +1758,43 @@ void FindCollision(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, 
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    // (WIP)
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<ConvexHull>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<ConvexHull>(coll2));
+            if (std::dynamic_pointer_cast<ConvexHull>(coll1)->GetVerticesSize() + 
+                std::dynamic_pointer_cast<ConvexHull>(coll2)->GetVerticesSize() <= 20)
+                findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<ConvexHull>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportConvexHull);
         })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Point>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Point>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportPoint);
         })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Line>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportLine);
         })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<AABB>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportAABB);
         })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Circle>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportCircle);
         })) return;
 
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Capsule>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            findCollision(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+            findCollisionGJK(coll1, SupportConvexHull, coll2, SupportCapsule);
         })) return;
 
 }
@@ -1893,12 +1886,39 @@ void IsIntersection(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2,
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    
-    // (WIP)
-    //if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<ConvexHull>(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<ConvexHull>(coll2));
-    //    })) return;
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<ConvexHull>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<ConvexHull>(coll2));
+        })) return;
 
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Point>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Point>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Line>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Line>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<AABB>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<AABB>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Circle>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
+        })) return;
+
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<ConvexHull>(), GetHashCode<Capsule>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            isIntersection(std::dynamic_pointer_cast<ConvexHull>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+        })) return;
 }
