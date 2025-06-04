@@ -112,3 +112,8 @@ std::vector<Vector2> ConvexHull::GetVertices() const
 
     return verts;
 }
+
+size_t ConvexHull::GetVerticesSize() const
+{
+    return vertices.size();
+}

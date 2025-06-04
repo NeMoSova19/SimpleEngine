@@ -13,6 +13,7 @@ struct ConvexHull : Collider
     std::vector<Vector2> GetVertices() const;
 
     void BuildConvexHull();
+    size_t GetVerticesSize() const;
 
 private:
     Vector2 center{ Vector2::zero };
