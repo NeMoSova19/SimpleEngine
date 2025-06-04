@@ -1537,7 +1537,7 @@ void findCollision(std::shared_ptr<Capsule> capsule1, std::shared_ptr<Capsule> c
 
 // (WIP)
 void findCollision(std::shared_ptr<ConvexHull> hallA, std::shared_ptr<ConvexHull> hallB)
-{
+{    
     // Получаем мировые вершины
     const std::vector<Vector2> vertsA = hallA->GetVertices();
     const std::vector<Vector2> vertsB = hallB->GetVertices();
