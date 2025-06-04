@@ -619,6 +619,7 @@ public:
     std::function<Type(void*)> _second;
     std::function<Type (void*)> _copy;
     std::function<Type (void*)> _new;
+    std::function<void(void*, std::function<void(Type)>)> _iterate;
 
     std::function<size_t(void const*)> _size{ [](void const*) { return 0; } };
 
@@ -758,6 +759,11 @@ public:
 
     void FromJson(Json data) {
         type->_from_json(ptr, data, _setter.get());
+    }
+
+    void Iterate(std::function<void(Type)> f) {
+        if (!type->_iterate) return;
+        type->_iterate(ptr, f);
     }
 
     template<class T>
@@ -1431,6 +1437,15 @@ void Typer::FillToFromStringStream()
 template<class T>
 void Typer::FillIteratePair()
 {
+    _iterate = [](void* ptr, std::function<void(Type)> f)
+        {
+            for (auto& u : *(T*)ptr)
+            {
+                Type item = Type::GetType(u);
+                f(item);
+            }
+        };
+
     //using T1orig = typename concepts::begin_value_type_t<T>::first_type;
     using T1 = std::remove_const_t<typename concepts::begin_value_type_t<T>::first_type>;
     using T2 = typename concepts::begin_value_type_t<T>::second_type;
@@ -1473,6 +1488,14 @@ void Typer::FillIteratePair()
 template<class T>
 void Typer::FillIterateSingle()
 {
+    _iterate = [](void* ptr, std::function<void(Type)> f)
+        {
+            for (auto& u : *(T*)ptr)
+            {
+                Type item = Type::GetType(u);
+                f(item);
+            }
+        };
     _to_json = [](void* ptr, Function*)
         {
             Json res;
