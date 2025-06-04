@@ -1207,8 +1207,13 @@ void ImGui::DrawIterableSimple(const std::string& name, Type& var, size_t id) {
     ImGui::TextUnformatted(name.c_str());
     ImGui::TableSetColumnIndex(1);
     // упрощённый рендеринг для iterable
-    ImGui::TextUnformatted("[Iterable]");
+    //ImGui::TextUnformatted("[Iterable]");
     ImGui::Indent();
+    size_t i = 0;
+    var.Iterate([&i, id](Type t) 
+        {
+            ImGui::DrawTypeVariable(std::to_string(i++), t, id);
+        });
     // можно добавить логику элементов здесь
     ImGui::Unindent();
     ImGui::Separator();

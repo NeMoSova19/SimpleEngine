@@ -22,7 +22,7 @@
 
 void RigidBody::FixedUpdate()
 {
-    const float deltaTime = fixedUpdateTime.DeltaTimeSeconds();
+    const float deltaTime = fixedUpdateTime.GetUpdateTime().count()/1000000000.f;// .DeltaTimeSeconds();
     auto tr = GetGameObject()->transform;
 
     // добавляем гравитационное ускорение с учетом массы
