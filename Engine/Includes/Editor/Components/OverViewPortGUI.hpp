@@ -8,6 +8,7 @@ struct OverViewPortGUI : public virtual GraphicComponent {
 
 	static inline bool physicsActive{ false };
 	static inline bool pause{ false };
+	static inline bool steps{ false };
 
 	EMPTYCLASSREGISTER(OverViewPortGUI)
 };

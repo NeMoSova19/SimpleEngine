@@ -883,7 +883,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunction(ReturnType(*method)(Args...), ClassType const* instance) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
 
         result->func = [method](std::list<Type> arguments_list) -> Type {
             if (arguments_list.size() != sizeof...(Args)) {
@@ -917,7 +918,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...) const, ClassType const* instance) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
 
         std::function<ReturnType(Args...)> callable = [method, instance](Args... arguments) -> ReturnType {
             return (instance->*method)(arguments...);
@@ -955,7 +957,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...) const, ClassType* instance) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
 
         std::function<ReturnType(Args...)> callable = [method, instance](Args... arguments) -> ReturnType {
             return (instance->*method)(arguments...);
@@ -993,7 +996,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...), ClassType* instance) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
 
         std::function<ReturnType(Args...)> callable = [method, instance](Args... arguments) -> ReturnType {
             return (instance->*method)(arguments...);
@@ -1031,7 +1035,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunctionWithoutClass(ReturnType(ClassType::* method)(Args...)) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
         result->needClassPtr = true;
 
         std::function<ReturnType(void*, Args...)> callable = [method](void* instance, Args... arguments) -> ReturnType {
@@ -1071,7 +1076,8 @@ struct Function {
     static std::shared_ptr<Function> GetFunction(ReturnType(*method)(Args...)) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
-        //result->args = { Typer::Get<Args>()... };
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
 
         result->func = [method](std::list<Type> arguments_list) -> Type {
             if (arguments_list.size() != sizeof...(Args)) {
@@ -1112,12 +1118,16 @@ struct Function {
     const std::list<Typer>& GetTypeInfoArgs() {
         return args;
     }
+    const Typer& GetReturnType() {
+        return *returnType;
+    }
 
     bool needClassPtr{ false };
 private:
     Function() = default;
 
     std::function<Type(std::list<Type>)> func;
+    Typer* returnType;
     std::list<Typer> args;
 };
 

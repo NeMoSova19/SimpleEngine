@@ -111,12 +111,23 @@ void InspectorGUI::OnGUI()
                         else {
                             RecursiveVisitClassInfo(orig_ptr, sci, [](std::shared_ptr<void> loc_ptr, std::shared_ptr<StaticClassInfo> ci)
                                 {
-                                    for (auto& p : ci->properties) {
-
+                                    for (auto& p : ci->properties) 
+                                    {
                                         Type t = p.GetType(loc_ptr.get());
                                         ImGui::DrawTypeVariable(p.name, t, (size_t)(loc_ptr.get()));
                                     }
+                                    for (auto& p : ci->methods) {
+                                        if (p.second->GetTypeInfoArgs().size() == 0 && p.second->GetReturnType().type_name == "void") {
+                                            ImGui::TableNextRow(); ImGui::TableSetColumnIndex(0);
+                                            ImGui::TextUnformatted(p.first.c_str());
+                                            ImGui::TableSetColumnIndex(1);
+                                            if (ImGui::Button(std::format("run##{}{}", p.first, (size_t)(loc_ptr.get())).c_str())) {
+                                                p.second->Apply({ Type::GetTypeTemp((void*)(loc_ptr.get())) });
+                                            }
+                                        }
+                                    }
                                 });
+
                         }
 
                         //ImGui::Columns(1); // Возвращаемся к одному столбцу

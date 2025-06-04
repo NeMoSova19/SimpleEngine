@@ -12,15 +12,16 @@ struct ConvexHull : Collider
     Vector2 GetCenter() const;
     std::vector<Vector2> GetVertices() const;
 
-
-    CLASSREGISTER1(ConvexHull)
-    ADDBASES(ConvexHull, Collider)
-    DEFINEVAR(ConvexHull, vertices)
-    CLASSREGISTER2(ConvexHull)
+    void BuildConvexHull();
 
 private:
     Vector2 center{ Vector2::zero };
     std::vector<Vector2> vertices{ {-100,-100}, {150,-60}, {160, 100}, {0, 160}, {-120,100} };
-
-    void BuildConvexHull();
+    
+    
+    CLASSREGISTER1(ConvexHull)
+    ADDBASES(ConvexHull, Collider)
+    DEFINEMETHOD(ConvexHull, BuildConvexHull)
+    DEFINEVAR(ConvexHull, vertices)
+    CLASSREGISTER2(ConvexHull)
 };

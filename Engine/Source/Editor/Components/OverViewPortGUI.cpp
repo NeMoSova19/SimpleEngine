@@ -33,18 +33,29 @@ void OverViewPortGUI::OnGUI()
     // Выравнивание кнопок по центру
     ImGuiStyle& style = ImGui::GetStyle();
     float width = 0.0f;
+
+    if (steps) {
+        physicsActive = false;
+        pause = true;
+        steps = false;
+    }
+
     if (physicsActive || pause) {
         if (!pause) {
             width += ImGui::CalcTextSize("Pause").x;
         }
         else {
             width += ImGui::CalcTextSize("Play").x;
+            width += style.ItemSpacing.x;
+            width += ImGui::CalcTextSize("Step").x;
         }
         width += style.ItemSpacing.x;
-        width += ImGui::CalcTextSize("Stop!").x;
+        width += ImGui::CalcTextSize("Stop").x;
     }
     else {
         width += ImGui::CalcTextSize("Start").x;
+        width += style.ItemSpacing.x;
+        width += ImGui::CalcTextSize("Debug").x;
     }
 
     AlignForWidth(width);
@@ -60,6 +71,14 @@ void OverViewPortGUI::OnGUI()
             if (ImGui::Button("Play")) {
                 physicsActive = true;
                 pause = false;
+            }
+        }
+        ImGui::SameLine();
+        if (pause) {
+            if (ImGui::Button("Step")) {
+                physicsActive = true;
+                pause = false;
+                steps = true;
             }
         }
         ImGui::SameLine();
@@ -81,6 +100,18 @@ void OverViewPortGUI::OnGUI()
             GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
         }
 
+        ImGui::SameLine();
+
+        if (ImGui::Button("Debug")) {
+            FileObject::SaveAllFileObjects();
+            SceneManager::Save();
+            style.Colors[ImGuiCol_WindowBg].w = 0.5f;
+            GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
+
+            physicsActive = false;
+            pause = true;
+            steps = false;
+        }
     }
 
     // Восстанавливаем стиль
