@@ -30,6 +30,7 @@ struct Line : Collider
 	float GetFuncY(float x);
 
 	CLASSREGISTER1(Line)
+		PATHFORCOMPONENT("Physics/")
 	ADDBASES(Line, Collider)
 	DEFINEVAR(Line, pointA)
 	DEFINEVAR(Line, pointB)

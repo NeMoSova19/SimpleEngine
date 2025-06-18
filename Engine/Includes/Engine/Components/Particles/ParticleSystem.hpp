@@ -31,6 +31,7 @@ private:
 	std::vector<ParticleItem> particles;
 
 	CLASSREGISTER1(ParticleSystem)
+		PATHFORCOMPONENT("Particles/")
 	ADDBASES(ParticleSystem, GraphicComponent)
 	CLASSREGISTER2(ParticleSystem)
 };

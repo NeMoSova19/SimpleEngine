@@ -133,6 +133,7 @@ private:
 	//SourceImage sourceImage;
 
 	CLASSREGISTER1(Image)
+		PATHFORCOMPONENT("2D/")
 	ADDBASES(Image, GraphicComponent)
 	DEFINEVAR(Image, col)
 	DEFINEVAR(Image, texture)
@@ -181,6 +182,7 @@ private:
 	void upd();
 
 	CLASSREGISTER1(Sprite)
+		PATHFORCOMPONENT("2D/")
 	ADDBASES(Sprite, GraphicComponent)
 	DEFINEVAR(Sprite, col)
 	DEFINEVAR(Sprite, image_path)

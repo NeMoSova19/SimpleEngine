@@ -12,6 +12,7 @@ struct Polygon : Collider
     std::vector<Vector2> GetVertices() const;
     
     CLASSREGISTER1(Polygon)
+        PATHFORCOMPONENT("Physics/")
     ADDBASES(Polygon, Collider)
     DEFINEVAR(Polygon, vertices)
     CLASSREGISTER2(Polygon)

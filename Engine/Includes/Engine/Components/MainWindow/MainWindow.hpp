@@ -11,15 +11,18 @@ struct MainWindow : public Component
 {
 	void Awake() override;
 
+private:
 	void OnKeyPress(KeyData kd);
 	
+	void OnHistoryChanged();
+
 	void OnWindowClosed();
 
 	void OnWindowLostFocus();
 
 	void OnWindowGainedFocus();
 
-private:
+	//size_t savedStep{ 0 };
 	Subscribe mainWindow_sub;
 
 	CLASSREGISTER1(MainWindow)

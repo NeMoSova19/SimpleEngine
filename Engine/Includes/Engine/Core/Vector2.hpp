@@ -129,60 +129,10 @@ struct Vector2 : Vector2T<float>
 	const static Vector2 max;
 	const static Vector2 min;
 
+	static void inspectorView(Type& val, std::string name, size_t id);
 	CLASSREGISTER1(Vector2)
 		DEFINEVAR(Vector2, x)
 		DEFINEVAR(Vector2, y)
-		type->inspectorView = [](Type& val, std::string name, size_t id) {
-		void* ptr = (void*)id;
-		//Vector2 value;
-		//if (val._getter) {
-		//	value = val._getter->Apply({Type::GetType(ptr)}).Get<Vector2>();
-		//}
-		//else {
-		//	value = val.Get<Vector2>();
-		//}
-		//
-		//bool edited{ false };
-		//
-		//edited |= ImGui::LabelTextEx("X", std::format("##Vector2::X{}{}", name, id).c_str(), &value.x, .01f);
-		//ImGui::SameLine();
-		//ImGui::PushItemWidth(100);
-		//edited |= ImGui::InputFieldEx(std::format("##Vector2::X{}{}", name, id).c_str(), &value.x);
-		//ImGui::PopItemWidth();
-		//ImGui::SameLine();
-		//edited |= ImGui::LabelTextEx("Y", std::format("##Vector2::Y{}{}", name, id).c_str(), &value.y, .01f);
-		//ImGui::SameLine();
-		//ImGui::PushItemWidth(100);
-		//edited |= ImGui::InputFieldEx(std::format("##Vector2::Y{}{}", name, id).c_str(), &value.y);
-		//ImGui::PopItemWidth();
-		//ImGui::NextColumn();
-		//
-		//if (edited) {
-		//	if (val._setter) {
-		//		val._setter->Apply({ Type::GetType(ptr), Type::GetType(value) });
-		//	}
-		//	else {
-		//		val.Get<Vector2>() = value;
-		//	}
-		//}
-		//
-
-		Vector2 value = val._getter
-			? val._getter->Apply({ Type::GetType(ptr) }).Get<Vector2>()
-			: val.Get<Vector2>();
-		bool edited = false;
-		edited |= ImGui::LabelTextEx("X", std::format("##Vec2X{}{}", name, id).c_str(), &value.x, .01f);
-		ImGui::SameLine(); ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##Vec2XInput{}{}", name, id).c_str(), &value.x);
-		ImGui::PopItemWidth(); ImGui::SameLine();
-		edited |= ImGui::LabelTextEx("Y", std::format("##Vec2Y{}{}", name, id).c_str(), &value.y, .01f);
-		ImGui::SameLine(); ImGui::PushItemWidth(100);
-		edited |= ImGui::InputFieldEx(std::format("##Vec2YInput{}{}", name, id).c_str(), &value.y);
-		ImGui::PopItemWidth();
-		if (edited) {
-			if (val._setter) val._setter->Apply({ Type::GetType(ptr), Type::GetType(value) });
-			else              val.Get<Vector2>() = value;
-		}
-		};
+		type->inspectorView = inspectorView;
 	CLASSREGISTER2(Vector2)
 };

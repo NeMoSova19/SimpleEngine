@@ -7,6 +7,7 @@
 #include <unordered_set>
 #include <fstream>
 #include <regex>
+#include <Engine/Debug/Logger.hpp>
 
 using Json = nlohmann::json;
 
@@ -152,6 +153,11 @@ void Scene::RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
             Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
             Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
             
+            if (!StaticClassInfo::HasType(hash)) {
+                Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
+                continue;
+            }
+
             auto sci = StaticClassInfo::GetInfo(hash);
             auto comp = obj->AddComponent(hash);
 
@@ -193,7 +199,7 @@ void RecursiveSaveGO(Json &data, std::shared_ptr<GameObject> go) {
         obj_data["name"] = Type::GetTypeTemp(u->GetName()).ToJson();
         obj_data["uuid"] = Type::GetTypeTemp(u->GetUUID()).ToJson();
         obj_data["isActive"] = Type::GetTypeTemp(u->GetActive()).ToJson();
-        //obj_data["childrenCount"] = Type::GetTypeTemp(u->GetChildrenCount()).ToJson();
+        
         for (auto& pair : u->GetComponentsRef()) {
             Json comp_data;
             comp_data["hash"] = Type::GetType(pair.first).ToJson();

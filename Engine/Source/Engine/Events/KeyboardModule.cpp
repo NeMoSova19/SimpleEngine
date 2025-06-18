@@ -1,5 +1,9 @@
 #include <Engine/Events/KeyboardModule.hpp>
 
+bool KeyboardModule::IsKeyPressed(Keyboard::Key key) {
+	return keysData.keys.contains(key);
+}
+
 void KeyboardModule::CallTextEntered(Event::CharEvent e)
 {
 	textData.unicode = e.character;

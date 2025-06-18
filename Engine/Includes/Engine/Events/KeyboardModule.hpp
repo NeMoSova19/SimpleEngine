@@ -9,6 +9,8 @@ struct KeyboardModule {
 	static inline KeysData keysData;
 	static inline KeyData keyData;
 
+	static bool IsKeyPressed(Keyboard::Key);
+
 	static void CallTextEntered(Event::CharEvent e);
 
 	static void CallKeyPressed(Event::KeyEvent e);

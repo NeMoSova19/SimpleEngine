@@ -256,6 +256,34 @@ bool Vector2::IsZero() const
 	return this->x == zero.x && this->y == zero.y;
 }
 
+void Vector2::inspectorView(Type& val, std::string name, size_t id)
+{
+	void* ptr = (void*)id;
+
+	Vector2 value = val._getter
+		? val._getter->Apply(ptr).Get<Vector2>()
+		: val.Get<Vector2>();
+
+	bool edited = false;
+
+	ImGuiHistory::path.push("x");
+	edited |= ImGui::LabelTextEx("X", std::format("##Vec2X{}{}", name, id).c_str(), &value.x, .01f);
+	ImGui::SameLine(); ImGui::PushItemWidth(100);
+	edited |= ImGui::InputFieldEx(std::format("##Vec2XInput{}{}", name, id).c_str(), &value.x);
+	ImGui::PopItemWidth(); ImGui::SameLine();
+	ImGuiHistory::path.pop();
+	ImGuiHistory::path.push("y");
+	edited |= ImGui::LabelTextEx("Y", std::format("##Vec2Y{}{}", name, id).c_str(), &value.y, .01f);
+	ImGui::SameLine(); ImGui::PushItemWidth(100);
+	edited |= ImGui::InputFieldEx(std::format("##Vec2YInput{}{}", name, id).c_str(), &value.y);
+	ImGuiHistory::path.pop();
+	ImGui::PopItemWidth();
+
+	if (edited) {
+		if (val._setter) val._setter->Apply(ptr, { Type::GetType(value) });
+		else              val.Get<Vector2>() = value;
+	}
+}
 
 const Vector2 Vector2::invalid = Vector2(std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity());
 const Vector2 Vector2::max = Vector2(std::numeric_limits<float>::max(), std::numeric_limits<float>::max());

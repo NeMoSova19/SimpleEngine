@@ -2,6 +2,25 @@
 #include <Editor/ProjectData.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <queue>
+#include <Editor/Components/CommandHistory.hpp>
+#include <Engine/Window/Window.hpp>
+
+void SceneManager::OnHistoryChanged()
+{
+	auto win = Window::allOpenedWindows.front();
+	auto title = win->GetTitle();
+
+	if (savedStep == CommandHistory::GetCurrentStep()) {
+		if (title.ends_with(L"*")) {
+			win->SetTitle(title.substr(0, title.size() - 1));
+		}
+	}
+	else {
+		if (!title.ends_with(L"*")) {
+			win->SetTitle(title + L"*");
+		}
+	}
+}
 
 const std::list<std::shared_ptr<Scene>>& SceneManager::GetScenes()
 {
@@ -31,6 +50,14 @@ void SceneManager::Save()
 	scenesOnDelete.clear();
 
 	projectData.SaveProject();
+
+
+	savedStep = CommandHistory::GetCurrentStep();
+	auto win = Window::allOpenedWindows.front();
+	auto title = win->GetTitle();
+	if (title.ends_with(L"*")) {
+		win->SetTitle(title.substr(0, title.size() - 1));
+	}
 }
 
 void SceneManager::Reload()

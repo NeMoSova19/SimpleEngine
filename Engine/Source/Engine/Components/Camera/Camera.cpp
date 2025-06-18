@@ -19,87 +19,87 @@ void Camera::Update()
 	GetGameObject()->transform->SetGlobalPosition(target.lock()->transform->GetGlobalPosition());
 }
 
-#ifdef SIMPLE_EDITOR
-void Camera::OnMouseMove(MouseData md)
-{
-	if (!GetActive()) return;
-	auto go = GetGameObject();
-	if (!go) return;
-	if (go->GetName() != "EditorCamera") return;
-
-	bool contains{ false };
-	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
-	{
-		contains = w_ptr->ContainsPoint(md.windowPosition);
-	}
-	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
-		for (auto viewPort : ViewportGUI::allOpenedViewports) {
-			if (viewPort->renderTarget == w_ptr) {
-				contains |= viewPort->ContainsPoint(md.windowPosition);
-			}
-		}
-	}
-
-	if (cameraGrabbed || !cameraGrabbed && contains) 
-	{
-		if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
-			go->transform->Move(ScreenToWorld(0) - ScreenToWorld(md.delta));
-			cameraGrabbed = true;
-		}
-		else if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Release) {
-			cameraGrabbed = false;
-		}
-	}
-}
-
-void Camera::OnMouseWheel(MouseData md)
-{
-	if (!GetActive()) return;
-	auto go = GetGameObject();
-	if (go->GetName() != "EditorCamera") return;
-
-	bool contains{ false };
-	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
-	{
-		contains = w_ptr->ContainsPoint(md.windowPosition);
-	}
-	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
-		for (auto viewPort : ViewportGUI::allOpenedViewports) {
-			if (viewPort->renderTarget == w_ptr) {
-				contains |= viewPort->ContainsPoint(md.windowPosition);
-			}
-		}
-	}
-
-	if (!contains) return;
-
-	//Vector2 m1 = ScreenToWorld(md.windowPosition);
-	//Vector2 cPos = go->transform->GetGlobalPosition();
-	float dScale = 1;
-	if (md.wheel.y > 0) {
-		dScale = 1.03f;
-	}
-	else {
-		dScale = 0.97f;
-	}
-	//SetScale(view.GetScale() * dScale);
-	//
-	//go->transform->Move((cPos - m1) * (1 - dScale));
-	
-	float newScale = view.GetScale() * dScale;
-
-	if (newScale < 0.01f) newScale = 0.01f;
-	if (newScale > 10000.f) newScale = 10000.f;
-
-	view.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
-	go->transform->SetGlobalPosition(view.GetPosition());
-}
-#endif
-
-void Camera::OnEditable(EditData ed)
-{
-	//view.SetPosition(gameObject.lock()->transform->GetGlobalPosition());
-}
+//#ifdef SIMPLE_EDITOR
+//void Camera::OnMouseMove(MouseData md)
+//{
+//	if (!GetActive()) return;
+//	auto go = GetGameObject();
+//	if (!go) return;
+//	if (go->GetName() != "EditorCamera") return;
+//
+//	bool contains{ false };
+//	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+//	{
+//		contains = w_ptr->ContainsPoint(md.windowPosition);
+//	}
+//	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+//		for (auto viewPort : ViewportGUI::allOpenedViewports) {
+//			if (viewPort->renderTarget == w_ptr) {
+//				contains |= viewPort->ContainsPoint(md.windowPosition);
+//			}
+//		}
+//	}
+//
+//	if (cameraGrabbed || !cameraGrabbed && contains) 
+//	{
+//		if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
+//			go->transform->Move(ScreenToWorld(0) - ScreenToWorld(md.delta));
+//			cameraGrabbed = true;
+//		}
+//		else if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Release) {
+//			cameraGrabbed = false;
+//		}
+//	}
+//}
+//
+//void Camera::OnMouseWheel(MouseData md)
+//{
+//	if (!GetActive()) return;
+//	auto go = GetGameObject();
+//	if (go->GetName() != "EditorCamera") return;
+//
+//	bool contains{ false };
+//	if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(renderTarget))
+//	{
+//		contains = w_ptr->ContainsPoint(md.windowPosition);
+//	}
+//	else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(renderTarget)) {
+//		for (auto viewPort : ViewportGUI::allOpenedViewports) {
+//			if (viewPort->renderTarget == w_ptr) {
+//				contains |= viewPort->ContainsPoint(md.windowPosition);
+//			}
+//		}
+//	}
+//
+//	if (!contains) return;
+//
+//	//Vector2 m1 = ScreenToWorld(md.windowPosition);
+//	//Vector2 cPos = go->transform->GetGlobalPosition();
+//	float dScale = 1;
+//	if (md.wheel.y > 0) {
+//		dScale = 1.03f;
+//	}
+//	else {
+//		dScale = 0.97f;
+//	}
+//	//SetScale(view.GetScale() * dScale);
+//	//
+//	//go->transform->Move((cPos - m1) * (1 - dScale));
+//	
+//	float newScale = view.GetScale() * dScale;
+//
+//	if (newScale < 0.01f) newScale = 0.01f;
+//	if (newScale > 10000.f) newScale = 10000.f;
+//
+//	view.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
+//	go->transform->SetGlobalPosition(view.GetPosition());
+//}
+//#endif
+//
+//void Camera::OnEditable(EditData ed)
+//{
+//	//view.SetPosition(gameObject.lock()->transform->GetGlobalPosition());
+//}
 
 void Camera::Awake() {
 	auto go = gameObject.lock();
@@ -107,15 +107,14 @@ void Camera::Awake() {
 	instances.emplace_front(this);
 	index = instances.begin();
 
-	camera_sub += MouseModule::onMouseMove.Add(this, &Camera::OnMouseMove);
-	camera_sub += MouseModule::onMouseWheel.Add(this, &Camera::OnMouseWheel);
+	//camera_sub += MouseModule::onMouseMove.Add(this, &Camera::OnMouseMove);
+	//camera_sub += MouseModule::onMouseWheel.Add(this, &Camera::OnMouseWheel);
 }
 
 void Camera::OnDestroy() {
 	instances.erase(index);
 }
 
-#ifdef SIMPLE_EDITOR
 void Camera::OnDraft(Draft& draft)
 {
 	if (!GetActive()) return;
@@ -124,7 +123,6 @@ void Camera::OnDraft(Draft& draft)
 	
 	draft.DrawRectFrame(view.GetPosition(), view.GetSize());
 }
-#endif
 
 void Camera::SetHeight(float h) {
 	view.SetHeight(h);
@@ -144,7 +142,7 @@ std::shared_ptr<Camera> Camera::GetActiveCamera()
 	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
 		for (auto& cam : instances) {
 			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
-			if (cam->GetActive() && cam != instances.back()) return cam->GetGameObject()->GetComponent<Camera>();
+			if (cam->GetActive() && cam != instances.back()) return cam->GetSharedPtr<Camera>();
 		}
 	}
 	else {
@@ -153,7 +151,7 @@ std::shared_ptr<Camera> Camera::GetActiveCamera()
 #else
 	for (auto& cam : instances) {
 		if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
-		if (cam->GetActive()) return cam->GetGameObject()->GetComponent<Camera>();
+		if (cam->GetActive()) return cam->GetSharedPtr<Camera>();
 	}
 #endif
 	return nullptr;
@@ -372,61 +370,23 @@ void Camera::RenderAll()
 
 std::shared_ptr<Camera> Camera::GetActiveCameraContainingPoint(Vector2 point)
 {
-#ifdef SIMPLE_EDITOR
-	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
-		for (auto cam : instances) {
-			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
-
-			std::shared_ptr<RenderTarget> ptr = cam->renderTarget;
-			if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(ptr)) {
-				if (w_ptr->ContainsPoint(point))
-					return cam->GetGameObject()->GetComponent<Camera>();
-			}
-			else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
-				for (auto viewPort : ViewportGUI::allOpenedViewports) {
-					if (viewPort->renderTarget == w_ptr) {
-						if (viewPort->ContainsPoint(point))
-							return cam->GetGameObject()->GetComponent<Camera>();
-					}
-				}
-			}
-		}
-	}
-	else {
-		auto cam = instances.back();
-		std::shared_ptr<RenderTarget> ptr = cam->renderTarget;
-		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(ptr)) {
-			if (w_ptr->ContainsPoint(point))
-				return cam->GetGameObject()->GetComponent<Camera>();
-		}
-		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
-			for (auto viewPort : ViewportGUI::allOpenedViewports) {
-				if (viewPort->renderTarget == w_ptr) {
-					if (viewPort->ContainsPoint(point))
-						return cam->GetGameObject()->GetComponent<Camera>();
-				}
-			}
-		}
-	}
-#else
 	for (auto cam : instances) {
 		if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
 
-		RenderTarget* ptr = cam->renderTarget;
-		if (Window* w_ptr = dynamic_cast<Window*>(ptr)) {
+		std::shared_ptr<RenderTarget> ptr = cam->renderTarget;
+		if (std::shared_ptr<Window> w_ptr = std::dynamic_pointer_cast<Window>(ptr)) {
 			if (w_ptr->ContainsPoint(point))
-				return cam->GetGameObject()->GetComponent<Camera>();
+				return cam->GetSharedPtr<Camera>();
 		}
 		else if (std::shared_ptr<RenderTexture> w_ptr = std::dynamic_pointer_cast<RenderTexture>(ptr)) {
 			for (auto viewPort : ViewportGUI::allOpenedViewports) {
 				if (viewPort->renderTarget == w_ptr) {
 					if (viewPort->ContainsPoint(point))
-						return cam->GetGameObject()->GetComponent<Camera>();
+						return cam->GetSharedPtr<Camera>();
 				}
 			}
 		}
 	}
-#endif
 	return nullptr;
 }
 
@@ -434,10 +394,22 @@ std::shared_ptr<Camera> Camera::GetCameraOnRenderTarget(std::shared_ptr<RenderTa
 {
 	for (auto cam : Camera::instances) {
 		if (cam->renderTarget == target) {
-			return cam->GetGameObject()->GetComponent<Camera>();
+			return cam->GetSharedPtr<Camera>();
 		}
 	}
 	return nullptr;
+}
+
+std::list<std::shared_ptr<Camera>> Camera::GetCamerasOnRenderTarget(std::shared_ptr<RenderTarget> target)
+{
+	std::list<std::shared_ptr<Camera>> cams;
+	for (auto cam : Camera::instances) {
+		if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+		if (cam->renderTarget == target) {
+			cams.push_front(cam->GetSharedPtr<Camera>());
+		}
+	}
+	return cams;
 }
 
 Vector2 Camera::WorldToScreen(const Vector2& worldPos) const

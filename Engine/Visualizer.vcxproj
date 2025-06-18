@@ -13,6 +13,9 @@
   <ItemGroup>
     <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
+    <ClCompile Include="Source\Editor\Components\CommandHistory.cpp" />
+    <ClCompile Include="Source\Editor\Components\EditorCamera.cpp" />
+    <ClCompile Include="Source\Editor\Components\ICommand.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\ColliderGroups.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\ConvexHull.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Polygon.cpp" />
@@ -136,8 +139,11 @@
     <ClInclude Include="Includes\Discord\voice_manager.h" />
     <ClInclude Include="Includes\Editor\Components\AllComponentsGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\AudioGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\CommandHistory.hpp" />
     <ClInclude Include="Includes\Editor\Components\CompileGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\EditorCamera.hpp" />
     <ClInclude Include="Includes\Editor\Components\FileManagerGUI.hpp" />
+    <ClInclude Include="Includes\Editor\Components\ICommand.hpp" />
     <ClInclude Include="Includes\Editor\Components\InspectorGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\OverViewPortGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp" />
@@ -178,7 +184,6 @@
     <ClInclude Include="Includes\Engine\Components\Video\Video.hpp" />
     <ClInclude Include="Includes\Engine\Core\Color.hpp" />
     <ClInclude Include="Includes\Engine\Core\Component.hpp" />
-    <ClInclude Include="Includes\Engine\Core\Delegate.hpp" />
     <ClInclude Include="Includes\Engine\Core\Draft.hpp" />
     <ClInclude Include="Includes\Engine\Core\GameObject.hpp" />
     <ClInclude Include="Includes\Engine\Core\UniqueID.hpp" />

@@ -1,14 +1,14 @@
 #pragma once
-#include <Engine/Serialization/Defines.hpp>
-#include <Engine/FileManager/FileManager.hpp>
-#include <Engine/Core/UniqueID.hpp>
+//#include <Engine/Serialization/Defines.hpp>
+//#include <Engine/FileManager/FileManager.hpp>
+//#include <Engine/Core/UniqueID.hpp>
 #include <nlohmann/json.hpp>
 #include <unordered_map>
 #include <filesystem>
-#include <fstream>
+//#include <fstream>
 #include <string>
 #include <memory>
-#include <map>
+//#include <map>
 
 #ifndef BRIDGE_DLL
 

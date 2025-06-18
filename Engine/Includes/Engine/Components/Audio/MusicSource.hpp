@@ -159,6 +159,7 @@ struct SourceAudio : public virtual GraphicComponent, public virtual ITransformE
 	Engine engine;
 
 	CLASSREGISTER1(SourceAudio)
+		PATHFORCOMPONENT("Audio/")
 	ADDBASES(SourceAudio, GraphicComponent)
 	DEFINEVAR(SourceAudio, engine)
 	CLASSREGISTER2(SourceAudio)
@@ -178,6 +179,7 @@ struct AudioListener : public virtual GraphicComponent, public virtual ITransfor
 	float angle = 0;
 
 	CLASSREGISTER1(AudioListener)
+		PATHFORCOMPONENT("Audio/")
 	ADDBASES(AudioListener, GraphicComponent)
 	DEFINEVAR(AudioListener, angle)
 	DEFINEVAR(AudioListener, listener)

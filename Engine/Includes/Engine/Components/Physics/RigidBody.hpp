@@ -23,6 +23,7 @@ struct RigidBody : Component {
 	void NewVelocity(Vector2 vel);
 
 	CLASSREGISTER1(RigidBody)
+		PATHFORCOMPONENT("Physics/")
 	ADDBASES(RigidBody, Component)
 	DEFINEVAR(RigidBody, mass)
 	DEFINEVAR(RigidBody, velocity)

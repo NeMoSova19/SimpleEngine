@@ -1,6 +1,7 @@
+#include <Engine/Serialization/StaticClassInfo.hpp>
 #include <Engine/Serialization/Object.hpp>
 #include <Engine/Serialization/Type.hpp>
-#include <Engine/Serialization/StaticClassInfo.hpp>
+#include <Engine/Core/UniqueID.hpp>
 
 
 std::shared_ptr<SharedObject_> SharedObject_::GetSharedPtr() {
@@ -14,7 +15,7 @@ std::shared_ptr<SharedObject_> SharedObject_::GetSharedPtr() {
 
 void FileObject::SaveFileObject()
 {
-    SaveToFile();
+    if(!path.empty()) SaveToFile();
 }
 
 fs::path FileObject::GetPath() const

@@ -10,7 +10,7 @@ struct Hierarchy : public virtual GraphicComponent {
 
 	void OnGUI() override;
 	
-	bool RecursiveVisit(/*Scene const& scene, */std::shared_ptr<GameObject> go);
+	bool RecursiveVisit(/*Scene const& scene, */std::shared_ptr<GameObject> go, float parentIndent);
 
 	void VisitScenes();
 

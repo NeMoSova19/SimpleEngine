@@ -9,6 +9,7 @@ struct Point : Collider
 	Vector2 GetPosition() const;
 
 	CLASSREGISTER1(Point)
+		PATHFORCOMPONENT("Physics/")
 	ADDBASES(Point, Collider)
 	CLASSREGISTER2(Point)
 };

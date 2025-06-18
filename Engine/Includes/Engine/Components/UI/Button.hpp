@@ -55,6 +55,7 @@ protected:
 	bool _IsPressed { false };
 
 	CLASSREGISTER1(Button)
+	PATHFORCOMPONENT("UI/")
 	ADDBASES(Button, Component)
 	DEFINEVAR(Button, _IsPressed)
 	DEFINEVAR(Button, NormalColor)

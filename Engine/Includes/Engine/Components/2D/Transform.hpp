@@ -293,6 +293,7 @@ private:
 	}
 
 	CLASSREGISTER1(Transform)
+		PATHFORCOMPONENT("2D/")
 	PRIORITY(-1)
 
 	DEFINEMETHOD(Transform, SetterPosition)

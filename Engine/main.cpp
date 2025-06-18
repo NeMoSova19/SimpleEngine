@@ -33,6 +33,7 @@
 #include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Core/Color.hpp>
 #include <Engine/Scene/SceneManager.hpp>
+#include <Editor/Components/EditorCamera.hpp>
 
 
 
@@ -220,6 +221,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			}
 			
 			{
+				EditorCamera::RenderAll();
 				Camera::RenderAll();
 			}
 			{
@@ -257,14 +259,14 @@ void EditorCreation() {
 	inst->AddComponent<InspectorGUI>();
 	inst->AddComponent<FileManagerGUI>();
 	inst->AddComponent<OverViewPortGUI>();
-	inst->AddComponent<AllComponentsGUI>();
+	//inst->AddComponent<AllComponentsGUI>();
 
-	inst->AddComponent<ViewportGUI>();
+	//inst->AddComponent<ViewportGUI>();
 
 	auto camera = GameObject::Create("EditorCamera");
-	auto cam = camera->AddComponent<Camera>();
+	auto cam = camera->AddComponent<EditorCamera>();
 	cam->SetGridVisible();
-	cam->SetBgColor(RGBA(70 / 255.f, 100 / 255.f, 160 / 255.f, 1.f));
+	cam->SetBgColor(RGBA(0.27451f, 0.39216f, 0.64f, 1.0f));
 	cam->SetHeight(windowPtr->GetSize().y);
 }
 

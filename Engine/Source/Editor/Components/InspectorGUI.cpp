@@ -1,4 +1,4 @@
-#include <Editor/Components/InspectorGUI.hpp>
+п»ї#include <Editor/Components/InspectorGUI.hpp>
 #include <Engine/Serialization/Object.hpp>
 #include <Editor/Components/Hierarchy.hpp>
 #include <Engine/Core/GameObject.hpp>
@@ -43,7 +43,7 @@ void InspectorGUI::OnGUI()
         if (!Hierarchy::selectedObject.expired()) {
             auto obj = Hierarchy::selectedObject.lock();
 
-            // Редактирование имени объекта
+            // Р РµРґР°РєС‚РёСЂРѕРІР°РЅРёРµ РёРјРµРЅРё РѕР±СЉРµРєС‚Р°
             std::string objName{ obj->GetName() };
             if (ImGui::InputText("###ObjectName", &objName))
             {
@@ -58,7 +58,7 @@ void InspectorGUI::OnGUI()
             }
             ImGui::NewLine();
 
-            // Отображение компонентов в столбик
+            // РћС‚РѕР±СЂР°Р¶РµРЅРёРµ РєРѕРјРїРѕРЅРµРЅС‚РѕРІ РІ СЃС‚РѕР»Р±РёРє
             for (auto& val : obj->GetComponentsSorted()) {
 
                 bool alive = true;
@@ -66,12 +66,13 @@ void InspectorGUI::OnGUI()
                 
                 std::shared_ptr<void> orig_ptr = sci->cast_to_derived_from_component(val.component);
                 auto typeName = sci->name;
+                std::string uuid = val.component->GetUUID();
                 auto file = sci->file;
                 ImGui::PushID(typeName.c_str());
 
                 std::string headerLabel = typeName + "###" + std::to_string(val.hash) + val.component->GetUUID();
 
-                // Заголовок компонента с кнопкой троеточия
+                // Р—Р°РіРѕР»РѕРІРѕРє РєРѕРјРїРѕРЅРµРЅС‚Р° СЃ РєРЅРѕРїРєРѕР№ С‚СЂРѕРµС‚РѕС‡РёСЏ
                 if (ImGui::CollapsingHeader(headerLabel.c_str(), &alive, ImGuiTreeNodeFlags_DefaultOpen)) {
                     // isActive
                     if (typeName != "Transform") {
@@ -94,27 +95,32 @@ void InspectorGUI::OnGUI()
 
                     //ImGui::Columns(2, "VariableTable");
                     if (ImGui::BeginTable("VariableTable", 2,
-                        ImGuiTableFlags_BordersInnerV     // разделители между столбцами
-                        //| ImGuiTableFlags_Resizable         // чтобы можно было ресайзить
-                    /*| другие флаги по желанию */))
+                        ImGuiTableFlags_BordersInnerV     // СЂР°Р·РґРµР»РёС‚РµР»Рё РјРµР¶РґСѓ СЃС‚РѕР»Р±С†Р°РјРё
+                        //| ImGuiTableFlags_Resizable         // С‡С‚РѕР±С‹ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ СЂРµСЃР°Р№Р·РёС‚СЊ
+                    /*| РґСЂСѓРіРёРµ С„Р»Р°РіРё РїРѕ Р¶РµР»Р°РЅРёСЋ */))
                     {
-                        // настраиваем колонки
-                        ImGui::TableSetupColumn("Names", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, /*ширина=*/0.0f);
+                        // РЅР°СЃС‚СЂР°РёРІР°РµРј РєРѕР»РѕРЅРєРё
+                        ImGui::TableSetupColumn("Names", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, /*С€РёСЂРёРЅР°=*/0.0f);
                         ImGui::TableSetupColumn("Values", ImGuiTableColumnFlags_WidthStretch | ImGuiTableColumnFlags_NoResize);
-                        //ImGui::TableHeadersRow(); // (если не нужна строка заголовков — можно убрать)
+                        //ImGui::TableHeadersRow(); // (РµСЃР»Рё РЅРµ РЅСѓР¶РЅР° СЃС‚СЂРѕРєР° Р·Р°РіРѕР»РѕРІРєРѕРІ вЂ” РјРѕР¶РЅРѕ СѓР±СЂР°С‚СЊ)
 
-                        // Отображение свойств компонента
+                        // РћС‚РѕР±СЂР°Р¶РµРЅРёРµ СЃРІРѕР№СЃС‚РІ РєРѕРјРїРѕРЅРµРЅС‚Р°
+                        ImGuiHistory::path.push(std::to_string(sci->hash_code));
+                        ImGuiHistory::path.push(uuid);
 
                         if (sci->inspectorViewComponent) {
                             sci->inspectorViewComponent(val.component.get(), obj->GetName(), (size_t)(obj.get()));
                         }
                         else {
-                            RecursiveVisitClassInfo(orig_ptr, sci, [](std::shared_ptr<void> loc_ptr, std::shared_ptr<StaticClassInfo> ci)
+                            RecursiveVisitClassInfo(orig_ptr, sci, [&uuid](std::shared_ptr<void> loc_ptr, std::shared_ptr<StaticClassInfo> ci)
                                 {
                                     for (auto& p : ci->properties) 
                                     {
                                         Type t = p.GetType(loc_ptr.get());
+
+                                        ImGuiHistory::path.push(p.name);
                                         ImGui::DrawTypeVariable(p.name, t, (size_t)(loc_ptr.get()));
+                                        ImGuiHistory::path.pop();
                                     }
                                     for (auto& p : ci->methods) {
                                         if (p.second->GetTypeInfoArgs().size() == 0 && p.second->GetReturnType().type_name == "void") {
@@ -130,7 +136,10 @@ void InspectorGUI::OnGUI()
 
                         }
 
-                        //ImGui::Columns(1); // Возвращаемся к одному столбцу
+                        ImGuiHistory::path.pop();
+                        ImGuiHistory::path.pop();
+
+                        //ImGui::Columns(1); // Р’РѕР·РІСЂР°С‰Р°РµРјСЃСЏ Рє РѕРґРЅРѕРјСѓ СЃС‚РѕР»Р±С†Сѓ
                         ImGui::EndTable();
                     }
                 }
@@ -143,59 +152,128 @@ void InspectorGUI::OnGUI()
 
             ImGui::NewLine();
 
-            // Выпадающий список для добавления нового компонента
-            static std::string searchQuery{"0921834761Wdxkcksj#!~CXClvroiskc"}; // Переменная для хранения поискового запроса
+            // Р’С‹РїР°РґР°СЋС‰РёР№ СЃРїРёСЃРѕРє РґР»СЏ РґРѕР±Р°РІР»РµРЅРёСЏ РЅРѕРІРѕРіРѕ РєРѕРјРїРѕРЅРµРЅС‚Р°
+            static std::string searchQuery{"0921834761Wdxkcksj#!~CXClvroiskc"}; // РџРµСЂРµРјРµРЅРЅР°СЏ РґР»СЏ С…СЂР°РЅРµРЅРёСЏ РїРѕРёСЃРєРѕРІРѕРіРѕ Р·Р°РїСЂРѕСЃР°
             static std::string currentSearchQuery;
             static std::map<std::string, size_t> list;
+            static bool shouldFocus = true;
+            static bool showAddComponentWindow = false;
+            static std::map<std::string, std::map<std::string, size_t>> folders;
+             
 
             if (ImGui::Button("Add Component")) {
-                ImGui::OpenPopup("AddComponentPopup");
+                showAddComponentWindow = !showAddComponentWindow;
+                if(showAddComponentWindow) ImGui::SetNextWindowPos(ImGui::GetMousePos());
             }
 
-            if (ImGui::BeginPopup("AddComponentPopup")) {
-                // Поисковая строка
-                ImGui::InputText("Search", &currentSearchQuery);
+            if (showAddComponentWindow) {
+                // 1) Р—Р°РґР°С‘Рј СЃС‚Р°СЂС‚РѕРІС‹Р№ СЂР°Р·РјРµСЂ РїСЂРё РїРµСЂРІРѕРј РѕС‚РєСЂС‹С‚РёРё
+                ImGui::SetNextWindowSize(ImVec2(250, 350), ImGuiCond_FirstUseEver);
+                // 2) РћРіСЂР°РЅРёС‡РµРЅРёСЏ: РјРёРЅРёРјСѓРј 300Г—200, РјР°РєСЃРёРјСѓРј 800Г—600
+                ImGui::SetNextWindowSizeConstraints(ImVec2(200, 200), ImVec2(300, 600));
 
-                if (currentSearchQuery != searchQuery) {
-                    searchQuery = currentSearchQuery;
+                // Р¤Р»Р°РіРё: Р±РµР· Р·Р°РіРѕР»РѕРІРєР°, Р±РµР· СЂР°РјРєРё Рё Р±РµР· Р°РІС‚РѕРїРѕРґРіРѕРЅР° РїРѕРґ РєРѕРЅС‚РµРЅС‚
+                ImGuiWindowFlags flags =
+                    ImGuiWindowFlags_NoTitleBar |
+                    ImGuiWindowFlags_NoSavedSettings;
+                    //ImGuiWindowFlags_NoCollapse |
+                    //ImGuiWindowFlags_NoBringToFrontOnFocus; // РїРѕ Р¶РµР»Р°РЅРёСЋ
 
-                    list.clear();
+                // РћС‚РєСЂС‹РІР°РµРј РѕРєРЅРѕ; РІС‚РѕСЂС‹Рј РїР°СЂР°РјРµС‚СЂРѕРј вЂ” СѓРєР°Р·Р°С‚РµР»СЊ, С‡С‚РѕР±С‹ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ Р·Р°РєСЂС‹С‚СЊ РєСЂРµСЃС‚РёРєРѕРј
+                if (ImGui::Begin("##AddComponentWindow", &showAddComponentWindow, flags)) {
+                    // РџСЂРё РїРµСЂРІРѕРј РѕС‚РєСЂС‹С‚РёРё СЃС‚Р°РІРёРј С„РѕРєСѓСЃ РЅР° СЃС‚СЂРѕРєСѓ РїРѕРёСЃРєР°
+                    if (shouldFocus) {
+                        ImGui::SetKeyboardFocusHere();
+                        shouldFocus = false;
+                    }
 
-                    // Список доступных компонентов
-                    for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
-                        if (!value->is_component) continue;
+                    // РџРѕР»Рµ РїРѕРёСЃРєР°
+                    ImGui::InputText("Search", &currentSearchQuery);
 
-                        // Фильтрация по поисковому запросу
-                        if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
-                            list[value->name] = key;
+                    // Р•СЃР»Рё СЃС‚СЂРѕРєР° РїРѕРёСЃРєР° РёР·РјРµРЅРёР»Р°СЃСЊ вЂ” РїРµСЂРµСЃРѕР±РёСЂР°РµРј СЃРїРёСЃРєРё
+                    if (currentSearchQuery != searchQuery) {
+                        searchQuery = currentSearchQuery;
+                        list.clear();
+                        folders.clear();
+
+                        if (searchQuery.empty()) {
+                            // Р“СЂСѓРїРїРёСЂСѓРµРј РІСЃРµ РєРѕРјРїРѕРЅРµРЅС‚С‹ РїРѕ РїР°РїРєР°Рј
+                            for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
+                                if (!value->is_component) continue;
+                                const std::string& name = value->name;
+
+                                auto sci = StaticClassInfo::GetInfo(key);
+                                std::string path = sci->inspectorPathForComponent.string();
+                                if (!path.empty() && path.back() == '/')
+                                    path.pop_back();
+                                if (path.empty())
+                                    path = "Root";
+
+                                folders[path][name] = key;
+                            }
+                        }
+                        else {
+                            // РџР»РѕСЃРєРёР№ РѕС‚С„РёР»СЊС‚СЂРѕРІР°РЅРЅС‹Р№ СЃРїРёСЃРѕРє
+                            for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
+                                if (!value->is_component) continue;
+                                const std::string& name = value->name;
+                                if (FindIgnoreCase(name, searchQuery)) {
+                                    list[name] = key;
+                                }
+                            }
                         }
                     }
-                }
 
-                for (auto& [name, hash] : list) {
-                    if (obj->HasComponent(hash)) continue;
-                    if (ImGui::Selectable(name.c_str())) {
-                        obj->AddComponent(hash);
-                        searchQuery.clear(); // Очистить поиск после выбора
-                        ImGui::CloseCurrentPopup();
+                    // Р Р°Р·РјРµСЂ РѕР±Р»Р°СЃС‚Рё СЃ СЂРµР·СѓР»СЊС‚Р°С‚Р°РјРё
+                    ImVec2 childSize(0, ImGui::GetContentRegionAvail().y);
+                    ImGui::BeginChild("##components_scroll", childSize, false,
+                        ImGuiWindowFlags_AlwaysVerticalScrollbar);
+
+                    if (searchQuery.empty()) {
+                        // РџРѕРєР°Р·С‹РІР°РµРј РґРµСЂРµРІРѕ РїР°РїРѕРє
+                        for (auto& [folderName, items] : folders) {
+                            if (ImGui::TreeNode(folderName.c_str())) {
+                                ImGui::Indent();
+                                for (auto& [name, hash] : items) {
+                                    if (obj->HasComponent(hash)) continue;
+                                    if (ImGui::Selectable(name.c_str())) {
+                                        obj->AddComponent(hash);
+                                        // РЎР±СЂРѕСЃ СЃРѕСЃС‚РѕСЏРЅРёСЏ
+                                        searchQuery.clear();
+                                        currentSearchQuery.clear();
+                                        shouldFocus = true;
+                                        ImGui::CloseCurrentPopup(); // РµСЃР»Рё РіРґРµ-С‚Рѕ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ
+                                        showAddComponentWindow = false;
+                                    }
+                                }
+                                ImGui::Unindent();
+                                ImGui::TreePop();
+                            }
+                        }
                     }
+                    else {
+                        // РџР»РѕСЃРєРёР№ СЃРїРёСЃРѕРє РїРѕ С„РёР»СЊС‚СЂСѓ
+                        for (auto& [name, hash] : list) {
+                            if (obj->HasComponent(hash)) continue;
+                            if (ImGui::Selectable(name.c_str())) {
+                                obj->AddComponent(hash);
+                                searchQuery.clear();
+                                currentSearchQuery.clear();
+                                shouldFocus = true;
+                                ImGui::CloseCurrentPopup();
+                                showAddComponentWindow = false;
+                            }
+                        }
+                    }
+
+                    ImGui::EndChild();
                 }
+                ImGui::End(); // РєРѕРЅРµС† РѕРєРЅР°
 
-                // Список доступных компонентов
-                //for (const auto& [key, value] : StaticClassInfo::GetTypeRegistry()) {
-                //    if (value->is_component && !obj->HasComponent(key)) {
-                //        // Фильтрация по поисковому запросу
-                //        if (searchQuery.empty() || FindIgnoreCase(value->name, searchQuery)) {
-                //            if (ImGui::Selectable(value->name.c_str())) {
-                //                obj->AddComponent(key);
-                //                searchQuery.clear(); // Очистить поиск после выбора
-                //                ImGui::CloseCurrentPopup();
-                //            }
-                //        }
-                //    }
-                //}
-
-                ImGui::EndPopup();
+                // Р•СЃР»Рё РѕРєРЅРѕ Р·Р°РєСЂС‹Р»Рё (РєР»РёРє РїРѕ РєСЂРµСЃС‚РёРєСѓ) вЂ” СЃР±СЂРѕСЃ С„РѕРєСѓСЃР°
+                if (!showAddComponentWindow) {
+                    shouldFocus = true;
+                }
             }
         }
     }

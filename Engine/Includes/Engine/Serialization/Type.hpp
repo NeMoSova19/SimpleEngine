@@ -615,6 +615,12 @@ public:
     std::function<Json(void* ptr, Function*)> _to_json{ [](void* ptr, Function*) { return Json(); } }; ////////////////////
     std::function<void(void* ptr, Json, Function*)> _from_json{ [](void* ptr, Json, Function*) {} }; ////////////////////
 
+    using ToJsonFunction = Json(*)(void*);
+    using FromJsonFunction = void(*)(void*, Json const&);
+
+    ToJsonFunction _to_json_self{ nullptr };
+    FromJsonFunction _from_json_self{ nullptr };
+
     std::function<Type(void*)> _first;
     std::function<Type(void*)> _second;
     std::function<Type (void*)> _copy;
@@ -629,6 +635,8 @@ public:
     //std::function<std::shared_ptr<Object>(void*)> _cast_to_object_ptr{ [](void*) {return nullptr; } };
     std::function<std::shared_ptr<SharedObject_>(void*)> _cast_to_shared_object_ptr{ [](void*) {return nullptr; } };
     std::function<void (void*, std::shared_ptr<SharedObject_>)> _reset_shared;
+
+
 
 private:
     Typer() = default;
@@ -714,6 +722,8 @@ public:
 
     Type& operator = (Type const& other) noexcept
     {
+        this->_setter = other._setter;
+        this->_getter = other._getter;
         this->ptr       = other.ptr;
         this->type      = other.type;
         this->deleter   = other.deleter;
@@ -722,8 +732,8 @@ public:
     Type& operator = (Type&& other) noexcept
     {
         //this->ptr       = std::move(other.ptr);
-        //this->_setter   = std::move(other._setter);
-        //this->_getter   = std::move(other._getter);
+        this->_setter   = other._setter;
+        this->_getter   = other._getter;
         //this->type      = std::move(other.type);
         //this->deleter   = std::move(other.deleter);
         this->ptr       = other.ptr;
@@ -830,6 +840,11 @@ public:
         return *(T*)ptr;
     }
 
+    template<class T>
+    T& Get() const {
+        return *(T*)ptr;
+    }
+
     //Object* CastToObject() {
         //return type->_cast_to_object(ptr);
     //}
@@ -875,11 +890,7 @@ private:
 
 
 
-
-
-struct Function {
-
-    template <class ReturnType, class ClassType, class... Args>
+/*template <class ReturnType, class ClassType, class... Args>
     static std::shared_ptr<Function> GetFunction(ReturnType(*method)(Args...), ClassType const* instance) {
         std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
 
@@ -1105,30 +1116,265 @@ struct Function {
             };
 
         return result;
+    }*/
+
+struct Function {
+
+    // Вспомогательная функция-шаблон
+    template <class ReturnType, class ClassType, class... Args, std::size_t... I>
+    static ReturnType invoke_member_helper(
+        ReturnType(ClassType::* real)(Args...),
+        void* classPtr,
+        const std::vector<Type>& vec,
+        std::index_sequence<I...>)
+    {
+        ClassType* obj = static_cast<ClassType*>(classPtr);
+        // Распаковываем по индексу I каждый элемент vec и приводим к нужному типу
+        return std::invoke(real, obj, vec[I].template Get<std::remove_cvref_t<Args>>()...);
     }
 
-    Type operator()(std::list<Type> args) {
-        return func(args);
+
+    template <class ReturnType, class... Args, std::size_t... I>
+    static ReturnType invoke_function_helper(
+        ReturnType(*real)(Args...),
+        const std::vector<Type>& vec,
+        std::index_sequence<I...>)
+    {
+        // Распаковываем по индексу I каждый элемент vec и приводим к нужному типу
+        return std::invoke(real, vec[I].template Get<std::remove_cvref_t<Args>>()...);
     }
 
-    Type Apply(std::list<Type> args = {}) {
-        return func(args);
+    template <class ReturnType, class... Args>
+    static std::shared_ptr<Function> GetFunction(ReturnType(*method)(Args...)) {
+
+        std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
+
+        result->needClassPtr = false;
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
+
+        result->func = [method](void*, std::vector<Type> const& arguments) -> Type
+            {
+                if (arguments.size() != sizeof...(Args)) {
+                    throw std::invalid_argument("Number of arguments does not match");
+                }
+
+                if constexpr (std::is_same_v<ReturnType, void>) {
+                    invoke_function_helper(method, arguments, std::make_index_sequence<sizeof...(Args)>{});
+                    return Type();
+                }
+                else {
+                    return Type::GetTypeTemp(invoke_function_helper(method, arguments, std::make_index_sequence<sizeof...(Args)>{}));
+                }
+            };
+
+        return result;
     }
 
-    const std::list<Typer>& GetTypeInfoArgs() {
+
+    template <class ReturnType, class ClassType, class... Args>
+    static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...)) {
+
+        std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
+
+        result->needClassPtr = true;
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
+
+        //alignas(ReturnType(ClassType::*)(Args...)) unsigned char storage[sizeof(ReturnType(ClassType::*)(Args...))];
+        //std::memcpy(storage, &method, sizeof method);
+
+        result->func = [method](void* classPtr, std::vector<Type> const& arguments) -> Type
+            {
+                if (arguments.size() != sizeof...(Args)) {
+                    throw std::invalid_argument("Number of arguments does not match");
+                }
+
+                //ReturnType(ClassType:: * real)(Args...);
+                //std::memcpy(&real, storage, sizeof real);
+
+                ClassType* _class = (ClassType*)classPtr;
+
+                if constexpr (std::is_same_v<ReturnType, void>) {
+                    invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    );
+                    return Type();
+                }
+                else {
+                    return Type::GetTypeTemp(invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    ));
+                }
+            };
+        return result;
+    }
+
+
+    template <class ReturnType, class ClassType, class... Args>
+    static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...) const) {
+
+        std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
+
+        result->needClassPtr = true;
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
+
+        //alignas(ReturnType(ClassType::*)(Args...)) unsigned char storage[sizeof(ReturnType(ClassType::*)(Args...))];
+        //std::memcpy(storage, &method, sizeof method);
+
+        result->func = [method](void* classPtr, std::vector<Type> const& arguments) -> Type
+            {
+                if (arguments.size() != sizeof...(Args)) {
+                    throw std::invalid_argument("Number of arguments does not match");
+                }
+
+                //ReturnType(ClassType:: * real)(Args...);
+                //std::memcpy(&real, storage, sizeof real);
+
+                ClassType* _class = (ClassType*)classPtr;
+
+                if constexpr (std::is_same_v<ReturnType, void>) {
+                    invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    );
+                    return Type();
+                }
+                else {
+                    return Type::GetTypeTemp(invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    ));
+                }
+            };
+        return result;
+    }
+
+    template <class ReturnType, class ClassType, class... Args>
+    static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...), ClassType* classPtr) {
+
+        std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
+
+        result->needClassPtr = false;
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
+
+        //alignas(ReturnType(ClassType::*)(Args...)) unsigned char storage[sizeof(ReturnType(ClassType::*)(Args...))];
+        //std::memcpy(storage, &method, sizeof method);
+
+        result->func = [method, classPtr](void*, std::vector<Type> const& arguments) -> Type
+            {
+                if (arguments.size() != sizeof...(Args)) {
+                    throw std::invalid_argument("Number of arguments does not match");
+                }
+
+                //ReturnType(ClassType:: * real)(Args...);
+                //std::memcpy(&real, storage, sizeof real);
+
+                if constexpr (std::is_same_v<ReturnType, void>) {
+                    invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        (void*)classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    );
+                    return Type();
+                }
+                else {
+                    return Type::GetTypeTemp(invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        (void*)classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    ));
+                }
+            };
+        return result;
+    }
+
+
+    template <class ReturnType, class ClassType, class... Args>
+    static std::shared_ptr<Function> GetFunction(ReturnType(ClassType::* method)(Args...) const, ClassType const* classPtr) {
+
+        std::shared_ptr<Function> result = std::shared_ptr<Function>(new Function);
+
+        result->needClassPtr = false;
+        result->args = { Typer::Get<Args>()... };
+        result->returnType = &Typer::Get<ReturnType>();
+
+        //alignas(ReturnType(ClassType::*)(Args...)) unsigned char storage[sizeof(ReturnType(ClassType::*)(Args...))];
+        //std::memcpy(storage, &method, sizeof method);
+
+        result->func = [method, classPtr](void*, std::vector<Type> const& arguments) -> Type
+            {
+                if (arguments.size() != sizeof...(Args)) {
+                    throw std::invalid_argument("Number of arguments does not match");
+                }
+
+                //ReturnType(ClassType:: * real)(Args...);
+                //std::memcpy(&real, storage, sizeof real);
+
+                if constexpr (std::is_same_v<ReturnType, void>) {
+                    invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        (void*)classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    );
+                    return Type();
+                }
+                else {
+                    return Type::GetTypeTemp(invoke_member_helper<ReturnType, ClassType, Args...>(
+                        method,
+                        (void*)classPtr,
+                        arguments,
+                        std::make_index_sequence<sizeof...(Args)>{}
+                    ));
+                }
+            };
+        return result;
+    }
+
+    
+
+    const std::vector<Typer>& GetTypeInfoArgs() {
         return args;
     }
     const Typer& GetReturnType() {
         return *returnType;
     }
 
-    bool needClassPtr{ false };
+    Type Apply(void* ptr, std::vector<Type> const& args = {}) {
+        return func(ptr, args);
+    }
+
+    Type Apply(std::vector<Type> const& args) {
+        return func(0, args);
+    }
+
+    Type Apply() {
+        return func(0, {});
+    }
+
 private:
     Function() = default;
 
-    std::function<Type(std::list<Type>)> func;
-    Typer* returnType;
-    std::list<Typer> args;
+
+    Typer* returnType{ nullptr };
+    std::vector<Typer> args;
+    bool needClassPtr{ false };
+    std::function<Type(void*, std::vector<Type>)> func;
 };
 
 
@@ -1292,7 +1538,7 @@ void Typer::FillEnum()
 template<class T>
 void Typer::FillChar()
 {
-    _to_json = [](void* ptr) { return Json(int(*(T*)ptr)); };
+    _to_json = [](void* ptr, Function*) { return Json(int(*(T*)ptr)); };
     if constexpr (concepts::is_char<T>() == concepts::CharType::ansi) {
         if constexpr (!concepts::is_const_v<T>)
             _from_json = [](void* ptr, Json js, Function*)
@@ -1558,10 +1804,14 @@ void Typer::FillObjectBased()
                     }
 
                     for (auto& u : sci->properties) {
+                        //if (u.type.type->_to_json_self) {
+                        //    res[u.name] = u.type.type->_to_json_self(u.getPtr(loc_ptr_));
+                        //    continue;
+                        //}
                         if (u.type.type->is_none) continue;
 
                         if (u.type._getter) {
-                            res[u.name] = u.type._getter->Apply({ Type::GetType(loc_ptr_) }).ToJson();
+                            res[u.name] = u.type._getter->Apply(loc_ptr_).ToJson();
                         }
                         else {
                             res[u.name] = u.type.type->_to_json(u.getPtr(loc_ptr_), 0);
@@ -1587,6 +1837,10 @@ void Typer::FillObjectBased()
                     }
 
                     for (auto& u : sci->properties) {
+                        //if (u.type.type->_from_json_self) {
+                        //    u.type.type->_from_json_self(u.getPtr(loc_ptr_), js[u.name]);
+                        //    continue;
+                        //}
                         if (u.type.type->is_none) continue;
                         if (!js.contains(u.name)) continue;
 
@@ -1599,7 +1853,7 @@ void Typer::FillObjectBased()
                                 else {
                                     copy.FromJson(js[u.name]);
                                 }
-                                u.type._setter->Apply({ Type::GetType(loc_ptr_), copy });
+                                u.type._setter->Apply(loc_ptr_, { copy });
                             }
                             else {
                                 u.type.type->_from_json(u.getPtr(loc_ptr_), js[u.name], 0);

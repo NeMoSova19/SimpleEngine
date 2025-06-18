@@ -30,6 +30,7 @@ struct Capsule : Collider
 	Vector2 GetAABBBottomRight() const;
 
 	CLASSREGISTER1(Capsule)
+		PATHFORCOMPONENT("Physics/")
 	ADDBASES(Capsule, Collider)
 	DEFINEVAR(Capsule, size)
 	CLASSREGISTER2(Capsule)

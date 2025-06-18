@@ -21,6 +21,7 @@ private:
     
     
     CLASSREGISTER1(ConvexHull)
+        PATHFORCOMPONENT("Physics/")
     ADDBASES(ConvexHull, Collider)
     DEFINEMETHOD(ConvexHull, BuildConvexHull)
     DEFINEVAR(ConvexHull, vertices)

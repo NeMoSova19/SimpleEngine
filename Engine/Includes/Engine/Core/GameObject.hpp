@@ -58,6 +58,7 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
     static std::shared_ptr<GameObject> Create(Text const& name = "GameObject");
     static std::shared_ptr<GameObject> CreateRoot(Text const& name);
     static std::shared_ptr<GameObject> CreateOnParent(Text const& name, std::shared_ptr<GameObject> parent);
+    static std::shared_ptr<GameObject> CreateOnParentWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos);
 
     // Методы управления иерархией
     void UnParent();

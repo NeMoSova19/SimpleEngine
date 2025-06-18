@@ -51,6 +51,7 @@ private:
 	static Json OnSaveData();
 
 	CLASSREGISTER1(ColliderGroup)
+		PATHFORCOMPONENT("Physics/")
 		type->inspectorViewPtr = inspectorViewPtr;
 	Scene::onLoadAditions["ColliderGroup"] = OnLoadData;
 	Scene::onSaveAditions["ColliderGroup"] = OnSaveData;

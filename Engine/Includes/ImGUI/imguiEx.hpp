@@ -2,6 +2,7 @@
 #include <limits>
 #include <stdint.h>
 #include <string>
+#include <stack>
 
 struct Function;
 struct Type;
@@ -158,8 +159,13 @@ namespace ImGui {
 }
 
 
+namespace ImGuiHistory {
 
+	extern std::stack<std::string> path;
 
+	void BeforeEdit(Type& var);
+	void AfterEdit(Type& var);
+}
 
 
 namespace ImGui {

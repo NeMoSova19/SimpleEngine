@@ -20,6 +20,7 @@ private:
     static void inspectorViewPtr(Type& var, std::string name, size_t id);
 
     CLASSREGISTER1(AudioFile)
+        PATHFORCOMPONENT("Audio/")
     ADDBASES(AudioFile, FileObject)
         type->inspectorViewPtr = inspectorViewPtr;
     CLASSREGISTER2(AudioFile)
@@ -54,6 +55,7 @@ public:
     State state{ State::Stopped };            // Состояние воспроизведения
 
     CLASSREGISTER1(SoundSource)
+        PATHFORCOMPONENT("Audio/")
     ADDBASES(SoundSource, Component)
     DEFINEMETHOD(SoundSource, FilePathSetter)
     DEFINEMETHOD(SoundSource, SetVolume)

@@ -4,6 +4,7 @@
 #include <string>
 #include <functional>
 #include <filesystem>
+#include <deque>
 
 
 #ifndef BRIDGE_DLL
@@ -57,7 +58,7 @@ struct StaticPropertiesData {
     TyperGS type;
 };
 
-struct StaticClassInfo {
+struct StaticClassInfo : std::enable_shared_from_this<StaticClassInfo> {
 public:
 
     template<class T>
@@ -70,6 +71,7 @@ public:
 
     std::string   name{ "none" };
     fs::path      file{ "none" };
+    fs::path      inspectorPathForComponent{ "custom/" };
     size_t        priority{ 0 };
     size_t        hash_code{ 0 };
     size_t        size_in_bytes{ 0 };
@@ -109,6 +111,10 @@ public:
     {
         GetTypeRegistry().erase(typeid(T).hash_code());
     }
+
+    Type FindByName(std::shared_ptr<void> derived, std::string name);
+    Type FindByPath(std::shared_ptr<void> derived, std::deque<std::string> path);
+    static bool FindTypeWithSetter(std::shared_ptr<StaticClassInfo>& sci, std::shared_ptr<void>& derived, std::deque<std::string>& path, Type& retType);
 
     StaticClassInfo(StaticClassInfo&&) = delete;
     StaticClassInfo(StaticClassInfo const&) = delete;

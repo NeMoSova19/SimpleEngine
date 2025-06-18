@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
+#include <Engine/Events/Delegate.hpp>
 
 
 struct AABB : Collider
@@ -12,12 +13,6 @@ struct AABB : Collider
 
 	void OnCollisionStay(CollisionInfoForCollider const& ci) override;
 
-	//void OnCollision(CollisionInfoForCollider const&) override;
-
-	//void OnTrigger(CollisionInfoForTrigger const& ii) override {
-	//	triggerState = ii.type == CollisionType::Stay;
-	//}
-
 	Vector2 GetTopLeft() const;
 
 	Vector2 GetCenter() const;
@@ -25,6 +20,7 @@ struct AABB : Collider
 	Vector2 GetBottomRight() const;
 
 	CLASSREGISTER1(AABB)
+	PATHFORCOMPONENT("Physics/")
 	ADDBASES(AABB, Collider)
 	DEFINEVAR(AABB, size)
 	CLASSREGISTER2(AABB)

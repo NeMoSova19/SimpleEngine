@@ -7,6 +7,7 @@
 struct Camera;
 
 struct Draft {
+    Draft() : camera(nullptr) {}
     Draft(Camera* camera) : camera(camera) {}
     struct Frame {
         std::shared_ptr<Vertex2DArray> va;

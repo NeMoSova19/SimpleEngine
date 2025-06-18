@@ -1,8 +1,7 @@
 #pragma once
-#include <Engine/Serialization/Object.hpp>
-#include <Engine/Serialization/Type.hpp>
-#include <Editor/ProjectData.hpp>
+#include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Localization/Text.hpp>
+#include <Editor/ProjectData.hpp>
 #include <filesystem>
 #include <list>
 

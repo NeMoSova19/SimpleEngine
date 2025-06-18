@@ -61,6 +61,20 @@ std::shared_ptr<GameObject> GameObject::CreateOnParent(Text const& name, std::sh
 	return go;
 }
 
+std::shared_ptr<GameObject> GameObject::CreateOnParentWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos)
+{
+	auto go = std::make_shared<GameObject>(name);
+	auto root = parent;
+	if (root) {
+		go->parent = root;
+		pos = std::min(pos, root->children.size());
+		auto it = std::next(root->children.begin(), pos);
+		root->children.insert(it, go);
+	}
+	go->transform = go->AddComponent<Transform>();
+	return go;
+}
+
 void GameObject::SetParent(std::shared_ptr<GameObject> newParentLock) {
 	if (parent.expired()) return;
 

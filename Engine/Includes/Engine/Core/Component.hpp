@@ -57,6 +57,7 @@ struct Camera;
 struct GraphicComponent : public virtual Component
 {
 	friend struct Camera;
+	friend struct EditorCamera;
 
 	virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены								| RenderAll
 	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	| RenderAll

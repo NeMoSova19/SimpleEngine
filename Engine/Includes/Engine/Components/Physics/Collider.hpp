@@ -3,7 +3,6 @@
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Components/Physics/ColliderGroups.hpp>
-
 #include <queue>
 
 struct Collider : GraphicComponent
@@ -20,7 +19,9 @@ struct Collider : GraphicComponent
 
 	static void OnDraftColliders(Draft& draft);
 
+
 	CLASSREGISTER1(Collider)
+	PATHFORCOMPONENT("Physics/")
 	ADDBASES(Collider, GraphicComponent)
 	DEFINEVAR(Collider, isTrigger)
 	DEFINEVAR(Collider, triggerState)

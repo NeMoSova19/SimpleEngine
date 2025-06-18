@@ -49,6 +49,7 @@ struct ControllerWASD : public Component
 	float speed = 500.f;
 	
 	CLASSREGISTER1(ControllerWASD)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(ControllerWASD, Component)
 	DEFINEVAR(ControllerWASD, speed)
 	CLASSREGISTER2(ControllerWASD)
@@ -84,6 +85,7 @@ struct ControllerArrow : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerArrow)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(ControllerArrow, ControllerWASD)
 	CLASSREGISTER2(ControllerArrow)
 };
@@ -117,6 +119,7 @@ struct ControllerTFGH : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerTFGH)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(ControllerTFGH, ControllerWASD)
 	CLASSREGISTER2(ControllerTFGH)
 };
@@ -151,6 +154,7 @@ struct ControllerIJKL : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerIJKL)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(ControllerIJKL, ControllerWASD)
 	CLASSREGISTER2(ControllerIJKL)
 };
@@ -209,6 +213,7 @@ struct ControllerADJump : ControllerWASD
 	}
 
 	CLASSREGISTER1(ControllerADJump)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(ControllerADJump, ControllerWASD)
 	CLASSREGISTER2(ControllerADJump)
 };
@@ -245,6 +250,7 @@ struct Controller3 : public Component
 	float speed = 1.f;
 
 	CLASSREGISTER1(Controller3)
+		PATHFORCOMPONENT("Input/")
 	ADDBASES(Controller3, Component)
 	DEFINEVAR(Controller3, speed)
 	CLASSREGISTER2(Controller3)

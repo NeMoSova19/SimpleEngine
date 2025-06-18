@@ -6,9 +6,9 @@
 #include <Engine/Window/SubWindow.hpp>
 #include <ImGUI/ImGUI.hpp>
 
-#ifdef SIMPLE_EDITOR
-#include <Engine/Events/IEventMouse.hpp>
-#endif
+//#ifdef SIMPLE_EDITOR
+//#include <Engine/Events/IEventMouse.hpp>
+//#endif
 
 #include <glm/gtc/type_ptr.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
@@ -17,24 +17,23 @@
 #include <Engine/Events/Subscribe.hpp>
 
 
-struct Camera : public virtual GraphicComponent,
-	virtual ITransformEditableHandler
+struct Camera : public virtual GraphicComponent
 {
 	void Update() override;
 
-#ifdef SIMPLE_EDITOR
-private:
-	Subscribe camera_sub;
-
-public:
-	void OnMouseMove(MouseData md);
-
-	void OnMouseWheel(MouseData md);
-
+//#ifdef SIMPLE_EDITOR
+//private:
+//	//Subscribe camera_sub;
+//
+//public:
+//	void OnMouseMove(MouseData md);
+//
+//	void OnMouseWheel(MouseData md);
+//
 	void OnDraft(Draft&) override;
-#endif
+//#endif
 
-	void OnEditable(EditData ed) override;
+	//void OnEditable(EditData ed) override;
 
 	// Инициализация камеры
 	void Awake() override;
@@ -77,6 +76,7 @@ public:
 	static std::shared_ptr<Camera> GetActiveCameraContainingPoint(Vector2 point);
 
 	static std::shared_ptr<Camera> GetCameraOnRenderTarget(std::shared_ptr<RenderTarget> target);
+	static std::list<std::shared_ptr<Camera>> GetCamerasOnRenderTarget(std::shared_ptr<RenderTarget> target);
 
 	void SetDepth(int16_t d) {
 		depth = d;
@@ -96,7 +96,7 @@ private:
 	View2D view;
 	int16_t depth = 0.0f;
 	bool gridVisible{ false };
-	RGBA bgColor{ 80 / 250.f, 120 / 250.f, 177 / 250.f };
+	RGBA bgColor{ 0.27451f, 0.39216f, 0.64f, 1.0f };
 	bool cameraGrabbed{ false };
 	//std::shared_ptr<RenderTarget> renderTarget{ Window::allOpenedWindows.back()->GetSharedPtr<RenderTarget>() };
 	std::shared_ptr<RenderTarget> renderTarget{ FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/ViewPort.rtex")};
@@ -131,6 +131,7 @@ private:
 	//float GetterRenderTarget();
 
 	CLASSREGISTER1(Camera)
+		PATHFORCOMPONENT("Camera/")
 		ADDBASES(Camera, GraphicComponent)
 		//type->methods2["SetScale"] = [](Object* ptr) 
 		//{

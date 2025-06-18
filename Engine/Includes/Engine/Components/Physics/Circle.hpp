@@ -21,6 +21,7 @@ struct Circle : Collider
 	float GetSquaredRadius() const;
 
 	CLASSREGISTER1(Circle)
+		PATHFORCOMPONENT("Physics/")
 	ADDBASES(Circle, Collider)
 	DEFINEVAR(Circle, radius)
 	CLASSREGISTER2(Circle)

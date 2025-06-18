@@ -13,6 +13,8 @@ public:
 private:
 	float left_p{ 0 }, top_p{ 0 }, right_p{ 0 }, bottom_p{ 0 };
 
-	EMPTYCLASSREGISTER(Mask)
+	CLASSREGISTER1(Mask)
+	PATHFORCOMPONENT("UI/")
+	CLASSREGISTER2(Mask)
 };
 

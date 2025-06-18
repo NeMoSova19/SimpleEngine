@@ -87,7 +87,7 @@ void OverViewPortGUI::OnGUI()
             pause = false;
             SceneManager::Reload();
             style.Colors[ImGuiCol_WindowBg].w = 1.f;
-            GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(true);
+            //GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(true);
         }
     }
     else {
@@ -97,7 +97,7 @@ void OverViewPortGUI::OnGUI()
             physicsActive = true;
             pause = false;
             style.Colors[ImGuiCol_WindowBg].w = 0.5f;
-            GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
+            //GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
         }
 
         ImGui::SameLine();
@@ -106,7 +106,7 @@ void OverViewPortGUI::OnGUI()
             FileObject::SaveAllFileObjects();
             SceneManager::Save();
             style.Colors[ImGuiCol_WindowBg].w = 0.5f;
-            GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
+            //GameObject::FindByName("EditorCamera")->GetComponent<Camera>()->SetActive(false);
 
             physicsActive = false;
             pause = true;

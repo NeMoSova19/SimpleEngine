@@ -102,7 +102,7 @@ void MouseModule::RefindUsers()
 
 			if (e->transform->Contains(mouseData.mappedPosition) && (!maskStack.empty() && RContains(maskStack.top(), mouseData.mappedPosition) || maskStack.empty()))
 			{
-				if (e->GetActive()) {
+				if (e->GetActive() && !e->HasComponent<Camera>()) {
 					foundUsers.emplace_front(e);
 				}
 			}
