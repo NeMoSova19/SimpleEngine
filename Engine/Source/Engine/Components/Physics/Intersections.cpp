@@ -12,7 +12,13 @@
 #include <source_location>
 #include <Engine/Debug/PerformanceProfiler.hpp>
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+static constexpr float GJK_EPS = 1e-6f;
+
+static const size_t GJK_MAX_ITER{ 30 };
+
+static const size_t EPA_MAX_VERTS{ 64 };
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -44,20 +50,11 @@ size_t GetHashCode() {
     return hash;
 }
 
-Vector2 TripleProduct(const Vector2& a, const Vector2& b, const Vector2& c) {
-    // (b * (a·c)) - (a * (b·c))
-    float adotc = a.DotProduct(c);
-    float bdotc = b.DotProduct(c);
-    return Vector2(b.x * adotc - a.x * bdotc, b.y * adotc - a.y * bdotc);
-}
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-static constexpr float DIR_EPSILON = 1e-6f;
 
 static Vector2 SupportCircle(std::shared_ptr<Collider> c, const Vector2& dir) {
     // Центр окружности + нормализованный dir * радиус
@@ -106,7 +103,7 @@ static Vector2 SupportCapsule(std::shared_ptr<Collider> capsule, const Vector2& 
     // 2) Добавочный вкладыш от «круга» радиуса r: r * normalize(d)
     // Если d ≈ (0,0), просто вернём один из centers
     float len2 = d.LengthSquared();
-    if (len2 < DIR_EPSILON) {
+    if (len2 < GJK_EPS) {
         return basePoint;
     }
     Vector2 dirNorm = d * (1.0f / std::sqrt(len2));
@@ -120,7 +117,7 @@ static Vector2 SupportLine(std::shared_ptr<Collider> line, const Vector2& dir) {
     Vector2 pB = l->GetPointB();
     float dpA = pA.DotProduct(dir);
     float dpB = pB.DotProduct(dir);
-    if (abs(dpA - dpB) < DIR_EPSILON) return (pA + pB) / 2.f;
+    if (abs(dpA - dpB) < GJK_EPS) return (pA + pB) / 2.f;
     return (dpA > dpB) ? pA : pB;
 }
 
@@ -135,60 +132,131 @@ static Vector2 SupportPoint(std::shared_ptr<Collider> point, const Vector2& dir)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-static bool HandleSimplex(std::vector<Vector2>& simplex, Vector2& dir) {
-    if (simplex.size() == 2) {
-        // Линия AB
-        Vector2 a = simplex[1];
-        Vector2 b = simplex[0];
-        Vector2 ab = b - a;
-        Vector2 ao = -a;
-        // Направление = перпендикуляр ab к oa
-        dir = TripleProduct(ab, ao, ab);
-        if (dir.IsZero()) {
-            // Если degenerate, просто в лево перпендикуляр
-            dir = ab.Perpendicular();
-        }
-    }
-    else if (simplex.size() == 3) {
-        // Треугольник ABC, где C = last, B = middle, A = first
-        Vector2 a = simplex[2];
-        Vector2 b = simplex[1];
-        Vector2 c = simplex[0];
-        Vector2 ab = b - a;
-        Vector2 ac = c - a;
-        Vector2 ao = -a;
-        // Перпендикуляры
-        Vector2 abPerp = TripleProduct(ac, ab, ab); // нормаль к AB, указывающая внутрь
-        Vector2 acPerp = TripleProduct(ab, ac, ac); // нормаль к AC
-        if (abPerp.DotProduct(ao) > 0) {
-            // Убираем точку C
-            simplex.erase(simplex.begin());
-            dir = abPerp;
-        }
-        else if (acPerp.DotProduct(ao) > 0) {
-            // Убираем точку B
-            simplex.erase(simplex.begin() + 1);
-            dir = acPerp;
-        }
-        else {
-            // Origin внутри треугольника
-            return true;
-        }
-    }
-    return false;
-}
-
 static Vector2 SupportMinkowski(
     std::shared_ptr<Collider> colA, std::function<Vector2(std::shared_ptr<Collider>, Vector2)> supportA,
     std::shared_ptr<Collider> colB, std::function<Vector2(std::shared_ptr<Collider>, Vector2)> supportB,
     const Vector2& dir)
 {
-    Vector2 supA = supportA(colA, dir);
-    Vector2 supB = supportB(colB, -dir);
-    return supA - supB;
+    return supportA(colA, dir) - supportB(colB, -dir);
 }
 
-static const size_t maxIterationsOfGJK{ 30 };
+static bool HandleSimplex(std::vector<Vector2>& simplex, Vector2& dir) {
+    // Двухточечный случай
+    if (simplex.size() == 2) {
+        Vector2 A = simplex[1];
+        Vector2 B = simplex[0];
+        Vector2 AB = B - A;
+        Vector2 AO = -A;
+
+        float abLenSqr = AB.LengthSquared();
+        if (abLenSqr < GJK_EPS) {
+            // Вырожденный отрезок: оставляем A
+            simplex.resize(1);
+            simplex[0] = A;
+            dir = Vector2{ 1.0f, 0.0f };
+            return false;
+        }
+
+        // Находим ближайшую точку на отрезке AB к Origin
+        float t = std::clamp(AO.DotProduct(AB) / abLenSqr, 0.0f, 1.0f);
+        Vector2 closest = A + AB * t;
+        dir = -closest;
+
+        if (t < GJK_EPS) {
+            // Ближайшая точка — A
+            simplex.resize(1);
+            simplex[0] = A;
+        }
+        else if (t > 1.0f - GJK_EPS) {
+            // Ближайшая точка — B
+            simplex.resize(1);
+            simplex[0] = B;
+        }
+        else {
+            // Внутри отрезка: сохраняем оба конца
+            simplex.resize(2);
+            simplex[0] = B;
+            simplex[1] = A;
+        }
+
+        return false;
+    }
+
+    // Трёхточечный случай
+    if (simplex.size() == 3) {
+        Vector2 A = simplex[2];
+        Vector2 B = simplex[1];
+        Vector2 C = simplex[0];
+        Vector2 AO = -A;
+
+        Vector2 AB = B - A;
+        Vector2 AC = C - A;
+        Vector2 BC = C - B;
+
+        float abLenSqr = AB.LengthSquared();
+        float acLenSqr = AC.LengthSquared();
+        float bcLenSqr = BC.LengthSquared();
+
+        // Если треугольник вырожден (одно из ребер почти ноль)
+        if (abLenSqr < GJK_EPS || acLenSqr < GJK_EPS || bcLenSqr < GJK_EPS) {
+            // Выбираем самое длинное ребро и сворачиваемся к двухточечному случаю
+            if (abLenSqr >= acLenSqr && abLenSqr >= bcLenSqr) {
+                // ребро AB
+                simplex.resize(2);
+                simplex[0] = B;
+                simplex[1] = A;
+            }
+            else if (acLenSqr >= abLenSqr && acLenSqr >= bcLenSqr) {
+                // ребро AC
+                simplex.resize(2);
+                simplex[0] = C;
+                simplex[1] = A;
+            }
+            else {
+                // ребро BC
+                simplex.resize(2);
+                simplex[0] = C;
+                simplex[1] = B;
+            }
+            // После редукции к 2 точкам, рекурсивно обработаем как size == 2
+            return HandleSimplex(simplex, dir);
+        }
+
+        // Нормаль к AB (внутренняя)
+        Vector2 abPerp{ AB.y, -AB.x };
+        if (abPerp.DotProduct(AC) > 0.0f) {
+            abPerp = -abPerp;
+        }
+        if (abPerp.DotProduct(AO) > 0.0f) {
+            // Origin за AB: удаляем C → {B, A}
+            simplex.resize(2);
+            simplex[0] = B;
+            simplex[1] = A;
+            dir = abPerp;
+            return false;
+        }
+
+        // Нормаль к AC (внутренняя)
+        Vector2 acPerp{ -AC.y, AC.x };
+        if (acPerp.DotProduct(AB) > 0.0f) {
+            acPerp = -acPerp;
+        }
+        if (acPerp.DotProduct(AO) > 0.0f) {
+            // Origin за AC: удаляем B → {C, A}
+            simplex.resize(2);
+            simplex[0] = C;
+            simplex[1] = A;
+            dir = acPerp;
+            return false;
+        }
+
+        // Если ни AB, ни AC не отсекают Origin, значит Origin внутри треугольника
+        return true;
+    }
+
+    // size <= 1
+    return false;
+}
 
 static bool GJKIntersectForEPA(
     std::shared_ptr<Collider> colA, std::function<Vector2(std::shared_ptr<Collider>, Vector2)> supportA,
@@ -198,12 +266,11 @@ static bool GJKIntersectForEPA(
     outSimplex.clear();
     Vector2 dir = Vector2{ 1.0f, 0.0f };
 
-    // Первый опорный
     Vector2 support = SupportMinkowski(colA, supportA, colB, supportB, dir);
     outSimplex.push_back(support);
     dir = -support;
 
-    for (int iter = 0; iter < maxIterationsOfGJK; ++iter) {
+    for (int iter = 0; iter < GJK_MAX_ITER; ++iter) {
         support = SupportMinkowski(colA, supportA, colB, supportB, dir);
         if (support.DotProduct(dir) <= 0) {
             return false;
@@ -223,12 +290,11 @@ static bool GJKIntersect(
     std::vector<Vector2> outSimplex;
     Vector2 dir{ 1.0f, 0.0f };
 
-    // Первый опорный
     Vector2 support = SupportMinkowski(colA, supportA, colB, supportB, dir);
     outSimplex.push_back(support);
     dir = -support;
 
-    for (int iter = 0; iter < maxIterationsOfGJK; ++iter) {
+    for (int iter = 0; iter < GJK_MAX_ITER; ++iter) {
         support = SupportMinkowski(colA, supportA, colB, supportB, dir);
         if (support.DotProduct(dir) <= 0) {
             return false;
@@ -242,9 +308,10 @@ static bool GJKIntersect(
 }
 
 struct EPAResult {
-    Vector2 normal{ 0, 0 };
-    float depth{ 0 };
+    Vector2 normal{ 0.0f, 0.0f };
+    float   depth{ 0.0f };
 };
+
 
 static EPAResult EPA(
     std::shared_ptr<Collider> colA, std::function<Vector2(std::shared_ptr<Collider>, Vector2)> supportA,
@@ -254,15 +321,11 @@ static EPAResult EPA(
     // Полигона представление:
     std::vector<Vector2> poly = simplex;
 
-    // Высота точности
-    const float epsilon = 0.0001f;
-    const int maxIter = 64;
-
-    for (int iter = 0; iter < maxIter; ++iter) {
+    for (int iter = 0; iter < EPA_MAX_VERTS; ++iter) {
         // 1) Найдём ближайшее ребро к началу координат
         float minDist = std::numeric_limits<float>::infinity();
         size_t closestIndex = 0;
-        Vector2 closestNormal{ 0, 0 };
+        Vector2 closestNormal{ 0.0f, 0.0f };
 
         for (size_t i = 0; i < poly.size(); ++i) {
             size_t j = (i + 1) % poly.size();
@@ -273,8 +336,8 @@ static EPAResult EPA(
             Vector2 normal = edge.Perpendicular().Normalize();
             // Проверим, что нормаль действительно указывает наружу: distance>0
             float distToOrigin = normal.DotProduct(a);
-            if (distToOrigin < 0) {
-                normal = normal * -1.0f;
+            if (distToOrigin < 0.0f) {
+                normal = -normal;
                 distToOrigin = normal.DotProduct(a);
             }
             if (distToOrigin < minDist) {
@@ -288,10 +351,12 @@ static EPAResult EPA(
         
         Vector2 p = SupportMinkowski(colA, supportA, colB, supportB, closestNormal);
         float d = p.DotProduct(closestNormal);
+
         // 3) Если нет существенного улучшения (в пределах epsilon), остановка
-        if (d - minDist < epsilon) {
+        if (d - minDist < GJK_EPS) {
             return { closestNormal, d };
         }
+
         // 4) Иначе вставляем новую точку в полигон перед closestIndex
         poly.insert(poly.begin() + closestIndex, p);
     }
@@ -306,24 +371,23 @@ static void findCollisionGJK(
 )
 {
     std::vector<Vector2> simplex;
-    if (GJKIntersectForEPA(a, supportA, b, supportB, simplex)) {
-        EPAResult er = EPA(a, supportA, b, supportB, simplex);
-        if (er.depth > 0) {
-            CollisionInfoForCollider ciA, ciB;
-            ciA.thisCollider = a;
-            ciA.otherCollider = b;
-            ciA.normal = er.normal * -1.0f; // коллизионная нормаль для A
-            ciA.depth = er.depth;
+    if (!GJKIntersectForEPA(a, supportA, b, supportB, simplex)) return;
 
-            ciB.thisCollider = b;
-            ciB.otherCollider = a;
-            ciB.normal = er.normal; // коллизионная нормаль для B
-            ciB.depth = er.depth;
+    EPAResult er = EPA(a, supportA, b, supportB, simplex);
+    if (er.depth <= 0.0f) return;
+    
+    CollisionInfoForCollider ciA, ciB;
+    ciA.thisCollider = a;
+    ciA.otherCollider = b;
+    ciA.normal = er.normal * -1.0f; // коллизионная нормаль для A
+    ciA.depth = er.depth;
 
-            Collider::collisionQueue.push({ ciA, ciB });
-        }
-    }
+    ciB.thisCollider = b;
+    ciB.otherCollider = a;
+    ciB.normal = er.normal; // коллизионная нормаль для B
+    ciB.depth = er.depth;
 
+    Collider::collisionQueue.push({ ciA, ciB });
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1007,7 +1071,7 @@ void findCollision(std::shared_ptr<Line> line1, std::shared_ptr<Line> line2)
     return; // Пересечения нет в пределах линий
 }
 
-// ok но нужно подробнее изучить случай с 1 точкой контакта (not tested)
+// ok
 void findCollision(std::shared_ptr<Line> line, std::shared_ptr<AABB> aabb)
 {
     CollisionInfoForCollider ciA, ciB;
@@ -1350,52 +1414,112 @@ void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Circle> circle) {
     Collider::collisionQueue.push({ ciA, ciB });
 }
 
-// wip
+// ok
 void findCollision(std::shared_ptr<AABB> aabb, std::shared_ptr<Capsule> capsule) {
-    // Границы AABB
-    const Vector2 aabbMin = aabb->GetTopLeft();     // Верхний левый угол
-    const Vector2 aabbMax = aabb->GetBottomRight(); // Нижний правый угол
+    // 1. Получаем границы AABB и данные по капсуле
+    const Vector2 aabbMin = aabb->GetTopLeft();
+    const Vector2 aabbMax = aabb->GetBottomRight();
 
-    // Центры и радиусы капсулы
     const Vector2 capsuleCircleA = capsule->GetCircleACenter();
     const Vector2 capsuleCircleB = capsule->GetCircleBCenter();
     const float capsuleRadius = capsule->GetRadius();
 
-    // 1. Находим ближайшую точку на AABB к капсуле
-    // Используем ограничение точки капсулы в пределах границ AABB
-    const Vector2 closestPointOnAABB = {
-        std::max(aabbMin.x, std::min(capsuleCircleA.x, aabbMax.x)),
-        std::max(aabbMin.y, std::min(capsuleCircleA.y, aabbMax.y))
+    // 2. Находим ближайшую точку на AABB к центру CircleA капсулы
+    Vector2 closestOnAABB = {
+        std::clamp(capsuleCircleA.x, aabbMin.x, aabbMax.x),
+        std::clamp(capsuleCircleA.y, aabbMin.y, aabbMax.y)
     };
 
-    // 2. Проверяем расстояние до сегмента капсулы (Capsule CircleA -> CircleB)
-    const Vector2 capsuleSegment = capsuleCircleB - capsuleCircleA;
+    // 3. Вычисляем вектор сегмента капсулы
+    Vector2 capsuleSegment = capsuleCircleB - capsuleCircleA;
     float segmentLength = capsuleSegment.Length();
 
-    // Проверка на нулевую длину сегмента
+    // 3a. Если сегмент вырожден (две окружности совпадают) — сводим к проверке Circle vs AABB
     if (segmentLength == 0.0f) {
-        return; // CollisionInfo(closestPointOnAABB, capsuleCircleA, (closestPointOnAABB - capsuleCircleA).LengthSquared() <= capsuleRadius * capsuleRadius);
+        // Проверяем расстояние от центра круга (CircleA) до прямоугольника
+        Vector2 diff = closestOnAABB - capsuleCircleA;
+        float distSq = diff.LengthSquared();
+
+        if (distSq > capsuleRadius * capsuleRadius) {
+            return;  // столкновения нет
+        }
+
+        float distance = std::sqrt(distSq);
+        float penetrationDepth = capsuleRadius - distance;
+        Vector2 penetrationNorm;
+
+        if (distance == 0.0f) {
+            // Точка точно совпадает с центром круга — задаём любую нормаль
+            penetrationNorm = Vector2(1.0f, 0.0f);
+        }
+        else {
+            penetrationNorm = diff / distance;  // нормализуем вектор diff
+        }
+
+        // Заполняем структуру для AABB
+        CollisionInfoForCollider ciA;
+        ciA.thisCollider = aabb;
+        ciA.otherCollider = capsule;
+        ciA.normal = penetrationNorm;  // нормаль от AABB к кругу
+        ciA.depth = penetrationDepth;
+
+        // Заполняем структуру для Capsule (круга)
+        CollisionInfoForCollider ciB;
+        ciB.thisCollider = capsule;
+        ciB.otherCollider = aabb;
+        ciB.normal = -penetrationNorm;   // нормаль от круга к AABB
+        ciB.depth = penetrationDepth;
+
+        Collider::collisionQueue.push({ ciA, ciB });
+        return;
     }
 
-    const Vector2 segmentDirection = capsuleSegment / segmentLength;
+    // 4. Нормализуем направление сегмента капсулы
+    Vector2 segmentDir = capsuleSegment / segmentLength;
 
-    // Проецируем ближайшую точку на сегмент капсулы
-    float projection = (closestPointOnAABB - capsuleCircleA).DotProduct(segmentDirection);
+    // 5. Проецируем точку closestOnAABB на сегмент (отрезок) капсулы
+    float t = (closestOnAABB - capsuleCircleA).DotProduct(segmentDir);
+    t = std::clamp(t, 0.0f, segmentLength);
+    Vector2 closestOnAxis = capsuleCircleA + segmentDir * t;
 
-    // Ограничиваем проекцию в пределах длины сегмента
-    projection = std::clamp(projection, 0.0f, segmentLength);
+    // 6. Вычисляем вектор от точки на оси капсулы к точке на AABB (без учёта радиуса)
+    Vector2 collisionVec = closestOnAABB - closestOnAxis;
+    float distSq = collisionVec.LengthSquared();
 
-    // 3. Находим ближайшую точку на границе капсулы (учитывая радиус) [Вычисляем точку на сегменте капсулы]
-    const Vector2 closestPointOnCapsule = capsuleCircleA + segmentDirection * projection;
-
-    // 4. Проверяем пересечение
-    Vector2 collisionVector = closestPointOnAABB - closestPointOnCapsule;
-
-    if (collisionVector.LengthSquared() <= capsuleRadius * capsuleRadius) {
-        Vector2 point1 = closestPointOnAABB;
-        Vector2 point2 = closestPointOnCapsule + collisionVector.SetNormalize() * capsuleRadius;
-        return;// CollisionInfo(point1, point2, true);
+    // 7. Если расстояние больше радиуса — нет столкновения
+    if (distSq > capsuleRadius * capsuleRadius) {
+        return;
     }
+
+    // 8. Есть пересечение: вычисляем глубину проникновения и нормаль
+    float distance = std::sqrt(distSq);
+    float penetrationDepth = capsuleRadius - distance;
+    Vector2 penetrationNorm;
+
+    if (distance == 0.0f) {
+        // Случай точного совпадения точки на AABB и точки на оси капсулы
+        penetrationNorm = Vector2(1.0f, 0.0f);
+    }
+    else {
+        penetrationNorm = collisionVec / distance;  // нормализуем
+    }
+
+    // 9. Заполняем CollisionInfo для AABB
+    CollisionInfoForCollider ciA;
+    ciA.thisCollider = aabb;
+    ciA.otherCollider = capsule;
+    ciA.normal = penetrationNorm;  // нормаль от AABB к капсуле
+    ciA.depth = penetrationDepth;
+
+    // 10. Заполняем CollisionInfo для Capsule
+    CollisionInfoForCollider ciB;
+    ciB.thisCollider = capsule;
+    ciB.otherCollider = aabb;
+    ciB.normal = -penetrationNorm;   // нормаль от капсулы к AABB
+    ciB.depth = penetrationDepth;
+
+    // 11. Добавляем в очередь столкновений
+    Collider::collisionQueue.push({ ciA, ciB });
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1728,11 +1852,11 @@ void FindCollision(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2, 
             findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Circle>(coll2));
         })) return;
     
-    //if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Capsule>(),
-    //    [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
-    //    {
-    //        findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
-    //    })) return;
+    if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Capsule>(),
+        [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
+        {
+            findCollision(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
+        })) return;
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
