@@ -122,6 +122,8 @@ void Camera::OnDraft(Draft& draft)
 	draft.SetColor(RGBA::Red);
 	
 	draft.DrawRectFrame(view.GetPosition(), view.GetSize());
+	
+	draft.DrawIcon(Draft::IconType::Camera, view.GetPosition());
 }
 
 void Camera::SetHeight(float h) {

@@ -7,6 +7,7 @@
 #include <Editor/Components/Hierarchy.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
+#include <Engine/Window/Time.hpp>
 
 
 
@@ -699,6 +700,8 @@ void EditorCamera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates r
 		rs.shader->Use();
 		rs.shader->SetUniform("model", glm::mat4(1));
 		rs.shader->SetUniform("projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+		if(rs.shader->HasUniform("u_time"))
+			rs.shader->SetUniform("u_time", totalTime.DeltaTimeForNow().count() / 1'000'000'000.f);
 	}
 	else
 	{

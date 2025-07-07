@@ -118,4 +118,4 @@ Time::_::~_() {
 }
 
 
-Time updateTime, fixedUpdateTime;
+Time updateTime, fixedUpdateTime, totalTime;

@@ -1,4 +1,6 @@
-﻿#include <Engine/Core/Draft.hpp>
+﻿#include <Engine/FileManager/FileManager.hpp>
+#include <Editor/Components/EditorCamera.hpp>
+#include <Engine/Core/Draft.hpp>
 #include <cmath>
 #include <numbers>
 
@@ -256,6 +258,72 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
     }
 
     (*frame.va)[34] = (*frame.va)[0];
+
+    frame.va->Update();
+}
+
+std::shared_ptr<GPUTexture> GetIconByType(Draft::IconType type) {
+    switch (type)
+    {
+    case Draft::IconType::Text:
+    {
+        static std::shared_ptr<GPUTexture> tex = GPUTexture::LoadFromFile(ResourceManager::EnginePath / "Textures" / "IconText.png");
+        return tex;
+    }
+    case Draft::IconType::Camera:
+    {
+        static std::shared_ptr<GPUTexture> tex = GPUTexture::LoadFromFile(ResourceManager::EnginePath / "Textures" / "IconCamera.png");
+        return tex;
+    }
+    case Draft::IconType::AudioEmitter:
+    {
+        static std::shared_ptr<GPUTexture> tex = GPUTexture::LoadFromFile(ResourceManager::EnginePath / "Textures" / "IconAudioEmitter.png");
+        return tex;
+    }
+    case Draft::IconType::AudioListener:
+    {
+        static std::shared_ptr<GPUTexture> tex = GPUTexture::LoadFromFile(ResourceManager::EnginePath / "Textures" / "IconAudioListener.png");
+        return tex;
+    }
+    case Draft::IconType::Other:
+    {
+        static std::shared_ptr<GPUTexture> tex = GPUTexture::LoadFromFile(ResourceManager::EnginePath / "Textures" / "IconOther.png");
+        return tex;
+    }
+    }
+    return nullptr;
+}
+
+void Draft::DrawIcon(IconType type, Vector2 position)
+{
+    auto texture = GetIconByType(type);
+
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
+    frame.texture = texture;
+
+    float k = 1.f;
+
+    auto cam = EditorCamera::GetActiveCamera();
+    if (cam) {
+        k = cam->GetView().GetScale();
+    }
+
+    auto p = position;
+    auto s = Vector2(texture->GetSize()) * (1.5f / k);
+    p -= s / 2;
+
+    (*frame.va)[0].position = { p.x, p.y };
+    (*frame.va)[1].position = { p.x + s.x, p.y };
+    (*frame.va)[2].position = { p.x + s.x, p.y + s.y };
+    (*frame.va)[3].position = { p.x, p.y + s.y };
+
+    (*frame.va)[0].uv = { 0, 0 };
+    (*frame.va)[1].uv = { 1, 0 };
+    (*frame.va)[2].uv = { 1, 1 };
+    (*frame.va)[3].uv = { 0, 1 };
 
     frame.va->Update();
 }

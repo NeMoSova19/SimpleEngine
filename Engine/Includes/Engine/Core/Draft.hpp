@@ -7,13 +7,21 @@
 struct Camera;
 
 struct Draft {
-    Draft() : camera(nullptr) {}
-    Draft(Camera* camera) : camera(camera) {}
+    Draft() {}
+    Draft(Camera* camera) {}
     struct Frame {
         std::shared_ptr<Vertex2DArray> va;
         std::shared_ptr<GPUTexture> texture;
     };
-    Camera* camera{ nullptr };
+    //Camera* camera{ nullptr };
+
+    enum class IconType {
+        Text,
+        Camera,
+        AudioEmitter,
+        AudioListener,
+        Other
+    };
 
     const std::deque<Frame> Iterate() const;
     void SetColor(RGBA color);
@@ -45,6 +53,7 @@ struct Draft {
     
     
     // TEXTURE
+    void DrawIcon(IconType type, Vector2 position);
     void DrawTexture(std::shared_ptr<GPUTexture> texture, Vector2 position, Vector2 size);
 
 private:

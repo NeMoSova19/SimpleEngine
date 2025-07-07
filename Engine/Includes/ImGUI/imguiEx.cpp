@@ -518,7 +518,7 @@ bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t
         float value;
         
         if (val._getter) {
-            value = val._getter->Apply({Type::GetType(ptr)}).Get<float>();
+            value = val._getter->Apply(ptr).Get<float>();
         }
         else {
             value = val.Get<float>();
@@ -527,7 +527,7 @@ bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t
         value = std::clamp(value + delta, min, max);
         
         if (val._setter) {
-            val._setter->Apply({ Type::GetType(ptr), Type::GetType(value)});
+            val._setter->Apply(ptr, {Type::GetType(value)});
         }
         else {
             val.Get<float>() = value;
@@ -569,7 +569,7 @@ bool ImGui::LabelTextEx(const char* label, const char* str_id, Type& val, size_t
         double value;
 
         if (val._getter) {
-            value = val._getter->Apply({ Type::GetType(ptr) }).Get<double>();
+            value = val._getter->Apply(ptr).Get<double>();
         }
         else {
             value = val.Get<double>();
@@ -820,7 +820,7 @@ bool ImGui::InputFieldExF(const char* str_id, Type& val, size_t id, float min, f
     static Json before;
 
     if (val._getter) {
-        value = val._getter->Apply({ Type::GetType(ptr) }).Get<float>();
+        value = val._getter->Apply(ptr).Get<float>();
     }
     else {
         value = val.Get<float>();
@@ -866,7 +866,7 @@ bool ImGui::InputFieldExF(const char* str_id, Type& val, size_t id, float min, f
                 value = std::clamp(std::stof(buf), min, max);
 
                 if (val._setter) {
-                    val._setter->Apply({ Type::GetType(ptr), Type::GetType(value) });
+                    val._setter->Apply(ptr, {Type::GetType(value) });
                 }
                 else {
                     val.Get<float>() = value;
@@ -891,7 +891,7 @@ bool ImGui::InputFieldExD(const char* str_id, Type& val, size_t id, double min, 
     static Json before;
 
     if (val._getter) {
-        value = val._getter->Apply({ Type::GetType(ptr) }).Get<double>();
+        value = val._getter->Apply(ptr).Get<double>();
     }
     else {
         value = val.Get<double>();
@@ -937,7 +937,7 @@ bool ImGui::InputFieldExD(const char* str_id, Type& val, size_t id, double min, 
                 value = std::clamp(std::stod(buf), min, max);
 
                 if (val._setter) {
-                    val._setter->Apply({ Type::GetType(ptr), Type::GetType(value) });
+                    val._setter->Apply(ptr, {Type::GetType(value) });
                 }
                 else {
                     val.Get<double>() = value;

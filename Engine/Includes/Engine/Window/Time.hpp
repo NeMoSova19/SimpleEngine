@@ -57,4 +57,4 @@ private:
 };
 
 
-extern Time updateTime, fixedUpdateTime;
+extern Time updateTime, fixedUpdateTime, totalTime;

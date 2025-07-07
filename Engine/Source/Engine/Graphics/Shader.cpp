@@ -100,6 +100,11 @@ void Shader::Use()
 	glUseProgram(id);
 }
 
+bool Shader::HasUniform(std::string const& name) const
+{
+    return glGetUniformLocation(id, name.c_str()) >= 0;
+}
+
 bool Shader::SetUniform(const std::string& name, float v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());

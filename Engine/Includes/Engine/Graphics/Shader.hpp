@@ -27,6 +27,8 @@ struct Shader : public FileObject
 
 	void Use();
 
+	bool HasUniform(std::string const& name) const;
+
 	bool SetUniform(std::string const& name, bool b); // В GLSL bool читается через целочисленный униформ
 	bool SetUniform(std::string const& name, float b);
 	bool SetUniform(std::string const& name, int b);
