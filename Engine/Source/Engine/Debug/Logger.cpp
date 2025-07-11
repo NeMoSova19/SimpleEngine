@@ -79,6 +79,8 @@ void Logger::Log(LogLevel logError, Text msg, uint8_t withStackTrace) {
 
 
     threadSync.lock();
+    __Init();
+    auto& history = __GetHistory();
 
     if (!history.empty()) {
         auto& last = history.back();
@@ -111,6 +113,9 @@ void Logger::SetLogLevel(LogLevel logLevel) {
 
 void Logger::ClearHistory()
 {
+    __Init();
+
+    auto& history = __GetHistory();
     if (!history.empty()) {
         auto& last = history.back();
         if (last.second.count > 1)
@@ -124,7 +129,7 @@ void Logger::ClearHistory()
 
 const std::list<std::pair<Logger::LogData, Zero>>& Logger::GetHistory()
 {
-    return history;
+    return __GetHistory();
 }
 
 
@@ -183,8 +188,38 @@ LoggerWstreambuf wlogBufE{ Logger::Error };
 
 #include <Engine/FileManager/FileManager.hpp>
 
-void Logger::Init()
+//void Logger::Init()
+//{
+//    std::cout.rdbuf(&logBufI);
+//    std::cerr.rdbuf(&logBufE);
+//    std::clog.rdbuf(&logBufI);
+//
+//    std::wcout.rdbuf(&wlogBufI);
+//    std::wcerr.rdbuf(&wlogBufE);
+//    std::wclog.rdbuf(&wlogBufI);
+//
+//    auto raw = "Logs/" + (std::string)GetTimedFileName();
+//    auto path = ResourceManager::CreateFileM(raw);
+//    
+//    if(path.empty()){
+//        std::cerr << "Can't create log file by name: " << raw << std::endl;
+//    }
+//    else {
+//        file.open(path);
+//    }
+//}
+
+std::list<std::pair<Logger::LogData, Zero>>& Logger::__GetHistory()
 {
+    static std::list<std::pair<Logger::LogData, Zero>> h;
+    return h;
+}
+
+extern std::vector<std::wstring> GetArgsW();
+
+int Logger::___Init() {
+    auto args = GetArgsW();
+
     std::cout.rdbuf(&logBufI);
     std::cerr.rdbuf(&logBufE);
     std::clog.rdbuf(&logBufI);
@@ -193,13 +228,43 @@ void Logger::Init()
     std::wcerr.rdbuf(&wlogBufE);
     std::wclog.rdbuf(&wlogBufI);
 
-    auto raw = "Logs/" + (std::string)GetTimedFileName();
-    auto path = ResourceManager::CreateFileM(raw);
+    fs::path path{ args.size() == 2 ? args[1] : L"./1" };
+    path = path.parent_path();
+    path = path / "Logs" / (std::string)GetTimedFileName();
+    //auto raw = "Logs/" + (std::string)GetTimedFileName();
+    path = ResourceManager::CreateFileM(path);
+
+    if (path.empty()) {
+        return -1;
+    }
+
+    file.open(path);
+    return 0;
     
-    if(path.empty()){
-        std::cerr << "Can't create log file by name: " << raw << std::endl;
-    }
-    else {
-        file.open(path);
-    }
+}
+
+int Logger::__Init()
+{
+    static int v = ___Init();
+    return v;
+}
+
+
+
+
+
+Logger::_::_()
+{
+    std::cout.rdbuf(&logBufI);
+    std::cerr.rdbuf(&logBufE);
+    std::clog.rdbuf(&logBufI);
+
+    std::wcout.rdbuf(&wlogBufI);
+    std::wcerr.rdbuf(&wlogBufE);
+    std::wclog.rdbuf(&wlogBufI);
+}
+
+Logger::_::~_()
+{
+    file.close();
 }

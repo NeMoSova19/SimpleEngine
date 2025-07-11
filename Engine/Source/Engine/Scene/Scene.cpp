@@ -22,7 +22,7 @@ Scene::Scene(Text _name) : isLoaded(true), isActive(true)
 Scene::Scene(const fs::path& path)
 {
 	filePath = path;
-    root = GameObject::CreateRoot(name);
+    root = GameObject::CreateRoot(path.filename().replace_extension().string());
 	LoadFromFile();
 }
 

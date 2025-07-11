@@ -44,7 +44,7 @@ struct FileManagerGUI : public virtual GraphicComponent {
 
     void RefreshDirectory();
 
-    void OnRefreshDirectory(DirectoryWatcher::FileEventType, fs::path, fs::path);
+    void OnRefreshDirectory(FileSystemEventType, fs::path);
 
     EMPTYCLASSREGISTER(FileManagerGUI)
 };

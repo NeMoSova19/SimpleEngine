@@ -37,9 +37,9 @@ bool IsDiscordRunning() {
 void Discord::Start() {
     if (!IsDiscordRunning()) return;
 
-    discord::Core* core{};
+    discord::Core* core;
     
-    auto result = discord::Core::Create(1320883728679043153, DiscordCreateFlags_Default, &core);
+    auto result = discord::Core::Create(1320883728679043153, 0, &core);
     state.core.reset(core);
     if (!state.core) {
         std::cout << "Failed to instantiate discord core! (err " << static_cast<int>(result) << ")\n";

@@ -284,37 +284,23 @@ void ResourceManager::SetProjectPath(const fs::path& path)
     fs::current_path(path);
 }
 
-void ResourceManager::DirectoryWatcherInit()
+inline Delegate<void(FileSystemEventType, fs::path)>& ResourceManager::GetFileSystemDelegate()
 {
-    if (directoryWatcher != nullptr) {
-        directoryWatcher.reset();
-    }
-    directoryWatcher = std::make_shared<DirectoryWatcher>(fs::current_path(), Callback);
+    static Delegate<void(FileSystemEventType, fs::path)> d;
+    return d;
 }
 
-#include <Engine/Localization/Converter.hpp>
+#include <Engine/FileManager/FileSystemEvents.hpp>
 
-void ResourceManager::Callback(DirectoryWatcher::FileEventType action, const std::vector<std::filesystem::path>& name)
+extern std::vector<std::wstring> GetArgsW();
+
+ResourceManager::_::_() 
 {
-
-    std::string u8str = _to_ANSI(name[0].wstring());
-
-    if (action == DirectoryWatcher::FileEventType::FILE_RENAMED) {
-        std::string u8str2 = _to_ANSI(name[1].wstring());
-        onFileSystemEdit(action, u8str, u8str2);
-        //for (auto& u : onFileSystemEdit) { u(action, u8str, u8str2); }
-        return;
-    }
-    onFileSystemEdit(action, u8str, "");
-    //for (auto& u : onFileSystemEdit) { u(action, u8str, ""); }
+    auto args = GetArgsW();
+    StartFileSystemLoop(args.size() == 2 ? fs::path(args[1]).parent_path() : L"./", &GetFileSystemDelegate());
 }
-//std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator ResourceManager::AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f)
-//{
-//    onFileSystemEdit.emplace_front(f);
-//    return onFileSystemEdit.begin();
-//}
-//
-//void ResourceManager::EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it)
-//{
-//    onFileSystemEdit.erase(it);
-//}
+
+ResourceManager::_::~_() 
+{
+    StopFileSystemLoop();
+}

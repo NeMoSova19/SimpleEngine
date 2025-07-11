@@ -400,14 +400,14 @@ void EditorCamera::Update()
 
 void EditorCamera::OnMouseButton(MouseData md)
 {
-	if (!is_active_window) return;
-	if (md.keys[(size_t)MouseData::MouseButton::Middle] != MouseData::ButtonState::Press) return;
-	if (!GetActive()) return;
-	auto go = GetGameObject();
-	if (!go) return;
-
-	this->view.SetScale(this->scale = 1.f);
-	go->transform->SetGlobalPosition(0);
+	//if (!is_active_window) return;
+	//if (md.keys[(size_t)MouseData::MouseButton::Middle] != MouseData::ButtonState::Press) return;
+	//if (!GetActive()) return;
+	//auto go = GetGameObject();
+	//if (!go) return;
+	//
+	//this->view.SetScale(this->scale = 1.f);
+	//go->transform->SetGlobalPosition(0);
 }
 
 void EditorCamera::OnMouseMove(MouseData md)
@@ -446,8 +446,8 @@ void EditorCamera::OnMouseWheel(MouseData md)
 
 	float newScale = view.GetScale() * (1 + delta);
 
-	if (newScale < 0.01f) newScale = 0.01f;
-	if (newScale > 10000.f) newScale = 10000.f;
+	if (newScale < 0.001f) newScale = 0.001f;
+	if (newScale > 1000.f) newScale = 1000.f;
 
 	view.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
 	go->transform->SetGlobalPosition(view.GetPosition());
@@ -475,8 +475,8 @@ void EditorCamera::SetHeight(float h) {
 
 void EditorCamera::SetScale(float s)
 {
-	if (s < 0.01f) s = 0.01f;
-	if (s > 10000.f) s = 10000.f;
+	if (s < 0.001f) s = 0.001f;
+	if (s > 1000.f) s = 1000.f;
 	view.SetScale(s);
 }
 

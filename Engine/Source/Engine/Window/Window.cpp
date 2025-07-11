@@ -269,7 +269,7 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 
 	// 7. Проверим результат
 	const GLubyte* version = glGetString(GL_VERSION);
-	std::cout << "OpenGL version: " << version << std::endl;
+	//std::cout << "OpenGL version: " << version << std::endl;
 
 
 	glEnable(GL_BLEND);

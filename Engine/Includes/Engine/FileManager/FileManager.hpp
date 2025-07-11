@@ -1,5 +1,6 @@
 #pragma once
-#include <Engine/FileManager/DirectoryWatcher.hpp>
+#include <Engine/FileManager/FileSystemEvents.hpp>
+//#include <Engine/FileManager/DirectoryWatcher.hpp>
 #include <Engine/Events/Delegate.hpp>
 #include <set>
 
@@ -73,19 +74,19 @@ public:
 
     static void SetProjectPath(const fs::path& path);
 
-    static void DirectoryWatcherInit();
+    static Delegate<void(FileSystemEventType, fs::path)>& GetFileSystemDelegate();
 
-    static void Callback(DirectoryWatcher::FileEventType, const std::vector<std::filesystem::path>&);
-
-    //static std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator AddCallbackOnFileSystemEdit(std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)> f);
-    //static void EraseCallbackOnFileSystemEdit(std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>>::iterator it);
-    
-    static inline std::shared_ptr<DirectoryWatcher> directoryWatcher{ nullptr };
-
-    //static inline std::list<std::function<void(DirectoryWatcher::FileEventType, fs::path const&, fs::path const&)>> onFileSystemEdit;
-    static inline Delegate<void(DirectoryWatcher::FileEventType, fs::path, fs::path)> onFileSystemEdit;
+    static inline Delegate<void(FileSystemEventType, fs::path)>& onFileSystemEdit{ GetFileSystemDelegate() };
 
     static inline fs::path EnginePath;
+
+private:
+
+    static inline struct _
+    {
+        _();
+        ~_();
+    } __init_class__;
 };
 
 

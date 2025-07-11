@@ -98,21 +98,15 @@ Logger режимы:
 */
 
 
-std::vector<std::wstring> GetArgs() 
+std::vector<std::wstring> GetArgsW() 
 {
 	int argc;
 	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 
 	std::vector<std::wstring> args(argc);
 
-	// Выводим аргументы командной строки
-	std::wcout << L"Count args: " << argc << std::endl;
-	for (int i = 0; i < argc; ++i) {
-		std::wcout << L"Arg [" << i << "]: " << argv[i] << std::endl;
-		args[i] = argv[i];
-	}
+	for (int i = 0; i < argc; ++i) args[i] = argv[i];
 
-	// Освобождаем память, выделенную функцией CommandLineToArgvW
 	LocalFree(argv);
 
 	return args;
@@ -129,10 +123,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
 
 	{
-		auto args = GetArgs();
+		auto args = GetArgsW();
 		//args.push_back(LR"(Projects\test\test.proj)");
 		//args.push_back(LR"(Projects\test1\test.proj)");
-		args.push_back(LR"(external\local-path\test.proj)");
+		//args.push_back(LR"(external\local-path\test.proj)");
+
 		if (args.size() < 2) {
 			//system("start Selecter.exe");
 			return -1;
@@ -147,9 +142,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		}
 
 		ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
-		Logger::Init();
-		//Compiler::Init();
-		ResourceManager::DirectoryWatcherInit();
 
 		windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
 
@@ -158,8 +150,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		PostEditorCreation();
 	}
 
-	Logger::LogInfo("Путь до движка: {}", ResourceManager::EnginePath.string());
-	Logger::LogInfo("Путь до проекта: {}", fs::current_path().string());
+	Logger::LogDbg("Путь до движка: {}", ResourceManager::EnginePath.string());
+	Logger::LogDbg("Путь до проекта: {}", fs::current_path().string());
 	
 	MouseModule::Init();
 	
@@ -250,7 +242,7 @@ void EditorCreation() {
 	auto inst = GameObject::Create("EditorInstance");
 	//inst->AddComponent<Test>();
 	inst->AddComponent<Console>();
-	inst->AddComponent<Discord>();
+	//inst->AddComponent<Discord>();
 	inst->AddComponent<Hierarchy>();
 	inst->AddComponent<CompileGUI>();
 	inst->AddComponent<Statistics>();
