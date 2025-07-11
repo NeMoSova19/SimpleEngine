@@ -419,3 +419,6 @@ FodyWeavers.xsd
 /Engine/Lib/Release/MiniAudio.lib
 /Engine/Lib/Release/VisualStudioAPI.lib
 /Engine/Lib/Bridge.lib
+/Engine/Bin/libuv.dll
+/Engine/Lib/Debug/libuv.lib
+/Engine/Visualizer.vcxproj.user
