@@ -128,7 +128,7 @@ void InspectorGUI::OnGUI()
                                             ImGui::TextUnformatted(p.first.c_str());
                                             ImGui::TableSetColumnIndex(1);
                                             if (ImGui::Button(std::format("run##{}{}", p.first, (size_t)(loc_ptr.get())).c_str())) {
-                                                p.second->Apply({ Type::GetTypeTemp((void*)(loc_ptr.get())) });
+                                                p.second->Apply(loc_ptr.get());
                                             }
                                         }
                                     }
