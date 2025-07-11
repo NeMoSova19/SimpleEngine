@@ -1,10 +1,10 @@
 // delegate.hpp
 #pragma once
-#include <Engine/Serialization/Defines.hpp>
-#include <Engine/Serialization/Type.hpp>
+//#include <Engine/Serialization/Defines.hpp>
+//#include <Engine/Serialization/Type.hpp>
 #include <Engine/Events/ISubscribe.hpp>
 #include <Engine/Events/Subscribe.hpp>
-#include <ImGUI/ImGUI.hpp>
+//#include <ImGUI/ImGUI.hpp>
 #include <functional>
 #include <memory>
 #include <list>
@@ -40,7 +40,7 @@ public:
     }
 
     void operator()(Args... args) const {
-        for (auto it = functions.rbegin(); it != functions.rend(); ++it) {
+        for (auto it = functions.rbegin(); it != functions.rend(); it++) {
             it->func( std::forward<Args>(args)... );
             //it->func->Apply(it->classPtr, { Type::GetTypeTemp(std::forward<Args>(args))... });
         }

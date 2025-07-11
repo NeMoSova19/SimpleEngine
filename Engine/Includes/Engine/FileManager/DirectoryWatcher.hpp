@@ -1,4 +1,5 @@
 #pragma once
+#include <Engine/Events/Delegate.hpp>
 #include <filesystem>
 #include <functional>
 #include <vector>
@@ -13,9 +14,9 @@ public:
         FILE_RENAMED,
     };
 
-    using Callback = std::function<void(FileEventType, const std::vector<std::filesystem::path>&)>;
+    //using Callback = std::function<void(FileEventType, const std::vector<std::filesystem::path>&)>;
 
-    DirectoryWatcher(const std::filesystem::path& rootPath, Callback callback);
+    DirectoryWatcher(const std::filesystem::path& rootPath, Delegate<void(FileEventType, std::filesystem::path, std::filesystem::path)>& callback);
     ~DirectoryWatcher();
 
 private:
@@ -23,8 +24,10 @@ private:
 
     void handleDirectoryChanges(char* buffer);
 
+    //Callback callback_;
+
     std::filesystem::path rootPath_;
-    Callback callback_;
     bool stopWatching_{ false };
     std::future<void> watcherFuture_;
+    Delegate<void(FileEventType, std::filesystem::path, std::filesystem::path)>* onFileSystemEdit;
 };

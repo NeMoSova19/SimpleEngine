@@ -95,11 +95,20 @@ struct Logger final {
 
 
 
-    static void Init();
+    //static void Init();
 private:
+    static std::list<std::pair<LogData, Zero>>& __GetHistory();
+    static int __Init();
+    static int ___Init();
 
-    static inline std::list<std::pair<LogData, Zero>> history;
+    //static inline std::list<std::pair<LogData, Zero>>& history{ __GetHistory() };
     static inline LogLevel minLogLevel{ LogLevel::Debug };
     static inline std::mutex threadSync;
     static inline std::basic_ofstream<char8_t> file;
+
+    static inline struct _
+    {
+        _();
+        ~_();
+    } __init_class__;
 };

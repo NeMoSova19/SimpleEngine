@@ -1,12 +1,14 @@
-#include <Engine/FileManager/FileManager.hpp>
 #include <Engine/FileManager/DirectoryWatcher.hpp>
+#include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Localization/Converter.hpp>
 #include <Windows.h>
 #include <iostream>
 #include <fstream>
 #include <filesystem>
 
-DirectoryWatcher::DirectoryWatcher(const std::filesystem::path& rootPath, Callback callback)
-    : rootPath_(rootPath), callback_(callback)
+
+DirectoryWatcher::DirectoryWatcher(const std::filesystem::path& rootPath, Delegate<void(FileEventType, std::filesystem::path, std::filesystem::path)>& callback)
+    : rootPath_(rootPath), onFileSystemEdit(&callback)
 {
     watcherFuture_ = std::async(std::launch::async, &DirectoryWatcher::watchDirectory, this);
 }
@@ -77,5 +79,14 @@ void DirectoryWatcher::handleDirectoryChanges(char* buffer) {
 
     } while (true);
 
-    callback_((FileEventType)action, paths);
+    //callback_((FileEventType)action, paths);
+
+    std::string u8str = _to_ANSI(paths[0].wstring());
+
+    if (action == DirectoryWatcher::FileEventType::FILE_RENAMED) {
+        std::string u8str2 = _to_ANSI(paths[1].wstring());
+        onFileSystemEdit->operator()((FileEventType)action, u8str, u8str2);
+        return;
+    }
+    onFileSystemEdit->operator()((FileEventType)action, u8str, "");
 }

@@ -279,7 +279,7 @@ void FileManagerGUI::RefreshDirectory() {
     }
 }
 
-void FileManagerGUI::OnRefreshDirectory(DirectoryWatcher::FileEventType, fs::path, fs::path)
+void FileManagerGUI::OnRefreshDirectory(FileSystemEventType, fs::path)
 {
     mutex.lock();
     RefreshDirectory();
