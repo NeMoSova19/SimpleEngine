@@ -24,6 +24,6 @@ private:
 	static void inspectorViewPtr(Type& var, std::string name, size_t id);
 
 	CLASSREGISTER1(Material)
-	CLASSREGISTER2(Material)
+	CLASSREGISTER2
 };
 

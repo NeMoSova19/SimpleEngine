@@ -26,6 +26,6 @@ private:
 	Subscribe mainWindow_sub;
 
 	CLASSREGISTER1(MainWindow)
-	ADDBASES(MainWindow, Component)
-	CLASSREGISTER2(MainWindow)
+	ADDBASES(Component)
+	CLASSREGISTER2
 };

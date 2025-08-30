@@ -1133,6 +1133,18 @@ struct Function {
         return std::invoke(real, obj, vec[I].template Get<std::remove_cvref_t<Args>>()...);
     }
 
+    template <class ReturnType, class ClassType, class... Args, std::size_t... I>
+    static ReturnType invoke_member_helper(
+        ReturnType(ClassType::* real)(Args...) const,
+        void* classPtr,
+        const std::vector<Type>& vec,
+        std::index_sequence<I...>)
+    {
+        ClassType* obj = static_cast<ClassType*>(classPtr);
+        // Распаковываем по индексу I каждый элемент vec и приводим к нужному типу
+        return std::invoke(real, obj, vec[I].template Get<std::remove_cvref_t<Args>>()...);
+    }
+
 
     template <class ReturnType, class... Args, std::size_t... I>
     static ReturnType invoke_function_helper(

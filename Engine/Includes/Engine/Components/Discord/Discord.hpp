@@ -17,6 +17,6 @@ struct Discord : public Component {
 
 	CLASSREGISTER1(Discord)
 		PATHFORCOMPONENT("Third party/")
-	ADDBASES(Discord, Component)
-	CLASSREGISTER2(Discord)
+	ADDBASES(Component)
+	CLASSREGISTER2
 };

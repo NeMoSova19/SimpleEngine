@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine/Core/Draft.hpp>
-#include <Engine/Graphics/Primitives.hpp>
+#include <Engine/Graphics/Vertex2D.hpp>
+#include <Engine/Graphics/Vertex3D.hpp>
 #include <Engine/Graphics/Shader.hpp>
 #include <Engine/Graphics/Texture.hpp>
 #include <Engine/Serialization/Serialization.hpp>
@@ -46,8 +47,8 @@ private:
 	bool isActive{ true };
 
 	CLASSREGISTER1(Component)
-	DEFINEVAR(Component, isActive)
-	CLASSREGISTER2(Component)
+	DEFINEVAR(isActive)
+	CLASSREGISTER2
 };
 
 struct Camera;
@@ -59,19 +60,26 @@ struct GraphicComponent : public virtual Component
 	friend struct Camera;
 	friend struct EditorCamera;
 
-	virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены								| RenderAll
-	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	| RenderAll
-	virtual void OnGUI() {};								 // вызывается для отрисовки интерфейса ImGui					| Render
+	virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
+	virtual void OnDraw3D(std::shared_ptr<Vertex3DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
+	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	
+	virtual void OnGUI() {};								 // вызывается для отрисовки интерфейса ImGui					
 
+protected:
+	RenderStates rs;
+	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
+	std::shared_ptr<Vertex3DArray> va3d = std::make_shared<Vertex3DArray>();
+	
 private:
 	void GraphicUpdate() {
 		OnDraw(va, rs);
 	}
+	void Graphic3dUpdate() {
+		OnDraw3D(va3d, rs);
+	}
 	
-	RenderStates rs;
-	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
 
 	CLASSREGISTER1(GraphicComponent)
-	ADDBASES(GraphicComponent, Component)
-	CLASSREGISTER2(GraphicComponent)
+	ADDBASES(Component)
+	CLASSREGISTER2
 };

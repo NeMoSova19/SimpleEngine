@@ -1,4 +1,5 @@
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/Transform2D.hpp>
+#include <Engine/Core/Transform3D.hpp>
 #include <Engine/Scene/SceneManager.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/Component.hpp>
@@ -9,9 +10,10 @@
 
 
 
-GameObject::GameObject(Text name) : name(name) {
+GameObject::GameObject(Text _name) : name(GetValidName(_name)) {
 	Logger::LogDbg(name + " created");
 	instances[GetUUID()] = this;
+	names.insert(name);
 }
 
 GameObject::~GameObject() {
@@ -25,6 +27,7 @@ GameObject::~GameObject() {
 	transform.reset();
 
 	instances.erase(GetUUID());
+	names.erase(name);
 	Logger::LogDbg(name + " destroyed");
 }
 
@@ -36,14 +39,31 @@ std::shared_ptr<GameObject> GameObject::Create(Text const& name) {
 		root->children.push_back(go);
 		//root->childrenCount++;
 	}
-	go->transform = go->AddComponent<Transform>();
+	go->transform = std::make_unique<Transform2D>();
+	go->transform->gameObject = go;
+	return go;
+}
+
+std::shared_ptr<GameObject> GameObject::Create3D(Text const& name)
+{
+	auto go = std::make_shared<GameObject>(name);
+	auto root = GetRoot();
+	if (root) {
+		go->parent = root;
+		root->children.push_back(go);
+		//root->childrenCount++;
+	}
+	go->transform = std::make_unique<Transform3D>();
+	go->transform->gameObject = go;
 	return go;
 }
 
 std::shared_ptr<GameObject> GameObject::CreateRoot(Text const& name)
 {
 	auto go = std::make_shared<GameObject>(name);
-	go->transform = go->AddComponent<Transform>();
+	go->transform = std::make_unique<Transform2D>();
+	go->transform->gameObject = go;
+	go->transform->SetSize(0);
 	//Logger::LogDbg("Root {} created", name.string());
 	return go;
 }
@@ -51,27 +71,58 @@ std::shared_ptr<GameObject> GameObject::CreateRoot(Text const& name)
 std::shared_ptr<GameObject> GameObject::CreateOnParent(Text const& name, std::shared_ptr<GameObject> parent)
 {
 	auto go = std::make_shared<GameObject>(name);
-	auto root = parent;
+	auto root = parent ? parent : GetRoot();
 	if (root) {
 		go->parent = root;
 		root->children.push_back(go);
 		//root->childrenCount++;
 	}
-	go->transform = go->AddComponent<Transform>();
+	go->transform = std::make_unique<Transform2D>();
+	go->transform->gameObject = go;
+	return go;
+}
+
+std::shared_ptr<GameObject> GameObject::CreateOnParent3D(Text const& name, std::shared_ptr<GameObject> parent)
+{
+	auto go = std::make_shared<GameObject>(name);
+	auto root = parent ? parent : GetRoot();
+	if (root) {
+		go->parent = root;
+		root->children.push_back(go);
+		//root->childrenCount++;
+	}
+	go->transform = std::make_unique<Transform3D>();
+	go->transform->gameObject = go;
 	return go;
 }
 
 std::shared_ptr<GameObject> GameObject::CreateOnParentWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos)
 {
 	auto go = std::make_shared<GameObject>(name);
-	auto root = parent;
+	auto root = parent ? parent : GetRoot();
 	if (root) {
 		go->parent = root;
 		pos = std::min(pos, root->children.size());
 		auto it = std::next(root->children.begin(), pos);
 		root->children.insert(it, go);
 	}
-	go->transform = go->AddComponent<Transform>();
+	go->transform = std::make_unique<Transform2D>();
+	go->transform->gameObject = go;
+	return go;
+}
+
+std::shared_ptr<GameObject> GameObject::CreateOnParent3DWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos)
+{
+	auto go = std::make_shared<GameObject>(name);
+	auto root = parent ? parent : GetRoot();
+	if (root) {
+		go->parent = root;
+		pos = std::min(pos, root->children.size());
+		auto it = std::next(root->children.begin(), pos);
+		root->children.insert(it, go);
+	}
+	go->transform = std::make_unique<Transform3D>();
+	go->transform->gameObject = go;
 	return go;
 }
 
@@ -240,7 +291,22 @@ std::shared_ptr<GameObject> GameObject::GetRoot() {
 
 std::shared_ptr<GameObject> GameObject::Copy()
 {
-	auto go = GameObject::Create(name + "-copy");
+	std::shared_ptr<GameObject> go;
+	Text newName = GetValidName(name);
+
+	if (void* transform_ptr = dynamic_cast<Transform2D*>(transform.get())) {
+		go = GameObject::Create(newName);
+		auto& typer = Typer::Get(typeid(Transform2D).hash_code());
+		typer._from_json(dynamic_cast<Transform2D*>(go->transform.get()), typer._to_json(transform_ptr, 0), 0);
+	}
+	else {
+		transform_ptr = dynamic_cast<Transform3D*>(transform.get());
+		go = GameObject::Create3D(newName);
+		auto& typer = Typer::Get(typeid(Transform3D).hash_code());
+		typer._from_json(dynamic_cast<Transform3D*>(go->transform.get()), typer._to_json(transform_ptr, 0), 0);
+	}
+
+
 	go->SetActive(isActive);
 	go->SetParent(parent);
 	go->SetNewPositionInParent(GetPositionInParent() + 1);
@@ -261,6 +327,164 @@ std::shared_ptr<GameObject> GameObject::Copy()
 	}
 
 	return go;
+}
+
+Json GameObject::SaveToJson()
+{
+	Json data;
+
+	data["name"] = Type::GetTypeTemp(GetName()).ToJson();
+	data["uuid"] = Type::GetTypeTemp(GetUUID()).ToJson();
+	data["isActive"] = Type::GetTypeTemp(GetActive()).ToJson();
+
+	auto& j_transform = data["transform"];
+	j_transform["uuid"] = Type::GetTypeTemp(transform->GetUUID()).ToJson();
+
+	if (Transform2D* ptr2d = dynamic_cast<Transform2D*>(transform.get())) {
+		j_transform["data"] = Typer::Get(typeid(Transform2D).hash_code())._to_json(ptr2d, 0);
+		j_transform["hash"] = typeid(Transform2D).hash_code();
+	}
+
+	else if (Transform3D* ptr3d = dynamic_cast<Transform3D*>(transform.get())) {
+		j_transform["data"] = Typer::Get(typeid(Transform3D).hash_code())._to_json(ptr3d, 0);
+		j_transform["hash"] = typeid(Transform3D).hash_code();
+	}
+
+	for (auto& pair : components) {
+		Json comp_data;
+		comp_data["hash"] = Type::GetType(pair.first).ToJson();
+		comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
+
+		auto sci = StaticClassInfo::GetInfo(pair.first);
+		auto ptr = sci->cast_to_derived_from_component(pair.second);
+		comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
+
+		data["components"].push_back(comp_data);
+	}
+
+	for (auto& child : children) {
+		data["children"].push_back(child->SaveToJson());
+	}
+
+	return data;
+}
+
+void GameObject::LoadFromJson(Json const& data, std::shared_ptr<GameObject> parent)
+{
+	Text name;
+	std::string uuid;
+	bool isActive;
+	size_t hash;
+	Typer::Get<Text>()._from_json(&name, data["name"], 0);
+	Typer::Get<std::string>()._from_json(&uuid, data["uuid"], 0);
+	Typer::Get<bool>()._from_json(&isActive, data["isActive"], 0);
+
+	auto& transform = data["transform"];
+	std::string transform_uuid;
+	size_t transform_hash;
+
+	Typer::Get<std::string>()._from_json(&transform_uuid, transform["uuid"], 0);
+	Typer::Get<size_t>()._from_json(&transform_hash, transform["hash"], 0);
+
+
+	std::shared_ptr<GameObject> obj;
+	void* transform_ptr{ nullptr };
+
+	if (transform_hash == typeid(Transform2D).hash_code()) {
+		obj = GameObject::CreateOnParent(name, parent);
+		transform_ptr = dynamic_cast<Transform2D*>(obj->transform.get());
+	}
+	else {
+		obj = GameObject::CreateOnParent3D(name, parent);
+		transform_ptr = dynamic_cast<Transform3D*>(obj->transform.get());
+	}
+	obj->transform->SetUUID(transform_uuid);
+	Typer::Get(transform_hash)._from_json(transform_ptr, transform["data"], 0);
+
+	obj->SetUUID(uuid);
+	obj->SetActive(isActive);
+
+	if(data.contains("components"))
+	for (auto& comp_data : data["components"]) {
+		Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
+		Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
+
+		if (!StaticClassInfo::HasType(hash)) {
+			Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
+			continue;
+		}
+
+		auto sci = StaticClassInfo::GetInfo(hash);
+		auto comp = obj->AddComponent(hash);
+
+		auto ptr = sci->cast_to_derived_from_component(comp);
+		Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
+		comp->SetUUID(uuid);
+	}
+
+	if(data.contains("children"))
+	for (auto& child : data["children"]) {
+		LoadFromJson(child, obj);
+	}
+}
+
+void GameObject::LoadFromJson(Json const& data, std::shared_ptr<GameObject> parent, size_t pos_on_parent)
+{
+	Text name;
+	std::string uuid;
+	bool isActive;
+	size_t hash;
+	Typer::Get<Text>()._from_json(&name, data["name"], 0);
+	Typer::Get<std::string>()._from_json(&uuid, data["uuid"], 0);
+	Typer::Get<bool>()._from_json(&isActive, data["isActive"], 0);
+
+	auto& transform = data["transform"];
+	std::string transform_uuid;
+	size_t transform_hash;
+
+	Typer::Get<std::string>()._from_json(&transform_uuid, transform["uuid"], 0);
+	Typer::Get<size_t>()._from_json(&transform_hash, transform["hash"], 0);
+
+
+	std::shared_ptr<GameObject> obj;
+	void* transform_ptr{ nullptr };
+
+	if (transform_hash == typeid(Transform2D).hash_code()) {
+		obj = GameObject::CreateOnParentWithPos(name, parent, pos_on_parent);
+		transform_ptr = dynamic_cast<Transform2D*>(obj->transform.get());
+	}
+	else {
+		obj = GameObject::CreateOnParent3DWithPos(name, parent, pos_on_parent);
+		transform_ptr = dynamic_cast<Transform3D*>(obj->transform.get());
+	}
+	obj->transform->SetUUID(transform_uuid);
+	Typer::Get(transform_hash)._from_json(transform_ptr, transform["data"], 0);
+
+	obj->SetUUID(uuid);
+	obj->SetActive(isActive);
+
+	if (data.contains("components"))
+		for (auto& comp_data : data["components"]) {
+			Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
+			Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
+
+			if (!StaticClassInfo::HasType(hash)) {
+				Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
+				continue;
+			}
+
+			auto sci = StaticClassInfo::GetInfo(hash);
+			auto comp = obj->AddComponent(hash);
+
+			auto ptr = sci->cast_to_derived_from_component(comp);
+			Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
+			comp->SetUUID(uuid);
+		}
+
+	if (data.contains("children"))
+		for (auto& child : data["children"]) {
+			LoadFromJson(child, obj);
+		}
 }
 
 bool GameObject::RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from) {
@@ -360,6 +584,15 @@ bool GameObject::GetActive()
 	return isActive;
 }
 
+void GameObject::SetName(Text const& _name)
+{
+	names.erase(name);
+
+	name = GetValidName(_name);
+
+	names.insert(name);
+}
+
 
 //void GameObject::Delete()
 //{
@@ -411,6 +644,31 @@ std::shared_ptr<Component> GameObject::AddComponent(size_t hash)
 		comp->Start();
 
 	return comp;
+}
+Text GameObject::GetValidName(Text preferredName)
+{
+	if (!names.contains(preferredName)) return preferredName;
+
+	if (preferredName.ends_with(')')) {
+		size_t pos = preferredName.rfind('(');
+		if (pos != std::string::npos) {
+			auto raw_ind = preferredName.substr(pos + 1);
+			raw_ind.pop_back();
+			size_t i = std::stoull(raw_ind); i++;
+			preferredName = preferredName.substr(0, pos);
+
+			for(;;i++) {
+				Text newName = preferredName + '(' + std::to_string(i) + ')';
+				if (!names.contains(newName)) return newName;
+			}
+		}
+	}
+
+	size_t i = 1;
+	for (;; i++) {
+		Text newName = preferredName + '(' + std::to_string(i) + ')';
+		if (!names.contains(newName)) return newName;
+	}
 }
 //void GameObject::RecursiveUpdateCounters(std::shared_ptr<GameObject> start, size_t shift)
 //{

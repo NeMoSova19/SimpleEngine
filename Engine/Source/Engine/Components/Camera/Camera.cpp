@@ -329,29 +329,29 @@ void ShowDockSpace() {
 
 void Camera::RenderAll()
 {
-	std::multimap<int8_t, Camera*> sortedCameras;
-
-#ifdef SIMPLE_EDITOR
-	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
-#endif
-		for (auto& cam : instances) {
-			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
-
-			sortedCameras.emplace(cam->depth, cam);
-		}
-
-		for (auto [key, value] : sortedCameras) {
-			value->Render();
-		}
-#ifdef SIMPLE_EDITOR
-	}
-	else {
-		for (auto cam : instances) {
-			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
-			cam->Render();
-		}
-	}
-#endif
+//	std::multimap<int8_t, Camera*> sortedCameras;
+//
+//#ifdef SIMPLE_EDITOR
+//	if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) {
+//#endif
+//		for (auto& cam : instances) {
+//			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+//
+//			sortedCameras.emplace(cam->depth, cam);
+//		}
+//
+//		for (auto [key, value] : sortedCameras) {
+//			value->Render();
+//		}
+//#ifdef SIMPLE_EDITOR
+//	}
+//	else {
+//		for (auto cam : instances) {
+//			if (!cam->GetActive() || !cam->GetGameObject()->GetActive()) continue;
+//			cam->Render();
+//		}
+//	}
+//#endif
 
 	Window::allOpenedWindows.front()->BindAsRenderTarget();
 	{

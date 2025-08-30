@@ -1,5 +1,6 @@
 #include <Engine/Components/2D/Image.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
+#include <Engine/Core/GameObject.hpp>
 
 
 void Image::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates& rs)
@@ -7,10 +8,14 @@ void Image::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates& rs)
 	va->SetPrimitiveType(PrimitiveType::TriangleFan);
 	va->Resize(4);
 
-	(*va)[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	(*va)[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	(*va)[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	(*va)[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);
+	auto& transform = GetGameObject()->transform;
+	auto posByPivot = transform->GetPosition(ITransform::Type::Global);
+	auto size_2 = transform->GetSize() / 2.f;
+
+	(*va)[0].position = posByPivot - size_2;
+	(*va)[1].position = posByPivot + Vector2(size_2.x, -size_2.y);
+	(*va)[2].position = posByPivot + size_2;
+	(*va)[3].position = posByPivot + Vector2(-size_2.x, size_2.y);
 
 	(*va)[0].color = (*va)[1].color = (*va)[2].color = (*va)[3].color = col;
 

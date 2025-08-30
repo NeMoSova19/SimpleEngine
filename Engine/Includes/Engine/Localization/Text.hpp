@@ -41,6 +41,9 @@ public:
     // Ищет первое вхождение строки str начиная с позиции pos
     size_t find(const Text& str, size_t pos = 0) const;
 
+    // Ищет первое вхождение строки str начиная с конца
+    size_t rfind(const Text& str) const;
+
     // Заменяет часть строки начиная с позиции pos длиной len на строку str
     void replace(size_t pos, size_t len, const Text& str);
 

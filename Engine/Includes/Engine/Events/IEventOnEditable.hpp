@@ -1,13 +1,13 @@
 #pragma once
 #include <Engine/Events/Events.hpp>
 
-struct IEventOnEditable : virtual IBaseEventHandler {
-
-	enum State {
-		Move,
-		Resize,
-		Both
-	};
+//struct IEventOnEditable : virtual IBaseEventHandler {
+//
+//	enum State {
+//		Move,
+//		Resize,
+//		Both
+//	};
 //
 //public:
 //	static void CallOnEditable(std::shared_ptr<GameObject> go, bool and_childs = false, State __arg1__ = Both) {
@@ -32,10 +32,10 @@ struct IEventOnEditable : virtual IBaseEventHandler {
 //	}
 //
 //protected:
-	virtual void OnEditable(State) {};
-	virtual void OnEditableParent(State) {};
-	virtual void OnEditableChildren(State) {};
-};
+//	virtual void OnEditable(State) {};
+//	virtual void OnEditableParent(State) {};
+//	virtual void OnEditableChildren(State) {};
+//};
 
 struct EditData : IBaseEventData {
 	enum State {

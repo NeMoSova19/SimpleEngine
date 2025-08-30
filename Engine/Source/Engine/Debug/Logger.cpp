@@ -1,4 +1,5 @@
 #include <Engine/Debug/Logger.hpp>
+#include <Statistics/Proc_Info.hpp>
 #include <Engine/Debug/StackTrace.hpp>
 #include <sstream>
 #include <iomanip>
@@ -215,10 +216,9 @@ std::list<std::pair<Logger::LogData, Zero>>& Logger::__GetHistory()
     return h;
 }
 
-extern std::vector<std::wstring> GetArgsW();
 
 int Logger::___Init() {
-    auto args = GetArgsW();
+    const auto& args = Proc_Info::WArgs();
 
     std::cout.rdbuf(&logBufI);
     std::cerr.rdbuf(&logBufE);

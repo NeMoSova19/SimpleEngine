@@ -36,5 +36,5 @@ protected:
 
     CLASSREGISTER1(RenderTarget)
     type->inspectorViewPtr = InspectorViewPtr;
-    CLASSREGISTER2(RenderTarget)
+    CLASSREGISTER2
 };

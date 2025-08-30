@@ -1,5 +1,6 @@
 #pragma once
 #include <Engine/Components/Audio/MusicSource.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Debug/Logger.hpp>
 #include <Miniaudio/miniaudio.h>

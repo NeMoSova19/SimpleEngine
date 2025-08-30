@@ -1,6 +1,7 @@
 #include <Engine/Components/Physics/RigidBody.hpp>
+#include <Engine/Core/ITransform.hpp>
+#include <Engine/Core/GameObject.hpp>
 #include <Engine/Window/Time.hpp>
-#include <Engine/Components/2D/Transform.hpp>
 
 //void RigidBody::FixedUpdate()
 //{
@@ -23,7 +24,7 @@
 void RigidBody::FixedUpdate()
 {
     const float deltaTime = fixedUpdateTime.GetUpdateTime().count()/1000000000.f;// .DeltaTimeSeconds();
-    auto tr = GetGameObject()->transform;
+    auto& tr = GetGameObject()->transform;
 
     // добавляем гравитационное ускорение с учетом массы
     force += gravity * gravityScale * mass;

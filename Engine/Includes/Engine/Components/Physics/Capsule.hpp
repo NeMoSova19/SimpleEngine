@@ -31,7 +31,7 @@ struct Capsule : Collider
 
 	CLASSREGISTER1(Capsule)
 		PATHFORCOMPONENT("Physics/")
-	ADDBASES(Capsule, Collider)
-	DEFINEVAR(Capsule, size)
-	CLASSREGISTER2(Capsule)
+	ADDBASES(Collider)
+	DEFINEVAR(size)
+	CLASSREGISTER2
 };

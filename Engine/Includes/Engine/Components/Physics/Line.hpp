@@ -31,10 +31,10 @@ struct Line : Collider
 
 	CLASSREGISTER1(Line)
 		PATHFORCOMPONENT("Physics/")
-	ADDBASES(Line, Collider)
-	DEFINEVAR(Line, pointA)
-	DEFINEVAR(Line, pointB)
-	DEFINEVAR(Line, infA)
-	DEFINEVAR(Line, infB)
-	CLASSREGISTER2(Line)
+	ADDBASES(Collider)
+	DEFINEVAR(pointA)
+	DEFINEVAR(pointB)
+	DEFINEVAR(infA)
+	DEFINEVAR(infB)
+	CLASSREGISTER2
 };

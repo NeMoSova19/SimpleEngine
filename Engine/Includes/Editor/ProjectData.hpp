@@ -22,11 +22,11 @@ struct ProjectData {
 	bool isSaved{ false };
 
 	CLASSREGISTER1(ProjectData)
-	DEFINEVAR(ProjectData, name)
-	DEFINEVAR(ProjectData, date)
-	DEFINEVAR(ProjectData, minVersion)
-	DEFINEVAR(ProjectData, loadedScenes)
-	CLASSREGISTER2(ProjectData)
+	DEFINEVAR(name)
+	DEFINEVAR(date)
+	DEFINEVAR(minVersion)
+	DEFINEVAR(loadedScenes)
+	CLASSREGISTER2
 };
 
 extern ProjectData projectData;

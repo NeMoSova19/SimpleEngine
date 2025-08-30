@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
 #include <Engine/Core/GameObject.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Window/Time.hpp>
 
@@ -50,9 +50,9 @@ struct ControllerWASD : public Component
 	
 	CLASSREGISTER1(ControllerWASD)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(ControllerWASD, Component)
-	DEFINEVAR(ControllerWASD, speed)
-	CLASSREGISTER2(ControllerWASD)
+	ADDBASES(Component)
+	DEFINEVAR(speed)
+	CLASSREGISTER2
 };
 
 struct ControllerArrow : ControllerWASD
@@ -86,8 +86,8 @@ struct ControllerArrow : ControllerWASD
 
 	CLASSREGISTER1(ControllerArrow)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(ControllerArrow, ControllerWASD)
-	CLASSREGISTER2(ControllerArrow)
+	ADDBASES(ControllerWASD)
+	CLASSREGISTER2
 };
 
 struct ControllerTFGH : ControllerWASD
@@ -120,8 +120,8 @@ struct ControllerTFGH : ControllerWASD
 
 	CLASSREGISTER1(ControllerTFGH)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(ControllerTFGH, ControllerWASD)
-	CLASSREGISTER2(ControllerTFGH)
+	ADDBASES(ControllerWASD)
+	CLASSREGISTER2
 };
 
 
@@ -155,67 +155,62 @@ struct ControllerIJKL : ControllerWASD
 
 	CLASSREGISTER1(ControllerIJKL)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(ControllerIJKL, ControllerWASD)
-	CLASSREGISTER2(ControllerIJKL)
+	ADDBASES(ControllerWASD)
+	CLASSREGISTER2
 };
 
 #include <Engine/Components/Physics/RigidBody.hpp>
 
-struct ControllerADJump : ControllerWASD
+struct ControllerADJump : public Component
 {
+	Subscribe controller_sub;
+
 	void Awake() override {
-		speed = 700.f;
+		controller_sub += KeyboardModule::onKeyPress.Add(this, &ControllerADJump::OnKeyPress);
+		controller_sub += KeyboardModule::onKeyRelease.Add(this, &ControllerADJump::OnKeyRelease);
 	}
 
-	void OnKeyPress(KeyData kd) override {
+	void FixedUpdate() override {
+		if (!(dirs[0] || dirs[1] || dirs[2])) return;
+
+		auto go = GetGameObject();
+
+		if (!go->HasComponent<RigidBody>()) return;
+
+		auto rb = go->GetComponent<RigidBody>();
+		
+		rb->AddForce(Vector2(dirs[0] * (-1.f) + dirs[1] * 1.f, 0.f) * speed);
+		rb->AddForce(Vector2(0, dirs[2] * (-1.f)) * speed);
+	}
+
+	virtual void OnKeyPress(KeyData kd) {
 
 		switch (kd.code)
 		{
-		case Keyboard::Key::W:
-		{
-			if (GetGameObject()->HasComponent<RigidBody>()) {
-				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 0,-5 });
-			}
-		}
-			break;
-		case Keyboard::Key::A:
-		{
-			if (GetGameObject()->HasComponent<RigidBody>()) {
-				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ -1,0 });
-			}
-		} break;
-		case Keyboard::Key::D:
-		{
-			if (GetGameObject()->HasComponent<RigidBody>()) {
-				GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 1,0 });
-			}
-		} break;
+		case Keyboard::Key::A: dirs[0] = true; break;
+		case Keyboard::Key::D: dirs[1] = true; break;
+		case Keyboard::Key::Space: dirs[2] = true; break;
 		}
 
 	}
 
-	void OnKeyRelease(KeyData kd) override {
-		//switch (kd.code)
-		//{
-		//case sf::Keyboard::A: 
-		//{
-		//	if (GetGameObject()->HasComponent<RigidBody>()) {
-		//		GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ 1,0 });
-		//	}
-		//} break;
-		//case sf::Keyboard::D: 
-		//{
-		//	if (GetGameObject()->HasComponent<RigidBody>()) {
-		//		GetGameObject()->GetComponent<RigidBody>()->AddVelocity({ -1,0 });
-		//	}
-		//} break;
-		//}
+	virtual void OnKeyRelease(KeyData kd) {
+		switch (kd.code)
+		{
+		case Keyboard::Key::A: dirs[0] = false; break;
+		case Keyboard::Key::D: dirs[1] = false; break;
+		case Keyboard::Key::Space: dirs[2] = false; break;
+		}
 	}
+
+	bool dirs[3] = { 0, 0, 0 };
+	float speed = 700.f;
 
 	CLASSREGISTER1(ControllerADJump)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(ControllerADJump, ControllerWASD)
-	CLASSREGISTER2(ControllerADJump)
+	ADDBASES(Component)
+	DEFINEVAR(speed)
+	CLASSREGISTER2
 };
 
 struct Controller3 : public Component
@@ -251,7 +246,7 @@ struct Controller3 : public Component
 
 	CLASSREGISTER1(Controller3)
 		PATHFORCOMPONENT("Input/")
-	ADDBASES(Controller3, Component)
-	DEFINEVAR(Controller3, speed)
-	CLASSREGISTER2(Controller3)
+	ADDBASES(Component)
+	DEFINEVAR(speed)
+	CLASSREGISTER2
 };

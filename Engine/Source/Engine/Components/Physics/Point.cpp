@@ -1,5 +1,5 @@
 #include <Engine/Components/Physics/Point.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 
 void Point::OnDraft(Draft& draft)
 {

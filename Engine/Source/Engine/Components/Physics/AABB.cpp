@@ -1,5 +1,5 @@
 #include <Engine/Components/Physics/AABB.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 
 void AABB::Init(const Vector2& size)

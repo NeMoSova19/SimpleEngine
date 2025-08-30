@@ -8,10 +8,11 @@
 #include <Engine/Settings.hpp>
 #include <Engine/Localization/Text.hpp>
 #include <set>
+#include <unordered_set>
 #include <Engine/Serialization/Serialization.hpp>
 #include <ImGUI/imgui.h>
 
-struct Transform;
+struct ITransform;
 struct Component;
 
 struct ComponentWithPriorityID {
@@ -42,8 +43,8 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
     friend Scene;
 
     // Публичные поля
-    std::shared_ptr<Transform>        transform;
-    std::weak_ptr<GameObject>         parent;
+    std::unique_ptr<ITransform>     transform;
+    std::weak_ptr<GameObject>       parent;
     
     // Статические поля
     static inline bool programStarted{ false };
@@ -56,9 +57,12 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
 
     // Статические методы создания объектов
     static std::shared_ptr<GameObject> Create(Text const& name = "GameObject");
+    static std::shared_ptr<GameObject> Create3D(Text const& name = "GameObject");
     static std::shared_ptr<GameObject> CreateRoot(Text const& name);
     static std::shared_ptr<GameObject> CreateOnParent(Text const& name, std::shared_ptr<GameObject> parent);
+    static std::shared_ptr<GameObject> CreateOnParent3D(Text const& name, std::shared_ptr<GameObject> parent);
     static std::shared_ptr<GameObject> CreateOnParentWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos);
+    static std::shared_ptr<GameObject> CreateOnParent3DWithPos(Text const& name, std::shared_ptr<GameObject> parent, size_t pos);
 
     // Методы управления иерархией
     void UnParent();
@@ -120,7 +124,7 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
 
     // Методы работы с именем
     Text GetName() { return this->name; }
-    void SetName(Text const& name) { this->name = name; }
+    void SetName(Text const& name);
 
     // Методы доступа к детям
     std::list<std::shared_ptr<GameObject>>& GetChildren() { return children; }
@@ -129,6 +133,12 @@ struct VISUALIZER_DLL GameObject : public UUIDObject
     static std::unordered_map<std::string, GameObject*>& GetAllInstances() { return instances; }
 
     std::shared_ptr<GameObject> Copy();
+
+    Json SaveToJson();
+
+    static void LoadFromJson(Json const& data, std::shared_ptr<GameObject> parent);
+    
+    static void LoadFromJson(Json const& data, std::shared_ptr<GameObject> parent, size_t pos_on_parent);
     
 private:
 
@@ -139,9 +149,10 @@ private:
     Text                                            name{ "GameObject" };
 
     static inline std::unordered_map<std::string, GameObject*> instances{};
-
+    static inline std::unordered_set<Text> names;
 
     // Приватные методы
+    static Text GetValidName(Text prefferedName);
     std::shared_ptr<Component> AddComponent(std::shared_ptr<Component> comp, size_t hash);
     static bool RecursiveFind(std::shared_ptr<GameObject>&, std::shared_ptr<GameObject>, Text const&);
     bool RecursiveFind(std::shared_ptr<GameObject>& find, std::shared_ptr<GameObject> from = std::shared_ptr<GameObject>());
@@ -195,5 +206,5 @@ private:
                 ImGui::EndPopup();
             }
         };
-    CLASSREGISTER2(GameObject)
+    CLASSREGISTER2
 };

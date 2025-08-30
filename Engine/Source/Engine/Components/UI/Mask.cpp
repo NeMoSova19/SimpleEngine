@@ -1,6 +1,6 @@
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Components/UI/Mask.hpp>
-//#include <Engine/Window/Windower.hpp>
+#include <Engine/Core/GameObject.hpp>
 
 void Mask::SetPadding(float left, float top, float right, float bottom)
 {

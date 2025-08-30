@@ -22,6 +22,11 @@ size_t Text::find(const Text& str, size_t pos) const
 	return m_string.find(str, pos);
 }
 
+size_t Text::rfind(const Text& str) const
+{
+	return m_string.rfind(str);
+}
+
 void Text::replace(size_t pos, size_t len, const Text& str)
 {
 	m_string.replace(pos, len, str);

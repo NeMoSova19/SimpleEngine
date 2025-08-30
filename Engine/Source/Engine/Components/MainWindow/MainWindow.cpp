@@ -5,6 +5,7 @@
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Editor/Components/OverViewPortGUI.hpp>
 #include <Editor/Components/CommandHistory.hpp>
+#include <Editor/Components/EditorCamera.hpp>
 
 void MainWindow::Awake() {
 	mainWindow_sub += WindowModule::onWindowClosed.Add(this, &MainWindow::OnWindowClosed);
@@ -23,30 +24,41 @@ void MainWindow::OnKeyPress(KeyData kd)
 			if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
 				SceneManager::Save();
 				FileObject::SaveAllFileObjects();
-				//savedStep = CommandHistory::GetCurrentStep();
-				//auto win = Window::allOpenedWindows.front();
-				//auto title = win->GetTitle();
-				//if (title.ends_with(L"*")) {
-				//	win->SetTitle(title.substr(0, title.size() - 1));
-				//}
-				//Logger::LogWarn("Saved"); // сделать всплывающие сообщения справа снизу
 			}
 		}
 		break;
 	case Keyboard::Key::Z:
-		if (kd.control && !kd.shift) { // CTRL + Z | undo
-			if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
-				if (CommandHistory::CanUndo()) {
-					CommandHistory::Undo();
-					//Logger::LogWarn("undo"); // сделать всплывающие сообщения справа снизу
+		if (kd.control) { // CTRL
+			if (!kd.shift) { // CTRL + Z | undo
+				if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
+					if (CommandHistory::CanUndo()) {
+						CommandHistory::Undo();
+					}
+				}
+			}
+			else { // CTRL + SHIFT + Z | redo
+				if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
+					if (CommandHistory::CanRedo()) {
+						CommandHistory::Redo();
+					}
 				}
 			}
 		}
-		if (kd.control && kd.shift) { // CTRL + SHIFT + Z | redo
+		break;
+	case Keyboard::Key::Left:
+		if (kd.control) { // CTRL + <- | undo
+			if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
+				if (CommandHistory::CanUndo()) {
+					CommandHistory::Undo();
+				}
+			}
+		}
+		break;
+	case Keyboard::Key::Right:
+		if (kd.control) { // CTRL + -> | redo
 			if (!(OverViewPortGUI::physicsActive || OverViewPortGUI::pause)) {
 				if (CommandHistory::CanRedo()) {
 					CommandHistory::Redo();
-					//Logger::LogWarn("redo"); // сделать всплывающие сообщения справа снизу
 				}
 			}
 		}
@@ -65,6 +77,12 @@ void MainWindow::OnKeyPress(KeyData kd)
 		break;
 	case Keyboard::Key::F5:
 		updateTime.SetFps(0);
+		break;
+	case Keyboard::Key::F8:
+		EditorCamera::GetActiveCamera()->TurnOn2d();
+		break;
+	case Keyboard::Key::F9:
+		EditorCamera::GetActiveCamera()->TurnOn3d();
 		break;
 	}
 }

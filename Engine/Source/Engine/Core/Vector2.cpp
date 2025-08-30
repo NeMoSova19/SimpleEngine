@@ -1,6 +1,19 @@
 #include <Engine/Core/Vector2.hpp>
+#include <Engine/Core/Vector3.hpp>
+#include <ImGUI/ImGUI.hpp>
+#include <string>
 
 Vector2::Vector2(const Vector2& v)
+{
+	x = v.x;
+	y = v.y;
+}
+Vector2::Vector2(Vector3 const& v)
+{
+	x = v.x;
+	y = v.y;
+}
+Vector2::Vector2(Vector3&& v)
 {
 	x = v.x;
 	y = v.y;
@@ -129,10 +142,11 @@ Vector2& Vector2::MultiplyTermWise(Vector2 const& with)
 	return *this;
 }
 
-//Vector3 Vector2::cross_product(const Vector2& with) const
-//{
-//	return { 0.f, 0.f, x * with.y - y * with.x };
-//}
+Vector3 Vector2::CrossProduct(const Vector2& with) const
+{
+	return { 0.f, 0.f, x * with.y - y * with.x };
+}
+
 float Vector2::DotProduct(const Vector2& with) const
 {
 	return x * with.x + y * with.y;
@@ -177,10 +191,25 @@ Vector2& Vector2::SetInverse()
 
 Vector2& Vector2::SetNormalize()
 {
-	*this /= Length();
-	if (std::isinf(x) || std::isinf(y)) {
-		x = y = 0;
+	constexpr float epsilon = 1e-6f;
+	const float len = Length();
+
+	if (fabs(len - 1.0f) < epsilon) {
+		// Вектор уже нормализован
+		return *this;
 	}
+
+	if (len < epsilon) {
+		// Длина слишком мала — обнуляем
+		x = y = 0.0f;
+	}
+	else {
+		// Нормализация
+		float invLen = 1.0f / len;
+		x *= invLen;
+		y *= invLen;
+	}
+
 	return *this;
 }
 

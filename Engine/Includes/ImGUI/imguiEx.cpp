@@ -72,7 +72,7 @@ public:
             if (hasSetter) {
                 Type copy;
                 if (setter._getter) {
-                    copy = setter._getter->Apply({ Type::GetTypeTemp(derived.get()) });
+                    copy = setter._getter->Apply(derived.get());
                 }
                 else {
                     copy = setter.Copy();
@@ -87,7 +87,7 @@ public:
                 *current = from;
                 copy.FromJson(data);
                 
-                setter._setter->Apply({ Type::GetTypeTemp(derived.get()), copy });
+                setter._setter->Apply(derived.get(), { copy });
             }
             else {
                 setter.type->_from_json(setter.ptr, from, 0);

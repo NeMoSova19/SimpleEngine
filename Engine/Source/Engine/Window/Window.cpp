@@ -3,7 +3,9 @@
 #include <Engine/Events/WindowModule.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Window/Window.hpp>
+#include <Engine/Debug/PerformanceProfiler.hpp>
 #include <Windows.h>
+#include <../resource.h>
 
 
 #include <ImGui/imgui.h>
@@ -19,7 +21,7 @@
 
 //#include <Editor/Components/OverViewPortGUI.hpp>
 //#include <Engine/Debug/PerformanceProfiler.hpp>
-//#include <Engine/Components/2D/Transform.hpp>
+//#include <Engine/Core/ITransform.hpp>
 //#include <Engine/Components/UI/Mask.hpp>
 
 
@@ -158,28 +160,47 @@
 //	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
 //}
 
-HGLRC CreateModernContext(HDC hdc) {
-	// Атрибуты: версия OpenGL 4.5, профиль Core
-	int attribs[] = {
-		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
-		WGL_CONTEXT_MINOR_VERSION_ARB, 6,
-		WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
-		// Можно добавить флаг отладки:
-		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
-		0 // конец списка
-	};
-	
-	HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribs);
-	if (!hglrc) {
-		MessageBoxA(nullptr, "wglCreateContextAttribsARB failed", "Error", MB_OK);
-		exit(1);
-	}
-	return hglrc;
+//HGLRC CreateModernContext(HDC hdc) {
+//	// Атрибуты: версия OpenGL 4.5, профиль Core
+//	int attribs[] = {
+//		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
+//		WGL_CONTEXT_MINOR_VERSION_ARB, 6,
+//		WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
+//		// Можно добавить флаг отладки:
+//		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+//		0 // конец списка
+//	};
+//	
+//	HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribs);
+//	if (!hglrc) {
+//		MessageBoxA(nullptr, "wglCreateContextAttribsARB failed", "Error", MB_OK);
+//		exit(1);
+//	}
+//	return hglrc;
+//}
+
+bool IsSystemDarkThemeEnabled()
+{
+	DWORD value = 1;
+	DWORD size = sizeof(value);
+	RegGetValueA(
+		HKEY_CURRENT_USER,
+		"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+		"AppsUseLightTheme",
+		RRF_RT_REG_DWORD, nullptr, &value, &size
+	);
+	return value == 0; // 0 — ТЁМНАЯ тема
 }
+
 
 Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
 	size(size), title(name)
 {
+	PerformanceProfiler pp("Stage 1 - init window");
+
+	bool dark = IsSystemDarkThemeEnabled();
+	HBRUSH g_hBackgroundBrush = CreateSolidBrush(dark ? RGB(0, 0, 0) : RGB(255, 255, 255)); // или другой фон
+
 	WNDCLASSEX wc =
 	{
 	sizeof(WNDCLASSEX),
@@ -190,6 +211,10 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	name.c_str(),
 	NULL
 	};
+	wc.hInstance = GetModuleHandle(nullptr);
+	wc.hIcon = LoadIcon(wc.hInstance, MAKEINTRESOURCE(IDI_ICON1));      // Большая иконка
+	wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+	wc.hbrBackground = g_hBackgroundBrush;
 
 	RegisterClassEx(&wc);
 
@@ -233,8 +258,6 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		return;
 	}
 
-	::ShowWindow((HWND)hwnd, SW_NORMAL);
-
 	hdc = (intptr_t)GetDC((HWND)hwnd);
 	is_running = true;
 
@@ -247,8 +270,8 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0 
 	};
 
-	int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
-	SetPixelFormat((HDC)Window::hdc, pixelFormat, &pfd);
+	//int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
+	SetPixelFormat((HDC)Window::hdc, g_pixelFormat, &pfd);
 
 	
 	intptr_t hglrc_temp = (intptr_t)wglCreateContext((HDC)Window::hdc);
@@ -278,6 +301,10 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // RGB компоненты
 		GL_ONE, GL_ONE                        // Alpha компонент (если нужно отдельное управление)
 	);
+	//glEnable(GL_CULL_FACE);             // Включаем отсечение
+	//glCullFace(GL_BACK);               // Отсечь задние грани
+	//glFrontFace(GL_CCW);               // Вершины против часовой = фронт
+
 	//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 	// Setup Dear ImGui context
@@ -314,6 +341,9 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 
 	allOpenedWindows.push_front(this);
 	it = allOpenedWindows.begin();
+
+	//::ShowWindow((HWND)hwnd, SW_NORMAL);
+	//::ShowWindow((HWND)hwnd, SW_SHOW);
 }
 
 Window::~Window()
@@ -797,3 +827,68 @@ intptr_t __stdcall Window::StaticWndProc(intptr_t hWnd, unsigned int message, in
 //{
 //	return Vector2(size.x * viewport.GetLeft(), size.y * viewport.GetTop()) + p;
 //}
+
+Window::_::_() {
+	// 1. Регистрируем класс временного окна
+	WNDCLASSA wc = { 0 };
+	wc.style = CS_OWNDC;
+	wc.lpfnWndProc = DefWindowProcA;
+	wc.hInstance = GetModuleHandle(nullptr);
+	wc.lpszClassName = "Dummy_WGL";
+	RegisterClassA(&wc);
+
+	// 2. Создаём скрытое окно
+	HWND hwndDummy = CreateWindowA(
+		wc.lpszClassName, "Dummy OpenGL Window",
+		WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+		1, 1, nullptr, nullptr, wc.hInstance, nullptr
+	);
+
+	HDC hdcDummy = GetDC(hwndDummy);
+
+	// 3. Описываем требуемый формат пикселя
+	PIXELFORMATDESCRIPTOR pfd = {
+		sizeof(PIXELFORMATDESCRIPTOR),  // nSize
+		1,                               // nVersion
+		PFD_DRAW_TO_WINDOW |
+		PFD_SUPPORT_OPENGL |
+		PFD_DOUBLEBUFFER,               // dwFlags
+		PFD_TYPE_RGBA,                   // iPixelType
+		32,                              // cColorBits
+		0,0,0,0,0,0,                     // color bits (ignored)
+		0,                               // cAlphaBits
+		0,                               // cAlphaShift
+		0,                               // cAccumBits
+		0,0,0,0,                         // accum bits (ignored)
+		24,                              // cDepthBits
+		8,                               // cStencilBits
+		0,                               // cAuxBuffers
+		PFD_MAIN_PLANE,                  // iLayerType
+		0,                               // bReserved
+		0,0,0                            // dwLayerMask, dwVisibleMask, dwDamageMask
+	};
+
+	// 4. Первый вызов ChoosePixelFormat — кэшируем результат
+	g_pixelFormat = ChoosePixelFormat(hdcDummy, &pfd);
+	if (g_pixelFormat == 0) {
+		MessageBoxA(nullptr, "Не удалось найти подходящий PixelFormat.", "Error", MB_ICONERROR);
+		exit(-1);
+	}
+
+	// 5. Устанавливаем формат пикселя на dummy-контексте
+	if (!SetPixelFormat(hdcDummy, g_pixelFormat, &pfd)) {
+		MessageBoxA(nullptr, "SetPixelFormat failed on dummy window.", "Error", MB_ICONERROR);
+		exit(-1);
+	}
+
+	// 6. Создаём и активируем контекст OpenGL (для прогрева драйвера)
+	HGLRC rcDummy = wglCreateContext(hdcDummy);
+	wglMakeCurrent(hdcDummy, rcDummy);
+
+	// 7. Теперь драйвер «разогрет» — можем вернуть всё обратно
+	wglMakeCurrent(nullptr, nullptr);
+	wglDeleteContext(rcDummy);
+	ReleaseDC(hwndDummy, hdcDummy);
+	DestroyWindow(hwndDummy);
+	UnregisterClassA(wc.lpszClassName, wc.hInstance);
+}

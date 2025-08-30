@@ -1,18 +1,21 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
-#include <Engine/Events/IEventMouse.hpp>
-#include <Engine/Events/Subscribe.hpp>
+#include <Engine/Events/IEventOnEditable.hpp>
 
-struct Test : public virtual GraphicComponent
+struct Test : public virtual GraphicComponent, public ITransformEditableHandler
 {
 	void Awake() override;
-	void OnMouseMove(MouseData);
 
-	void OnDraft(Draft& draft) override;
+	void OnEditable(EditData) override;
+
+	void OnDraw3D(std::shared_ptr<Vertex3DArray>&, RenderStates&) override;
+
+	std::shared_ptr<Shader> shader;
 
 private:
-	Subscribe test_sub;
-	Vector2 m_pos;
 
-	EMPTYCLASSREGISTER(Test)
+	CLASSREGISTER1(Test)
+	PATHFORCOMPONENT("3D/")
+	DEFINEVAR(shader)
+	CLASSREGISTER2
 };

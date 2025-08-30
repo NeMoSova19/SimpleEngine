@@ -1,5 +1,5 @@
 #pragma once
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Window/Window.hpp>
@@ -13,7 +13,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
 #include <stack>
-#include <Engine/Window/View.hpp>
+#include <Engine/Window/View2D.hpp>
 #include <Engine/Events/Subscribe.hpp>
 
 
@@ -132,34 +132,34 @@ private:
 
 	CLASSREGISTER1(Camera)
 		PATHFORCOMPONENT("Camera/")
-		ADDBASES(Camera, GraphicComponent)
+		ADDBASES(GraphicComponent)
 		//type->methods2["SetScale"] = [](Object* ptr) 
 		//{
 		//	return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
 		//};
 
-		DEFINEMETHOD(Camera, SetterHeight)
-		DEFINEMETHOD(Camera, GetterHeight)
+		DEFINEMETHOD(SetterHeight)
+		DEFINEMETHOD(GetterHeight)
 
-		DEFINEMETHOD(Camera, SetterRotation)
-		DEFINEMETHOD(Camera, GetterRotation)
+		DEFINEMETHOD(SetterRotation)
+		DEFINEMETHOD(GetterRotation)
 
-		DEFINEMETHOD(Camera, SetterScale)
-		DEFINEMETHOD(Camera, GetterScale)
+		DEFINEMETHOD(SetterScale)
+		DEFINEMETHOD(GetterScale)
 
 		//DEFINEMETHOD(Camera, SetterRenderTarget)
 		//DEFINEMETHOD(Camera, GetterRenderTarget)
 
-		DEFINEVAR(Camera, renderTarget)
+		DEFINEVAR( renderTarget)
 
-		DEFINESTATICVARSETTERGETTER(Camera, height, SetterHeight, GetterHeight)
-		DEFINESTATICVARSETTERGETTER(Camera, rotation, SetterRotation, GetterRotation)
-		DEFINESTATICVARSETTERGETTER(Camera, scale, SetterScale, GetterScale)
+		DEFINESTATICVARSETTERGETTER(height, SetterHeight, GetterHeight)
+		DEFINESTATICVARSETTERGETTER(rotation, SetterRotation, GetterRotation)
+		DEFINESTATICVARSETTERGETTER(scale, SetterScale, GetterScale)
 		//DEFINESTATICVARSETTERGETTER(Camera, targetToDraw, SetterRenderTarget, GetterRenderTarget)
 
-		DEFINEVAR(Camera, target)
-		DEFINEVAR(Camera, depth)
-		DEFINEVAR(Camera, bgColor)
-		DEFINEVAR(Camera, gridVisible)
-		CLASSREGISTER2(Camera)
+		DEFINEVAR(target)
+		DEFINEVAR(depth)
+		DEFINEVAR(bgColor)
+		DEFINEVAR(gridVisible)
+		CLASSREGISTER2
 };

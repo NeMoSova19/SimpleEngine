@@ -22,7 +22,7 @@ struct Circle : Collider
 
 	CLASSREGISTER1(Circle)
 		PATHFORCOMPONENT("Physics/")
-	ADDBASES(Circle, Collider)
-	DEFINEVAR(Circle, radius)
-	CLASSREGISTER2(Circle)
+	ADDBASES(Collider)
+	DEFINEVAR(radius)
+	CLASSREGISTER2
 };

@@ -1,5 +1,5 @@
 #include <Engine/Components/Physics/Line.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <numeric>
 #include <Engine/Components/Camera/Camera.hpp>

@@ -1,25 +1,32 @@
 ﻿#pragma once
 #include <Engine/Core/Vector2.hpp>
-#include <Engine/Graphics/Primitives.hpp>
+#include <Engine/Core/Vector3.hpp>
 #include <Engine/Graphics/Texture.hpp>
 #include <queue>
 
 struct Camera;
+struct Vertex2DArray;
+struct Vertex3DArray;
 
 struct Draft {
     Draft() {}
     Draft(Camera* camera) {}
-    struct Frame {
+    struct alignas(16) Frame {
         std::shared_ptr<Vertex2DArray> va;
+        std::shared_ptr<Vertex3DArray> va3d;
         std::shared_ptr<GPUTexture> texture;
+        Vector3 position;
+        Vector3 scale{ 1.f };
+        Vector3 rotation;
+        bool lookAtCamera{ false };
     };
-    //Camera* camera{ nullptr };
 
     enum class IconType {
         Text,
         Camera,
         AudioEmitter,
         AudioListener,
+        Light,
         Other
     };
 
@@ -28,6 +35,10 @@ struct Draft {
 
     // DRAWS
     // NOT FILL
+    void DrawCubeFrame(Vector3 center, Vector3 size);
+    void DrawLine(Vector3 start, Vector3 end, float thickness = 1.f);
+    void DrawLine(Vector3 start, float length, Vector3 rot, float thickness = 1.f);
+
     void DrawRectFrame(Vector2 center, Vector2 size);
     void DrawRectFrameEx(Vector2 center, Vector2 size);
     void DrawRectFrame(float left, float top, float right, float bottom);
@@ -44,6 +55,9 @@ struct Draft {
     Frame& GetRawFrame();
     
     // FILL
+    void DrawCube(Vector3 center, Vector3 size);
+    void DrawPlane(Vector3 center, Vector2 size, Vector3 normal);
+
     void DrawRect(Vector2 center, Vector2 size);
     void DrawRect(float left, float top, float right, float bottom);
 
@@ -54,6 +68,7 @@ struct Draft {
     
     // TEXTURE
     void DrawIcon(IconType type, Vector2 position);
+    void DrawIcon(IconType type, Vector3 position);
     void DrawTexture(std::shared_ptr<GPUTexture> texture, Vector2 position, Vector2 size);
 
 private:

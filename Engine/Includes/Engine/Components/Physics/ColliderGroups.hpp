@@ -55,7 +55,7 @@ private:
 		type->inspectorViewPtr = inspectorViewPtr;
 	Scene::onLoadAditions["ColliderGroup"] = OnLoadData;
 	Scene::onSaveAditions["ColliderGroup"] = OnSaveData;
-    CLASSREGISTER2(ColliderGroup)
+    CLASSREGISTER2
 
 
 };

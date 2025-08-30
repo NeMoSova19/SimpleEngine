@@ -11,30 +11,31 @@
 #define PRIORITY(_val)				type->priority = (size_t)_val;
 #define PATHFORCOMPONENT(_path)     type->inspectorPathForComponent = _path;
 //#define DEFINEMETHOD(_type, _name)	type->methods[#_typ.e + #_name] = ::Function::GetFunction(&_type::_name);
-#define DEFINEMETHOD(_type, _name)	type->methods[#_type"::"#_name] = ::Function::GetFunction(&_type::_name);
+#define DEFINEMETHOD(_name)	type->methods[type->name + "::"#_name] = ::Function::GetFunction(&ThisClass::_name);
 
-#define DEFINEVAR(_type, _name)                                     type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>());
-#define DEFINEVARSETTER(_type, _name, _setter)                      type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[#_type"::"#_setter], nullptr);
-#define DEFINEVARGETTER(_type, _name, _getter)                      type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), nullptr, type->methods[#_type"::"#_getter]);
-#define DEFINEVARSETTERGETTER(_type, _name, _setter, _getter)       type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<_type*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[#_type"::"#_setter], type->methods[#_type"::"#_getter]);
-#define DEFINESTATICVARSETTERGETTER(_type, _name, _setter, _getter) type->properties.emplace_back(#_name, [](void* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>(), type->methods[#_type"::"#_setter], type->methods[#_type"::"#_getter]);
-#define DEFINESTATICVAR(_name)                                      type->properties.emplace_back(#_name, [](void* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>());
+#define DEFINEVAR(_name)                                     type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<ThisClass*>(ptr)->_name);}, &Typer::Get<decltype(_name)>());
+#define DEFINEVARSETTER(_name, _setter)                      type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<ThisClass*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[type->name + "::"#_setter], nullptr);
+#define DEFINEVARGETTER(_name, _getter)                      type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<ThisClass*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), nullptr, type->methods[type->name + "::"#_getter]);
+#define DEFINEVARSETTERGETTER(_name, _setter, _getter)       type->properties.emplace_back(#_name, [](void* ptr){return (void*)&(static_cast<ThisClass*>(ptr)->_name);}, &Typer::Get<decltype(_name)>(), type->methods[type->name + "::"#_setter], type->methods[type->name + "::"#_getter]);
+#define DEFINESTATICVARSETTERGETTER(_name, _setter, _getter) type->properties.emplace_back(#_name, [](void* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>(), type->methods[type->name + "::"#_setter], type->methods[type->name + "::"#_getter]);
+#define DEFINESTATICVAR(_name)                               type->properties.emplace_back(#_name, [](void* ptr){return (void*)&_name;}, &Typer::Get<decltype(_name)>());
 
 #define CLASSREGISTER1(_type) \
 private: \
 	static inline struct _ \
 	{ \
+		using ThisClass = _type; \
 		_() \
 		{ \
-			auto type = StaticClassInfo::RegisterType<_type>(__FILEW__);
+			auto type = StaticClassInfo::RegisterType<ThisClass>(__FILEW__);
 
-#define ADDBASES(...) type->AddBase<__VA_ARGS__>();
+#define ADDBASES(...) type->AddBase<ThisClass, __VA_ARGS__>();
 
-#define CLASSREGISTER2(_type) \
+#define CLASSREGISTER2 \
 		} \
 		~_() \
 		{ \
-			StaticClassInfo::UnregisterType<_type>(); \
+			StaticClassInfo::UnregisterType<ThisClass>(); \
 		} \
 	} __init_class__;
 
@@ -63,4 +64,4 @@ _() { \
 type.RegisterPair(#_name, (size_t)_base::_name);
 
 
-#define EMPTYCLASSREGISTER(_type) CLASSREGISTER1(_type) PATHFORCOMPONENT("hidden/") CLASSREGISTER2(_type)
+#define EMPTYCLASSREGISTER(_type) CLASSREGISTER1(_type) PATHFORCOMPONENT("hidden/") CLASSREGISTER2

@@ -291,12 +291,11 @@ inline Delegate<void(FileSystemEventType, fs::path)>& ResourceManager::GetFileSy
 }
 
 #include <Engine/FileManager/FileSystemEvents.hpp>
-
-extern std::vector<std::wstring> GetArgsW();
+#include <Statistics/Proc_Info.hpp>
 
 ResourceManager::_::_() 
 {
-    auto args = GetArgsW();
+    const auto& args = Proc_Info::WArgs();
     StartFileSystemLoop(args.size() == 2 ? fs::path(args[1]).parent_path() : L"./", &GetFileSystemDelegate());
 }
 

@@ -134,13 +134,13 @@ private:
 
 	CLASSREGISTER1(Image)
 		PATHFORCOMPONENT("2D/")
-	ADDBASES(Image, GraphicComponent)
-	DEFINEVAR(Image, col)
-	DEFINEVAR(Image, texture)
-	DEFINEVAR(Image, shader)
-	DEFINEVAR(Image, material)
-	//DEFINEVAR(Image, sourceImage)
-	CLASSREGISTER2(Image)
+	ADDBASES(GraphicComponent)
+	DEFINEVAR(col)
+	DEFINEVAR(texture)
+	DEFINEVAR(shader)
+	DEFINEVAR(material)
+	//DEFINEVAR(sourceImage)
+	CLASSREGISTER2
 };
 
 struct Sprite : public virtual GraphicComponent, public ITransformEditableHandler
@@ -183,14 +183,14 @@ private:
 
 	CLASSREGISTER1(Sprite)
 		PATHFORCOMPONENT("2D/")
-	ADDBASES(Sprite, GraphicComponent)
-	DEFINEVAR(Sprite, col)
-	DEFINEVAR(Sprite, image_path)
-	DEFINEVAR(Sprite, anim_time)
-	DEFINEVAR(Sprite, total_anim_time)
-	DEFINEVAR(Sprite, column_count)
-	DEFINEVAR(Sprite, row_count)
-	DEFINEVAR(Sprite, number)
-	CLASSREGISTER2(Sprite)
+	ADDBASES(GraphicComponent)
+	DEFINEVAR(col)
+	DEFINEVAR(image_path)
+	DEFINEVAR(anim_time)
+	DEFINEVAR(total_anim_time)
+	DEFINEVAR(column_count)
+	DEFINEVAR(row_count)
+	DEFINEVAR(number)
+	CLASSREGISTER2
 };
 

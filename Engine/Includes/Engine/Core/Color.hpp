@@ -22,10 +22,10 @@ struct HSVA
 	operator RGBA() const;
 
 	CLASSREGISTER1(HSVA)
-	DEFINEVAR(HSVA, h)
-	DEFINEVAR(HSVA, s)
-	DEFINEVAR(HSVA, v)
-	DEFINEVAR(HSVA, a)
+	DEFINEVAR(h)
+	DEFINEVAR(s)
+	DEFINEVAR(v)
+	DEFINEVAR(a)
 		type->inspectorView = [](Type& val, std::string name, size_t id) {
 		HSVA value = val._getter
 			? val._getter->Apply().Get<HSVA>()
@@ -47,7 +47,7 @@ struct HSVA
 			else              val.Get<HSVA>() = value;
 		}
 		};
-	CLASSREGISTER2(HSVA)
+	CLASSREGISTER2
 };
 
 
@@ -95,10 +95,10 @@ struct RGBA
 	static RGBA Transparent;
 
 	CLASSREGISTER1(RGBA)
-	DEFINEVAR(RGBA, r)
-	DEFINEVAR(RGBA, g)
-	DEFINEVAR(RGBA, b)
-	DEFINEVAR(RGBA, a)
+	DEFINEVAR(r)
+	DEFINEVAR(g)
+	DEFINEVAR(b)
+	DEFINEVAR(a)
 	type->inspectorView = [](Type& val, std::string name, size_t id) {
 		RGBA value = val._getter
 			? val._getter->Apply().Get<RGBA>()
@@ -116,9 +116,9 @@ struct RGBA
 			value.b = color.z;
 			value.a = color.w;
 
-			if (val._setter) val._setter->Apply({ Type::GetType(value) });
+			if (val._setter) val._setter->Apply((void*)id, { Type::GetType(value) });
 			else              val.Get<RGBA>() = value;
 		}
 	};
-	CLASSREGISTER2(RGBA)
+	CLASSREGISTER2
 };

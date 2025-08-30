@@ -1,4 +1,4 @@
-#include <Engine/Graphics/Primitives.hpp>
+#include <Engine/Graphics/Vertex2D.hpp>
 
 Vertex2DArray::Vertex2DArray() {
     glGenVertexArrays(1, &VAO);

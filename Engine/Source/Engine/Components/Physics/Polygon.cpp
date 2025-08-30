@@ -1,5 +1,5 @@
 #include <Engine/Components/Physics/Polygon.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 
 void Polygon::Init(const std::vector<Vector2>& verts)

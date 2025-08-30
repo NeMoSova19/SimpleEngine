@@ -21,9 +21,9 @@ private:
 
     CLASSREGISTER1(AudioFile)
         PATHFORCOMPONENT("Audio/")
-    ADDBASES(AudioFile, FileObject)
+    ADDBASES(FileObject)
         type->inspectorViewPtr = inspectorViewPtr;
-    CLASSREGISTER2(AudioFile)
+    CLASSREGISTER2
 };
 
 // Налету, для коротких звуков
@@ -56,12 +56,12 @@ public:
 
     CLASSREGISTER1(SoundSource)
         PATHFORCOMPONENT("Audio/")
-    ADDBASES(SoundSource, Component)
-    DEFINEMETHOD(SoundSource, FilePathSetter)
-    DEFINEMETHOD(SoundSource, SetVolume)
-    DEFINEMETHOD(SoundSource, SetState)
-    DEFINEVARSETTER(SoundSource, filePath, FilePathSetter)
-    DEFINEVARSETTER(SoundSource, volume, SetVolume)
-    DEFINEVARSETTER(SoundSource, isPlayed, SetState)
-    CLASSREGISTER2(SoundSource)
+    ADDBASES(Component)
+    DEFINEMETHOD(FilePathSetter)
+    DEFINEMETHOD(SetVolume)
+    DEFINEMETHOD(SetState)
+    DEFINEVARSETTER(filePath, FilePathSetter)
+    DEFINEVARSETTER(volume, SetVolume)
+    DEFINEVARSETTER(isPlayed, SetState)
+    CLASSREGISTER2
 };

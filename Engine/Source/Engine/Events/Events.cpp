@@ -1,6 +1,6 @@
 #include <Engine/Events/Events.hpp>
 #include <Engine/Core/Component.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 
 
 //bool IEvent::ComponentIsActive(std::shared_ptr<Component> component)

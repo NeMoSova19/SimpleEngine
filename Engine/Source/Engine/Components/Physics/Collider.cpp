@@ -1,5 +1,5 @@
 #include <Engine/Components/Physics/Collider.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Components/Physics/Intersections.hpp>
 #include <Engine/Components/Physics/RigidBody.hpp>
 #include <Engine/Debug/PerformanceProfiler.hpp>

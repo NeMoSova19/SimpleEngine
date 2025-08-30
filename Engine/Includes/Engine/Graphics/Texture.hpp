@@ -13,7 +13,6 @@ struct TextureCreationSettings {
 
 	// Форматы
 	GLenum internalFormat = GL_RGBA8;
-	GLenum format = GL_RGBA;
 
 	// Фильтрация
 	GLenum minFilter = GL_NEAREST;
@@ -198,7 +197,7 @@ protected:
 		//}
 		//
 		//};
-	CLASSREGISTER2(GPUTexture)
+	CLASSREGISTER2
 };
 
 class CPUTexture

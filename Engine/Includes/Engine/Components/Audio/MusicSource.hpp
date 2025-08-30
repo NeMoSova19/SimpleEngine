@@ -3,7 +3,7 @@
 #include <Miniaudio/miniaudio.h>
 #include <Engine/Debug/Logger.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Debug/Exception.hpp>
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Core/Draft.hpp>
@@ -160,9 +160,9 @@ struct SourceAudio : public virtual GraphicComponent, public virtual ITransformE
 
 	CLASSREGISTER1(SourceAudio)
 		PATHFORCOMPONENT("Audio/")
-	ADDBASES(SourceAudio, GraphicComponent)
-	DEFINEVAR(SourceAudio, engine)
-	CLASSREGISTER2(SourceAudio)
+	ADDBASES(GraphicComponent)
+	DEFINEVAR(engine)
+	CLASSREGISTER2
 };
 
 struct AudioListener : public virtual GraphicComponent, public virtual ITransformEditableHandler {
@@ -180,8 +180,8 @@ struct AudioListener : public virtual GraphicComponent, public virtual ITransfor
 
 	CLASSREGISTER1(AudioListener)
 		PATHFORCOMPONENT("Audio/")
-	ADDBASES(AudioListener, GraphicComponent)
-	DEFINEVAR(AudioListener, angle)
-	DEFINEVAR(AudioListener, listener)
-	CLASSREGISTER2(AudioListener)
+	ADDBASES(GraphicComponent)
+	DEFINEVAR(angle)
+	DEFINEVAR(listener)
+	CLASSREGISTER2
 };

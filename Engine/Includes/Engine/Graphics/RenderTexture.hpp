@@ -30,7 +30,7 @@ protected:
     void SaveToFile() override;
 
     CLASSREGISTER1(RenderTexture)
-    ADDBASES(RenderTexture, RenderTarget)
+    ADDBASES(RenderTarget)
         type->inspectorViewPtr = [](Type& var, std::string name, size_t id) {
         std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
         std::shared_ptr<FileObject> fileObj = std::dynamic_pointer_cast<FileObject>(obj);
@@ -80,5 +80,5 @@ protected:
             ImGui::EndPopup();
         }
         };
-    CLASSREGISTER2(RenderTexture)
+    CLASSREGISTER2
 };

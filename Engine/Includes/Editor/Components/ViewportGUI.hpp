@@ -23,6 +23,6 @@ private:
 	size_t ind;
 	
 	CLASSREGISTER1(ViewportGUI)
-	DEFINEVAR(ViewportGUI, renderTarget)
-	CLASSREGISTER2(ViewportGUI)
+	DEFINEVAR(renderTarget)
+	CLASSREGISTER2
 };

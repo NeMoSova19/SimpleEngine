@@ -14,7 +14,7 @@ struct Video : public Component
 
 
 	CLASSREGISTER1(Video)
-	DEFINEVAR(Video, isStopped)
-	DEFINEVAR(Video, renderTexture)
-	CLASSREGISTER2(Video)
+	DEFINEVAR(isStopped)
+	DEFINEVAR(renderTexture)
+	CLASSREGISTER2
 };

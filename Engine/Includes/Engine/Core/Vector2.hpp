@@ -1,12 +1,10 @@
 ﻿#pragma once
-#include <string>
-#include <ImGUI/ImGUI.hpp>
 #include <Engine/Serialization/Serialization.hpp>
 
 #pragma warning (disable: 4244) // преобразование : возможна потеря данных
 
 
-
+struct Vector3;
 
 template<class T>
 struct Vector2T 
@@ -44,6 +42,8 @@ struct Vector2 : Vector2T<float>
 	}
 	Vector2() = default;
 	Vector2(Vector2 const& v);
+	Vector2(Vector3 const& v);
+	Vector2(Vector3 && v);
 	Vector2(float x, float y);
 	Vector2(float x);
 	~Vector2() = default;
@@ -77,7 +77,7 @@ struct Vector2 : Vector2T<float>
 	Vector2 operator - (const float v) const;
 	Vector2 operator - () const;
 
-	//Vector3 cross_product(const Vector2& with) const;
+	Vector3 CrossProduct(const Vector2& with) const;
 	float DotProduct(const Vector2& with) const;
 	float Length() const;
 	float LengthSquared() const;
@@ -131,8 +131,8 @@ struct Vector2 : Vector2T<float>
 
 	static void inspectorView(Type& val, std::string name, size_t id);
 	CLASSREGISTER1(Vector2)
-		DEFINEVAR(Vector2, x)
-		DEFINEVAR(Vector2, y)
+		DEFINEVAR(x)
+		DEFINEVAR(y)
 		type->inspectorView = inspectorView;
-	CLASSREGISTER2(Vector2)
+	CLASSREGISTER2
 };

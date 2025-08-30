@@ -109,7 +109,7 @@ bool Shader::SetUniform(const std::string& name, float v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<float> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<float> '{}' not found", name);
         return false;
     }
     glUniform1f(loc, v);
@@ -120,7 +120,7 @@ bool Shader::SetUniform(const std::string& name, double v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<double> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<double> '{}' not found", name);
         return false;
     }
     glUniform1d(loc, v);
@@ -131,7 +131,7 @@ bool Shader::SetUniform(const std::string& name, bool v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogInfo("SetUniform<bool> '{}' not found", name);
+        //Logger::LogInfo("SetUniform<bool> '{}' not found", name);
         return false;
     }
     // В GLSL bool читается через целочисленный униформ
@@ -143,7 +143,7 @@ bool Shader::SetUniform(const std::string& name, int v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<int> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<int> '{}' not found", name);
         return false;
     }
     glUniform1i(loc, v);
@@ -154,7 +154,7 @@ bool Shader::SetUniform(const std::string& name, unsigned int v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<unsigned int> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<unsigned int> '{}' not found", name);
         return false;
     }
     glUniform1ui(loc, v);
@@ -165,7 +165,7 @@ bool Shader::SetUniform(const std::string& name, const glm::vec2& v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<vec2> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<vec2> '{}' not found", name);
         return false;
     }
     glUniform2f(loc, v.x, v.y);
@@ -176,7 +176,7 @@ bool Shader::SetUniform(const std::string& name, const glm::vec3& v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<vec3> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<vec3> '{}' not found", name);
         return false;
     }
     glUniform3f(loc, v.x, v.y, v.z);
@@ -187,7 +187,7 @@ bool Shader::SetUniform(const std::string& name, const glm::vec4& v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<vec4> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<vec4> '{}' not found", name);
         return false;
     }
     glUniform4f(loc, v.x, v.y, v.z, v.w);
@@ -198,7 +198,7 @@ bool Shader::SetUniform(const std::string& name, const glm::mat4& m)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
     if (loc < 0) {
-        Logger::LogErrST("SetUniform<mat4> '{}' not found", name);
+        //Logger::LogErrST("SetUniform<mat4> '{}' not found", name);
         return false;
     }
     glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(m));

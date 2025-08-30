@@ -34,6 +34,8 @@ void RecursiveVisitClassInfo(std::shared_ptr<void> ptr, std::shared_ptr<StaticCl
 
 #include <Editor/VisualStudio/VisualStudio.hpp>
 #include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Core/Transform2D.hpp>
+#include <Engine/Core/Transform3D.hpp>
 
 void InspectorGUI::OnGUI()
 {
@@ -58,6 +60,113 @@ void InspectorGUI::OnGUI()
             }
             ImGui::NewLine();
 
+            { // ITransform
+                bool alive = true;
+                auto& transform = obj->transform;
+                auto iptr = transform.get();
+
+                std::shared_ptr<StaticClassInfo> sci;
+                std::shared_ptr<void> orig_ptr;
+                bool is2d = true;
+
+                if (Transform2D* ptr2d = dynamic_cast<Transform2D*>(iptr)) {
+                    sci = StaticClassInfo::GetInfo<Transform2D>();
+                    orig_ptr = std::shared_ptr<void>(ptr2d, [](void*) {});
+                }
+                
+                else if (Transform3D* ptr3d = dynamic_cast<Transform3D*>(iptr)) {
+                    is2d = false;
+                    sci = StaticClassInfo::GetInfo<Transform3D>();
+                    orig_ptr = std::shared_ptr<void>(ptr3d, [](void*) {});
+                }
+
+                std::string uuid = iptr->GetUUID();
+                auto isActive = iptr->GetActive();
+                auto hash = sci->hash_code;
+                auto typeName = sci->name;
+                auto file = sci->file;
+                ImGui::PushID(typeName.c_str());
+
+                std::string headerLabel = typeName + "###" + std::to_string(hash) + uuid;
+
+                // Заголовок компонента с кнопкой троеточия
+                if (ImGui::CollapsingHeader(headerLabel.c_str(), &alive, ImGuiTreeNodeFlags_DefaultOpen)) {
+
+                    ImGui::SameLine();
+                    // GoToFile
+                    if (ImGui::Button(std::format("GoToFile##GoToFile{}", uuid).c_str())) {
+                        auto proj = VisualStudio::AnyOpenProject(fs::current_path());
+                        if (proj) {
+                            proj->Activate();
+                            proj->OpenItem(file);
+                        }
+                    }
+                    ImGui::SameLine();
+                    if (is2d) {
+                        if (ImGui::Button(std::format("Make 3D##Make3D{}", uuid).c_str())) {
+                            transform = std::make_unique<Transform3D>(transform);
+                            goto _Leave;
+                        }
+                    }
+                    else {
+                        if (ImGui::Button(std::format("Make 2D##Make2D{}", uuid).c_str())) {
+                            transform = std::make_unique<Transform2D>(transform);
+                            goto _Leave;
+                        }
+                    }
+
+                    if (ImGui::BeginTable("VariableTable", 2,
+                        ImGuiTableFlags_BordersInnerV     // разделители между столбцами
+                        //| ImGuiTableFlags_Resizable         // чтобы можно было ресайзить
+                    /*| другие флаги по желанию */))
+                    {
+                        // настраиваем колонки
+                        ImGui::TableSetupColumn("Names", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, /*ширина=*/0.0f);
+                        ImGui::TableSetupColumn("Values", ImGuiTableColumnFlags_WidthStretch | ImGuiTableColumnFlags_NoResize);
+                        //ImGui::TableHeadersRow(); // (если не нужна строка заголовков — можно убрать)
+
+                        // Отображение свойств компонента
+                        ImGuiHistory::path.push(std::to_string(hash));
+                        ImGuiHistory::path.push(uuid);
+
+                        if (sci->inspectorViewComponent) {
+                            sci->inspectorViewComponent(dynamic_cast<Component*>(iptr), obj->GetName(), (size_t)(obj.get()));
+                        }
+                        else {
+                            RecursiveVisitClassInfo(orig_ptr, sci, [&uuid](std::shared_ptr<void> loc_ptr, std::shared_ptr<StaticClassInfo> ci)
+                                {
+                                    for (auto& p : ci->properties)
+                                    {
+                                        Type t = p.GetType(loc_ptr.get());
+
+                                        ImGuiHistory::path.push(p.name);
+                                        ImGui::DrawTypeVariable(p.name, t, (size_t)(loc_ptr.get()));
+                                        ImGuiHistory::path.pop();
+                                    }
+                                    for (auto& p : ci->methods) {
+                                        if (p.second->GetTypeInfoArgs().size() == 0 && p.second->GetReturnType().type_name == "void") {
+                                            ImGui::TableNextRow(); ImGui::TableSetColumnIndex(0);
+                                            ImGui::TextUnformatted(p.first.c_str());
+                                            ImGui::TableSetColumnIndex(1);
+                                            if (ImGui::Button(std::format("run##{}{}", p.first, (size_t)(loc_ptr.get())).c_str())) {
+                                                p.second->Apply(loc_ptr.get());
+                                            }
+                                        }
+                                    }
+                                });
+
+                        }
+
+                        ImGuiHistory::path.pop();
+                        ImGuiHistory::path.pop();
+
+                        //ImGui::Columns(1); // Возвращаемся к одному столбцу
+                        ImGui::EndTable();
+                    }
+                }
+                _Leave:
+                ImGui::PopID();
+            }
             // Отображение компонентов в столбик
             for (auto& val : obj->GetComponentsSorted()) {
 

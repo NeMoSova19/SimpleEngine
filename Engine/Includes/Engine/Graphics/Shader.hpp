@@ -29,7 +29,7 @@ struct Shader : public FileObject
 
 	bool HasUniform(std::string const& name) const;
 
-	bool SetUniform(std::string const& name, bool b); // В GLSL bool читается через целочисленный униформ
+	bool SetUniform(std::string const& name, bool b);
 	bool SetUniform(std::string const& name, float b);
 	bool SetUniform(std::string const& name, int b);
 	bool SetUniform(std::string const& name, unsigned int b);
@@ -58,6 +58,6 @@ private:
 
 	CLASSREGISTER1(Shader)
 		type->inspectorViewPtr = inspectorViewPtr;
-	CLASSREGISTER2(Shader)
+	CLASSREGISTER2
 };
 

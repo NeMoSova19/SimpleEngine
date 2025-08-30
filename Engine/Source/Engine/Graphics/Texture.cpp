@@ -54,7 +54,7 @@ std::shared_ptr<GPUTexture> GPUTexture::LoadFromCPUTexture(CPUTexture const& ima
         settings.internalFormat,
         width, height,
         0,
-        settings.format,
+        GL_RGBA,
         GL_UNSIGNED_BYTE,
         (GLvoid*)data);
 
@@ -97,7 +97,7 @@ std::shared_ptr<GPUTexture> GPUTexture::LoadFromFile(fs::path textureFile, Textu
         settings.internalFormat,
         width, height,
         0,
-        settings.format,
+        nrChannels == 4 ? GL_RGBA : GL_RGB,
         GL_UNSIGNED_BYTE,
         (GLvoid*)data);
 
@@ -167,7 +167,7 @@ void GPUTexture::LoadFromFile()
         settings.internalFormat,
         width, height,
         0,
-        settings.format,
+        nrChannels == 4 ? GL_RGBA : GL_RGB,
         GL_UNSIGNED_BYTE,
         (GLvoid*)data);
 

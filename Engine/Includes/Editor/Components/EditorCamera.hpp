@@ -1,20 +1,59 @@
 #pragma once
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/Component.hpp>
 #include <Engine/Window/Window.hpp>
 #include <Engine/Window/SubWindow.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Engine/Events/IEventMouse.hpp>
+#include <Engine/Events/IEventKeyboard.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
 #include <stack>
-#include <Engine/Window/View.hpp>
+#include <Engine/Window/View2D.hpp>
+#include <Engine/Window/View3D.hpp>
 #include <Engine/Events/Subscribe.hpp>
 
+struct EditorCamera;
+
+struct ObjectTransformer {
+
+	typedef uint8_t Axes;
+	enum class Axis : Axes
+	{
+		O = 0b0000,
+		X = 0b0011,
+		Y = 0b0101,
+		Z = 0b1001,
+	};
+
+	void OnClickOnViewport(MouseData md);
+
+	void OnMoveMouse(MouseData md, bool viewport_contains_pointer);
+
+	std::weak_ptr<EditorCamera> cam;
+
+	Axes axes_selected{ 0U };
+
+	Vector3 grab_compensation;
+	Vector3 plane_normal;
+	Vector3 plane_pos;
+	Vector3 obj_start_pos;
+
+
+	static inline constexpr float axis_camera_scale = 0.03f;
+	static inline constexpr float axis_width = 30.f;
+	static inline constexpr float axis_length = 200.f;;
+	static inline constexpr float axis_width_2 = axis_width / 2.f;
+};
+
+ObjectTransformer::Axes operator | (ObjectTransformer::Axis left, ObjectTransformer::Axis right);
+ObjectTransformer::Axes operator | (ObjectTransformer::Axes left, ObjectTransformer::Axis right);
 
 struct EditorCamera : public virtual GraphicComponent
 {
+	friend ObjectTransformer;
+
 	void Update() override;
 
 	void OnMouseButton(MouseData md);
@@ -22,6 +61,10 @@ struct EditorCamera : public virtual GraphicComponent
 	void OnMouseMove(MouseData md);
 
 	void OnMouseWheel(MouseData md);
+
+	//void OnMousePress(MouseData md);
+
+	void OnKeyboardKeyPress(KeysData md);
 
 	void OnGUI() override;
 
@@ -31,11 +74,15 @@ struct EditorCamera : public virtual GraphicComponent
 	// Удаление камеры из списка
 	void OnDestroy() override;
 
-	// Преобразуем мировые координаты в экранные с использованием sf::View напрямую
-	Vector2 WorldToScreen(const Vector2& worldPos) const;
+	Vector3 TranslateUIPoint2WorldVector(Vector2 point);
 
-	// Преобразуем экранные координаты в мировые с использованием sf::View напрямую
+	// Преобразуем мировые координаты в экранные
+	Vector2 WorldToScreen(const Vector2& worldPos) const;
+	Vector2 WorldToScreen3D(const Vector3& worldPos) const;
+
+	// Преобразуем экранные координаты в мировые
 	Vector2 ScreenToWorld(const Vector2& screenPos) const;
+	Vector3 ScreenToWorld3D(const Vector2& screenPos) const;
 
 	Vector2 NormalizePointOnScreen(const Vector2& screenPos) const;
 
@@ -45,6 +92,7 @@ struct EditorCamera : public virtual GraphicComponent
 
 	static std::shared_ptr<EditorCamera> GetActiveCamera();
 	View2D GetView();
+	View3D GetView3D();
 
 	static void GoToObject(std::shared_ptr<GameObject> obj);
 
@@ -74,6 +122,9 @@ struct EditorCamera : public virtual GraphicComponent
 		depth = d;
 	}
 
+	void TurnOn2d();
+	void TurnOn3d();
+
 	//void SetRenderTarget(RenderTarget* rt) {
 	//	renderTarget = rt;
 	//}
@@ -86,10 +137,18 @@ struct EditorCamera : public virtual GraphicComponent
 
 private:
 	Subscribe camera_sub;
-	View2D view;
+	ObjectTransformer objectTransformer;
+	
+	View2D view2d;
+	View3D view3d;
+	bool viewIs2d = true;
+
+	float speed = 100.f;
+
 	int16_t depth = 0.0f;
 	bool gridVisible{ false };
-	RGBA bgColor{ 80 / 250.f, 120 / 250.f, 177 / 250.f };
+	//RGBA bgColor{ 80 / 250.f, 120 / 250.f, 177 / 250.f };
+	RGBA bgColor{ 0.f, 0.f, 0.f, 1.f };
 	bool cameraGrabbed{ false };
 	std::shared_ptr<RenderTexture> renderTarget{ RenderTexture::Create() };
 	
@@ -107,12 +166,12 @@ private:
 	static inline float height{ 0 };	// not used in code but used in reflection
 	static inline float rotation{ 0 };	// not used in code but used in reflection
 	static inline float scale{ 0 };		// not used in code but used in reflection
-	//static inline std::shared_ptr<RenderTexture> targetToDraw{ nullptr };
 
 	void Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs);
-	void DrawDraft(Draft const& draft) ;
+	void Draw(std::shared_ptr<Vertex3DArray> const& va, RenderStates rs);
+	void DrawDraft(Draft const& draft);
 
-	static inline std::stack<Rect> MaskStack;
+	void DrawControls();
 
 	void  SetterHeight(float h);
 	float GetterHeight();
@@ -127,34 +186,27 @@ private:
 	//float GetterRenderTarget();
 
 	CLASSREGISTER1(EditorCamera)
-		ADDBASES(EditorCamera, GraphicComponent)
-		//type->methods2["SetScale"] = [](Object* ptr) 
-		//{
-		//	return ::Function::GetFunction(&Camera::SetScale, dynamic_cast<Camera*>(ptr));
-		//};
+		ADDBASES(GraphicComponent)
 
-		DEFINEMETHOD(EditorCamera, SetterHeight)
-		DEFINEMETHOD(EditorCamera, GetterHeight)
+		DEFINEMETHOD(SetterHeight)
+		DEFINEMETHOD(GetterHeight)
+		DEFINEMETHOD(SetterRotation)
+		DEFINEMETHOD(GetterRotation)
+		DEFINEMETHOD(SetterScale)
+		DEFINEMETHOD(GetterScale)
+		//DEFINEMETHOD(SetterRenderTarget)
+		//DEFINEMETHOD(GetterRenderTarget)
 
-		DEFINEMETHOD(EditorCamera, SetterRotation)
-		DEFINEMETHOD(EditorCamera, GetterRotation)
+		DEFINEVAR(renderTarget)
 
-		DEFINEMETHOD(EditorCamera, SetterScale)
-		DEFINEMETHOD(EditorCamera, GetterScale)
+		DEFINESTATICVARSETTERGETTER(height, SetterHeight, GetterHeight)
+		DEFINESTATICVARSETTERGETTER(rotation, SetterRotation, GetterRotation)
+		DEFINESTATICVARSETTERGETTER(scale, SetterScale, GetterScale)
+		//DEFINESTATICVARSETTERGETTER(targetToDraw, SetterRenderTarget, GetterRenderTarget)
 
-		//DEFINEMETHOD(Camera, SetterRenderTarget)
-		//DEFINEMETHOD(Camera, GetterRenderTarget)
-
-		DEFINEVAR(EditorCamera, renderTarget)
-
-		DEFINESTATICVARSETTERGETTER(EditorCamera, height, SetterHeight, GetterHeight)
-		DEFINESTATICVARSETTERGETTER(EditorCamera, rotation, SetterRotation, GetterRotation)
-		DEFINESTATICVARSETTERGETTER(EditorCamera, scale, SetterScale, GetterScale)
-		//DEFINESTATICVARSETTERGETTER(Camera, targetToDraw, SetterRenderTarget, GetterRenderTarget)
-
-		DEFINEVAR(EditorCamera, target)
-		DEFINEVAR(EditorCamera, depth)
-		DEFINEVAR(EditorCamera, bgColor)
-		DEFINEVAR(EditorCamera, gridVisible)
-		CLASSREGISTER2(EditorCamera)
+		DEFINEVAR(target)
+		DEFINEVAR(depth)
+		DEFINEVAR(bgColor)
+		DEFINEVAR(gridVisible)
+		CLASSREGISTER2
 };

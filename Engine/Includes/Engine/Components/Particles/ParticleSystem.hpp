@@ -32,6 +32,6 @@ private:
 
 	CLASSREGISTER1(ParticleSystem)
 		PATHFORCOMPONENT("Particles/")
-	ADDBASES(ParticleSystem, GraphicComponent)
-	CLASSREGISTER2(ParticleSystem)
+	ADDBASES(GraphicComponent)
+	CLASSREGISTER2
 };

@@ -13,7 +13,7 @@ struct Polygon : Collider
     
     CLASSREGISTER1(Polygon)
         PATHFORCOMPONENT("Physics/")
-    ADDBASES(Polygon, Collider)
-    DEFINEVAR(Polygon, vertices)
-    CLASSREGISTER2(Polygon)
+    ADDBASES(Collider)
+    DEFINEVAR(vertices)
+    CLASSREGISTER2
 };

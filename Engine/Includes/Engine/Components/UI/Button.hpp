@@ -8,7 +8,7 @@
 
 
 struct Button : public Component, 
-	public IEventOnEditable,
+	public ITransformEditableHandler,
 	public IMousePressObjectHandler,
 	public IMouseReleaseObjectHandler,
 	public IMouseEnterObjectHandler,
@@ -17,7 +17,7 @@ struct Button : public Component,
 	// Events
 protected:
 	void Start() override;
-	void OnEditable(IEventOnEditable::State) override;
+	void OnEditable(EditData) override;
 	void OnMousePressObject(MouseData) override;
 	void OnMouseReleaseObject(MouseData) override;
 	void OnMouseEnterObject(MouseData) override;
@@ -56,10 +56,10 @@ protected:
 
 	CLASSREGISTER1(Button)
 	PATHFORCOMPONENT("UI/")
-	ADDBASES(Button, Component)
-	DEFINEVAR(Button, _IsPressed)
-	DEFINEVAR(Button, NormalColor)
-	DEFINEVAR(Button, HoverColor)
-	DEFINEVAR(Button, TouchColor)
-	CLASSREGISTER2(Button)
+	ADDBASES(Component)
+	DEFINEVAR(_IsPressed)
+	DEFINEVAR(NormalColor)
+	DEFINEVAR(HoverColor)
+	DEFINEVAR(TouchColor)
+	CLASSREGISTER2
 };

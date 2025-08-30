@@ -1,4 +1,4 @@
-#include <Engine/Window/View.hpp>
+#include <Engine/Window/View2D.hpp>
 
 void View2D::SetPosition(Vector2 pos)
 {
@@ -85,7 +85,7 @@ void View2D::UpdateProjection() const
     float effectiveHalfWidth = effectiveHalfHeight * aspect;
     projectionMatrix = glm::ortho(-effectiveHalfWidth, effectiveHalfWidth,
         effectiveHalfHeight, -effectiveHalfHeight,
-        -1.0f, 1.0f);
+        10000.0f, -10000.0f);
 }
 
 void View2D::UpdateView() const

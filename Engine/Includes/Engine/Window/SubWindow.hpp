@@ -1,7 +1,7 @@
 #pragma once
 #include <Engine/Graphics/RenderTexture.hpp>
-#include <Engine/Graphics/Primitives.hpp>
-#include <Engine/Window/View.hpp>
+#include <Engine/Graphics/Vertex2D.hpp>
+#include <Engine/Window/View2D.hpp>
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Events/Subscribe.hpp>
 #include <Engine/Events/IEventMouse.hpp>
@@ -42,8 +42,8 @@ public:
 //	void OnMousePress(MouseData);
 //
 	CLASSREGISTER1(SubWindow)
-	DEFINEVAR(SubWindow, renderTexture)
-	CLASSREGISTER2(SubWindow)
+	DEFINEVAR(renderTexture)
+	CLASSREGISTER2
 };
 
 //class SubWindow : public RenderTexture, public GraphicComponent

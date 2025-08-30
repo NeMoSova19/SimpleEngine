@@ -1,13 +1,13 @@
 #include <Engine/Components/2D/Image.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 
 
 void Sprite::OnEditable(EditData state)
 {
-	/*var[0].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LU);
-	var[1].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RU);
-	var[2].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::RD);
-	var[3].position = GetGameObject()->transform->GetPosition(Transform::Type::Global, Transform::Point::LD);*/
+	/*var[0].position = GetGameObject()->transform->GetPosition(ITransform::Type::Global, ITransform::Point::LU);
+	var[1].position = GetGameObject()->transform->GetPosition(ITransform::Type::Global, ITransform::Point::RU);
+	var[2].position = GetGameObject()->transform->GetPosition(ITransform::Type::Global, ITransform::Point::RD);
+	var[3].position = GetGameObject()->transform->GetPosition(ITransform::Type::Global, ITransform::Point::LD);*/
 }
 
 void Sprite::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates&)

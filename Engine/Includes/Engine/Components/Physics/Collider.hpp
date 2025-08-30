@@ -22,9 +22,9 @@ struct Collider : GraphicComponent
 
 	CLASSREGISTER1(Collider)
 	PATHFORCOMPONENT("Physics/")
-	ADDBASES(Collider, GraphicComponent)
-	DEFINEVAR(Collider, isTrigger)
-	DEFINEVAR(Collider, triggerState)
-	DEFINEVAR(Collider, group)
-	CLASSREGISTER2(Collider)
+	ADDBASES(GraphicComponent)
+	DEFINEVAR(isTrigger)
+	DEFINEVAR(triggerState)
+	DEFINEVAR(group)
+	CLASSREGISTER2
 };

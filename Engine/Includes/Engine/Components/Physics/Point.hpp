@@ -10,6 +10,6 @@ struct Point : Collider
 
 	CLASSREGISTER1(Point)
 		PATHFORCOMPONENT("Physics/")
-	ADDBASES(Point, Collider)
-	CLASSREGISTER2(Point)
+	ADDBASES(Collider)
+	CLASSREGISTER2
 };

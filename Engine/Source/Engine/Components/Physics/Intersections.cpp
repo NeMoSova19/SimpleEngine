@@ -6,7 +6,7 @@
 #include <Engine/Components/Physics/Point.hpp>
 #include <Engine/Components/Physics/ConvexHull.hpp>
 //#include <Engine/Components/Physics/Polygon.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <numbers>
 #include <source_location>
@@ -1962,7 +1962,7 @@ void IsIntersection(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2,
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<Line>(), GetHashCode<Capsule>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            isIntersection(std::dynamic_pointer_cast<Line>(coll2), std::dynamic_pointer_cast<Capsule>(coll1));
+            isIntersection(std::dynamic_pointer_cast<Line>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
         })) return;
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1982,7 +1982,7 @@ void IsIntersection(size_t hash1, std::shared_ptr<Collider> coll1, size_t hash2,
     if (AndOrCompare(coll1, coll2, hash1, hash2, GetHashCode<AABB>(), GetHashCode<Capsule>(),
         [&](std::shared_ptr<Collider> coll1, std::shared_ptr<Collider> coll2)
         {
-            isIntersection(std::dynamic_pointer_cast<AABB>(coll2), std::dynamic_pointer_cast<Capsule>(coll1));
+            isIntersection(std::dynamic_pointer_cast<AABB>(coll1), std::dynamic_pointer_cast<Capsule>(coll2));
         })) return;
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////

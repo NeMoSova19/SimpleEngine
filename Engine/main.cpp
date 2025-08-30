@@ -34,7 +34,8 @@
 #include <Engine/Core/Color.hpp>
 #include <Engine/Scene/SceneManager.hpp>
 #include <Editor/Components/EditorCamera.hpp>
-
+#include <Statistics/Proc_Info.hpp>
+#include <Engine/Components/3D/Light.hpp>
 
 
 void EditorCreation();
@@ -98,32 +99,21 @@ Logger режимы:
 */
 
 
-std::vector<std::wstring> GetArgsW() 
-{
-	int argc;
-	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-
-	std::vector<std::wstring> args(argc);
-
-	for (int i = 0; i < argc; ++i) args[i] = argv[i];
-
-	LocalFree(argv);
-
-	return args;
-}
 
 std::shared_ptr<Window> windowPtr;
 
 
 //int wmain(int argc, wchar_t* argv[]) {
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
-	srand(time(NULL));
-	std::ios_base::sync_with_stdio(false);
-	Locale::SetGlobalLocale(Locale::utf8);
-	Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
-
 	{
-		auto args = GetArgsW();
+		PerformanceProfiler pp("StartTime"); // 325ms
+		
+		srand(time(NULL));
+		std::ios_base::sync_with_stdio(false);
+		Locale::SetGlobalLocale(Locale::utf8);
+		Locale::SetGlobalLocale(Locale::standart, std::locale::numeric);
+
+		auto& args = Proc_Info::WArgs();
 		//args.push_back(LR"(Projects\test\test.proj)");
 		//args.push_back(LR"(Projects\test1\test.proj)");
 		//args.push_back(LR"(external\local-path\test.proj)");
@@ -142,41 +132,45 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		}
 
 		ResourceManager::SetProjectPath(fs::path(args[1]).parent_path());
-
+		
 		windowPtr = Window::Create({ 1280,720 }, L"Simple Engine", WindowStyle::_OVERLAPPEDWINDOW | WindowStyle::_VISIBLE);
+		
+		MouseModule::Init();
+		Light::InitLightingSystem();
 
 		EditorCreation();
+
+
 		projectData.LoadProject(args[1]);
+
+
 		PostEditorCreation();
+		
+
+		//Logger::LogDbg("Путь до движка: {}", ResourceManager::EnginePath.string());
+		//Logger::LogDbg("Путь до проекта: {}", fs::current_path().string());
+
+
+		
+		fixedUpdateTime.SetUpperLimit(false);
+		updateTime.SetFps(90);
+		fixedUpdateTime.SetFps(60);
+		
+
+		
+		EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->Start(); });
+		GameObject::programStarted = true;
+		
+
+		windowPtr->Maximize();
+			
+		auto mainMonitor = MonitorMode::GetPrimary();
+		auto videoModes = VideoMode::GetAllAvailable(mainMonitor);
+		mainMonitor.SetDisplayResolution(videoModes[0], *videoModes[0].refreshRate.rbegin());
+
+		//window.FullScreen();
+		//windowPtr->Maximize();
 	}
-
-	Logger::LogDbg("Путь до движка: {}", ResourceManager::EnginePath.string());
-	Logger::LogDbg("Путь до проекта: {}", fs::current_path().string());
-	
-	MouseModule::Init();
-	
-	fixedUpdateTime.SetUpperLimit(false);
-	updateTime.SetFps(60);
-	fixedUpdateTime.SetFps(60);
-
-	EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->Start(); });
-	GameObject::programStarted = true;
-
-	windowPtr->Maximize();
-
-	//for (auto monitor : MonitorMode::GetAllAvailable()) {
-	//	std::cout << std::format("Monitor: id={}, name={}, prim={}\n", monitor.id, monitor.name, monitor.isPrimary);
-	//	for (auto video : VideoMode::GetAllAvailable(monitor)) {
-	//		std::cout << std::format("\tVideoMode: width={}, height={}, depth={}, fps={}\n", video.width, video.height, video.bitsPerPixel, video.refreshRate);
-	//	}
-	//}
-
-	auto mainMonitor = MonitorMode::GetPrimary();
-	auto videoModes = VideoMode::GetAllAvailable(mainMonitor);
-	mainMonitor.SetDisplayResolution(videoModes[0], *videoModes[0].refreshRate.rbegin());
-
-	//window.FullScreen();
-	//windowPtr->Maximize();
 
 	while (true) {
 		fixedUpdateTime.Update();
@@ -228,8 +222,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 
 	}
 
-	mainMonitor.ResetDisplayResolution();
+	//mainMonitor.ResetDisplayResolution();
 	SceneManager::DeleteAll();
+	Light::ShutdownLightingSystem();
 	return 0;
 }
 
@@ -240,6 +235,7 @@ void EditorCreation() {
 	SceneManager::CreateNewScene("Editor", true);
 
 	auto inst = GameObject::Create("EditorInstance");
+	inst->transform->SetSize3D(0);
 	//inst->AddComponent<Test>();
 	inst->AddComponent<Console>();
 	//inst->AddComponent<Discord>();
@@ -256,9 +252,10 @@ void EditorCreation() {
 	//inst->AddComponent<ViewportGUI>();
 
 	auto camera = GameObject::Create("EditorCamera");
+	camera->transform->SetSize3D(0);
 	auto cam = camera->AddComponent<EditorCamera>();
 	cam->SetGridVisible();
-	cam->SetBgColor(RGBA(0.27451f, 0.39216f, 0.64f, 1.0f));
+	//cam->SetBgColor(RGBA(0.27451f, 0.39216f, 0.64f, 1.0f));
 	cam->SetHeight(windowPtr->GetSize().y);
 }
 

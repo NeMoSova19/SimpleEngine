@@ -1,6 +1,6 @@
 #pragma once
-#include <glm/gtc/type_ptr.hpp>
 #include <Engine/Core/Vector2.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 class View2D
 {
@@ -36,11 +36,12 @@ public:
 	void ZoomToPoint(float newScale, const Vector2& screenPoint);
 
 private:
-	glm::vec2 position{ 0 }; // global world
-	float rotation{ 0.f }; // in radians
-	float height{ 100.f }; // real height
-	float aspect{ 1.f }; // render target aspect
+	glm::vec2 position{ 0 };// global world
+	float rotation{ 0.f };	// in radians
+	float height{ 100.f };	// real height
+	float aspect{ 1.f };	// render target aspect
 	float scale{ 1.f };
+
 	mutable bool needUpdateProj{ true };
 	mutable bool needUpdateView{ true };
 
@@ -50,37 +51,3 @@ private:
 	void UpdateProjection() const;
 	void UpdateView() const;
 };
-
-//#include <Engine/Core/Vector3.hpp>
-//
-//class View3D
-//{
-//public:
-//	// setters
-//	void SetPosition(Vector3 pos);
-//	void SetRotation(Vector3 angle);
-//	void SetHeight(float h);
-//	void SetFOV(float fov);
-//
-//	// getters
-//	Vector3 GetPosition() const;
-//	Vector3 GetRotation() const;
-//	float GetHeight() const;
-//	float GetFOV() const;
-//
-//	const glm::mat4& GetProjectionMatrix() const;
-//	const glm::mat4& GetViewMatrix() const;
-//
-//private:
-//	glm::vec3 position; // global world
-//	glm::vec3 rotation; // in radians
-//	float height; // real height
-//	float fov; // render target aspect
-//
-//	glm::mat4 projectionMatrix;
-//	glm::mat4 viewMatrix;
-//
-//	void UpdateProjection();
-//	void UpdateView();
-//};
-

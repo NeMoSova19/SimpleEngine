@@ -1,6 +1,7 @@
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Components/2D/Image.hpp>
 #include <Engine/Components/UI/Button.hpp>
+#include <Engine/Core/GameObject.hpp>
 //#include <Engine/Components/UI/UIText.hpp>
 
 void Button::Start()
@@ -10,7 +11,7 @@ void Button::Start()
 	//}
 }
 
-void Button::OnEditable(IEventOnEditable::State)
+void Button::OnEditable(EditData)
 {
 }
 

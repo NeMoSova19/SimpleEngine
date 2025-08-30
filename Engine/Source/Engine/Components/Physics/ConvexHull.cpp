@@ -1,5 +1,5 @@
 ﻿#include <Engine/Components/Physics/ConvexHull.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
 
 float Cross(const Vector2& O, const Vector2& A, const Vector2& B)

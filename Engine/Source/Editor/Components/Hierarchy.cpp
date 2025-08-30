@@ -17,118 +17,7 @@ public:
         selfUUID = obj->GetUUID();
         parentUUID = obj->HasParent() ? obj->GetParentLock()->GetUUID() : "";
         posOnParent = obj->GetPositionInParent();
-        data = SaveGameObject(obj);
-    }
-
-    static Json SaveGameObject(std::shared_ptr<GameObject> go) {
-        Json obj_data;
-        obj_data["name"] = Type::GetTypeTemp(go->GetName()).ToJson();
-        obj_data["uuid"] = Type::GetTypeTemp(go->GetUUID()).ToJson();
-        obj_data["isActive"] = Type::GetTypeTemp(go->GetActive()).ToJson();
-        
-        for (auto& pair : go->GetComponentsRef()) {
-            Json comp_data;
-            comp_data["hash"] = Type::GetType(pair.first).ToJson();
-            comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
-
-            auto sci = StaticClassInfo::GetInfo(pair.first);
-            auto ptr = sci->cast_to_derived_from_component(pair.second);
-            comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
-
-            obj_data["components"].push_back(comp_data);
-        }
-        RecursiveSaveGO(obj_data["children"], go);
-        return obj_data;
-    }
-
-    static void RecursiveSaveGO(Json& data, std::shared_ptr<GameObject> go) {
-        for (auto& u : go->GetChildren()) {
-            Json obj_data;
-            obj_data["name"] = Type::GetTypeTemp(u->GetName()).ToJson();
-            obj_data["uuid"] = Type::GetTypeTemp(u->GetUUID()).ToJson();
-            obj_data["isActive"] = Type::GetTypeTemp(u->GetActive()).ToJson();
-            
-            for (auto& pair : u->GetComponentsRef()) {
-                Json comp_data;
-                comp_data["hash"] = Type::GetType(pair.first).ToJson();
-                comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
-
-                auto sci = StaticClassInfo::GetInfo(pair.first);
-                auto ptr = sci->cast_to_derived_from_component(pair.second);
-                comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
-
-                obj_data["components"].push_back(comp_data);
-            }
-            RecursiveSaveGO(obj_data["children"], u);
-            data.push_back(obj_data);
-        }
-    }
-
-    void LoadGameObject() {
-        Text name;
-        std::string uuid;
-        bool isActive;
-        size_t hash;
-        Typer::Get<Text>()._from_json(&name, data["name"], 0);
-        Typer::Get<std::string>()._from_json(&uuid, data["uuid"], 0);
-        Typer::Get<bool>()._from_json(&isActive, data["isActive"], 0);
-
-        auto obj = GameObject::CreateOnParentWithPos(name, UUIDObject::GetObjectByUUID<GameObject>(parentUUID), posOnParent);
-        obj->SetUUID(uuid);
-        obj->SetActive(isActive);
-
-        for (auto& comp_data : data["components"]) {
-            Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
-            Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
-
-            if (!StaticClassInfo::HasType(hash)) {
-                Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
-                continue;
-            }
-
-            auto sci = StaticClassInfo::GetInfo(hash);
-            auto comp = obj->AddComponent(hash);
-
-            auto ptr = sci->cast_to_derived_from_component(comp);
-            Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
-            comp->SetUUID(uuid);
-        }
-        RecursiveLoadGO(data["children"], obj);
-    }
-
-    static void RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
-        for (auto& obj_data : data) {
-            Text name;
-            std::string uuid;
-            bool isActive;
-            size_t hash;
-            Typer::Get<Text>()._from_json(&name, obj_data["name"], 0);
-            Typer::Get<std::string>()._from_json(&uuid, obj_data["uuid"], 0);
-            Typer::Get<bool>()._from_json(&isActive, obj_data["isActive"], 0);
-
-            auto obj = GameObject::CreateOnParent(name, root);
-            obj->SetUUID(uuid);
-            obj->SetActive(isActive);
-
-            for (auto& comp_data : obj_data["components"]) {
-                Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
-                Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
-
-                if (!StaticClassInfo::HasType(hash)) {
-                    Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
-                    continue;
-                }
-
-                auto sci = StaticClassInfo::GetInfo(hash);
-                auto comp = obj->AddComponent(hash);
-
-                auto ptr = sci->cast_to_derived_from_component(comp);
-                Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
-                comp->SetUUID(uuid);
-            }
-            RecursiveLoadGO(obj_data["children"], obj);
-
-        }
+        data = obj->SaveToJson(); //SaveGameObject(obj);
     }
 
     void Execute() override {
@@ -136,7 +25,7 @@ public:
     }
 
     void Unexecute() override {
-        LoadGameObject();
+        GameObject::LoadFromJson(data, UUIDObject::GetObjectByUUID<GameObject>(parentUUID), posOnParent);
     }
 
 private:
@@ -153,122 +42,11 @@ public:
         copyUUID = copy->GetUUID();
         parentUUID = copy->HasParent() ? copy->GetParentLock()->GetUUID() : "";
         posOnParent = copy->GetPositionInParent();
-        data = SaveGameObject(copy);
-    }
-
-    static Json SaveGameObject(std::shared_ptr<GameObject> go) {
-        Json obj_data;
-        obj_data["name"] = Type::GetTypeTemp(go->GetName()).ToJson();
-        obj_data["uuid"] = Type::GetTypeTemp(go->GetUUID()).ToJson();
-        obj_data["isActive"] = Type::GetTypeTemp(go->GetActive()).ToJson();
-
-        for (auto& pair : go->GetComponentsRef()) {
-            Json comp_data;
-            comp_data["hash"] = Type::GetType(pair.first).ToJson();
-            comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
-
-            auto sci = StaticClassInfo::GetInfo(pair.first);
-            auto ptr = sci->cast_to_derived_from_component(pair.second);
-            comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
-
-            obj_data["components"].push_back(comp_data);
-        }
-        RecursiveSaveGO(obj_data["children"], go);
-        return obj_data;
-    }
-
-    static void RecursiveSaveGO(Json& data, std::shared_ptr<GameObject> go) {
-        for (auto& u : go->GetChildren()) {
-            Json obj_data;
-            obj_data["name"] = Type::GetTypeTemp(u->GetName()).ToJson();
-            obj_data["uuid"] = Type::GetTypeTemp(u->GetUUID()).ToJson();
-            obj_data["isActive"] = Type::GetTypeTemp(u->GetActive()).ToJson();
-
-            for (auto& pair : u->GetComponentsRef()) {
-                Json comp_data;
-                comp_data["hash"] = Type::GetType(pair.first).ToJson();
-                comp_data["uuid"] = Type::GetTypeTemp(pair.second->GetUUID()).ToJson();
-
-                auto sci = StaticClassInfo::GetInfo(pair.first);
-                auto ptr = sci->cast_to_derived_from_component(pair.second);
-                comp_data["data"] = Typer::Get(pair.first)._to_json(ptr.get(), 0);
-
-                obj_data["components"].push_back(comp_data);
-            }
-            RecursiveSaveGO(obj_data["children"], u);
-            data.push_back(obj_data);
-        }
-    }
-
-    void LoadGameObject() {
-        Text name;
-        std::string uuid;
-        bool isActive;
-        size_t hash;
-        Typer::Get<Text>()._from_json(&name, data["name"], 0);
-        Typer::Get<std::string>()._from_json(&uuid, data["uuid"], 0);
-        Typer::Get<bool>()._from_json(&isActive, data["isActive"], 0);
-
-        auto obj = GameObject::CreateOnParentWithPos(name, UUIDObject::GetObjectByUUID<GameObject>(parentUUID), posOnParent);
-        obj->SetUUID(uuid);
-        obj->SetActive(isActive);
-
-        for (auto& comp_data : data["components"]) {
-            Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
-            Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
-
-            if (!StaticClassInfo::HasType(hash)) {
-                Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
-                continue;
-            }
-
-            auto sci = StaticClassInfo::GetInfo(hash);
-            auto comp = obj->AddComponent(hash);
-
-            auto ptr = sci->cast_to_derived_from_component(comp);
-            Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
-            comp->SetUUID(uuid);
-        }
-        RecursiveLoadGO(data["children"], obj);
-    }
-
-    static void RecursiveLoadGO(Json& data, std::shared_ptr<GameObject> root) {
-        for (auto& obj_data : data) {
-            Text name;
-            std::string uuid;
-            bool isActive;
-            size_t hash;
-            Typer::Get<Text>()._from_json(&name, obj_data["name"], 0);
-            Typer::Get<std::string>()._from_json(&uuid, obj_data["uuid"], 0);
-            Typer::Get<bool>()._from_json(&isActive, obj_data["isActive"], 0);
-
-            auto obj = GameObject::CreateOnParent(name, root);
-            obj->SetUUID(uuid);
-            obj->SetActive(isActive);
-
-            for (auto& comp_data : obj_data["components"]) {
-                Typer::Get<std::string>()._from_json(&uuid, comp_data["uuid"], 0);
-                Typer::Get<size_t>()._from_json(&hash, comp_data["hash"], 0);
-
-                if (!StaticClassInfo::HasType(hash)) {
-                    Logger::LogErrLST("Not found Component with hash {} for {} GameObject", hash, name.string());
-                    continue;
-                }
-
-                auto sci = StaticClassInfo::GetInfo(hash);
-                auto comp = obj->AddComponent(hash);
-
-                auto ptr = sci->cast_to_derived_from_component(comp);
-                Typer::Get(hash)._from_json(ptr.get(), comp_data["data"], 0);
-                comp->SetUUID(uuid);
-            }
-            RecursiveLoadGO(obj_data["children"], obj);
-
-        }
+        data = copy->SaveToJson();
     }
 
     void Execute() override {
-        LoadGameObject();
+        GameObject::LoadFromJson(data, UUIDObject::GetObjectByUUID<GameObject>(parentUUID), posOnParent);
     }
 
     void Unexecute() override {
@@ -357,6 +135,8 @@ private:
     std::string newParentUUID;
     size_t oldPos;
 };
+
+
 
 void Hierarchy::Awake() {
 	//IsActive = false;

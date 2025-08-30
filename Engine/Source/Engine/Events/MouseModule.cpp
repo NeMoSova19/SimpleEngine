@@ -6,7 +6,7 @@
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
-#include <Engine/Components/2D/Transform.hpp>
+#include <Engine/Core/ITransform.hpp>
 #include <Windows.h>
 
 
@@ -242,7 +242,7 @@ void MouseModule::CallMouseLeft()
 
 void MouseModule::UpdateLogic()
 {
-	if (Transform::PopTransformUpdate()) {
+	if (ITransform::PopTransformUpdate()) {
 		RefindUsers();
 	}
 	//if (outWindow) {

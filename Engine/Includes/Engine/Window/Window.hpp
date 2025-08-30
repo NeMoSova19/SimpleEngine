@@ -98,9 +98,13 @@ private:
     bool is_running;
     intptr_t hwnd{ 0 }, hdc{ 0 }, hglrc{ 0 };
     long savedStyle{ 0 };
-
+    static inline int g_pixelFormat{ 0 };
 
     // —татический метод, который будет передан в WNDCLASS
     intptr_t __stdcall WndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam);
     static intptr_t __stdcall StaticWndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam);
+
+    static inline struct _ {
+        _();
+    } __init_class__;
 };

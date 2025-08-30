@@ -24,10 +24,10 @@ struct RigidBody : Component {
 
 	CLASSREGISTER1(RigidBody)
 		PATHFORCOMPONENT("Physics/")
-	ADDBASES(RigidBody, Component)
-	DEFINEVAR(RigidBody, mass)
-	DEFINEVAR(RigidBody, velocity)
-	DEFINEVAR(RigidBody, gravityScale)
-	DEFINEVAR(RigidBody, force)
-	CLASSREGISTER2(RigidBody)
+	ADDBASES(Component)
+	DEFINEVAR(mass)
+	DEFINEVAR(velocity)
+	DEFINEVAR(gravityScale)
+	DEFINEVAR(force)
+	CLASSREGISTER2
 };
