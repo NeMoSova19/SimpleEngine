@@ -265,6 +265,16 @@ void EditorCamera::OnGUI()
 
 				// Получаем правый нижний угол области после отрисовки контента
 				endPos = ImGui::GetItemRectMax();
+
+				static bool rect1{ false };
+				if (ImGui::IsMouseHoveringRect(topLeft_im, endPos)) {
+					MouseModule::Lock();
+					rect1 = true;
+				}
+				else if (rect1) {
+					MouseModule::Unlock();
+					rect1 = false;
+				}
 			}
 
 			{
@@ -289,6 +299,16 @@ void EditorCamera::OnGUI()
 
 				// Получаем правый нижний угол области после отрисовки контента
 				endPos = ImGui::GetItemRectMax();
+
+				static bool rect2{ false };
+				if (ImGui::IsMouseHoveringRect(startPos, endPos)) {
+					MouseModule::Lock();
+					rect2 = true;
+				}
+				else if (rect2) {
+					MouseModule::Unlock();
+					rect2 = false;
+				}
 			}
 
 			//ImGui::PopStyleVar(3); // Возвращаем значения стилей обратно

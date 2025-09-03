@@ -43,6 +43,9 @@ void MouseModule::CallMouseWheelScrolled(Event::MouseWheelEvent e)
 {
 	mouseData.wheel = e.delta;
 
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
+
 	onMouseWheel(mouseData);
 
 	for (auto& user : foundUsers) {
@@ -159,6 +162,9 @@ void MouseModule::CallMouseButtonPressed(Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Press;
 
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
+
 	onMousePress(mouseData);
 	
 	for (auto& user : foundUsers) {
@@ -202,6 +208,9 @@ void MouseModule::CallMouseButtonReleased(Event::MouseButtonEvent e)
 {
 	mouseData.keys[(size_t)e.button] = MouseData::ButtonState::Release;
 
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
+
 	onMouseRelease(mouseData);
 
 	for (auto& user : foundUsers) {
@@ -220,6 +229,9 @@ void MouseModule::CallMouseMoved(Event::MouseMoveEvent e)
 	mouseData.delta = Vector2(e.x, e.y) - mouseData.windowPosition;
 	mouseData.windowPosition = { (float)e.x, (float)e.y };
 
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
+
 	onMouseMove(mouseData);
 
 	RefindUsers();
@@ -230,12 +242,18 @@ void MouseModule::CallMouseEntered(intptr_t hWnd)
 	outWindow = false;
 	hwnd = hWnd;
 
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
+
 	onMouseEnterWindow(mouseData);
 }
 
 void MouseModule::CallMouseLeft()
 {
 	outWindow = true;
+
+	if (isLocked) return;
+	//if (!isLocked.empty()) return;
 
 	onMouseLeftWindow(mouseData);
 }
@@ -273,6 +291,18 @@ void MouseModule::Init()
 	//	return;
 	//}
 	//outWindow = true;
+}
+
+void MouseModule::Lock()
+{
+	//isLocked.push(true);
+	isLocked = true;
+}
+
+void MouseModule::Unlock()
+{
+	//if(!isLocked.empty()) isLocked.pop();
+	isLocked = false;
 }
 
 std::list<std::weak_ptr<GameObject>> MouseModule::CastPointer()

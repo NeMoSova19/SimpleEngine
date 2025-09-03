@@ -1,8 +1,10 @@
+#include <Engine/Events/MouseModule.hpp>
 #include <Engine/Graphics/Texture.hpp>
 #include <GL/glew.h>
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
 #include <Engine/Graphics/stb_image.hpp>
+
 
 
 
@@ -197,6 +199,74 @@ void GPUTexture::SaveToFile()
     //Json data;
     //data["size"] = Type::GetTypeTemp(Vector2(size)).ToJson();
     //os << data;
+}
+
+void GPUTexture::inspectorViewPtr(Type& var, std::string name, size_t id)
+{
+    std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
+    std::shared_ptr<FileObject> fileObj = std::dynamic_pointer_cast<FileObject>(obj);
+    size_t ptr_id = var.GetAddress();
+
+    if (fileObj)
+    {
+        if (ImGui::Button(std::format("{}##{}", fileObj->GetPath().filename().string(), ptr_id).c_str())) {
+            ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+        }
+    }
+    else
+    {
+        if (ImGui::Button(std::format("None [{}]##{}", var.type->pointer_type_name, ptr_id).c_str())) {
+            ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+        }
+    }
+
+    if (ImGui::BeginPopupModal(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+        MouseModule::Lock();
+
+        ImGui::BeginChild(std::format("ObjectList", ptr_id).c_str(), ImVec2(400, 300), true);
+
+        if (ImGui::Button(std::format("None", ptr_id).c_str())) {
+            var.ResetShared();
+            ImGui::EndChild();
+            ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+            MouseModule::Unlock();
+            return;
+        }
+
+        // сделать кеш результатов и пересчитывать при обновлении файловой системы
+        ResourceManager::IterateOverAllProjectFiles({ ".png", ".jpg", ".jpeg" },
+            [&](fs::path p)
+            {
+                if (ImGui::Button(std::format("{}##{}", p.string(), ptr_id).c_str())) {
+                    var.ResetShared(FileObject::LoadFileObject<GPUTexture>(p));
+                    ImGui::CloseCurrentPopup();
+                    MouseModule::Unlock();
+                }
+            }
+        );
+
+        ImGui::EndChild();
+
+        if (ImGui::Button("Close")) {
+            ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
+        }
+
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
+        }
+
+        // Проверяем клик мышью вне popup
+        if (ImGui::IsMouseDown(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup))
+        {
+            ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
+        }
+
+        ImGui::EndPopup();
+    }
 }
 
 

@@ -1,9 +1,78 @@
 #include <Engine/Components/3D/Mesh.hpp>
+#include <Engine/Events/MouseModule.hpp>
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/ITransform.hpp>
 #include <fstream>
 #include <sstream>
 #include <ParallelTaskScheduler/TaskScheduler.hpp>
+
+void RawModel::inspectorViewPtr(Type& var, std::string name, size_t id)
+{
+	std::shared_ptr<SharedObject_> obj = var.CastToSharedObject();
+	std::shared_ptr<FileObject> fileObj = std::dynamic_pointer_cast<FileObject>(obj);
+	size_t ptr_id = var.GetAddress();
+
+	if (fileObj)
+	{
+		if (ImGui::Button(std::format("{}##{}", fileObj->GetPath().filename().string(), ptr_id).c_str())) {
+			ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+		}
+	}
+	else
+	{
+		if (ImGui::Button(std::format("None [{}]##{}", var.type->pointer_type_name, ptr_id).c_str())) {
+			ImGui::OpenPopup(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str());
+		}
+	}
+
+	if (ImGui::BeginPopupModal(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+
+		MouseModule::Lock();
+
+		ImGui::BeginChild(std::format("ObjectList", ptr_id).c_str(), ImVec2(400, 300), true);
+		if (ImGui::Button(std::format("None", ptr_id).c_str())) {
+			var.ResetShared();
+			ImGui::EndChild();
+			ImGui::CloseCurrentPopup();
+			ImGui::EndPopup();
+			MouseModule::Unlock();
+			return;
+		}
+
+		// сделать кеш результатов и пересчитывать при обновлении файловой системы
+		ResourceManager::IterateOverAllProjectFiles(".obj",
+			[&](fs::path p)
+			{
+				if (ImGui::Button(std::format("{}##{}", p.string(), ptr_id).c_str())) {
+					var.ResetShared(FileObject::LoadFileObject<RawModel>(p));
+					ImGui::CloseCurrentPopup();
+					MouseModule::Unlock();
+				}
+			}
+		);
+
+		ImGui::EndChild();
+
+		if (ImGui::Button("Close")) {
+			ImGui::CloseCurrentPopup();
+			MouseModule::Unlock();
+		}
+
+		if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+			ImGui::CloseCurrentPopup();
+			MouseModule::Unlock();
+		}
+
+		// Проверяем клик мышью вне popup
+		if (ImGui::IsMouseDown(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup))
+		{
+			ImGui::CloseCurrentPopup();
+			MouseModule::Unlock();
+		}
+
+		ImGui::EndPopup();
+	}
+}
 
 void Mesh::Awake() 
 {

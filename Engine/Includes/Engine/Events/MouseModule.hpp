@@ -22,6 +22,9 @@ struct MouseModule {
 	static void UpdateLogic();
 	static void Init();
 
+	static void Lock();
+	static void Unlock();
+
 	static std::list<std::weak_ptr<GameObject>> CastPointer();
 
 	static inline Delegate<void(MouseData)> onMousePress;
@@ -34,6 +37,9 @@ struct MouseModule {
 private:
 	static void RefindUsers();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);
+
+	static inline bool isLocked;
+	//static inline std::stack<bool> isLocked;
 
 	static inline intptr_t hwnd{ 0 };
 	static inline MouseData mouseData;

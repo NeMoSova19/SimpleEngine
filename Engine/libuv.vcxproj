@@ -93,7 +93,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <ImportLibrary>$(ProjectDir)Lib\$(Configuration)\$(TargetName).lib</ImportLibrary>
-      <ProgramDataBaseFile>$(MSBuildProjectDirectory)\..\libuv\build\Debug\uv.pdb</ProgramDataBaseFile>
+      <ProgramDataBaseFile>$(ProjectDir)Temp\libuv\Debug/uv.pdb</ProgramDataBaseFile>
       <SubSystem>Console</SubSystem>
     </Link>
     <ProjectReference>

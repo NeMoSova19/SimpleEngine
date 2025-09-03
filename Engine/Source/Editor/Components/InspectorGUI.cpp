@@ -36,6 +36,7 @@ void RecursiveVisitClassInfo(std::shared_ptr<void> ptr, std::shared_ptr<StaticCl
 #include <Engine/FileManager/FileManager.hpp>
 #include <Engine/Core/Transform2D.hpp>
 #include <Engine/Core/Transform3D.hpp>
+#include <Engine/Events/MouseModule.hpp>
 
 void InspectorGUI::OnGUI()
 {
@@ -287,10 +288,16 @@ void InspectorGUI::OnGUI()
                     ImGuiWindowFlags_NoSavedSettings;
                     //ImGuiWindowFlags_NoCollapse |
                     //ImGuiWindowFlags_NoBringToFrontOnFocus; // по желанию
-
+                
+                ImRect windowRect;
+                
                 // Открываем окно; вторым параметром — указатель, чтобы можно было закрыть крестиком
                 if (ImGui::Begin("##AddComponentWindow", &showAddComponentWindow, flags)) {
+
+                    windowRect = ImGui::GetCurrentWindow()->Rect();
+
                     // При первом открытии ставим фокус на строку поиска
+                    MouseModule::Lock();
                     if (shouldFocus) {
                         ImGui::SetKeyboardFocusHere();
                         shouldFocus = false;
@@ -376,8 +383,20 @@ void InspectorGUI::OnGUI()
                     }
 
                     ImGui::EndChild();
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+                        showAddComponentWindow = false;
+                        MouseModule::Unlock();
+                    }
+
                 }
                 ImGui::End(); // конец окна
+
+                if (ImGui::IsMouseClicked(0) && !ImGui::IsMouseHoveringRect(windowRect.Min, windowRect.Max))
+                {
+                    showAddComponentWindow = false;
+                    MouseModule::Unlock();
+                }
 
                 // Если окно закрыли (клик по крестику) — сброс фокуса
                 if (!showAddComponentWindow) {

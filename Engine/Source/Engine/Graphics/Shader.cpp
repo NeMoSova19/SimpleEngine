@@ -1,4 +1,5 @@
 #include <Engine/FileManager/FileManager.hpp>
+#include <Engine/Events/MouseModule.hpp>
 #include <Engine/Graphics/Shader.hpp>
 #include <Engine/Debug/Logger.hpp>
 #include <ImGUI/imguiEx.hpp>
@@ -483,136 +484,6 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
             glUseProgram(programID);
         }
 
-
-
-        //for (auto& u : fileObj->uniforms) {
-        //    GLenum& type = u.type;
-        //    GLint& loc = u.loc;
-        //    GLint& i = loc;
-        //    std::string& uname = u.name;
-        //    GLint size = u.size;
-
-        //    if (type == GL_FLOAT) {
-        //        GLfloat v;
-        //        glGetUniformfv(programID, loc, &v);
-        //        bool edited = false;
-        //        edited |= ImGui::LabelTextEx(uname.c_str(), std::to_string(ptr_id).c_str(), &v, 0.001f);
-        //        ImGui::SameLine();
-        //        edited |= ImGui::InputFieldEx(std::format("{} {}", uname, ptr_id).c_str(), &v);
-        //        if(edited) glUniform1f(loc, v);
-        //    }
-
-        //    //ImGui::Text(u.name.c_str());
-
-        //    //switch (type) {
-        //    //case GL_FLOAT: {
-        //    //    GLfloat v;
-        //    //    glGetUniformfv(programID, loc, &v);
-        //    //    ImGui::LabelTextEx(uname.c_str(), std::to_string(ptr_id).c_str(), &v, 0.001f);
-        //    //    ImGui::SameLine();
-        //    //    ImGui::InputFieldEx(std::format("{} {}", uname, ptr_id).c_str(), &v);
-        //    //    glUniform1f(loc, v);
-        //    //    break;
-        //    //}
-        //    //case GL_FLOAT_VEC2: {
-        //    //    GLfloat v[2];
-        //    //    glGetUniformfv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}]", i, uname, v[0], v[1]);
-        //    //    break;
-        //    //}
-        //    //case GL_FLOAT_VEC3: {
-        //    //    GLfloat v[3];
-        //    //    glGetUniformfv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}, {}]", i, uname, v[0], v[1], v[2]);
-        //    //    break;
-        //    //}
-        //    //case GL_FLOAT_VEC4: {
-        //    //    GLfloat v[4];
-        //    //    glGetUniformfv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}, {}, {}]", i, uname, v[0], v[1], v[2], v[3]);
-        //    //    break;
-        //    //}
-        //    //case GL_INT:
-        //    //case GL_BOOL: {
-        //    //    GLint v;
-        //    //    glGetUniformiv(programID, loc, &v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = {}", i, uname, v);
-        //    //    break;
-        //    //}
-        //    //case GL_INT_VEC2:
-        //    //case GL_BOOL_VEC2: {
-        //    //    GLint v[2];
-        //    //    glGetUniformiv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}]", i, uname, v[0], v[1]);
-        //    //    break;
-        //    //}
-        //    //case GL_INT_VEC3:
-        //    //case GL_BOOL_VEC3: {
-        //    //    GLint v[3];
-        //    //    glGetUniformiv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}, {}]", i, uname, v[0], v[1], v[2]);
-        //    //    break;
-        //    //}
-        //    //case GL_INT_VEC4:
-        //    //case GL_BOOL_VEC4: {
-        //    //    GLint v[4];
-        //    //    glGetUniformiv(programID, loc, v);
-        //    //    //Logger::LogInfo(" [{}] '{}' = [{}, {}, {}, {}]", i, uname, v[0], v[1], v[2], v[3]);
-        //    //    break;
-        //    //}
-        //    //case GL_UNSIGNED_INT:
-        //    //case GL_UNSIGNED_INT_VEC2:
-        //    //case GL_UNSIGNED_INT_VEC3:
-        //    //case GL_UNSIGNED_INT_VEC4: {
-        //    //    std::vector<GLuint> v(size);
-        //    //    glGetUniformuiv(programID, loc, v.data());
-        //    //    //std::string out = "[";
-        //    //    //for (int j = 0; j < size; ++j) {
-        //    //    //    out += std::to_string(v[j]) + (j + 1 < size ? ", " : "");
-        //    //    //}
-        //    //    //out += "]";
-        //    //    //Logger::LogInfo(" [{}] '{}' = {}", i, uname, out);
-        //    //    break;
-        //    //}
-        //    //case GL_FLOAT_MAT2:
-        //    //case GL_FLOAT_MAT3:
-        //    //case GL_FLOAT_MAT4:
-        //    //case GL_FLOAT_MAT2x3:
-        //    //case GL_FLOAT_MAT3x2:
-        //    //case GL_FLOAT_MAT2x4:
-        //    //case GL_FLOAT_MAT4x2:
-        //    //case GL_FLOAT_MAT3x4:
-        //    //case GL_FLOAT_MAT4x3: {
-        //    //    // считываем size элементов * components
-        //    //    int comp = 0;
-        //    //    switch (type) {
-        //    //    case GL_FLOAT_MAT2: comp = 4; break;
-        //    //    case GL_FLOAT_MAT3: comp = 9; break;
-        //    //    case GL_FLOAT_MAT4: comp = 16; break;
-        //    //    case GL_FLOAT_MAT2x3: comp = 6; break;
-        //    //    case GL_FLOAT_MAT3x2: comp = 6; break;
-        //    //    case GL_FLOAT_MAT2x4: comp = 8; break;
-        //    //    case GL_FLOAT_MAT4x2: comp = 8; break;
-        //    //    case GL_FLOAT_MAT3x4: comp = 12; break;
-        //    //    case GL_FLOAT_MAT4x3: comp = 12; break;
-        //    //    }
-        //    //    std::vector<GLfloat> v(comp);
-        //    //    glGetUniformfv(programID, loc, v.data());
-        //    //    //std::string out = "[";
-        //    //    //for (int j = 0; j < comp; ++j) {
-        //    //    //    out += std::to_string(v[j]) + (j + 1 < comp ? ", " : "");
-        //    //    //}
-        //    //    //out += "]";
-        //    //    //Logger::LogInfo(" [{}] '{}' = {}", i, uname, out);
-        //    //    break;
-        //    //}
-        //    //default:
-        //    //    //Logger::LogInfo(" [{}] '{}' type={} чтение не реализовано", i, uname, type);
-        //    //    break;
-        //    //}
-        //}
-
-
         // 4. Восстанавливаем предыдущую программу, если нужно
         if ((GLuint)currentProg != programID) {
             glUseProgram(currentProg);
@@ -626,6 +497,8 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
     }
 
     if (ImGui::BeginPopupModal(std::format("Select object [{}]##{}", var.type->pointer_type_name, ptr_id).c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+        
+        MouseModule::Lock();
 
         ImGui::BeginChild(std::format("ObjectList", ptr_id).c_str(), ImVec2(400, 300), true);
         if (ImGui::Button(std::format("None", ptr_id).c_str())) {
@@ -633,6 +506,7 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
             ImGui::EndChild();
             ImGui::CloseCurrentPopup();
             ImGui::EndPopup();
+            MouseModule::Unlock();
             return;
         }
 
@@ -643,6 +517,7 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
                 if (ImGui::Button(std::format("{}##{}", p.string(), ptr_id).c_str())) {
                     var.ResetShared(FileObject::LoadFileObject<Shader>(p));
                     ImGui::CloseCurrentPopup();
+                    MouseModule::Unlock();
                 }
             }
         );
@@ -651,6 +526,19 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
 
         if (ImGui::Button("Close")) {
             ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
+        }
+
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+            ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
+        }
+
+        // Проверяем клик мышью вне popup
+        if (ImGui::IsMouseDown(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup))
+        {
+            ImGui::CloseCurrentPopup();
+            MouseModule::Unlock();
         }
 
         ImGui::EndPopup();
