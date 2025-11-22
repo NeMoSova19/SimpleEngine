@@ -1,9 +1,17 @@
 #include <Engine/Window/View2D.hpp>
+#include <Engine/Window/View3D.hpp>
 
 void View2D::SetPosition(Vector2 pos)
 {
     position.x = pos.x;
     position.y = pos.y;
+    needUpdateView = true;
+}
+
+void View2D::Move(Vector2 delta)
+{
+    position.x += delta.x;
+    position.y += delta.y;
     needUpdateView = true;
 }
 
@@ -84,7 +92,7 @@ void View2D::UpdateProjection() const
     float effectiveHalfHeight = (height * 0.5f) / scale;
     float effectiveHalfWidth = effectiveHalfHeight * aspect;
     projectionMatrix = glm::ortho(-effectiveHalfWidth, effectiveHalfWidth,
-        effectiveHalfHeight, -effectiveHalfHeight,
+        -effectiveHalfHeight, effectiveHalfHeight,
         10000.0f, -10000.0f);
 }
 
@@ -118,4 +126,11 @@ void View2D::ZoomToPoint(float newScale, const Vector2& screenPoint) {
     position.x += delta.x;
     position.y += delta.y;
     UpdateView();
+}
+
+void View2D::CopyFromView3D(View3D const& view)
+{
+    position.x = view.position.x;
+    position.y = view.position.y;
+    needUpdateView = true;
 }

@@ -204,6 +204,15 @@ Vector3 Vector3::Normalize()
 	return v.SetNormalize();
 }
 
+Vector3& Vector3::Round(int n)
+{
+	float k = powf(10.f, n);
+	x = round(x / k) * k;
+	y = round(y / k) * k;
+	z = round(z / k) * k;
+	return *this;
+}
+
 bool Vector3::IsInvalid() const
 {
 	return this->x == invalid.x && this->y == invalid.y && this->z == invalid.z;

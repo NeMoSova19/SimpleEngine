@@ -11,7 +11,7 @@ enum class CollisionType {
 	Exit
 };
 
-struct CollisionInfoForTrigger {
+struct ENGINE_API CollisionInfoForTrigger {
 	CollisionInfoForTrigger() = default;
 	CollisionInfoForTrigger(std::shared_ptr<Collider> thisCollider, std::shared_ptr<Collider> otherCollider) 
 		: thisCollider(thisCollider), otherCollider(otherCollider) 
@@ -21,7 +21,7 @@ struct CollisionInfoForTrigger {
 	std::shared_ptr<Collider> otherCollider{ nullptr }; // the collider with which the collision occurred
 };
 
-struct CollisionInfoForCollider : CollisionInfoForTrigger {
+struct ENGINE_API CollisionInfoForCollider : CollisionInfoForTrigger {
 	CollisionInfoForCollider() = default;
 	Vector2 normal; // collision normal, default = {0,0}
 	float depth{ 0 }; // penetration depth, default = 0

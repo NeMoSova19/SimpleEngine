@@ -11,7 +11,7 @@ struct ProjectData;
 
 namespace fs = std::filesystem;
 
-class SceneManager {
+class ENGINE_API SceneManager {
     friend Scene;
     friend ProjectData;
 

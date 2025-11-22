@@ -2,7 +2,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 
-struct Polygon : Collider
+struct ENGINE_API Polygon : Collider
 {
     std::vector<Vector2> vertices{ {-100,-100}, {150,-60}, {160, 100}, {0, 160}, {-120,100} };
 

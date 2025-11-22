@@ -1,7 +1,8 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
+#include <Editor/Settings.hpp>
 
-struct Hierarchy : public virtual GraphicComponent {
+struct EDITOR_API Hierarchy : public virtual GraphicComponent {
 
 	static inline std::weak_ptr<GameObject> selectedObject;
 

@@ -3,7 +3,7 @@
 #include <Miniaudio/miniaudio.h>
 #include <Engine/Debug/Logger.hpp>
 
-struct AudioFile : FileObject {
+struct ENGINE_API AudioFile : FileObject {
 
     static std::shared_ptr<AudioFile> Create();
 
@@ -27,7 +27,7 @@ private:
 };
 
 // Налету, для коротких звуков
-struct SoundSource : virtual Component {
+struct ENGINE_API SoundSource : virtual Component {
 public:
     enum State { Stopped, Playing };
 

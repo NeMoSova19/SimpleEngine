@@ -12,30 +12,33 @@ void SubWindow::Awake() {
 	//renderTexture = FileObject::LoadFileObject<RenderTexture>("Assets/RenderTextures/SubWindowRT.rtex");
 	//renderTexture->Resize({ 720,480 });
 }
-void SubWindow::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates& rs) 
+void SubWindow::OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates& rs)
 {
-	va->SetPrimitiveType(PrimitiveType::TriangleFan);
-	va->Resize(4);
+	vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+	auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+	auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+	auto vb_uv = VertexBuffer<Vector2>::Create(VertexFormat::UV, 4);
+	vaa->Add(vb_pos);
+	vaa->Add(vb_col);
+	vaa->Add(vb_uv);
 
 	auto& transform = GetGameObject()->transform;
 	auto posByPivot = transform->GetPosition(ITransform::Type::Global);
 	auto size_2 = transform->GetSize() / 2.f;
 	
-	(*va)[0].position = posByPivot-size_2;
-	(*va)[1].position = posByPivot + Vector2(size_2.x, -size_2.y);
-	(*va)[2].position = posByPivot+size_2;
-	(*va)[3].position = posByPivot + Vector2(-size_2.x, size_2.y);
+	vb_pos->Set(0, posByPivot - size_2);
+	vb_pos->Set(1, posByPivot + Vector2(size_2.x, -size_2.y));
+	vb_pos->Set(2, posByPivot + size_2);
+	vb_pos->Set(3, posByPivot + Vector2(-size_2.x, size_2.y));
 
-	(*va)[0].color = (*va)[1].color = (*va)[2].color = (*va)[3].color = RGBA::White;
+	vb_col->Resize(4, RGBA::White);
 
 	rs.texture = std::dynamic_pointer_cast<RenderSource>(renderTexture);
 
-	(*va)[0].uv = { 0,0 };
-	(*va)[1].uv = { 1,0 };
-	(*va)[2].uv = { 1,1 };
-	(*va)[3].uv = { 0,1 };
-
-	va->Update();
+	vb_uv->Set(0, { 0,0 });
+	vb_uv->Set(1, { 1,0 });
+	vb_uv->Set(2, { 1,1 });
+	vb_uv->Set(3, { 0,1 });
 }
 void SubWindow::OnDraft(Draft&) {
 

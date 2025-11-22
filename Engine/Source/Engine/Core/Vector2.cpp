@@ -219,6 +219,14 @@ Vector2 Vector2::Normalize()
 	return v;
 }
 
+Vector2& Vector2::Round(int n)
+{
+	float k = powf(10.f, n);
+	x = round(x / k) * k;
+	y = round(y / k) * k;
+	return *this;
+}
+
 
 bool Vector2::AllMoreThan(Vector2 const& other) const
 {

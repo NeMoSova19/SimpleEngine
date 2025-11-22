@@ -5,7 +5,7 @@
 #include <vector>
 #include <future>
 
-class DirectoryWatcher {
+class ENGINE_API DirectoryWatcher {
 public:
     enum FileEventType {
         FILE_ADDED = 1,

@@ -2,8 +2,9 @@
 #include <set>
 #include <vector>
 #include <Engine/Window/MonitorMode.hpp>
+#include <Engine/Settings.hpp>
 
-struct VideoMode {
+struct ENGINE_API VideoMode {
     VideoMode() = delete;
     VideoMode(int width, int height, std::set<uint32_t> refreshRate, int bitsPerPixel)
         : width(width), height(height), refreshRate(refreshRate), bitsPerPixel(bitsPerPixel)

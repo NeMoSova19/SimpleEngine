@@ -6,7 +6,7 @@
 //#include <vector>
 //#include <set>
 
-struct Camera;
+//struct Camera;
 
 enum WindowStyle {
     _OVERLAPPED = 0x00000000L,
@@ -50,7 +50,7 @@ enum WindowStyle {
 
 using WindowStyleInt = unsigned int;
 
-struct VISUALIZER_DLL Window : RenderTarget
+struct ENGINE_API Window : RenderTarget
 {
     static std::shared_ptr<Window> Create(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor = MonitorMode::GetPrimary());
     ~Window();
@@ -84,21 +84,38 @@ struct VISUALIZER_DLL Window : RenderTarget
     void FullScreen();
 
     bool ContainsPoint(Vector2 screenPoint) const;
-    std::shared_ptr<Camera> GetCamera();
+    //std::shared_ptr<Camera> GetCamera();
 
     static inline std::list<Window*> allOpenedWindows;
 
 private:
 	Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor);
 
-    std::list<Window*>::iterator it;
+    void SetPixelFormat();
+
+    void CreateImGuiContext();
+
+    void CreateHWND();
+
+    void CreateHDC();
+
+    void CreateHGLRC();
+
+    void RegisterNotifications();
+
 	std::wstring title;
 	Vector2i size, pos;
+    WindowStyleInt styles;
+    MonitorMode const& monitor;
+
+    bool is_running{true};
 	bool isFullScreen{ false };
-    bool is_running;
+
     intptr_t hwnd{ 0 }, hdc{ 0 }, hglrc{ 0 };
     long savedStyle{ 0 };
     static inline int g_pixelFormat{ 0 };
+    void* hDevNotify;
+    std::list<Window*>::iterator it;
 
     // —татический метод, который будет передан в WNDCLASS
     intptr_t __stdcall WndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam);

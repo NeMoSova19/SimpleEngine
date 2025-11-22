@@ -2,7 +2,7 @@
 #include <Engine/Core/Component.hpp>
 #include <Engine/Graphics/RenderTexture.hpp>
 
-struct Video : public Component
+struct ENGINE_API Video : public Component
 {
 
 	void Update() override {

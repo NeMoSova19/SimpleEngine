@@ -2,7 +2,7 @@
 #include <Engine/Input/Mouse.hpp>
 #include <Engine/Input/Keyboard.hpp>
 
-struct Event {
+struct ENGINE_API Event {
 
     enum class Type : uint8_t{
         None,

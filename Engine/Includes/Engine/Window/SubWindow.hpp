@@ -7,13 +7,13 @@
 #include <Engine/Events/IEventMouse.hpp>
 #include <Engine/Core/Component.hpp>
 
-struct Camera;
+//struct Camera;
 
-class SubWindow : public GraphicComponent
+class ENGINE_API SubWindow : public GraphicComponent
 {
 public:
 	void Awake() override;
-	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&);
+	void OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&);
 	void OnDraft(Draft&);
 	void OnDestroy() override;
 

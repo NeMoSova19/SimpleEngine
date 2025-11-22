@@ -1,10 +1,11 @@
 #pragma once
-#include <memory>
-#include <stack>
+#include <Editor/CommandHistorySettings.hpp>
 #include <Editor/Components/ICommand.hpp>
 #include <Engine/Events/Delegate.hpp>
+#include <memory>
+#include <stack>
 
-class CommandHistory {
+class COMMAND_HISTORY_API CommandHistory {
 public:
     // Выполнение новой команды
     static void ExecuteCommand(std::unique_ptr<ICommand> cmd);

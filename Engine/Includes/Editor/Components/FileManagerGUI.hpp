@@ -5,12 +5,13 @@
 #include <mutex>
 #include <filesystem>
 #include <set>
+#include <Editor/Settings.hpp>
 
 namespace fs = std::filesystem;
 
 
 // Компаратор для сортировки
-struct FileManagerComparator {
+struct EDITOR_API FileManagerComparator {
     bool operator()(const fs::directory_entry& lhs, const fs::directory_entry& rhs) const {
         // Сначала сортируем файлы (false < true для is_directory)
         if (lhs.is_directory() != rhs.is_directory()) {
@@ -22,7 +23,7 @@ struct FileManagerComparator {
 };
 
 
-struct FileManagerGUI : public virtual GraphicComponent {
+struct EDITOR_API FileManagerGUI : public virtual GraphicComponent {
 
     fs::path current_path;
     fs::path copy_file;

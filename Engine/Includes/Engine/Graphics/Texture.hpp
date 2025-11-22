@@ -40,7 +40,7 @@ struct TextureCreationSettings {
 
 class CPUTexture;
 
-class GPUTexture : public RenderSource, public FileObject
+class ENGINE_API GPUTexture : public RenderSource, public FileObject
 {
 public:
 	friend CPUTexture;
@@ -78,7 +78,7 @@ protected:
 	CLASSREGISTER2
 };
 
-class CPUTexture
+class ENGINE_API CPUTexture
 {
 public:
 	friend GPUTexture;

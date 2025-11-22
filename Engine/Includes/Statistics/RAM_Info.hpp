@@ -1,15 +1,5 @@
 #pragma once
-
-#ifndef STATISTICS_DLL
-
-#ifdef STATISTICS_EXPORTS
-#define STATISTICS_DLL __declspec(dllexport)
-
-#else								 
-#define STATISTICS_DLL __declspec(dllimport)
-#endif
-
-#endif
+#include <Statistics/Settings.hpp>
 
 class RAM_Info
 {
@@ -18,10 +8,10 @@ public:
     using PDH_COUNTER = void*;
     using PDH_HQUERY = void*;
 
-    STATISTICS_DLL static RAMbytes TotalBytes();
-    STATISTICS_DLL static RAMbytes BytesFreeAll();
-    STATISTICS_DLL static RAMbytes BytesUsageAll();
-    STATISTICS_DLL static RAMbytes BytesUsageByProc();
+    STATISTICS_API static RAMbytes TotalBytes();
+    STATISTICS_API static RAMbytes BytesFreeAll();
+    STATISTICS_API static RAMbytes BytesUsageAll();
+    STATISTICS_API static RAMbytes BytesUsageByProc();
 
 private:
     static void TryUpdate(size_t pos);
@@ -29,7 +19,7 @@ private:
     static inline PDH_HQUERY    cpuQuery{ nullptr };
     static inline PDH_COUNTER   ram_proc_usage{ 0 };
 
-    STATISTICS_DLL static inline struct _
+    STATISTICS_API static inline struct _
     {
         _();
         ~_();

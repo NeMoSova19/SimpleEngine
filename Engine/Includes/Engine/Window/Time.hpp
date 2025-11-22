@@ -1,10 +1,11 @@
 ﻿#pragma once
 #include <list>
 #include <chrono>
+#include <Engine/Settings.hpp>
 
 using namespace std::chrono_literals;
 
-struct Time 
+struct ENGINE_API Time
 {
 	void Update();
 	void UpdateFrameTime();
@@ -57,4 +58,4 @@ private:
 };
 
 
-extern Time updateTime, fixedUpdateTime, totalTime;
+extern ENGINE_API Time updateTime, fixedUpdateTime, totalTime;

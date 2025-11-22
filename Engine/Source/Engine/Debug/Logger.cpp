@@ -125,7 +125,7 @@ void Logger::ClearHistory()
             file << "\n\n";
         std::flush(file);
     }
-    history.clear();
+    history = {};
 }
 
 const std::list<std::pair<Logger::LogData, Zero>>& Logger::GetHistory()

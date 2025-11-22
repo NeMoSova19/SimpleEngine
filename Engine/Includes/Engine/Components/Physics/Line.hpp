@@ -2,7 +2,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 
-struct Line : Collider
+struct ENGINE_API Line : Collider
 {
 	Vector2 pointA{ Vector2::zero };
 	Vector2 pointB{ Vector2::zero };

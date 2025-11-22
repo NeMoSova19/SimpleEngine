@@ -3,12 +3,13 @@
 #include <filesystem>
 #include <glm/fwd.hpp>
 #include <GL/glew.h>
+#include <Engine/Core/Color.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Engine/Serialization/Serialization.hpp>
 
 namespace fs = std::filesystem;
 
-struct Shader : public FileObject
+struct ENGINE_API Shader : public FileObject
 {
 	struct Uniform {
 		std::string name;
@@ -34,6 +35,7 @@ struct Shader : public FileObject
 	bool SetUniform(std::string const& name, int b);
 	bool SetUniform(std::string const& name, unsigned int b);
 	bool SetUniform(std::string const& name, double b);
+	bool SetUniform(std::string const& name, RGBA rgba);
 
 	bool SetUniform(std::string const& name, glm::vec2 const& v);
 	bool SetUniform(std::string const& name, glm::vec3 const& v);

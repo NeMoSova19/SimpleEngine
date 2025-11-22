@@ -8,7 +8,7 @@ class Text;
 
 // обертка над std::u32string
 // хранит все символы любого языка
-class MultyText {
+class ENGINE_API MultyText {
     std::u32string m_string;
     friend Text;
 public:

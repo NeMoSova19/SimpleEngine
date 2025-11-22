@@ -7,7 +7,7 @@
 #include <Engine/Events/IEventOnEditable.hpp>
 
 
-struct Button : public Component, 
+struct ENGINE_API Button : public Component,
 	public ITransformEditableHandler,
 	public IMousePressObjectHandler,
 	public IMouseReleaseObjectHandler,

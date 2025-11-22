@@ -104,6 +104,8 @@ static std::vector<std::wstring> GetWArgs() {
 
     for (int i = 0; i < argc; ++i) args[i] = argv[i];
 
+    args.push_back(LR"(external\local-path\test.proj)");
+
     LocalFree(argv);
 
     return args;

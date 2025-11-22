@@ -1,9 +1,9 @@
 #include <Editor/Components/CommandHistory.hpp>
-#include <Editor/Components/OverViewPortGUI.hpp>
+//#include <Editor/Components/OverViewPortGUI.hpp>
 
 void CommandHistory::ExecuteCommand(std::unique_ptr<ICommand> cmd)
 {
-    if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) return;
+    //if (OverViewPortGUI::physicsActive || OverViewPortGUI::pause) return;
     ClearRedoStack();
     m_undoStack.push(std::move(cmd));
     step++;

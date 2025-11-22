@@ -8,7 +8,7 @@ class MultyText;
 
 // обертка над std::string
 // хранит все символы ASCII + текущую кодовую страницу
-class Text {
+class ENGINE_API Text {
     std::string m_string;
     friend MultyText;
 public:

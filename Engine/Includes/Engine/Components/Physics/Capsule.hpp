@@ -2,7 +2,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 
-struct Capsule : Collider
+struct ENGINE_API Capsule : Collider
 {
 	Vector2 size{ Vector2::zero };
 

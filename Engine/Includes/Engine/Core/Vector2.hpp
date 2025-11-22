@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <Engine/Serialization/Serialization.hpp>
+#include <Engine/Settings.hpp>
 
 #pragma warning (disable: 4244) // преобразование : возможна потеря данных
 
@@ -7,7 +8,7 @@
 struct Vector3;
 
 template<class T>
-struct Vector2T 
+struct ENGINE_API Vector2T
 {	
 	template<class D>
 	Vector2T(Vector2T<D> const& other) {
@@ -31,7 +32,7 @@ struct Vector2T
 
 using Vector2i = Vector2T<int>;
 
-struct Vector2 : Vector2T<float>
+struct ENGINE_API Vector2 : Vector2T<float>
 {
 	//float x{ 0 }, y{ 0 };
 
@@ -98,6 +99,12 @@ struct Vector2 : Vector2T<float>
 	Vector2& SetNormalize();
 	// вернет нормализованную копию
 	Vector2 Normalize();
+	// n=2:  123.45 -> 100.00
+	// n=1:  123.45 -> 120.00
+	// n=0:  123.45 -> 123.00
+	// n=-1: 123.45 -> 123.40
+	// n=-2: 123.45 -> 123.45
+	Vector2& Round(int n);
 
 	// this.x > other.x && this.y > other.y
 	bool AllMoreThan(Vector2 const& other) const;

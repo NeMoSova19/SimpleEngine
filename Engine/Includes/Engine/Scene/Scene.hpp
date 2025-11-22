@@ -12,7 +12,7 @@ class SceneManager;
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
 
-class Scene {
+class ENGINE_API Scene {
     friend SceneManager;
 
 private:

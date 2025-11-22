@@ -3,7 +3,7 @@
 #include <GL/glew.h>
 
 // Класс RenderTexture наследует RenderTarget и реализует рендеринг в текстуру через FBO
-class RenderTexture : public RenderTarget, public FileObject {
+class ENGINE_API RenderTexture : public RenderTarget, public FileObject {
 public:
     static std::shared_ptr<RenderTexture> Create(Vector2i size = {1, 1});
     ~RenderTexture();
@@ -13,6 +13,7 @@ public:
 
     virtual void Resize(Vector2i newSize);
     Vector2i constexpr GetSize() const override;
+    float GetAspectRatio() const;
 
 private:
     //unsigned int texture;  // Текстура, к которой привязан FBO

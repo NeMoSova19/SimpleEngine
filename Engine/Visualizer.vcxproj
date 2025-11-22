@@ -11,24 +11,26 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Engine\Scene\ProjectData.cpp" />
+    <ClCompile Include="Source\Engine\Core\CameraBase.cpp" />
     <ClCompile Include="Includes\Engine\Components\3D\Light.cpp" />
     <ClCompile Include="Includes\Engine\Components\3D\Mesh.cpp" />
     <ClCompile Include="Includes\Engine\Components\Test.cpp" />
     <ClCompile Include="Includes\ImGUI\imguiEx.cpp" />
-    <ClCompile Include="Source\Editor\Components\CommandHistory.cpp" />
-    <ClCompile Include="Source\Editor\Components\EditorCamera.cpp" />
-    <ClCompile Include="Source\Editor\Components\ICommand.cpp" />
+    <ClCompile Include="Includes\Engine\Components\3D\Plane.cpp" />
+    <ClCompile Include="Includes\ImGUI\ImGui_.cpp" />
+    <ClCompile Include="Source\DualSenseWindows\Device.cpp" />
+    <ClCompile Include="Source\DualSenseWindows\ComputeHash.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\ColliderGroups.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\ConvexHull.cpp" />
     <ClCompile Include="Source\Engine\Components\Physics\Polygon.cpp" />
     <ClCompile Include="Source\Engine\Core\ITransform.cpp" />
+    <ClCompile Include="Source\Engine\Core\Rect.cpp" />
     <ClCompile Include="Source\Engine\Core\Transform3D.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Material.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderStates.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTarget.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderTexture.cpp" />
-    <ClCompile Include="Source\Editor\Components\CompileGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\ViewportGUI.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Image.cpp" />
     <ClCompile Include="Source\Engine\Components\2D\Sprite.cpp" />
     <ClCompile Include="Source\Engine\Core\Transform2D.cpp" />
@@ -40,7 +42,6 @@
     <ClCompile Include="Source\Engine\Components\Camera\Camera.cpp" />
     <ClCompile Include="Source\Engine\Components\Controller\Controller.cpp" />
     <ClCompile Include="Source\Engine\Components\Discord\Discord.cpp" />
-    <ClCompile Include="Source\Engine\Components\MainWindow\MainWindow.cpp" />
     <ClCompile Include="Source\Engine\Components\NavMesh\PathFinding.cpp" />
     <ClCompile Include="Source\Engine\Components\Network\NetworkManager.cpp" />
     <ClCompile Include="Source\Engine\Components\Network\UDPClient.cpp" />
@@ -78,10 +79,9 @@
     <ClCompile Include="Source\Engine\Graphics\Vertex2D.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Shader.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Texture.cpp" />
+    <ClCompile Include="Source\Engine\Input\DualSense.cpp" />
     <ClCompile Include="Source\Engine\Input\Keyboard.cpp" />
     <ClCompile Include="Source\Engine\Input\Mouse.cpp" />
-    <ClCompile Include="Source\Engine\Localization\Converter.cpp" />
-    <ClCompile Include="Source\Engine\Localization\Encoding.cpp" />
     <ClCompile Include="Source\Engine\Localization\Locale.cpp" />
     <ClCompile Include="Source\Engine\Localization\MultyText.cpp" />
     <ClCompile Include="Source\Engine\Localization\Text.cpp" />
@@ -97,15 +97,6 @@
     <ClCompile Include="Source\Engine\Serialization\Type.cpp" />
     <ClCompile Include="Includes\ImGUI\ImGuiFileDialog.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_stdlib.cpp" />
-    <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\FileManagerGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\Console.cpp" />
-    <ClCompile Include="Source\Editor\Components\Hierarchy.cpp" />
-    <ClCompile Include="Source\Editor\Components\InspectorGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\OverViewPortGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\ProfilerGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\Statistics.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_demo.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_draw.cpp" />
@@ -113,9 +104,8 @@
     <ClCompile Include="Includes\ImGUI\imgui_impl_win32.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_tables.cpp" />
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
-    <ClCompile Include="Source\Editor\ProjectData.cpp" />
-    <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Vertex3D.cpp" />
+    <ClCompile Include="Source\Engine\Window\View.cpp" />
     <ClCompile Include="Source\Engine\Window\View3D.cpp" />
     <ClCompile Include="Source\Engine\Window\MonitorMode.cpp" />
     <ClCompile Include="Source\Engine\Graphics\RenderSource.cpp" />
@@ -127,6 +117,8 @@
     <ClCompile Include="Source\Engine\Window\SubWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Includes\Engine\Scene\ProjectData.hpp" />
+    <ClInclude Include="Includes\Engine\Core\CameraBase.hpp" />
     <ClInclude Include="Includes\Algorithms\Algs.hpp" />
     <ClInclude Include="Includes\Discord\achievement_manager.h" />
     <ClInclude Include="Includes\Discord\activity_manager.h" />
@@ -156,7 +148,6 @@
     <ClInclude Include="Includes\Editor\Components\OverViewPortGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\ViewportGUI.hpp" />
     <ClInclude Include="Includes\Editor\Components\ViewportSelecter.hpp" />
-    <ClInclude Include="Includes\Editor\ProjectData.hpp" />
     <ClInclude Include="Includes\Editor\VisualStudio\VisualStudio.hpp" />
     <ClInclude Include="Includes\Engine\Components\2D\Image.hpp" />
     <ClInclude Include="Includes\Engine\Core\Cube.hpp" />
@@ -173,7 +164,6 @@
     <ClInclude Include="Includes\Engine\Components\Camera\Camera.hpp" />
     <ClInclude Include="Includes\Engine\Components\Controller\Controller.hpp" />
     <ClInclude Include="Includes\Engine\Components\Discord\Discord.hpp" />
-    <ClInclude Include="Includes\Engine\Components\MainWindow\MainWindow.hpp" />
     <ClInclude Include="Includes\Engine\Components\NavMesh\PathFinding.hpp" />
     <ClInclude Include="Includes\Engine\Components\Network\NetworkManager.hpp" />
     <ClInclude Include="Includes\Engine\Components\Network\UDPClient.hpp" />
@@ -233,6 +223,7 @@
     <ClInclude Include="Includes\Engine\Graphics\stb_image.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\Texture.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\Vertex3D.hpp" />
+    <ClInclude Include="Includes\Engine\Input\DualSense.hpp" />
     <ClInclude Include="Includes\Engine\Input\Keyboard.hpp" />
     <ClInclude Include="Includes\Engine\Input\Mouse.hpp" />
     <ClInclude Include="Includes\Engine\Localization\Converter.hpp" />
@@ -286,6 +277,7 @@
     <ClInclude Include="Includes\Editor\Components\ProfilerGUI.hpp" />
     <ClInclude Include="Includes\Engine\Graphics\RenderTexture.hpp" />
     <ClInclude Include="Includes\Engine\Window\SubWindow.hpp" />
+    <ClInclude Include="Includes\Engine\Components\3D\Plane.hpp" />
     <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
@@ -304,17 +296,17 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
     <PreferredToolArchitecture>x64</PreferredToolArchitecture>
   </PropertyGroup>
   <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <ConfigurationType>Application</ConfigurationType>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -342,7 +334,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>false</SDLCheck>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR;NOMINMAX;UNICODE;_UNICODE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENGINE_API;NOMINMAX;UNICODE;_UNICODE</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
@@ -367,7 +359,8 @@
       <EntryPointSymbol>
       </EntryPointSymbol>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;SetupAPI.lib;Hid.lib;Encoding.lib;CommandHistory.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <ImportLibrary>$(ProjectDir)Lib\$(Configuration)\$(TargetName).lib</ImportLibrary>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -384,6 +377,7 @@
     <PostBuildEvent>
       <Command>echo "sborka okonchena"</Command>
     </PostBuildEvent>
+    <Lib />
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -396,7 +390,7 @@
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <AdditionalIncludeDirectories>$(SolutionDir)Includes\;$(SIMPLEENGINE_EXTERNAL_INCLUDE)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;SIMPLE_EDITOR;DEBUG;NOMINMAX;UNICODE;_UNICODE;%(PreprocessorDefinitions);uv_IMPORTS</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;ENGINE_API;DEBUG;NOMINMAX;UNICODE;_UNICODE;%(PreprocessorDefinitions);uv_IMPORTS</PreprocessorDefinitions>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <ExceptionHandling>Sync</ExceptionHandling>
       <EnableModules>true</EnableModules>
@@ -408,9 +402,10 @@
       <AdditionalLibraryDirectories>$(SolutionDir)Bin\;$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;SetupAPI.lib;Hid.lib;Encoding.lib;CommandHistory.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <ImportLibrary>$(ProjectDir)Lib\$(Configuration)\$(TargetName).lib</ImportLibrary>
     </Link>
     <Xdcmake>
       <OutputFile>$(IntDir)$(TargetName).xml</OutputFile>
@@ -427,6 +422,7 @@
     <PostBuildEvent>
       <Command>echo "sborka okonchena"</Command>
     </PostBuildEvent>
+    <Lib />
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

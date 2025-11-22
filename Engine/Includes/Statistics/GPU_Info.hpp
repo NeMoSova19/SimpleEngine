@@ -2,17 +2,7 @@
 #include <map>
 #include <memory>
 #include <string>
-
-#ifndef STATISTICS_DLL
-
-#ifdef STATISTICS_EXPORTS
-#define STATISTICS_DLL __declspec(dllexport)
-
-#else								 
-#define STATISTICS_DLL __declspec(dllimport)
-#endif
-
-#endif
+#include <Statistics/Settings.hpp>
 
 class IGPU
 {
@@ -42,20 +32,20 @@ public:
 	using GPUtimer = size_t;
 	using GPUmemory = size_t;
 
-	STATISTICS_DLL static const std::map<GPUname, GPU_Info>& GetAllDevices();
+	STATISTICS_API static const std::map<GPUname, GPU_Info>& GetAllDevices();
 
-	STATISTICS_DLL static const GPU_Info& GetCurrentDevice();
+	STATISTICS_API static const GPU_Info& GetCurrentDevice();
 
-	STATISTICS_DLL const GPUname&	GetName() const;
-	STATISTICS_DLL const GPUname&	GetVendor() const;
-	STATISTICS_DLL const GPUname&	GetDriverVersion() const;
-	STATISTICS_DLL GPUmemory		GetMemorySize() const;
-	STATISTICS_DLL GPUtimer		GetProfilingTimerResolution() const;
+	STATISTICS_API const GPUname&	GetName() const;
+	STATISTICS_API const GPUname&	GetVendor() const;
+	STATISTICS_API const GPUname&	GetDriverVersion() const;
+	STATISTICS_API GPUmemory		GetMemorySize() const;
+	STATISTICS_API GPUtimer		GetProfilingTimerResolution() const;
 
-	STATISTICS_DLL IGPU::IGPUpercent GetCurrentUsed() const;
-	STATISTICS_DLL IGPU::IGPUmemory GetCurrentMemoryUsed() const;
-	STATISTICS_DLL IGPU::IGPUpower GetCurrentPower() const;
-	STATISTICS_DLL IGPU::IGPUtemp GetCurrentTemperature() const;
+	STATISTICS_API IGPU::IGPUpercent GetCurrentUsed() const;
+	STATISTICS_API IGPU::IGPUmemory GetCurrentMemoryUsed() const;
+	STATISTICS_API IGPU::IGPUpower GetCurrentPower() const;
+	STATISTICS_API IGPU::IGPUtemp GetCurrentTemperature() const;
 
 private:
 	GPU_Info() = default;

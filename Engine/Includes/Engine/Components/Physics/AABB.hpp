@@ -4,7 +4,7 @@
 #include <Engine/Events/Delegate.hpp>
 
 
-struct AABB : Collider
+struct ENGINE_API AABB : Collider
 {
 	Vector2 size{ Vector2::zero };
 

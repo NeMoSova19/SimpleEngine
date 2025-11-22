@@ -2,9 +2,9 @@
 #include <Engine/Core/Component.hpp>
 #include <Engine/Serialization/Object.hpp>
 #include <Engine/Graphics/RenderTexture.hpp>
+#include <Editor/Settings.hpp>
 
-
-struct ViewportGUI : public virtual GraphicComponent {
+struct EDITOR_API ViewportGUI : public virtual GraphicComponent {
 	void Awake() override;
 	void OnGUI() override;
 	void OnDestroy() override;

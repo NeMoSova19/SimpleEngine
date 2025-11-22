@@ -11,11 +11,13 @@
 #include <unordered_set>
 #include <Engine/Serialization/Serialization.hpp>
 #include <ImGUI/imgui.h>
+#include <Engine/Graphics/Material.hpp>
 
 struct ITransform;
 struct Component;
 
-struct ComponentWithPriorityID {
+
+struct ENGINE_API ComponentWithPriorityID {
     ComponentWithPriorityID(std::shared_ptr<Component> component, size_t hash);
 
     // ќператор сравнени€ дл€ multiset
@@ -38,13 +40,15 @@ namespace std {
 
 class Scene;
 
-struct VISUALIZER_DLL GameObject : public UUIDObject
+struct ENGINE_API GameObject : public UUIDObject
 {
     friend Scene;
 
     // ѕубличные пол€
     std::unique_ptr<ITransform>     transform;
     std::weak_ptr<GameObject>       parent;
+    Material::Type materialType{ Material::Type::Opaque }; // пока думаю куда кинуть
+    float distanceToCamera{ std::numeric_limits<float>::max() }; // временное решение (рассто€ние до камеры в квадрате)
     
     // —татические пол€
     static inline bool programStarted{ false };

@@ -19,7 +19,7 @@ struct ParticleItem {
 };
 
 
-struct ParticleSystem : virtual GraphicComponent  
+struct ENGINE_API ParticleSystem : virtual GraphicComponent
 {	
 	void OnDraft(Draft&) override;
 

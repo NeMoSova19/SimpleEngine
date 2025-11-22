@@ -184,6 +184,14 @@ void Transform3D::SetGlobalZ(float z)
     SetZ(z, Type::Global);
 }
 
+void Transform3D::SetRotation(float oz) {
+    rotation = Vector3(0, 0, oz);
+}
+
+void Transform3D::SetRotation(Vector3 oxyz) {
+    rotation = oxyz;
+}
+
 void Transform3D::SetBorderPosition(Vector2 const& p, Type type, Point your_point, Point parent_point)
 {
     // not implemented

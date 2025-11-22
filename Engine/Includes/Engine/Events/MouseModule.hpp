@@ -1,11 +1,15 @@
 #pragma once
 #include <Engine/Events/Event.hpp>
 #include <Engine/Events/IEventMouse.hpp>
-#include <Engine/Components/Camera/Camera.hpp>
+//#include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Events/Delegate.hpp>
+#include <Engine/Core/GameObject.hpp>
 
+struct Window;
 
-struct MouseModule {
+struct ENGINE_API MouseModule
+{
+	friend Window;
 
 	static Vector2 GetMouseWindowPos();
 	static Vector2 GetMouseGlobalPos();
@@ -35,10 +39,14 @@ struct MouseModule {
 	static inline Delegate<void(MouseData)> onMouseLeftWindow;
 
 private:
+	static void SetNewPosition(Vector2 newPos);
+	static inline Vector2 newPosition;
+
 	static void RefindUsers();
 	static bool NotInUsers(std::shared_ptr<GameObject> go);
 
 	static inline bool isLocked;
+	static inline bool wasEdited{ false };
 	//static inline std::stack<bool> isLocked;
 
 	static inline intptr_t hwnd{ 0 };

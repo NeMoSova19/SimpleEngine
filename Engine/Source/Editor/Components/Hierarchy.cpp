@@ -2,7 +2,7 @@
 #include <Engine/Core/UniqueID.hpp>
 #include <Engine/Components/UI/Button.hpp>
 #include <Engine/Components/Controller/Controller.hpp>
-#include <Engine/Components/Camera/Camera.hpp>
+//#include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Components/2D/Image.hpp>
 #include <Engine/Scene/SceneManager.hpp>
 #include <ImGUI/ImGUI.hpp>
@@ -193,7 +193,10 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go, float parentInden
 
         // Проверяем, была ли нажата левая кнопка мыши на этой кнопке
         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
-            EditorCamera::GoToObject(u);
+            auto cam_base = CameraBase::GetActiveCamera();
+            if (auto cam = std::dynamic_pointer_cast<EditorCamera>(cam_base)) {
+                cam->GoToObject(u);
+            }
         }
 
         // Проверяем, была ли нажата правая кнопка мыши на этой кнопке
@@ -226,11 +229,11 @@ bool Hierarchy::RecursiveVisit(std::shared_ptr<GameObject> go, float parentInden
                 go->transform->SetSize({ 100, 100 });
                 go->AddComponent<Image>()->SetColor(RGBA::Random());
             }
-            if (ImGui::MenuItem("Create camera")) {
-                auto go = GameObject::CreateOnParent("Camera", u);
-                go->AddComponent<Camera>();
-                go->AddComponent<ControllerWASD>();
-            }
+            //if (ImGui::MenuItem("Create camera")) {
+            //    auto go = GameObject::CreateOnParent("Camera", u);
+            //    go->AddComponent<Camera>();
+            //    go->AddComponent<ControllerWASD>();
+            //}
             ImGui::EndPopup();
         }
 
@@ -345,11 +348,11 @@ void Hierarchy::VisitScenes()
                 go->transform->SetSize({ 100, 100 });
                 go->AddComponent<Image>()->SetColor(RGBA::Random());
             }
-            if (ImGui::MenuItem("Create camera")) {
-                auto go = GameObject::CreateOnParent("Camera", scene->GetRoot());
-                go->AddComponent<Camera>();
-                go->AddComponent<ControllerWASD>();
-            }
+            //if (ImGui::MenuItem("Create camera")) {
+            //    auto go = GameObject::CreateOnParent("Camera", scene->GetRoot());
+            //    go->AddComponent<Camera>();
+            //    go->AddComponent<ControllerWASD>();
+            //}
             ImGui::EndPopup();
         }
 
@@ -430,11 +433,11 @@ void Hierarchy::OnGUI() {
                 go->transform->SetSize({ 100, 100 });
                 go->AddComponent<Image>()->SetColor(RGBA::Random());
             }
-            if (ImGui::MenuItem("Create camera")) {
-                auto go = GameObject::Create("Camera");
-                go->AddComponent<Camera>();
-                go->AddComponent<ControllerWASD>();
-            }
+            //if (ImGui::MenuItem("Create camera")) {
+            //    auto go = GameObject::Create("Camera");
+            //    go->AddComponent<Camera>();
+            //    go->AddComponent<ControllerWASD>();
+            //}
             ImGui::EndPopup();
         }
 

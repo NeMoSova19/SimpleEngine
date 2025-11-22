@@ -3,7 +3,7 @@
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/Delegate.hpp>
 
-struct KeyboardModule {
+struct ENGINE_API KeyboardModule {
 
 	static inline TextData textData;
 	static inline KeysData keysData;

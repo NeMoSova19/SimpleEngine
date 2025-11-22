@@ -1,10 +1,11 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <Engine/Settings.hpp>
 
 struct VideoMode;
 
-struct MonitorMode {
+struct ENGINE_API MonitorMode {
     const size_t id;           // Уникальный идентификатор (порядковый номер)
     const intptr_t handle;
     const std::wstring name;    // Имя устройства монитора (например, "\\\\.\\DISPLAY1")

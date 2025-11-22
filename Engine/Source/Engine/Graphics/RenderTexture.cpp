@@ -5,37 +5,37 @@ RenderTexture::RenderTexture(Vector2i size) :
     size(size)
 {
     // Создание FBO
-    glGenFramebuffers(1, &fbo);
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glCreateFramebuffers(1, &fbo);
+    //glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 
     // Создание текстуры
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
+    glCreateTextures(GL_TEXTURE_2D, 1, &texture);
+
     // Выделение памяти для текстуры
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size.x, size.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTextureStorage2D(texture, 1, GL_RGBA8, size.x, size.y);
 
     // Установка параметров фильтрации и обёртки
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     // Привязка текстуры к FBO в качестве цветового аттачмента
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, texture, 0);
 
     // Создание Renderbuffer для глубины и стэнсила
-    glGenRenderbuffers(1, &rbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glCreateRenderbuffers(1, &rbo);
+    
     // Выделение памяти для renderbuffer
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, size.x, size.y);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+    glNamedRenderbufferStorage(rbo, GL_DEPTH24_STENCIL8, size.x, size.y);
+
+    // Привязка рендербуфера к фреймбуферу
+    glNamedFramebufferRenderbuffer(fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
 
     // Проверка корректности FBO
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    auto res = glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER);
+    if (res != GL_FRAMEBUFFER_COMPLETE)
         std::cerr << "ERROR::RENDERTEXTURE:: Framebuffer не корректен!" << std::endl;
-
-    // Отвязываем FBO
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 std::shared_ptr<RenderTexture> RenderTexture::Create(Vector2i size)
@@ -49,15 +49,46 @@ RenderTexture::~RenderTexture() {
     glDeleteRenderbuffers(1, &rbo);
 }
 
+float RenderTexture::GetAspectRatio() const
+{
+    return float(size.x) / size.y;
+}
 
 void RenderTexture::AllocateStorage() {
-    // Обновляем хранилище для текстуры
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size.x, size.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    // Освобождаем старые ресурсы, если они уже существуют
+    if (texture)
+        glDeleteTextures(1, &texture);
+    if (rbo)
+        glDeleteRenderbuffers(1, &rbo);
 
-    // Обновляем хранилище для renderbuffer
-    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, size.x, size.y);
+    // Создаём новые объекты
+    glCreateTextures(GL_TEXTURE_2D, 1, &texture);
+    glCreateRenderbuffers(1, &rbo);
+
+    // Выделяем память для текстуры (immutable storage)
+    glTextureStorage2D(texture, 1, GL_RGBA8, size.x, size.y);
+
+    // Настройки фильтрации и обёртки
+    glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    // Выделяем память под глубину/стенсил
+    glNamedRenderbufferStorage(rbo, GL_DEPTH24_STENCIL8, size.x, size.y);
+
+    // Привязываем всё к фреймбуферу (если он уже создан)
+    if (fbo) {
+        glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, texture, 0);
+        glNamedFramebufferRenderbuffer(fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+    }
+
+    // Проверка FBO
+    if (fbo) {
+        auto status = glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER);
+        if (status != GL_FRAMEBUFFER_COMPLETE)
+            std::cerr << "RenderTexture::AllocateStorage — Framebuffer incomplete: " << status << std::endl;
+    }
 }
 
 void RenderTexture::LoadFromFile()
@@ -67,7 +98,7 @@ void RenderTexture::LoadFromFile()
     data = Json::parse(text);
 
     if (data.empty()) return;
- 
+
     if (data.contains("size"))
     {
         Vector2 size;

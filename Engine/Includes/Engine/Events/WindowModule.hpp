@@ -3,7 +3,7 @@
 #include <Engine/Events/Delegate.hpp>
 #include <Engine/Events/Event.hpp>
 
-struct WindowModule 
+struct ENGINE_API WindowModule
 {
 	static void CallClosed(Event e);
 	static void CallResized(Vector2 prevSize, Vector2 newSize);

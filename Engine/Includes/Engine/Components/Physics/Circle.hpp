@@ -3,7 +3,7 @@
 #include <Engine/Components/Physics/Collider.hpp>
 
 
-struct Circle : Collider
+struct ENGINE_API Circle : Collider
 {
 	float radius{ 100 };
 	

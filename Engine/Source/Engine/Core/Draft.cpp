@@ -1,17 +1,59 @@
 ﻿#include <Engine/FileManager/FileManager.hpp>
-#include <Editor/Components/EditorCamera.hpp>
+//#include <Editor/Components/EditorCamera.hpp>
 #include <Engine/Graphics/Vertex2D.hpp>
 #include <Engine/Graphics/Vertex3D.hpp>
 #include <Engine/Core/Draft.hpp>
+#include <Engine/Debug/Logger.hpp>
 #include <cmath>
 #include <numbers>
+
+RGBA Draft::color{};
+
+void Draft::InitFrameMap()
+{
+    auto vb1_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position);
+    auto vb1_col = VertexBuffer<RGBA>::Create(VertexFormat::Color);
+
+    auto vb2_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position);
+    auto vb2_col = VertexBuffer<RGBA>::Create(VertexFormat::Color);
+
+    auto vb3_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position);
+    auto vb3_col = VertexBuffer<RGBA>::Create(VertexFormat::Color);
+
+    auto vb4_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position);
+    auto vb4_col = VertexBuffer<RGBA>::Create(VertexFormat::Color);
+
+    ////////////////////////////////////////
+
+    frameMap[PrimitiveType::Lines].vaa->SetPrimitiveType(PrimitiveType::Lines);
+    frameMap[PrimitiveType::Points].vaa->SetPrimitiveType(PrimitiveType::Points);
+    frameMap[PrimitiveType::Triangles].vaa->SetPrimitiveType(PrimitiveType::Triangles);
+    frameMap[PrimitiveType::TriangleFan].vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    //frameMap[PrimitiveType::Lines].vaa->SetPrimitiveType(PrimitiveType::Lines);
+    //frameMap[PrimitiveType::Lines].vaa->SetPrimitiveType(PrimitiveType::Lines);
+    //frameMap[PrimitiveType::Lines].vaa->SetPrimitiveType(PrimitiveType::Lines);
+
+    ////////////////////////////////////////
+
+    frameMap[PrimitiveType::Lines].vaa->Add(vb1_pos);
+    frameMap[PrimitiveType::Lines].vaa->Add(vb1_col);
+
+    frameMap[PrimitiveType::Points].vaa->Add(vb2_pos);
+    frameMap[PrimitiveType::Points].vaa->Add(vb2_col);
+    
+    frameMap[PrimitiveType::Triangles].vaa->Add(vb3_pos);
+    frameMap[PrimitiveType::Triangles].vaa->Add(vb3_col);
+
+    frameMap[PrimitiveType::TriangleFan].vaa->Add(vb4_pos);
+    frameMap[PrimitiveType::TriangleFan].vaa->Add(vb4_col);
+}
 
 const std::deque<Draft::Frame> Draft::Iterate() const {
     return frameQueue._Get_container();
 }
 
-void Draft::SetColor(RGBA color) {
-    this->color = color;
+void Draft::SetColor(RGBA color_) {
+    color = color_;
 }
 
 void Draft::DrawCube(Vector3 center, Vector3 size)
@@ -19,25 +61,26 @@ void Draft::DrawCube(Vector3 center, Vector3 size)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va3d = std::make_shared<Vertex3DArray>(8, PrimitiveType::Triangles);
+    frame.vaa->SetPrimitiveType(PrimitiveType::Triangles);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, 8);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 8);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 8; i++) {
-        (*frame.va3d)[i].r = color.r;
-        (*frame.va3d)[i].g = color.g;
-        (*frame.va3d)[i].b = color.b;
-        (*frame.va3d)[i].a = color.a;
+        vb_col->Set(i, color);
     }
 
-    (*frame.va3d)[0].position = { 1.f, 1.f, 1.f };
-    (*frame.va3d)[1].position = { 1.f, 1.f, -1.f };
-    (*frame.va3d)[2].position = { 1.f, -1.f, -1.f };
-    (*frame.va3d)[3].position = { 1.f, -1.f, 1.f };
-    (*frame.va3d)[4].position = { -1.f, 1.f, 1.f };
-    (*frame.va3d)[5].position = { -1.f, 1.f, -1.f };
-    (*frame.va3d)[7].position = { -1.f, -1.f, 1.f };
-    (*frame.va3d)[6].position = { -1.f, -1.f, -1.f };
+    vb_pos->Set(0, { 1.f, 1.f, 1.f });
+    vb_pos->Set(1, { 1.f, 1.f, -1.f });
+    vb_pos->Set(2, { 1.f, -1.f, -1.f });
+    vb_pos->Set(3, { 1.f, -1.f, 1.f });
+    vb_pos->Set(4, { -1.f, 1.f, 1.f });
+    vb_pos->Set(5, { -1.f, 1.f, -1.f });
+    vb_pos->Set(6, { -1.f, -1.f, -1.f });
+    vb_pos->Set(7, { -1.f, -1.f, 1.f });
 
-    frame.va3d->SetIndices(
+    frame.vaa->SetIndices(
         {
             0, 1, 2,
             2, 3, 0,
@@ -59,9 +102,6 @@ void Draft::DrawCube(Vector3 center, Vector3 size)
         }
         );
 
-    frame.va3d->Update();
-    frame.va3d->UpdateIndices();
-
     frame.position = center;
     frame.scale = size / 2;
 }
@@ -71,13 +111,14 @@ void Draft::DrawPlane(Vector3 center, Vector2 size, Vector3 normal)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va3d = std::make_shared<Vertex3DArray>(4, PrimitiveType::Triangles);
+    frame.vaa->SetPrimitiveType(PrimitiveType::Triangles);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 4; i++) {
-        (*frame.va3d)[i].r = color.r;
-        (*frame.va3d)[i].g = color.g;
-        (*frame.va3d)[i].b = color.b;
-        (*frame.va3d)[i].a = color.a;
+        vb_col->Set(i, color);
     }
 
     normal.SetNormalize();
@@ -85,180 +126,176 @@ void Draft::DrawPlane(Vector3 center, Vector2 size, Vector3 normal)
     Vector3 perpend = Vector3(normal.y, -normal.z, -normal.x);// normal.Perpendicular();
     Vector3 perpend2 = normal.CrossProduct(perpend);
 
-    (*frame.va3d)[0].position = perpend;
-    (*frame.va3d)[1].position = perpend2;
-    (*frame.va3d)[2].position = perpend.Inverse();
-    (*frame.va3d)[3].position = perpend2.Inverse();
+    vb_pos->Set(0, perpend);
+    vb_pos->Set(1, perpend2);
+    vb_pos->Set(2, perpend.Inverse());
+    vb_pos->Set(3, perpend2.Inverse());
 
-    frame.va3d->SetIndices(
+    frame.vaa->SetIndices(
         {
             0, 1, 2,
             2, 3, 0,
         }
     );
 
-    frame.va3d->Update();
-    frame.va3d->UpdateIndices();
-
     frame.position = center;
     frame.scale = size / 2;
+}
+
+void Draft::DrawRect(Vector3 center, Vector2 size)
+{
+    DrawRect(center.x - size.x / 2, center.y - size.y / 2, center.x + size.x / 2, center.y + size.y / 2, center.z);
 }
 
 void Draft::DrawRect(Vector2 center, Vector2 size) {
     DrawRect(center.x - size.x / 2, center.y - size.y / 2, center.x + size.x / 2, center.y + size.y / 2);
 }
 
-void Draft::DrawRect(float left, float top, float right, float bottom) {
-    frameQueue.push(Frame());
-    Frame& frame = frameQueue.back();
+void Draft::DrawRect(float left, float top, float right, float bottom, float z) {
+    Frame& frame = frameMap[PrimitiveType::TriangleFan];
+    auto vb_pos = std::dynamic_pointer_cast<VertexBuffer<Vector3>>(frame.vaa->Get(VertexFormat::Position));
+    auto vb_col = std::dynamic_pointer_cast<VertexBuffer<RGBA>>(frame.vaa->Get(VertexFormat::Color));
+    uint32_t si = (uint32_t)vb_pos->Size();
 
-    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
+    //frameQueue.push(Frame());
+    //Frame& frame = frameQueue.back();
+    //
+    //frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    //auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+    //auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    //frame.vaa->Add(vb_pos);
+    //frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 4; i++) {
-        (*frame.va)[i].color = color;
+        vb_col->Append(color);
     }
 
-    (*frame.va)[0].position = { left, top };
-    (*frame.va)[1].position = { right, top };
-    (*frame.va)[2].position = { right, bottom };
-    (*frame.va)[3].position = { left, bottom };
+    vb_pos->Append({ left, top, z });
+    vb_pos->Append({ right, top, z });
+    vb_pos->Append({ right, bottom, z });
+    vb_pos->Append({ left, bottom, z });
 
-    frame.va->Update();
+    frame.vaa->AddIndices({ si + 0, si + 1, si + 2, si + 3 });
 }
 
 void Draft::DrawCubeFrame(Vector3 center, Vector3 size)
 {
-    frameQueue.push(Frame());
-    Frame& frame = frameQueue.back();
-
-    frame.va3d = std::make_shared<Vertex3DArray>(8, PrimitiveType::Lines);
+    Frame& frame = frameMap[PrimitiveType::Lines];
+    auto vb_pos = std::dynamic_pointer_cast<VertexBuffer<Vector3>>(frame.vaa->Get(VertexFormat::Position));
+    auto vb_col = std::dynamic_pointer_cast<VertexBuffer<RGBA>>(frame.vaa->Get(VertexFormat::Color));
+    uint32_t si = (uint32_t)vb_pos->Size();
 
     for (int i = 0; i < 8; i++) {
-        (*frame.va3d)[i].r = color.r;
-        (*frame.va3d)[i].g = color.g;
-        (*frame.va3d)[i].b = color.b;
-        (*frame.va3d)[i].a = color.a;
+        vb_col->Append(color);
     }
-    
-    (*frame.va3d)[0].position = { 1.f, 1.f, 1.f };
-    (*frame.va3d)[1].position = { 1.f, 1.f, -1.f };
-    (*frame.va3d)[2].position = { 1.f, -1.f, 1.f };
-    (*frame.va3d)[3].position = { 1.f, -1.f, -1.f };
-    (*frame.va3d)[4].position = { -1.f, 1.f, 1.f };
-    (*frame.va3d)[5].position = { -1.f, 1.f, -1.f };
-    (*frame.va3d)[6].position = { -1.f, -1.f, 1.f };
-    (*frame.va3d)[7].position = { -1.f, -1.f, -1.f };
 
-    frame.va3d->SetIndices(
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ 1.f, 1.f, 1.f }, size/2));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ 1.f, 1.f, -1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ 1.f, -1.f, 1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ 1.f, -1.f, -1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ -1.f, 1.f, 1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ -1.f, 1.f, -1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ -1.f, -1.f, 1.f }, size/2 ));
+    vb_pos->Append(center + Vector3::MultiplyTermWise({ -1.f, -1.f, -1.f }, size/2 ));
+
+    frame.vaa->AddIndices
+    (
         {
-            0, 1,
-            0, 2,
-            0, 4,
+            si + 0, si + 1,
+            si + 0, si + 2,
+            si + 0, si + 4,
 
-            7, 6,
-            7, 5,
-            7, 3,
-            
-            1, 3,
-            1, 5,
-            
-            2, 3,
-            2, 6,
-            
-            4, 5,
-            4, 6,
+            si + 7, si + 6, 
+            si + 7, si + 5,
+            si + 7, si + 3,
+
+            si + 1, si + 3,
+            si + 1, si + 5,
+
+            si + 2, si + 3,
+            si + 2, si + 6,
+
+            si + 4, si + 5,
+            si + 4, si + 6,
         }
-        );
-
-    frame.va3d->Update();
-    frame.va3d->UpdateIndices();
-
-    frame.position = center;
-    frame.scale = size/2;
+    );
 }
 
 void Draft::DrawLine(Vector3 start, Vector3 end, float thickness)
 {
-    if (thickness <= 1.f) {
+    if (thickness <= 1.f) 
+    {
+        Frame& frame = frameMap[PrimitiveType::Lines];
+        auto vb_pos = std::dynamic_pointer_cast<VertexBuffer<Vector3>>(frame.vaa->Get(VertexFormat::Position));
+        auto vb_col = std::dynamic_pointer_cast<VertexBuffer<RGBA>>(frame.vaa->Get(VertexFormat::Color));
+        uint32_t si = (uint32_t)vb_pos->Size();
 
-        frameQueue.push(Frame());
-        Frame& frame = frameQueue.back();
-
-        frame.va3d = std::make_shared<Vertex3DArray>(2, PrimitiveType::Lines);
-
-        (*frame.va3d)[0].position = start;
-        (*frame.va3d)[1].position = end;
-        (*frame.va3d)[0].r = color.r; (*frame.va3d)[0].g = color.g; (*frame.va3d)[0].b = color.b; (*frame.va3d)[0].a = color.a;
-        (*frame.va3d)[1].r = color.r; (*frame.va3d)[1].g = color.g; (*frame.va3d)[1].b = color.b; (*frame.va3d)[1].a = color.a;
-
-        frame.va3d->Update();
-
+        vb_pos->Append(start);
+        vb_pos->Append(end);
+        vb_col->Append(color);
+        vb_col->Append(color);
+        frame.vaa->AddIndices({ si, si + 1 });
         return;
     }
 
+    Logger::LogErrST("DrawLine with thickness != 1 currently not supported");
 
-    frameQueue.push(Frame());
-    Frame& frame = frameQueue.back();
-
-    frame.va3d = std::make_shared<Vertex3DArray>(8, PrimitiveType::Lines);
-
-    for (int i = 0; i < 8; i++) {
-        (*frame.va3d)[i].r = color.r;
-        (*frame.va3d)[i].g = color.g;
-        (*frame.va3d)[i].b = color.b;
-        (*frame.va3d)[i].a = color.a;
-    }
-
-    float length = (end - start).Length();
-    float t = thickness / 2.f;
-
-    (*frame.va3d)[0].position = { 0.f, t, t };
-    (*frame.va3d)[1].position = { 0.f, t, -t };
-    (*frame.va3d)[2].position = { 0.f, -t, t };
-    (*frame.va3d)[3].position = { 0.f, -t, -t };
-
-    (*frame.va3d)[4].position = { length, t, t };
-    (*frame.va3d)[5].position = { length, t, -t };
-    (*frame.va3d)[6].position = { length, -t, t };
-    (*frame.va3d)[7].position = { length, -t, -t };
-
-    frame.va3d->SetIndices(
-        {
-            0, 1,
-            0, 2,
-            0, 4,
-
-            7, 6,
-            7, 5,
-            7, 3,
-
-            1, 3,
-            1, 5,
-
-            2, 3,
-            2, 6,
-
-            4, 5,
-            4, 6,
-        }
-        );
-
-    frame.va3d->Update();
-    frame.va3d->UpdateIndices();
-
-    Vector3 dir = (end - start).Normalize();
-
-    // Вычисляем Yaw (вращение вокруг оси Y)
-    float yaw = atan2f(dir.z, dir.x);
-
-    // Вычисляем Pitch (вращение вверх-вниз вокруг оси Z)
-    float pitch = -asinf(dir.y);
-
-    // Roll нам не нужен (если не хочешь накручивать по X оси толщины)
-    float roll = 0.0f;
-
-    frame.position = start;
-    frame.rotation = { pitch, yaw, roll }; // XYZ: Pitch, Yaw, Roll
+    //Frame& frame = frameMap[PrimitiveType::Lines];
+    //auto vb_pos = std::dynamic_pointer_cast<VertexBuffer<Vector3>>(frame.vaa->Get(VertexFormat::Position));
+    //auto vb_col = std::dynamic_pointer_cast<VertexBuffer<RGBA>>(frame.vaa->Get(VertexFormat::Color));
+    //uint32_t si = (uint32_t)vb_pos->Size();
+    //
+    //for (int i = 0; i < 8; i++) {
+    //    vb_col->Append(color);
+    //}
+    //
+    //float length = (end - start).Length();
+    //float t = thickness / 2.f;
+    //
+    //vb_pos->Append({ 0.f, t, t });
+    //vb_pos->Append({ 0.f, t, -t });
+    //vb_pos->Append({ 0.f, -t, t });
+    //vb_pos->Append({ 0.f, -t, -t });
+    //
+    //vb_pos->Append({ length, t, t });
+    //vb_pos->Append({ length, t, -t });
+    //vb_pos->Append({ length, -t, t });
+    //vb_pos->Append({ length, -t, -t });
+    //
+    //frame.vaa->SetIndices(
+    //    {
+    //        si + 0, si + 1,
+    //        si + 0, si + 2,
+    //        si + 0, si + 4,
+    //
+    //        si + 7, si + 6,
+    //        si + 7, si + 5,
+    //        si + 7, si + 3,
+    //
+    //        si + 1, si + 3,
+    //        si + 1, si + 5,
+    //
+    //        si + 2, si + 3,
+    //        si + 2, si + 6,
+    //
+    //        si + 4, si + 5,
+    //        si + 4, si + 6,
+    //    }
+    //    );
+    //
+    //Vector3 dir = (end - start).Normalize();
+    //
+    //// Вычисляем Yaw (вращение вокруг оси Y)
+    //float yaw = atan2f(dir.z, dir.x);
+    //
+    //// Вычисляем Pitch (вращение вверх-вниз вокруг оси Z)
+    //float pitch = -asinf(dir.y);
+    //
+    //// Roll нам не нужен (если не хочешь накручивать по X оси толщины)
+    //float roll = 0.0f;
+    //
+    //frame.position = start;
+    //frame.rotation = { pitch, yaw, roll }; // XYZ: Pitch, Yaw, Roll
 }
 
 void Draft::DrawLine(Vector3 start, float length, Vector3 rot, float thickness)
@@ -266,28 +303,29 @@ void Draft::DrawLine(Vector3 start, float length, Vector3 rot, float thickness)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va3d = std::make_shared<Vertex3DArray>(8, PrimitiveType::Lines);
+    frame.vaa->SetPrimitiveType(PrimitiveType::Lines);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, 8);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 8);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 8; i++) {
-        (*frame.va3d)[i].r = color.r;
-        (*frame.va3d)[i].g = color.g;
-        (*frame.va3d)[i].b = color.b;
-        (*frame.va3d)[i].a = color.a;
+        vb_col->Set(i, color);
     }
 
     float t = thickness / 2.f;
 
-    (*frame.va3d)[0].position = { 0.f, t, t };
-    (*frame.va3d)[1].position = { 0.f, t, -t };
-    (*frame.va3d)[2].position = { 0.f, -t, t };
-    (*frame.va3d)[3].position = { 0.f, -t, -t };
+    vb_pos->Set(0, { 0.f, t, t });
+    vb_pos->Set(1, { 0.f, t, -t });
+    vb_pos->Set(2, { 0.f, -t, t });
+    vb_pos->Set(3, { 0.f, -t, -t });
 
-    (*frame.va3d)[4].position = { length, t, t };
-    (*frame.va3d)[5].position = { length, t, -t };
-    (*frame.va3d)[6].position = { length, -t, t };
-    (*frame.va3d)[7].position = { length, -t, -t };
+    vb_pos->Set(4, { length, t, t });
+    vb_pos->Set(5, { length, t, -t });
+    vb_pos->Set(6, { length, -t, t });
+    vb_pos->Set(7, { length, -t, -t });
 
-    frame.va3d->SetIndices(
+    frame.vaa->SetIndices(
         {
             0, 1,
             0, 2,
@@ -308,9 +346,7 @@ void Draft::DrawLine(Vector3 start, float length, Vector3 rot, float thickness)
         }
         );
 
-    frame.va3d->Update();
-    frame.va3d->UpdateIndices();
-
+    
     constexpr float M_PI = 3.14159265f;
 
     // В градусы
@@ -335,18 +371,20 @@ void Draft::DrawRectFrame(float left, float top, float right, float bottom) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::LineLoop);
+    frame.vaa->SetPrimitiveType(PrimitiveType::LineLoop);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 4; i++) {
-        (*frame.va)[i].color = color;
+        vb_col->Set(i, color);
     }
 
-    (*frame.va)[0].position = { left, top };
-    (*frame.va)[1].position = { right, top };
-    (*frame.va)[2].position = { right, bottom };
-    (*frame.va)[3].position = { left, bottom };
-
-    frame.va->Update();
+    vb_pos->Set(0, { left, top });
+    vb_pos->Set(1, { right, top });
+    vb_pos->Set(2, { right, bottom });
+    vb_pos->Set(3, { left, bottom });
 }
 
 void Draft::DrawRectFrameEx(float left, float top, float right, float bottom)
@@ -354,23 +392,25 @@ void Draft::DrawRectFrameEx(float left, float top, float right, float bottom)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(8, PrimitiveType::LineStrip);
+    frame.vaa->SetPrimitiveType(PrimitiveType::LineStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 8);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 8);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (int i = 0; i < 8; i++) {
-        (*frame.va)[i].color = color;
+        vb_col->Set(i, color);
     }
 
-    (*frame.va)[0].position = { left, top };
-    (*frame.va)[1].position = { right, top };
-    (*frame.va)[2].position = { right, bottom };
-    (*frame.va)[3].position = { left, bottom };
-    (*frame.va)[4].position = { left, top };
+    vb_pos->Set(0, { left, top });
+    vb_pos->Set(1, { right, top });
+    vb_pos->Set(2, { right, bottom });
+    vb_pos->Set(3, { left, bottom });
+    vb_pos->Set(4, { left, top });
 
-    (*frame.va)[5].position = { right, (top + bottom) / 2 };
-    (*frame.va)[6].position = { left, (top + bottom) / 2 };
-    (*frame.va)[7].position = { right, bottom };
-
-    frame.va->Update();
+    vb_pos->Set(5, { right, (top + bottom) / 2 });
+    vb_pos->Set(6, { left, (top + bottom) / 2 });
+    vb_pos->Set(7, { right, bottom });
 }
 
 void Draft::DrawCircle(Vector2 center, float radius, size_t count) {
@@ -381,7 +421,11 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(count + 1, PrimitiveType::TriangleFan);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, count+1);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, count+1);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     float part = 2* std::numbers::pi_v<float> / count;
 
@@ -389,13 +433,12 @@ void Draft::DrawEllipse(Vector2 center, float r_x, float r_y, size_t count) {
         float angle = i * part;
         float x = center.x + r_x * std::cos(angle);
         float y = center.y + r_y * std::sin(angle);
-        (*frame.va)[i].position = { x, y };
-        (*frame.va)[i].color = color;
+        vb_pos->Set(i, { x, y });
+        vb_col->Set(i, color);
     }
 
-    (*frame.va)[count] = (*frame.va)[0];
-
-    frame.va->Update();
+    vb_pos->Set(count, vb_pos->At(0));
+    vb_col->Set(count, vb_col->At(0));
 }
 
 void Draft::DrawCapsule(Vector2 center, Vector2 size)
@@ -403,7 +446,12 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(35, PrimitiveType::TriangleFan);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 35);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 35);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
     frame.position = center;
 
     float part = std::numbers::pi_v<float> / 16;
@@ -421,8 +469,8 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
         
         x = delta.x + r * std::cos(angle);
         y = delta.y + r * std::sin(angle);
-        (*frame.va)[j].position = { x, y };
-        (*frame.va)[j].color = color;
+        vb_pos->Set(j, { x, y });
+        vb_col->Set(j, color);
         j++;
     }
 
@@ -431,28 +479,314 @@ void Draft::DrawCapsule(Vector2 center, Vector2 size)
 
         x = -delta.x + r * std::cos(angle);
         y = -delta.y + r * std::sin(angle);
-        (*frame.va)[j].position = { x, y };
-        (*frame.va)[j].color = color;
+        vb_pos->Set(j, { x, y });
+        vb_col->Set(j, color);
         j++;
     }
 
-    (*frame.va)[34] = (*frame.va)[0];
-
-    frame.va->Update();
+    vb_pos->Set(34, vb_pos->At(0));
+    vb_col->Set(34, vb_col->At(0));
 }
 
-void Draft::DrawLine(Vector2 start, Vector2 end) {
+void Draft::DrawSegmentZ(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(2, PrimitiveType::Lines);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
-    (*frame.va)[0].position = { start.x, start.y };
-    (*frame.va)[0].color = color;
-    (*frame.va)[1].position = { end.x, end.y };
-    (*frame.va)[1].color = color;
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
 
-    frame.va->Update();
+    Vector2 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+    
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint); 
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.position = center;
+}
+
+void Draft::DrawSegmentX(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
+
+    Vector2 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint);
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.rotation = Vector3(0, std::numbers::pi_v<float> / 2.f, 0);
+    frame.position = center;
+}
+
+void Draft::DrawSegmentY(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
+
+    Vector2 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint);
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.rotation = Vector3(std::numbers::pi_v<float> / 2.f, 0, 0);
+    frame.position = center;
+}
+
+void Draft::DrawSegmentWithFixedCountZ(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    count = size_t(count / 2 / std::numbers::pi_v<float> * abs(segment_angle));
+
+    count = std::max(count, 2ULL);
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
+
+    Vector2 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint);
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.position = center;
+}
+
+void Draft::DrawSegmentWithFixedCountX(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    count = size_t(count / 2 / std::numbers::pi_v<float> *abs(segment_angle));
+
+    count = std::max(count, 2ULL);
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
+
+    Vector3 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint);
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.rotation = Vector3(0, std::numbers::pi_v<float> / 2.f, 0);
+    frame.position = center;
+}
+
+void Draft::DrawSegmentWithFixedCountY(Vector3 center, float radius_external, float angle_start, float angle_end, float radius_internal, size_t count)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    float segment_angle = (angle_end - angle_start) / 180.f * std::numbers::pi_v<float>;
+    count = size_t(count / 2 / std::numbers::pi_v<float> *abs(segment_angle));
+
+    count = std::max(count, 2ULL);
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, (count + 1) * 2);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, (count + 1) * 2);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    float part = segment_angle / count;
+    angle_start = angle_start / 180.f * std::numbers::pi_v<float>;
+
+    Vector3 nearPoint, farPoint;
+
+    nearPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_internal;
+    farPoint = Vector3(std::cos(angle_start), std::sin(angle_start), 0.f) * radius_external;
+
+    vb_pos->Set(0, farPoint);
+    vb_pos->Set(1, nearPoint);
+    vb_col->Set(0, color);
+    vb_col->Set(1, color);
+
+    for (size_t i = 1; i <= count; i++) {
+        float angle = angle_start + i * part;
+
+        nearPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_internal;
+        farPoint = Vector3(std::cos(angle), std::sin(angle), 0.f) * radius_external;
+
+        vb_pos->Set(i * 2, farPoint);
+        vb_pos->Set(i * 2 + 1, nearPoint);
+        vb_col->Set(i*2, color);
+        vb_col->Set(i*2+1, color);
+    }
+
+    frame.rotation = Vector3(std::numbers::pi_v<float> / 2.f, 0, 0);
+    frame.position = center;
+}
+
+
+void Draft::DrawLine(Vector2 start, Vector2 end) {
+    Frame& frame = frameMap[PrimitiveType::Lines];
+    auto vb_pos = std::dynamic_pointer_cast<VertexBuffer<Vector3>>(frame.vaa->Get(VertexFormat::Position));
+    auto vb_col = std::dynamic_pointer_cast<VertexBuffer<RGBA>>(frame.vaa->Get(VertexFormat::Color));
+    uint32_t si = (uint32_t)vb_pos->Size();
+
+    vb_pos->Append({ start.x, start.y, 0 });
+    vb_pos->Append({ end.x, end.y, 0 });
+    vb_col->Append(color);
+    vb_col->Append(color);
+    frame.vaa->AddIndices({ si, si + 1 });
+}
+
+void Draft::DrawLine(Vector2 start, float length, float rot, float thickness)
+{
+    frameQueue.push(Frame());
+    Frame& frame = frameQueue.back();
+
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
+    for (int i = 0; i < 4; i++) {
+        vb_col->Set(i, color);
+    }
+
+    float t = thickness / 2.f;
+
+    vb_pos->Set(0, { 0.f, -t});
+    vb_pos->Set(1, { 0.f, t});
+    vb_pos->Set(2, { length, -t});
+    vb_pos->Set(3, { length, t});
+
+    constexpr float M_PI = 3.14159265f;
+
+    // В градусы
+    auto roll = rot / 180.0f * M_PI;
+
+    frame.position = start;
+    frame.rotation = { 0, 0, roll }; // XYZ: Pitch, Yaw, Roll
 }
 
 void Draft::DrawRay(Vector2 start, Vector2 direction, float length) {
@@ -465,15 +799,17 @@ void Draft::DrawParticles(std::vector<Vector2> const& points)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(points.size(), PrimitiveType::Points);
+    frame.vaa->SetPrimitiveType(PrimitiveType::Points);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, points.size());
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, points.size());
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
 
     for (size_t i = 0; i < points.size(); i++)
     {
-        (*frame.va)[i].position = points[i];
-        (*frame.va)[i].color = color;
+        vb_pos->Set(i, points[i]);
+        vb_col->Set(i, color);
     }
-
-    frame.va->Update();
 }
 
 Draft::Frame& Draft::GetRawFrame()
@@ -492,7 +828,12 @@ void Draft::DrawEllipseFrame(Vector2 center, float r_x, float r_y, size_t count)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(count + 1, PrimitiveType::LineStrip);
+    frame.vaa->SetPrimitiveType(PrimitiveType::LineStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, count + 1);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, count + 1);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
     frame.position = center;
 
     float part = 2 * std::numbers::pi_v<float> / count;
@@ -501,13 +842,12 @@ void Draft::DrawEllipseFrame(Vector2 center, float r_x, float r_y, size_t count)
         float angle = i * part;
         float x = r_x * std::cos(angle);
         float y = r_y * std::sin(angle);
-        (*frame.va)[i].position = { x, y };
-        (*frame.va)[i].color = color;
+        vb_pos->Set(i, { x, y });
+        vb_col->Set(i, color);
     }
 
-    (*frame.va)[count] = (*frame.va)[0];
-
-    frame.va->Update();
+    vb_pos->Set(count, vb_pos->At(0));
+    vb_col->Set(count, vb_col->At(0));
 }
 
 void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
@@ -515,7 +855,12 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(35, PrimitiveType::LineStrip);
+    frame.vaa->SetPrimitiveType(PrimitiveType::LineStrip);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 35);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 35);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_col);
+
     frame.position = center;
 
     float part = std::numbers::pi_v<float> / 16;
@@ -533,8 +878,8 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
 
         x = delta.x + r * std::cos(angle);
         y = delta.y + r * std::sin(angle);
-        (*frame.va)[j].position = { x, y };
-        (*frame.va)[j].color = color;
+        vb_pos->Set(j, { x, y });
+        vb_col->Set(j, color);
         j++;
     }
 
@@ -543,14 +888,14 @@ void Draft::DrawCapsuleFrame(Vector2 center, Vector2 size)
 
         x = -delta.x + r * std::cos(angle);
         y = -delta.y + r * std::sin(angle);
-        (*frame.va)[j].position = { x, y };
-        (*frame.va)[j].color = color;
+        vb_pos->Set(j, { x, y });
+        vb_col->Set(j, color);
         j++;
     }
 
-    (*frame.va)[34] = (*frame.va)[0];
+    vb_pos->Set(34, vb_pos->At(0));
+    vb_col->Set(34, vb_col->At(0));
 
-    frame.va->Update();
 }
 
 std::shared_ptr<GPUTexture> GetIconByType(Draft::IconType type) {
@@ -597,31 +942,38 @@ void Draft::DrawIcon(IconType type, Vector2 position)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+    auto vb_uv = VertexBuffer<Vector2>::Create(VertexFormat::UV, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_uv);
+    frame.vaa->Add(vb_col);
+
     frame.texture = texture;
 
     float k = 1.f;
 
-    auto cam = EditorCamera::GetActiveCamera();
-    if (cam) {
-        k = cam->GetView().GetScale();
-    }
+    //auto cam = EditorCamera::GetActiveCamera();
+    //if (cam) {
+    //    k = cam->GetView().GetScale();
+    //}
 
     auto p = position;
     auto s = Vector2(texture->GetSize()) * (1.5f / k);
     p -= s / 2;
 
-    (*frame.va)[0].position = { p.x, p.y };
-    (*frame.va)[1].position = { p.x + s.x, p.y };
-    (*frame.va)[2].position = { p.x + s.x, p.y + s.y };
-    (*frame.va)[3].position = { p.x, p.y + s.y };
+    vb_pos->Set(0, { p.x, p.y });
+    vb_pos->Set(1, { p.x + s.x, p.y });
+    vb_pos->Set(2, { p.x + s.x, p.y + s.y });
+    vb_pos->Set(3, { p.x, p.y + s.y });
 
-    (*frame.va)[0].uv = { 0, 0 };
-    (*frame.va)[1].uv = { 1, 0 };
-    (*frame.va)[2].uv = { 1, 1 };
-    (*frame.va)[3].uv = { 0, 1 };
+    vb_uv->Set(0, { 0, 0 });
+    vb_uv->Set(1, { 1, 0 });
+    vb_uv->Set(2, { 1, 1 });
+    vb_uv->Set(3, { 0, 1 });
 
-    frame.va->Update();
+    vb_col->Resize(4, RGBA::White);
 }
 
 void Draft::DrawIcon(IconType type, Vector3 position)
@@ -631,31 +983,39 @@ void Draft::DrawIcon(IconType type, Vector3 position)
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va3d = std::make_shared<Vertex3DArray>(4, PrimitiveType::TriangleFan);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position, 4);
+    auto vb_uv = VertexBuffer<Vector2>::Create(VertexFormat::UV, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_uv);
+    frame.vaa->Add(vb_col);
+
     frame.texture = texture;
 
     float k = 1.f;
 
-    auto cam = EditorCamera::GetActiveCamera();
-    if (cam) {
-        k = cam->GetView().GetScale();
-    }
+    //auto cam = EditorCamera::GetActiveCamera();
+    //if (cam) {
+    //    k = cam->GetView().GetScale();
+    //}
 
     frame.position = position;
     auto s = Vector2(texture->GetSize()) * (1.5f / k) / 2.f;
     //p -= Vector3(s / 2);
 
-    (*frame.va3d)[0].position = { -s.x, -s.y, 0 };
-    (*frame.va3d)[1].position = {  s.x, -s.y, 0 };
-    (*frame.va3d)[2].position = {  s.x,  s.y, 0 };
-    (*frame.va3d)[3].position = { -s.x,  s.y, 0 };
+    vb_pos->Set(0, { -s.x, -s.y, 0 });
+    vb_pos->Set(1, {  s.x, -s.y, 0 });
+    vb_pos->Set(2, {  s.x,  s.y, 0 });
+    vb_pos->Set(3, { -s.x,  s.y, 0 });
 
-    (*frame.va3d)[0].uv = { 0, 0 };
-    (*frame.va3d)[1].uv = { 1, 0 };
-    (*frame.va3d)[2].uv = { 1, 1 };
-    (*frame.va3d)[3].uv = { 0, 1 };
+    vb_uv->Set(0, { 0, 0 });
+    vb_uv->Set(1, { 1, 0 });
+    vb_uv->Set(2, { 1, 1 });
+    vb_uv->Set(3, { 0, 1 });
 
-    frame.va3d->Update();
+    vb_col->Resize(4, RGBA::White);
+
     frame.lookAtCamera = true;
 }
 
@@ -663,18 +1023,25 @@ void Draft::DrawTexture(std::shared_ptr<GPUTexture> texture, Vector2 position, V
     frameQueue.push(Frame());
     Frame& frame = frameQueue.back();
 
-    frame.va = std::make_shared<Vertex2DArray>(4, PrimitiveType::TriangleFan);
+    frame.vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+    auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+    auto vb_uv = VertexBuffer<Vector2>::Create(VertexFormat::UV, 4);
+    auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+    frame.vaa->Add(vb_pos);
+    frame.vaa->Add(vb_uv);
+    frame.vaa->Add(vb_col);
+
     frame.texture = texture;
 
-    (*frame.va)[0].position = { position.x, position.y };
-    (*frame.va)[1].position = { position.x + size.x, position.y };
-    (*frame.va)[2].position = { position.x + size.x, position.y + size.y };
-    (*frame.va)[3].position = { position.x, position.y + size.y };
+    vb_pos->Set(0, { position.x, position.y });
+    vb_pos->Set(1, { position.x + size.x, position.y });
+    vb_pos->Set(2, { position.x + size.x, position.y + size.y });
+    vb_pos->Set(3, { position.x, position.y + size.y });
 
-    (*frame.va)[0].uv = { 0, 0 };
-    (*frame.va)[1].uv = { 1, 0 };
-    (*frame.va)[2].uv = { 1, 1 };
-    (*frame.va)[3].uv = { 0, 1 };
+    vb_uv->Set(0, { 0, 0 });
+    vb_uv->Set(1, { 1, 0 });
+    vb_uv->Set(2, { 1, 1 });
+    vb_uv->Set(3, { 0, 1 });
 
-    frame.va->Update();
+    vb_col->Resize(4, RGBA::White);
 }

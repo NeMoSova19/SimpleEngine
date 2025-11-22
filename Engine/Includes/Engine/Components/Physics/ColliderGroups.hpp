@@ -9,7 +9,7 @@
 
 
 
-struct ColliderGroup : SharedObject_ {
+struct ENGINE_API ColliderGroup : SharedObject_ {
 
 	bool IsWhiteList() const;
 

@@ -1,7 +1,8 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
+#include <Editor/Settings.hpp>
 
-struct ProfilerGUI : public virtual GraphicComponent
+struct EDITOR_API ProfilerGUI : public virtual GraphicComponent
 {
 	void Awake() override;
 

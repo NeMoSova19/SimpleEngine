@@ -1,6 +1,7 @@
 #include "Test.hpp"
 #include <Engine/Core/GameObject.hpp>
 #include <Engine/Core/ITransform.hpp>
+#include <Engine/Graphics/Shader.hpp>
 
 void Test::Awake() 
 {
@@ -49,8 +50,12 @@ void Test::OnEditable(EditData)
 	//rs.worldPosition = GetGameObject()->transform->GetGlobalPosition3D();
 }
 
-void Test::OnDraw3D(std::shared_ptr<Vertex3DArray>& va, RenderStates& rs)
+void Test::OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&)
 {
 	//rs.shader = shader;
 }
 
+CLASSREGISTER1CPP(Test)
+PATHFORCOMPONENT("3D/")
+DEFINEVAR(shader)
+CLASSREGISTER2CPP

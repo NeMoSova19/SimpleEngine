@@ -128,6 +128,17 @@ bool Shader::SetUniform(const std::string& name, double v)
     return true;
 }
 
+bool Shader::SetUniform(std::string const& name, RGBA v)
+{
+    GLint loc = glGetUniformLocation(id, name.c_str());
+    if (loc < 0) {
+        Logger::LogErrST("SetUniform<RGBA> '{}' not found", name);
+        return false;
+    }
+    glUniform4f(loc, v.r, v.g, v.b, v.a);
+    return true;
+}
+
 bool Shader::SetUniform(const std::string& name, bool v)
 {
     GLint loc = glGetUniformLocation(id, name.c_str());
@@ -535,11 +546,11 @@ void Shader::inspectorViewPtr(Type& var, std::string name, size_t id)
         }
 
         // Проверяем клик мышью вне popup
-        if (ImGui::IsMouseDown(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup))
-        {
-            ImGui::CloseCurrentPopup();
-            MouseModule::Unlock();
-        }
+        //if (ImGui::IsMouseDown(0) && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup))
+        //{
+        //    ImGui::CloseCurrentPopup();
+        //    MouseModule::Unlock();
+        //}
 
         ImGui::EndPopup();
     }

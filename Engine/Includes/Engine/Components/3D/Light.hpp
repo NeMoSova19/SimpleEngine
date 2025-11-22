@@ -12,7 +12,7 @@ struct alignas(16) shader_light {
 	int _pad2 = 0;										// offset 44
 };
 
-struct Light : public GraphicComponent, public ITransformEditableHandler
+struct ENGINE_API Light : public GraphicComponent, public ITransformEditableHandler
 {
 	void Awake() override;
 	void OnDestroy() override;

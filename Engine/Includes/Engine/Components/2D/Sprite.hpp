@@ -8,7 +8,7 @@
 
 
 
-struct SourceImage : public virtual Object
+struct ENGINE_API SourceImage : public virtual Object
 {
 	fs::path pathToImage{};
 	std::shared_ptr<GPUTexture> texture;
@@ -98,7 +98,7 @@ struct SourceImage : public virtual Object
 	CLASSREGISTER2()
 };
 
-struct Image : public virtual GraphicComponent
+struct ENGINE_API Image : public virtual GraphicComponent
 {
 	// Events
 	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
@@ -121,7 +121,7 @@ private:
 	CLASSREGISTER2()
 };
 
-struct Sprite : public virtual GraphicComponent, public ITransformEditableHandler
+struct ENGINE_API Sprite : public virtual GraphicComponent, public ITransformEditableHandler
 {
 	// Events
 	void OnEditable(EditData state) override;

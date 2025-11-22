@@ -2,8 +2,9 @@
 #include <xstring>
 #include <xlocale>
 #include <xiosbase>
+#include <Engine/Settings.hpp>
 
-struct Locale {
+struct ENGINE_API Locale {
 
     enum type {
         standart,

@@ -1,9 +1,9 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
 #include <Engine/FileManager/DirectoryWatcher.hpp>
+#include <Editor/Settings.hpp>
 
-
-struct CompileGUI : public virtual GraphicComponent {
+struct EDITOR_API CompileGUI : public virtual GraphicComponent {
 
 	void Start() override;
 

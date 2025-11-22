@@ -161,6 +161,14 @@ void Transform2D::SetGlobalZ(float z)
     // empty for 2d
 }
 
+void Transform2D::SetRotation(float oz) {
+    rotation = oz;
+}
+
+void Transform2D::SetRotation(Vector3 oxyz) {
+    rotation = oxyz.z;
+}
+
 void Transform2D::SetBorderPosition(Vector2 const& p, Type type, Point your_point, Point parent_point)
 {
     Vector2 tl, ds;

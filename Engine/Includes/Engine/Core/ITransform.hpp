@@ -9,7 +9,7 @@
 struct Anchor2D;
 struct Anchor3D;
 
-struct ITransform : Component
+struct ENGINE_API ITransform : Component
 {
 	virtual ~ITransform() = default;
 	enum class Type : uint8_t { Local, Global };
@@ -90,6 +90,9 @@ struct ITransform : Component
 	virtual void SetGlobalX(float x) = 0;
 	virtual void SetGlobalY(float y) = 0;
 	virtual void SetGlobalZ(float z) = 0;
+
+	virtual void SetRotation(float oz) = 0;
+	virtual void SetRotation(Vector3 oxyz) = 0;
 	
 	virtual void SetBorderPosition(Vector2 const& p, Type type = Type::Local, Point your_point = Point::CC, Point parent_point = Point::CC) = 0;
 	virtual void SetGlobalBorderPosition(Vector2 const& p, Point your_point = Point::CC, Point parent_point = Point::CC) = 0;

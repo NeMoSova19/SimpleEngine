@@ -39,6 +39,26 @@ private: \
 		} \
 	} __init_class__;
 
+#define CLASSREGISTER1HPP(_type) \
+private: \
+	static inline struct _ \
+	{ \
+		using ThisClass = _type; \
+		_();
+
+#define CLASSREGISTER1CPP(_type) \
+_type::_::_() { \
+auto type = StaticClassInfo::RegisterType<ThisClass>(__FILEW__);
+
+#define CLASSREGISTER2CPP }
+
+#define CLASSREGISTER2HPP \
+		~_() \
+		{ \
+			StaticClassInfo::UnregisterType<ThisClass>(); \
+		} \
+	} __init_class__;
+
 
 #define ENUMREGISTER1(_type, _name) \
 struct __ENUM_DEFINED_STRUCT_##_name \

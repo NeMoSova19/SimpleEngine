@@ -18,26 +18,34 @@ GLuint IconToGLTexture_ARGB(HICON hIcon, int w, int h) {
     bi.bmiHeader.biCompression = BI_RGB;
 
     void* pvBits = nullptr;
-    HDC    hdcScreen = GetDC(NULL);
-    HBITMAP hDIB = CreateDIBSection(hdcScreen,
-        &bi, DIB_RGB_COLORS,
-        &pvBits, NULL, 0);
-    HDC    hdcMem = CreateCompatibleDC(hdcScreen);
+    HDC hdcScreen = GetDC(NULL);
+    HBITMAP hDIB = CreateDIBSection(hdcScreen, &bi, DIB_RGB_COLORS, &pvBits, NULL, 0);
+    HDC hdcMem = CreateCompatibleDC(hdcScreen);
     SelectObject(hdcMem, hDIB);
-
-    // 2) Рисуем иконку с альфой
-    //    (DI_NORMAL даст корректный alpha-blending для современных иконок)
+    
+    // 2) Рисуем иконку (с альфой)
     DrawIconEx(hdcMem, 0, 0, hIcon, w, h, 0, NULL, DI_NORMAL);
 
-    // 3) Передаём в OpenGL
-    GLuint tex;
-    glGenTextures(1, &tex);
-    glBindTexture(GL_TEXTURE_2D, tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0,
-        GL_BGRA, GL_UNSIGNED_BYTE, pvBits);
-    glGenerateMipmap(GL_TEXTURE_2D);
+    // 3) Создаём и заполняем OpenGL-текстуру
+    GLuint tex = 0;
+    glCreateTextures(GL_TEXTURE_2D, 1, &tex);
 
-    // 4) Уборка
+    // Выделяем память под 1 уровень мип-карты
+    glTextureStorage2D(tex, 1, GL_RGBA8, w, h);
+
+    // Копируем данные напрямую из DIBSection (BGRA → RGBA8)
+    glTextureSubImage2D(tex, 0, 0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, pvBits);
+
+    // Устанавливаем параметры фильтрации и обёртки
+    glTextureParameteri(tex, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTextureParameteri(tex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTextureParameteri(tex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(tex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    // Генерируем мипмапы
+    glGenerateTextureMipmap(tex);
+
+    // 4) Очистка ресурсов GDI
     DeleteDC(hdcMem);
     ReleaseDC(NULL, hdcScreen);
     DeleteObject(hDIB);

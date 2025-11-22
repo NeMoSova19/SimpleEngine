@@ -5,14 +5,19 @@
 #include <Engine/Events/IEventKeyboard.hpp>
 #include <Engine/Window/Time.hpp>
 #include <Engine/Events/Subscribe.hpp>
+#include <Engine/Input/DualSense.hpp>
+#include <Editor/Settings.hpp>
 
-
-struct MainWindow : public Component
+struct EDITOR_API MainWindow : public Component
 {
 	void Awake() override;
 
 private:
 	void OnKeyPress(KeyData kd);
+
+	void OnControllerButtonPress(DualSenseManager::ButtonData bd);
+
+	void OnStick(DualSenseManager::StickData sd);
 	
 	void OnHistoryChanged();
 

@@ -9,6 +9,7 @@
 #include <numeric>
 #include <Engine/Debug/Logger.hpp>
 #include <Editor/Components/CommandHistory.hpp>
+#include <Engine/Core/Component.hpp>
 
 
 class InspectorEditCommand : public ICommand {

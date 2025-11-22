@@ -6,3 +6,8 @@
 #include <ImGUI/imgui_internal.h>
 #include <ImGui/imgui_impl_win32.h>
 #include <ImGui/imgui_impl_opengl3.h>
+
+namespace ImGui 
+{
+	void DrawImGui();
+}

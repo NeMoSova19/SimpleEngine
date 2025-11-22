@@ -2,7 +2,7 @@
 #include <Engine/Graphics/RenderSource.hpp>
 #include <Engine/Window/Viewport.hpp>
 
-class RenderTarget : public RenderSource {
+class ENGINE_API RenderTarget : public RenderSource {
 public:
     RenderTarget() = default;
     RenderTarget(RenderTarget&&) noexcept = default;
@@ -24,6 +24,7 @@ public:
     void SetViewport(Viewport const& view);
     void ResetViewport();
     Viewport GetViewport() const;
+    unsigned int GetFBO() const;
 
     //virtual Vector2 PixelToRelative(Vector2 p) = 0;
     //virtual Vector2 RelativeToPixel(Vector2 p) = 0;

@@ -3,6 +3,7 @@
 //#include <Engine/FileManager/DirectoryWatcher.hpp>
 #include <Engine/Events/Delegate.hpp>
 #include <set>
+#include <Engine/Settings.hpp>
 
 
 #ifdef CopyFile
@@ -15,7 +16,7 @@
 
 namespace fs = std::filesystem;
 
-class ResourceManager {
+class ENGINE_API ResourceManager {
 public:
 
     static inline fs::path FullPath(fs::path path);

@@ -1,8 +1,9 @@
 #pragma once
 #include <Engine/Core/Color.hpp>
 #include <Engine/Core/Vector2.hpp>
+#include <Engine/Settings.hpp>
 
-class RenderSource : public virtual SharedObject_{
+class ENGINE_API RenderSource : public virtual SharedObject_{
 public:
     RenderSource() = default;
     RenderSource(RenderSource&&) noexcept = default;

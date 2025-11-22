@@ -9,17 +9,18 @@
 #include <string>
 #include <memory>
 //#include <map>
+#include <Engine/Settings.hpp>
 
-#ifndef BRIDGE_DLL
-
-#ifdef BRIDGE_EXPORTS
-#define BRIDGE_DLL __declspec(dllexport)
-
-#else								 
-#define BRIDGE_DLL __declspec(dllimport)
-#endif
-
-#endif
+//#ifndef BRIDGE_DLL
+//
+//#ifdef BRIDGE_EXPORTS
+//#define BRIDGE_DLL __declspec(dllexport)
+//
+//#else								 
+//#define BRIDGE_DLL __declspec(dllimport)
+//#endif
+//
+//#endif
 
 struct Type;
 struct Function;
@@ -41,7 +42,7 @@ UUIDObject -> Component
 UUIDObject -> GameObject
 */
 
-struct SharedObject_ : std::enable_shared_from_this<SharedObject_> {
+struct ENGINE_API SharedObject_ : std::enable_shared_from_this<SharedObject_> {
     SharedObject_() = default;
     virtual ~SharedObject_() = default;
 
@@ -92,7 +93,7 @@ struct SharedObject_ : std::enable_shared_from_this<SharedObject_> {
 
 #include <iostream>
 
-struct FileObject : public virtual SharedObject_
+struct ENGINE_API FileObject : public virtual SharedObject_
 {
     FileObject() = default; 
     virtual ~FileObject() = default;
@@ -168,7 +169,7 @@ private:
 //};
 
 
-struct UUIDObject : SharedObject_
+struct ENGINE_API UUIDObject : SharedObject_
 {
     UUIDObject();
 

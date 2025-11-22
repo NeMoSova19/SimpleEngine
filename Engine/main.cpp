@@ -1,9 +1,10 @@
 // Editor/Components
 #include <Editor/Components/Console.hpp>
-#include <Editor/Components/AudioGUI.hpp>
+//#include <Editor/Components/AudioGUI.hpp>
 #include <Editor/Components/Hierarchy.hpp>
 #include <Editor/Components/Statistics.hpp>
 #include <Editor/Components/CompileGUI.hpp>
+#include <Editor/Components/MainWindow.hpp>
 #include <Editor/Components/ViewportGUI.hpp>
 #include <Editor/Components/ProfilerGUI.hpp>
 #include <Editor/Components/InspectorGUI.hpp>
@@ -11,14 +12,13 @@
 #include <Editor/Components/OverViewPortGUI.hpp>
 #include <Editor/Components/AllComponentsGUI.hpp>
 // Editor/
-#include <Editor/ProjectData.hpp>
 
-
+#include <Engine/Scene/ProjectData.hpp>
+#include <Engine/Core/ITransform.hpp>
 // Engine/Components
-#include <Engine/Components/Discord/Discord.hpp>
-#include <Engine/Components/MainWindow/MainWindow.hpp>
+//#include <Engine/Components/Discord/Discord.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
-#include <Engine/Components/Video/Video.hpp>
+//#include <Engine/Components/Video/Video.hpp>
 // Engine/System
 #include <Engine/Window/Time.hpp>
 #include <Engine/Localization/Locale.hpp>
@@ -29,13 +29,14 @@
 // Engine/Window
 #include <Engine/Window/Window.hpp>
 // Engine/MST
-#include <Engine/Serialization/Compiler.hpp>
+//#include <Engine/Serialization/Compiler.hpp>
 #include <Engine/Components/Camera/Camera.hpp>
 #include <Engine/Core/Color.hpp>
 #include <Engine/Scene/SceneManager.hpp>
 #include <Editor/Components/EditorCamera.hpp>
 #include <Statistics/Proc_Info.hpp>
 #include <Engine/Components/3D/Light.hpp>
+#include <ImGui/ImGUI.hpp>
 
 
 void EditorCreation();
@@ -45,8 +46,12 @@ void PostEditorCreation();
 //#include <cuda_runtime.h>
 // cudart.lib
 
-
-
+//#include <Engine/Input/DualSense.hpp>
+//#include <DualSenseWindows/Device.hpp>
+//#include <DualSenseWindows/DSW_Api.h>
+//#include <DualSenseWindows/DS5State.h>
+//#include <DualSenseWindows/IO.h>
+//#include <Engine/Input/DualSense.hpp>
 
 /*
 TODO первоочередные:
@@ -102,9 +107,13 @@ Logger режимы:
 
 std::shared_ptr<Window> windowPtr;
 
+inline std::ios_base& __CLRCALL_OR_CDECL bin(std::ios_base& _Iosbase) { // set basefield to hex
+	_Iosbase.setf(std::ios_base::binary, std::ios_base::basefield);
+	return _Iosbase;
+}
 
 //int wmain(int argc, wchar_t* argv[]) {
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
+int WinMain() {
 	{
 		PerformanceProfiler pp("StartTime"); // 325ms
 		
@@ -137,6 +146,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		
 		MouseModule::Init();
 		Light::InitLightingSystem();
+		Draft::InitFrameMap();
 
 		EditorCreation();
 
@@ -172,6 +182,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		//windowPtr->Maximize();
 	}
 
+	DualSenseManager::Init();
+
 	while (true) {
 		fixedUpdateTime.Update();
 		if (fixedUpdateTime.NeedUpdate()) {
@@ -193,8 +205,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 			windowPtr->Clear(RGBA::Black);
 			{
 				PerformanceProfiler pp("Events");
+				//Logger::LogWarn("StartFrame");
 				windowPtr->CheckEvents();
 			}
+
 			if (!windowPtr->IsOpen()) break;
 
 			{
@@ -205,10 +219,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 				PerformanceProfiler pp("LateUpdates");
 				EventController::CallAllComponents<Component>([](std::shared_ptr<Component> comp) {comp->LateUpdate(); });
 			}
-			
+
 			{
-				EditorCamera::RenderAll();
-				Camera::RenderAll();
+				CameraBase::RenderAll();
+				//Camera::RenderAll();
+				ImGui::DrawImGui();
 			}
 			{
 				PerformanceProfiler pp("Display");
@@ -218,7 +233,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 
 		auto m = std::min(updateTime.GetSleepTime(), fixedUpdateTime.GetSleepTime());
 		if (m > 2ms)
-			std::this_thread::sleep_for(m-2ms);
+			std::this_thread::sleep_for(m - 2ms);
 
 	}
 
@@ -263,7 +278,7 @@ void PostEditorCreation() {
 	if (SceneManager::GetScenes().size() == 1)
 	{
 		SceneManager::CreateNewScene();
-		auto cam = GameObject::Create("Camera");
-		cam->AddComponent<Camera>();
+		//auto cam = GameObject::Create("Camera");
+		//cam->AddComponent<Camera>();
 	}
 }

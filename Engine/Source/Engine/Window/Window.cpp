@@ -8,9 +8,10 @@
 #include <../resource.h>
 
 
-#include <ImGui/imgui.h>
-#include <ImGui/imgui_impl_win32.h>
-#include <ImGui/imgui_impl_opengl3.h>
+//#include <ImGui/imgui.h>
+//#include <ImGui/imgui_impl_win32.h>
+//#include <ImGui/imgui_impl_opengl3.h>
+#include <ImGUI/ImGUI.hpp>
 
 //#include <GL/gl.h>
 //#include <GL/eglew.h>
@@ -25,8 +26,12 @@
 //#include <Engine/Components/UI/Mask.hpp>
 
 
-
-
+#include <Dbt.h>
+#include <Hidsdi.h>
+#include <SetupAPI.h>
+#include <iostream>
+#include <hidclass.h>
+#include <Engine/Input/DualSense.hpp>
 
 
 //WNDPROC originalWindowProc = nullptr;
@@ -160,24 +165,24 @@
 //	return CallWindowProc(originalWindowProc, hwnd, uMsg, wParam, lParam);
 //}
 
-//HGLRC CreateModernContext(HDC hdc) {
-//	// Атрибуты: версия OpenGL 4.5, профиль Core
-//	int attribs[] = {
-//		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
-//		WGL_CONTEXT_MINOR_VERSION_ARB, 6,
-//		WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
-//		// Можно добавить флаг отладки:
-//		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
-//		0 // конец списка
-//	};
-//	
-//	HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribs);
-//	if (!hglrc) {
-//		MessageBoxA(nullptr, "wglCreateContextAttribsARB failed", "Error", MB_OK);
-//		exit(1);
-//	}
-//	return hglrc;
-//}
+HGLRC CreateModernContext(HDC hdc) {
+	// Атрибуты: версия OpenGL 4.5, профиль Core
+	int attribs[] = {
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
+		WGL_CONTEXT_MINOR_VERSION_ARB, 6,
+		WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
+		// Можно добавить флаг отладки:
+		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+		0 // конец списка
+	};
+	
+	HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribs);
+	if (!hglrc) {
+		MessageBoxA(nullptr, "wglCreateContextAttribsARB failed", "Error", MB_OK);
+		exit(1);
+	}
+	return hglrc;
+}
 
 bool IsSystemDarkThemeEnabled()
 {
@@ -192,12 +197,51 @@ bool IsSystemDarkThemeEnabled()
 	return value == 0; // 0 — ТЁМНАЯ тема
 }
 
-
-Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
-	size(size), title(name)
+void Window::SetPixelFormat()
 {
-	PerformanceProfiler pp("Stage 1 - init window");
+	PIXELFORMATDESCRIPTOR pfd =
+	{
+		sizeof(PIXELFORMATDESCRIPTOR), 1,
+		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+		PFD_TYPE_RGBA, 32,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0
+	};
 
+	::SetPixelFormat((HDC)Window::hdc, g_pixelFormat, &pfd);
+}
+
+void Window::CreateImGuiContext() 
+{
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+
+	ImGuiIO& io = ImGui::GetIO();
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+	//io.ConfigDebugHighlightIdConflicts = false;
+
+	Logger::LogDbg("Dear ImGui version: {}", IMGUI_VERSION);
+
+	// Setup Dear ImGui style
+	ImGui::StyleColorsDark();
+
+	// Setup Platform/Renderer backends
+	ImGui_ImplWin32_Init((void*)hwnd);
+	//ImGui_ImplOpenGL3_Init("#version 430 core");
+	ImGui_ImplOpenGL3_Init();
+
+	// Добавляем пользовательский шрифт
+	io.Fonts->Clear();
+	ImFontConfig cfg;
+	float fontSize = 12.0f; // Размер шрифта
+	io.Fonts->AddFontFromFileTTF((ResourceManager::EnginePath / "Fonts/consola.ttf").string().c_str(), fontSize, &cfg, io.Fonts->GetGlyphRangesCyrillic());
+}
+
+void Window::CreateHWND() 
+{
 	bool dark = IsSystemDarkThemeEnabled();
 	HBRUSH g_hBackgroundBrush = CreateSolidBrush(dark ? RGB(0, 0, 0) : RGB(255, 255, 255)); // или другой фон
 
@@ -208,7 +252,7 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	(WNDPROC)StaticWndProc,
 	0, 0,
 	GetModuleHandle(NULL), NULL, NULL, NULL, NULL,
-	name.c_str(),
+	title.c_str(),
 	NULL
 	};
 	wc.hInstance = GetModuleHandle(nullptr);
@@ -243,7 +287,7 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	// Создание окна
 	hwnd = (intptr_t)CreateWindow(
 		wc.lpszClassName,
-		name.c_str(),
+		title.c_str(),
 		styles,
 		windowPosX, windowPosY,
 		windowWidth, windowHeight,
@@ -253,29 +297,20 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	);
 
 	if (!hwnd) {
-		std::cerr << "Window create error" << std::endl;
+		Logger::LogErrST("Window create error");
 		throw std::exception("Window create error");
-		return;
 	}
+}
 
+void Window::CreateHDC()
+{
 	hdc = (intptr_t)GetDC((HWND)hwnd);
-	is_running = true;
+}
 
-	PIXELFORMATDESCRIPTOR pfd = 
-	{ 
-		sizeof(PIXELFORMATDESCRIPTOR), 1, 
-		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-		PFD_TYPE_RGBA, 32, 
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-		24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0 
-	};
-
-	//int pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
-	SetPixelFormat((HDC)Window::hdc, g_pixelFormat, &pfd);
-
-	
-	intptr_t hglrc_temp = (intptr_t)wglCreateContext((HDC)Window::hdc);
-	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc_temp);
+void Window::CreateHGLRC()
+{
+	intptr_t hglrc = (intptr_t)wglCreateContext((HDC)Window::hdc);
+	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc);
 
 	glewExperimental = GL_TRUE;
 	if (glewInit() != GLEW_OK) {
@@ -284,71 +319,56 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 		return;
 	}
 	
-	//hglrc = (intptr_t)CreateModernContext((HDC)hdc);
-	//
-	//wglMakeCurrent(nullptr, nullptr);
-	//wglDeleteContext((HGLRC)hglrc_temp);
-	//wglMakeCurrent((HDC)hdc, (HGLRC)hglrc);
+	Logger::LogDbg("OpenGL version: {}", (const char*)glGetString(GL_VERSION));
 
-	// 7. Проверим результат
-	const GLubyte* version = glGetString(GL_VERSION);
-	//std::cout << "OpenGL version: " << version << std::endl;
-
-
-	glEnable(GL_BLEND);
-	glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD); // Уравнения смешивания для RGB и Alpha
-	glBlendFuncSeparate(
-		GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // RGB компоненты
-		GL_ONE, GL_ONE                        // Alpha компонент (если нужно отдельное управление)
-	);
-	//glEnable(GL_CULL_FACE);             // Включаем отсечение
-	//glCullFace(GL_BACK);               // Отсечь задние грани
-	//glFrontFace(GL_CCW);               // Вершины против часовой = фронт
-
-	//glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-	// Setup Dear ImGui context
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO();
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
-	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
-	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-	//io.ConfigDebugHighlightIdConflicts = false;
-	ImGui::GetStyle().ScaleAllSizes(0.75f);
+#if DEBUG
+	HGLRC hglrc_new = CreateModernContext((HDC)hdc);
 	
-	// Добавляем пользовательский шрифт
-	float fontSize = 12.0f; // Размер шрифта
-	io.Fonts->AddFontFromFileTTF((ResourceManager::EnginePath / "Fonts/consola.ttf").string().c_str(), fontSize, 0, io.Fonts->GetGlyphRangesCyrillic());
+	wglMakeCurrent(nullptr, nullptr);
+	wglDeleteContext((HGLRC)hglrc);
+	wglMakeCurrent((HDC)hdc, hglrc_new);
+#endif
+}
 
-	// После добавления шрифтов нужно пересоздать текстуры
-	io.Fonts->Build();
+void Window::RegisterNotifications()
+{
+	// Уведомления HID устройств
+	DEV_BROADCAST_DEVICEINTERFACE notificationFilter = {};
+	notificationFilter.dbcc_size = sizeof(DEV_BROADCAST_DEVICEINTERFACE);
+	notificationFilter.dbcc_devicetype = DBT_DEVTYP_DEVICEINTERFACE;
+	notificationFilter.dbcc_classguid = GUID_DEVINTERFACE_HID;
 
-	// Setup Dear ImGui style
-	ImGui::StyleColorsDark();
-	//ImGui::StyleColorsClassic();
+	hDevNotify = (void*)RegisterDeviceNotification((HANDLE)hwnd, &notificationFilter, DEVICE_NOTIFY_WINDOW_HANDLE);
+}
 
-	// Setup Platform/Renderer backends
-	ImGui_ImplWin32_Init((void*)hwnd);
-	//ImGui_ImplOpenGL3_Init("#version 430 core");
-	ImGui_ImplOpenGL3_Init();
-
+Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorMode const& monitor) :
+	size(size), title(name), styles(styles), monitor(monitor)
+{
+	PerformanceProfiler pp("Stage 1 - init window");
 	
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); // отключение DPI scale
 
-	//ImGui_ImplOpenGL3_Init();
-	//ImGui_ImplWin32_InitForOpenGL((void*)hwnd);
+	CreateHWND();
+
+	CreateHDC();
+
+	SetPixelFormat();
+
+	CreateHGLRC();
+
+	CreateImGuiContext();
 
 	allOpenedWindows.push_front(this);
 	it = allOpenedWindows.begin();
-
-	//::ShowWindow((HWND)hwnd, SW_NORMAL);
-	//::ShowWindow((HWND)hwnd, SW_SHOW);
+	
+	RegisterNotifications();
 }
 
 Window::~Window()
 {
 	allOpenedWindows.erase(it);
+
+	UnregisterDeviceNotification((HDEVNOTIFY)hDevNotify);
 
 	wglMakeCurrent(NULL, NULL);
 	
@@ -511,6 +531,7 @@ void Window::CheckEvents()
 	}
 	MouseModule::UpdateLogic();
 	KeyboardModule::UpdateLogic();
+	DualSenseManager::UpdateLogic();
 }
 
 
@@ -523,7 +544,8 @@ bool Window::Bind(bool active) const
 bool Window::BindAsRenderTarget(bool active)
 {
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	glViewport(size.x * viewport.GetLeft(), size.y * viewport.GetTop(), size.x * viewport.GetWidth(), size.y * viewport.GetHeight());
+	//glViewport(size.x * viewport.GetLeft(), size.y * viewport.GetTop(), size.x * viewport.GetWidth(), size.y * viewport.GetHeight());
+	glViewport(0, 0, size.x, size.y);
 	return true;
 }
 
@@ -532,12 +554,16 @@ bool Window::ContainsPoint(Vector2 screenPoint) const
 	return screenPoint.AllMoreEqThan(0) && screenPoint.AllLessEqThan(size);
 }
 
-std::shared_ptr<Camera> Window::GetCamera()
-{
-	return Camera::GetCameraOnRenderTarget(GetSharedPtr<RenderTarget>());
-}
+//std::shared_ptr<Camera> Window::GetCamera()
+//{
+//	return Camera::GetCameraOnRenderTarget(GetSharedPtr<RenderTarget>());
+//}
+
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+#define LOINT(l) ((short)(WORD)(((DWORD_PTR)(l)) & 0xffff))
+#define HIINT(l) ((short)(WORD)((((DWORD_PTR)(l)) >> 16) & 0xffff))
 
 intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t wParam, intptr_t lParam) {
 
@@ -548,6 +574,32 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 		return true;
 
 	switch (message) {
+
+	case WM_DEVICECHANGE:
+	{
+		if (wParam == DBT_DEVICEARRIVAL) {
+			PDEV_BROADCAST_HDR hdr = (PDEV_BROADCAST_HDR)lParam;
+			if (hdr->dbch_devicetype == DBT_DEVTYP_DEVICEINTERFACE) {
+				PDEV_BROADCAST_DEVICEINTERFACE deviceInterface = (PDEV_BROADCAST_DEVICEINTERFACE)hdr;
+				Logger::LogDbg("Устройство подключено: {}", _to_ANSI(deviceInterface->dbcc_name));
+
+				DS5::DeviceEnumInfo dei;
+				if (DualSenseManager::IsDualSenseAndFill(deviceInterface->dbcc_name, &dei)) {
+					DualSenseManager::AddNewManually(dei);
+				}
+			}
+		}
+		else if (wParam == DBT_DEVICEREMOVECOMPLETE) {
+			PDEV_BROADCAST_HDR hdr = (PDEV_BROADCAST_HDR)lParam;
+			if (hdr->dbch_devicetype == DBT_DEVTYP_DEVICEINTERFACE) {
+				PDEV_BROADCAST_DEVICEINTERFACE deviceInterface = (PDEV_BROADCAST_DEVICEINTERFACE)hdr;
+				Logger::LogDbg("Устройство отключено: {}", _to_ANSI(deviceInterface->dbcc_name));
+
+				DualSenseManager::DeleteManually(deviceInterface->dbcc_name);
+			}
+		}
+
+	}
 
 		/* Создание / разрушение окна */
 
@@ -636,13 +688,17 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 			Event e(Event::Type::MouseEnter, 0);
 		}
 
-		Event e(Event::Type::MouseMove);
+		MouseModule::SetNewPosition({ (float)LOINT(lParam), (float)HIINT(lParam) });
 
-		e.mouseMove.x = LOWORD(lParam);
-		e.mouseMove.y = HIWORD(lParam);
-
-		MouseModule::CallMouseMoved(e.mouseMove);
-		Event::PushToQueue(std::move(e));
+		//Event e(Event::Type::MouseMove);
+		//
+		//e.mouseMove.x = LOINT(lParam);
+		//e.mouseMove.y = HIINT(lParam);
+		//
+		////Logger::LogErr("MouseMove");
+		//
+		//MouseModule::CallMouseMoved(e.mouseMove);
+		//Event::PushToQueue(std::move(e));
 	} break;
 
 	case WM_NCMOUSELEAVE:
@@ -657,16 +713,16 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	case WM_LBUTTONDOWN: {
 		Event e(Event::Type::MousePress);
 		e.mouseButton.button = Mouse::Button::Left;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonPressed(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
 	case WM_LBUTTONUP: {
 		Event e(Event::Type::MouseRelease);
 		e.mouseButton.button = Mouse::Button::Left;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonReleased(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
@@ -675,16 +731,16 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	case WM_RBUTTONDOWN: {
 		Event e(Event::Type::MousePress);
 		e.mouseButton.button = Mouse::Button::Right;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonPressed(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
 	case WM_RBUTTONUP: {
 		Event e(Event::Type::MouseRelease);
 		e.mouseButton.button = Mouse::Button::Right;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonReleased(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
@@ -693,16 +749,16 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	case WM_MBUTTONDOWN: {
 		Event e(Event::Type::MousePress);
 		e.mouseButton.button = Mouse::Button::Middle;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonPressed(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
 	case WM_MBUTTONUP: {
 		Event e(Event::Type::MouseRelease);
 		e.mouseButton.button = Mouse::Button::Middle;
-		e.mouseButton.x = LOWORD(lParam);
-		e.mouseButton.y = HIWORD(lParam);
+		e.mouseButton.x = LOINT(lParam);
+		e.mouseButton.y = HIINT(lParam);
 		MouseModule::CallMouseButtonReleased(e.mouseButton);
 		Event::PushToQueue(std::move(e));
 	} break;
@@ -713,16 +769,16 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
 			Event e(Event::Type::MousePress);
 			e.mouseButton.button = Mouse::Button::Side1;
-			e.mouseButton.x = LOWORD(lParam);
-			e.mouseButton.y = HIWORD(lParam);
+			e.mouseButton.x = LOINT(lParam);
+			e.mouseButton.y = HIINT(lParam);
 			MouseModule::CallMouseButtonPressed(e.mouseButton);
 			Event::PushToQueue(std::move(e));
 		}
 		else if (GET_XBUTTON_WPARAM(wParam) == XBUTTON2) {
 			Event e(Event::Type::MouseRelease);
 			e.mouseButton.button = Mouse::Button::Side1;
-			e.mouseButton.x = LOWORD(lParam);
-			e.mouseButton.y = HIWORD(lParam);
+			e.mouseButton.x = LOINT(lParam);
+			e.mouseButton.y = HIINT(lParam);
 			MouseModule::CallMouseButtonPressed(e.mouseButton);
 			Event::PushToQueue(std::move(e));
 		}
@@ -732,16 +788,16 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 		if (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) {
 			Event e(Event::Type::MousePress);
 			e.mouseButton.button = Mouse::Button::Side2;
-			e.mouseButton.x = LOWORD(lParam);
-			e.mouseButton.y = HIWORD(lParam);
+			e.mouseButton.x = LOINT(lParam);
+			e.mouseButton.y = HIINT(lParam);
 			MouseModule::CallMouseButtonReleased(e.mouseButton);
 			Event::PushToQueue(std::move(e));
 		}
 		else if (GET_XBUTTON_WPARAM(wParam) == XBUTTON2) {
 			Event e(Event::Type::MouseRelease);
 			e.mouseButton.button = Mouse::Button::Side2;
-			e.mouseButton.x = LOWORD(lParam);
-			e.mouseButton.y = HIWORD(lParam);
+			e.mouseButton.x = LOINT(lParam);
+			e.mouseButton.y = HIINT(lParam);
 			MouseModule::CallMouseButtonReleased(e.mouseButton);
 			Event::PushToQueue(std::move(e));
 		}
@@ -751,8 +807,8 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	case WM_MOUSEWHEEL: {
 		Event e(Event::Type::MouseWheel);
 		e.mouseWheel.delta.y = GET_WHEEL_DELTA_WPARAM(wParam);
-		e.mouseWheel.x = LOWORD(lParam);
-		e.mouseWheel.y = HIWORD(lParam);
+		e.mouseWheel.x = LOINT(lParam);
+		e.mouseWheel.y = HIINT(lParam);
 		MouseModule::CallMouseWheelScrolled(e.mouseWheel);
 		Event::PushToQueue(std::move(e));
 	} break;
@@ -760,8 +816,8 @@ intptr_t CALLBACK Window::WndProc(intptr_t hWnd_, unsigned int message, intptr_t
 	case WM_MOUSEHWHEEL: {
 		Event e(Event::Type::MouseWheel);
 		e.mouseWheel.delta.x = GET_WHEEL_DELTA_WPARAM(wParam);
-		e.mouseWheel.x = LOWORD(lParam);
-		e.mouseWheel.y = HIWORD(lParam);
+		e.mouseWheel.x = LOINT(lParam);
+		e.mouseWheel.y = HIINT(lParam);
 		MouseModule::CallMouseWheelScrolled(e.mouseWheel);
 		Event::PushToQueue(std::move(e));
 	} break;
@@ -876,7 +932,7 @@ Window::_::_() {
 	}
 
 	// 5. Устанавливаем формат пикселя на dummy-контексте
-	if (!SetPixelFormat(hdcDummy, g_pixelFormat, &pfd)) {
+	if (!::SetPixelFormat(hdcDummy, g_pixelFormat, &pfd)) {
 		MessageBoxA(nullptr, "SetPixelFormat failed on dummy window.", "Error", MB_ICONERROR);
 		exit(-1);
 	}

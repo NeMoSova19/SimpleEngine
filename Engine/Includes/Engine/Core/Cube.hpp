@@ -3,7 +3,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Core/Vector3.hpp>
 
-struct Cube
+struct ENGINE_API Cube
 {
 	Cube() = default;
 

@@ -1,17 +1,27 @@
-#include <Editor/Components/EditorCamera.hpp>
+п»ї#include <Editor/Components/EditorCamera.hpp>
 #include <Engine/Events/EventController.hpp>
 #include <Engine/Events/MouseModule.hpp>
-#include <Engine/Graphics/Material.hpp>
+//#include <Engine/Graphics/Material.hpp>
 #include <Engine/Core/Draft.hpp>
 #include <ImGUI/ImGUI.hpp>
 #include <Editor/Components/Hierarchy.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Window/Time.hpp>
+#include <Engine/Graphics/Shader.hpp>
 
-
+#include <Engine/Core/ITransform.hpp>
+#include <Engine/Window/Window.hpp>
+#include <Engine/Window/SubWindow.hpp>
+#include <Engine/Events/Subscribe.hpp>
 
 #include <Editor/Components/CommandHistory.hpp>
+#include <Windows.h>
+#include <numbers>
+
+struct Camera {
+
+};
 
 class MoveObject2DCommand : public ICommand {
 public:
@@ -96,7 +106,7 @@ std::list<std::weak_ptr<GameObject>> CastPointer(Vector2 mouseMappedPosition) {
 	std::list<std::weak_ptr<GameObject>> findObjects;
 
 	EventController::CallAllGameObjects(
-		[&](std::shared_ptr<GameObject> e) { // выполняется первым
+		[&](std::shared_ptr<GameObject> e) { // РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ РїРµСЂРІС‹Рј
 
 			if (e->transform->Contains(mouseMappedPosition))
 			{
@@ -114,33 +124,33 @@ std::list<std::weak_ptr<GameObject>> CastPointer(Vector2 mouseMappedPosition) {
 
 Vector3 RayIntersectsPlane(const Vector3& rayOrigin, const Vector3& rayDir, const Vector3& planeNormal, const Vector3& planePoint)
 {
-	// Скалярное произведение направления луча и нормали плоскости
+	// РЎРєР°Р»СЏСЂРЅРѕРµ РїСЂРѕРёР·РІРµРґРµРЅРёРµ РЅР°РїСЂР°РІР»РµРЅРёСЏ Р»СѓС‡Р° Рё РЅРѕСЂРјР°Р»Рё РїР»РѕСЃРєРѕСЃС‚Рё
 	float denom = planeNormal.DotProduct(rayDir);
 
-	// Луч параллелен плоскости?
+	// Р›СѓС‡ РїР°СЂР°Р»Р»РµР»РµРЅ РїР»РѕСЃРєРѕСЃС‚Рё?
 	if (fabs(denom) < 1e-6f)
 	{
 		return 0;
 	}
 
-	// Вектор от начала луча к точке на плоскости
+	// Р’РµРєС‚РѕСЂ РѕС‚ РЅР°С‡Р°Р»Р° Р»СѓС‡Р° Рє С‚РѕС‡РєРµ РЅР° РїР»РѕСЃРєРѕСЃС‚Рё
 	Vector3 diff = planePoint - rayOrigin;
 
-	// Параметр t вдоль луча
+	// РџР°СЂР°РјРµС‚СЂ t РІРґРѕР»СЊ Р»СѓС‡Р°
 	float t = planeNormal.DotProduct(diff) / denom;
 
-	// Если пересечение находится "за спиной" (по лучу в отрицательном направлении)
+	// Р•СЃР»Рё РїРµСЂРµСЃРµС‡РµРЅРёРµ РЅР°С…РѕРґРёС‚СЃСЏ "Р·Р° СЃРїРёРЅРѕР№" (РїРѕ Р»СѓС‡Сѓ РІ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅРѕРј РЅР°РїСЂР°РІР»РµРЅРёРё)
 	if (t < 0.0f)
 	{
 		return 0;
 	}
 
-	// Точка пересечения
+	// РўРѕС‡РєР° РїРµСЂРµСЃРµС‡РµРЅРёСЏ
 	return rayOrigin + rayDir * t;
 }
 
 bool RayIntersectsAABB(const Vector3& rayOrigin, const Vector3& rayDir,
-	const Cube& cube, float& tNear) // выход: расстояние до пересечения
+	const Cube& cube, float& tNear) // РІС‹С…РѕРґ: СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕ РїРµСЂРµСЃРµС‡РµРЅРёСЏ
 {
 	auto minAABB = cube.LeftTopBack();
 	auto maxAABB = cube.RightBottomFront();
@@ -177,7 +187,7 @@ std::list<std::weak_ptr<GameObject>> CastPointer3D(const Vector3& rayOrigin, con
 	std::list<std::weak_ptr<GameObject>> findObjects;
 
 	EventController::CallAllGameObjects(
-		[&](std::shared_ptr<GameObject> e) { // выполняется первым
+		[&](std::shared_ptr<GameObject> e) { // РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ РїРµСЂРІС‹Рј
 			auto& transform = e->transform; float dist;
 			if (RayIntersectsAABB(rayOrigin, rayDir, transform->GetCube(), dist))
 			{
@@ -195,34 +205,36 @@ std::list<std::weak_ptr<GameObject>> CastPointer3D(const Vector3& rayOrigin, con
 
 extern std::weak_ptr<GameObject> ABCDE(std::weak_ptr<GameObject> obj, std::list<std::weak_ptr<GameObject>> const& objects);
 
-static int editorCamera_i{ 0 };
-static int editorCamera_j{ 2 };
-
 void EditorCamera::OnGUI() 
 {
+	CameraBase::OnGUI();
+
 	if (is_active_window = ImGui::Begin("EditorCamera", nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 	{
 		if (!renderTarget) { ImGui::End(); return; }
 		std::shared_ptr<RenderTexture>& ptr = renderTarget;
 
-		// Получаем размер содержимого окна
+		// РџРѕР»СѓС‡Р°РµРј СЂР°Р·РјРµСЂ СЃРѕРґРµСЂР¶РёРјРѕРіРѕ РѕРєРЅР°
 		ImVec2 winSize_im = ImGui::GetContentRegionAvail();;
 		Vector2i winSize{ (int)winSize_im.x, (int)winSize_im.y };
 
-
-		// Получаем точку начала текстуры
+		// РџРѕР»СѓС‡Р°РµРј С‚РѕС‡РєСѓ РЅР°С‡Р°Р»Р° С‚РµРєСЃС‚СѓСЂС‹
 		ImVec2 topLeft_im = ImGui::GetCursorScreenPos();
 		Vector2 topLeft{ topLeft_im.x, topLeft_im.y };
 		imagePos = topLeft;
 		imageSize = winSize;
 
-		// Изменение размера текстуры
+		// РР·РјРµРЅРµРЅРёРµ СЂР°Р·РјРµСЂР° С‚РµРєСЃС‚СѓСЂС‹
 		Vector2i target_size = renderTarget->GetSize();
 		if (target_size.x != winSize.x || target_size.y != winSize.y) {
 			ptr->Resize({ winSize.x, winSize.y });
+			//db.Resize(winSize.x, winSize.y);
+
+			view.SetHeight(winSize.y);
+			view.SetAspectRatio(ptr->GetAspectRatio());
 		}
 
-		// Рисуем текстуру во всё доступное пространство
+		// Р РёСЃСѓРµРј С‚РµРєСЃС‚СѓСЂСѓ РІРѕ РІСЃС‘ РґРѕСЃС‚СѓРїРЅРѕРµ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРѕ
 		ImGui::Image(renderTarget->GetHandle(), winSize_im, ImVec2(0, 1), ImVec2(1, 0));
 		bool isItemClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 
@@ -230,40 +242,34 @@ void EditorCamera::OnGUI()
 
 		//if (!OverViewPortGUI::physicsActive && !OverViewPortGUI::pause || !OverViewPortGUI::physicsActive && OverViewPortGUI::pause)
 		{
-			// Кнопочки
+			// РљРЅРѕРїРѕС‡РєРё
 			ImGui::SetCursorScreenPos(topLeft_im);
-			//ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 10.0f)); // Увеличиваем отступы
-			//ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f); // Закругляем углы
-			//ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f, 10.0f)); // Отступы между элементами
+			//ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 10.0f)); // РЈРІРµР»РёС‡РёРІР°РµРј РѕС‚СЃС‚СѓРїС‹
+			//ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f); // Р—Р°РєСЂСѓРіР»СЏРµРј СѓРіР»С‹
+			//ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f, 10.0f)); // РћС‚СЃС‚СѓРїС‹ РјРµР¶РґСѓ СЌР»РµРјРµРЅС‚Р°РјРё
 
 			{
-				// Рисуем прямоугольник позади контента
-				ImU32 bgColor = IM_COL32(0, 0, 0, 128); // Полупрозрачный черный
-				float rounding = 4.0f; // Скругление углов
+				// Р РёСЃСѓРµРј РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє РїРѕР·Р°РґРё РєРѕРЅС‚РµРЅС‚Р°
+				ImU32 bgColor = IM_COL32(0, 0, 0, 128); // РџРѕР»СѓРїСЂРѕР·СЂР°С‡РЅС‹Р№ С‡РµСЂРЅС‹Р№
+				float rounding = 4.0f; // РЎРєСЂСѓРіР»РµРЅРёРµ СѓРіР»РѕРІ
 				static ImVec2 endPos{ 0, 0 };
 
 				ImGui::GetWindowDrawList()->AddRectFilled(topLeft_im, endPos, bgColor, rounding);
 
-				// Начинаем группу для автоматического расчета размеров
+				// РќР°С‡РёРЅР°РµРј РіСЂСѓРїРїСѓ РґР»СЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРіРѕ СЂР°СЃС‡РµС‚Р° СЂР°Р·РјРµСЂРѕРІ
 				ImGui::BeginGroup();
 
-				// === Контент ===
+				// === РљРѕРЅС‚РµРЅС‚ ===
 				ImGui::TextUnformatted("Cam speed: ");
 				ImGui::SameLine();
-				if (ImGui::RadioButton("10##speed", &editorCamera_j, 0)) speed = 10.f;
-				ImGui::SameLine();
-				if (ImGui::RadioButton("50##speed", &editorCamera_j, 1)) speed = 50.f;
-				ImGui::SameLine();
-				if (ImGui::RadioButton("100##speed", &editorCamera_j, 2)) speed = 100.f;
-				ImGui::SameLine();
-				if (ImGui::RadioButton("200##speed", &editorCamera_j, 3)) speed = 200.f;
-				ImGui::SameLine();
-				if (ImGui::RadioButton("300##speed", &editorCamera_j, 4)) speed = 300.f;
-				// === Конец контента ===
+				ImGui::SetNextItemWidth(80);
+				flightSpeed = std::clamp(flightSpeed, 0.5f, 1000.f);
+				ImGui::InputFloat("##flightSpeed", &flightSpeed, 0.1f, 0.5f, "%.2f");
+				// === РљРѕРЅРµС† РєРѕРЅС‚РµРЅС‚Р° ===
 
 				ImGui::EndGroup();
 
-				// Получаем правый нижний угол области после отрисовки контента
+				// РџРѕР»СѓС‡Р°РµРј РїСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ СѓРіРѕР» РѕР±Р»Р°СЃС‚Рё РїРѕСЃР»Рµ РѕС‚СЂРёСЃРѕРІРєРё РєРѕРЅС‚РµРЅС‚Р°
 				endPos = ImGui::GetItemRectMax();
 
 				static bool rect1{ false };
@@ -278,26 +284,26 @@ void EditorCamera::OnGUI()
 			}
 
 			{
-				// Рисуем прямоугольник позади контента
-				ImU32 bgColor = IM_COL32(0, 0, 0, 128); // Полупрозрачный черный
-				float rounding = 4.0f; // Скругление углов
+				// Р РёСЃСѓРµРј РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє РїРѕР·Р°РґРё РєРѕРЅС‚РµРЅС‚Р°
+				ImU32 bgColor = IM_COL32(0, 0, 0, 128); // РџРѕР»СѓРїСЂРѕР·СЂР°С‡РЅС‹Р№ С‡РµСЂРЅС‹Р№
+				float rounding = 4.0f; // РЎРєСЂСѓРіР»РµРЅРёРµ СѓРіР»РѕРІ
 				ImVec2 startPos = ImGui::GetCursorScreenPos();
 				static ImVec2 endPos{ 0, 0 };
 
 				ImGui::GetWindowDrawList()->AddRectFilled(startPos, endPos, bgColor, rounding);
 
-				// Начинаем группу для автоматического расчета размеров
+				// РќР°С‡РёРЅР°РµРј РіСЂСѓРїРїСѓ РґР»СЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРіРѕ СЂР°СЃС‡РµС‚Р° СЂР°Р·РјРµСЂРѕРІ
 				ImGui::BeginGroup();
 
-				// === Контент ===
+				// === РљРѕРЅС‚РµРЅС‚ ===
 				ImGui::RadioButton("Move##GameWindow", &editorCamera_i, 0);
-				ImGui::RadioButton("Frame##GameWindow", &editorCamera_i, 1);
-				ImGui::RadioButton("Rotate##GameWindow", &editorCamera_i, 2);
-				// === Конец контента ===
+				ImGui::RadioButton("Rotate##GameWindow", &editorCamera_i, 1);
+				ImGui::RadioButton("Frame##GameWindow", &editorCamera_i, 2);
+				// === РљРѕРЅРµС† РєРѕРЅС‚РµРЅС‚Р° ===
 
 				ImGui::EndGroup();
 
-				// Получаем правый нижний угол области после отрисовки контента
+				// РџРѕР»СѓС‡Р°РµРј РїСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ СѓРіРѕР» РѕР±Р»Р°СЃС‚Рё РїРѕСЃР»Рµ РѕС‚СЂРёСЃРѕРІРєРё РєРѕРЅС‚РµРЅС‚Р°
 				endPos = ImGui::GetItemRectMax();
 
 				static bool rect2{ false };
@@ -311,7 +317,58 @@ void EditorCamera::OnGUI()
 				}
 			}
 
-			//ImGui::PopStyleVar(3); // Возвращаем значения стилей обратно
+			{
+				// Р РёСЃСѓРµРј РїСЂСЏРјРѕСѓРіРѕР»СЊРЅРёРє РїРѕР·Р°РґРё РєРѕРЅС‚РµРЅС‚Р°
+				ImU32 bgColor = IM_COL32(0, 0, 0, 128); // РџРѕР»СѓРїСЂРѕР·СЂР°С‡РЅС‹Р№ С‡РµСЂРЅС‹Р№
+				float rounding = 4.0f; // РЎРєСЂСѓРіР»РµРЅРёРµ СѓРіР»РѕРІ
+				ImVec2 startPos = ImGui::GetCursorScreenPos();
+				static ImVec2 endPos{ 0, 0 };
+
+				ImGui::GetWindowDrawList()->AddRectFilled(startPos, endPos, bgColor, rounding);
+
+				// РќР°С‡РёРЅР°РµРј РіСЂСѓРїРїСѓ РґР»СЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРіРѕ СЂР°СЃС‡РµС‚Р° СЂР°Р·РјРµСЂРѕРІ
+				ImGui::BeginGroup();
+
+				// === РљРѕРЅС‚РµРЅС‚ ===
+				
+				if (isOrbitCamera) {
+					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.6f, 0.0f, 1.0f)); // Р·РµР»С‘РЅС‹Р№
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.0f, 0.8f, 0.0f, 1.0f));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.0f, 1.0f, 0.0f, 1.0f));
+				}
+				else {
+					ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1f, 0.1f, 1.0f)); // С‚С‘РјРЅС‹Р№
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.2f, 0.2f, 0.2f, 1.0f));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.3f, 0.3f, 0.3f, 1.0f));
+				}
+
+				// СЃР°РјР° РєРЅРѕРїРєР°
+				if (ImGui::Button("Orbit")) {
+					isOrbitCamera = !isOrbitCamera; // РїРµСЂРµРєР»СЋС‡Р°РµРј СЂРµР¶РёРј
+				}
+
+				// РІРµСЂРЅСѓС‚СЊ С†РІРµС‚Р°
+				ImGui::PopStyleColor(3);
+
+				// === РљРѕРЅРµС† РєРѕРЅС‚РµРЅС‚Р° ===
+
+				ImGui::EndGroup();
+
+				// РџРѕР»СѓС‡Р°РµРј РїСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ СѓРіРѕР» РѕР±Р»Р°СЃС‚Рё РїРѕСЃР»Рµ РѕС‚СЂРёСЃРѕРІРєРё РєРѕРЅС‚РµРЅС‚Р°
+				endPos = ImGui::GetItemRectMax();
+
+				static bool rect2{ false };
+				if (ImGui::IsMouseHoveringRect(startPos, endPos)) {
+					MouseModule::Lock();
+					rect2 = true;
+				}
+				else if (rect2) {
+					MouseModule::Unlock();
+					rect2 = false;
+				}
+			}
+
+			//ImGui::PopStyleVar(3); // Р’РѕР·РІСЂР°С‰Р°РµРј Р·РЅР°С‡РµРЅРёСЏ СЃС‚РёР»РµР№ РѕР±СЂР°С‚РЅРѕ
 
 			static Vector2 startPos; ///////////
 			static Vector2 startSize; ///////////
@@ -331,257 +388,49 @@ void EditorCamera::OnGUI()
 				auto& transform = object->transform;
 				auto posByPivot = transform->GetPosition(ITransform::Type::Global);
 				auto size_2 = transform->GetSize() / 2.f;
-
-				if (viewIs2d)
-				{
-					Vector2 obj_tl = posByPivot - size_2;
-					Vector2 obj_br = posByPivot + size_2;
-
-					obj_tl = camera->WorldToScreen(obj_tl);
-					obj_br = camera->WorldToScreen(obj_br);
-
-					//ImGui::GetForegroundDrawList()->AddCircleFilled({ topLeft.x, topLeft.y }, 6, ImGui::GetColorU32({ 1,0,0,1 }), 0);
-					//ImGui::GetForegroundDrawList()->AddCircleFilled({ topLeft.x, bottomRight.y }, 6, ImGui::GetColorU32({ 1,0,0,1 }), 0);
-					//ImGui::GetForegroundDrawList()->AddCircleFilled({ bottomRight.x, bottomRight.y }, 6, ImGui::GetColorU32({ 1,0,0,1 }), 0);
-					//ImGui::GetForegroundDrawList()->AddCircleFilled({ bottomRight.x, topLeft.y }, 6, ImGui::GetColorU32({ 1,0,0,1 }), 0);
-					ImGui::GetForegroundDrawList()->AddLine({ obj_tl.x, obj_tl.y }, { obj_tl.x, obj_br.y }, ImGui::GetColorU32({ 0.2f,0.2f,0.2f,0.6f }), 2);
-					ImGui::GetForegroundDrawList()->AddLine({ obj_tl.x, obj_br.y }, { obj_br.x, obj_br.y }, ImGui::GetColorU32({ 0.2f,0.2f,0.2f,0.6f }), 2);
-					ImGui::GetForegroundDrawList()->AddLine({ obj_br.x, obj_br.y }, { obj_br.x, obj_tl.y }, ImGui::GetColorU32({ 0.2f,0.2f,0.2f,0.6f }), 2);
-					ImGui::GetForegroundDrawList()->AddLine({ obj_br.x, obj_tl.y }, { obj_tl.x, obj_tl.y }, ImGui::GetColorU32({ 0.2f,0.2f,0.2f,0.6f }), 2);
-				}
-
-				if (viewIs2d) {
-					if (editorCamera_i == 0) {
-						ImVec2 startX = { center.x, center.y };
-						ImVec2 endX = { center.x + 50, center.y };
-						ImVec2 startY = { center.x, center.y };
-						ImVec2 endY = { center.x, center.y + 50 };
-
-						// Определяем области для обработки клика
-						ImRect rectX({ center.x, center.y - 5 }, { center.x + 55, center.y + 5 });
-						ImRect rectY({ center.x - 5, center.y }, { center.x + 5, center.y + 55 });
-						ImRect rectXY({ center.x - 10, center.y - 10 }, { center.x + 10, center.y + 10 });
-
-						static bool draggingX = false;
-						static bool draggingY = false;
-						static bool draggingXY = false;
-						static Vector2 grabDelta;
-
-						// Проверка нажатия на ось XY
-						if (ImGui::IsMouseHoveringRect(rectXY.Min, rectXY.Max) && ImGui::IsMouseClicked(0)) {
-							draggingXY = true;
-							isItemClicked = false;
-							grabDelta = Vector2(ImGui::GetIO().MousePos.x, ImGui::GetIO().MousePos.y) - center;
-							startPos = object->transform->GetPosition();
-						}
-						// Проверка нажатия на ось X
-						else if (ImGui::IsMouseHoveringRect(rectX.Min, rectX.Max) && ImGui::IsMouseClicked(0)) {
-							draggingX = true;
-							isItemClicked = false;
-							grabDelta = Vector2(ImGui::GetIO().MousePos.x, ImGui::GetIO().MousePos.y) - center;
-							grabDelta.y = 0;
-							startPos = object->transform->GetPosition();
-						}
-						// Проверка нажатия на ось Y
-						else if (ImGui::IsMouseHoveringRect(rectY.Min, rectY.Max) && ImGui::IsMouseClicked(0)) {
-							draggingY = true;
-							isItemClicked = false;
-							grabDelta = Vector2(ImGui::GetIO().MousePos.x, ImGui::GetIO().MousePos.y) - center;
-							grabDelta.x = 0;
-							startPos = object->transform->GetPosition();
-						}
-
-
-						// Обрабатываем перетаскивание
-						if (draggingXY && ImGui::IsMouseDragging(0)) {
-							Vector2 delta(ImGui::GetIO().MousePos.x, ImGui::GetIO().MousePos.y);
-							object->transform->SetGlobalPosition(camera->ScreenToWorld(-grabDelta + delta));
-						}
-						else if (draggingX && ImGui::IsMouseDragging(0)) {
-							object->transform->SetGlobalX(camera->ScreenToWorld(-grabDelta + Vector2(ImGui::GetIO().MousePos.x, 0)).x);
-						}
-						else if (draggingY && ImGui::IsMouseDragging(0)) {
-							object->transform->SetGlobalY(camera->ScreenToWorld(-grabDelta + Vector2(0, ImGui::GetIO().MousePos.y)).y);
-						}
-
-						// Сбрасываем флаги, если мышь отпущена
-						if (ImGui::IsMouseReleased(0)) {
-							if (draggingX || draggingY || draggingXY) {
-								CommandHistory::ExecuteCommand(std::make_unique<MoveObject2DCommand>(object->GetUUID(), startPos, object->transform->GetPosition()));
-							}
-							startPos = 0;
-							draggingX = false;
-							draggingY = false;
-							draggingXY = false;
-						}
-
-						// Рисуем стрелки
-						drawList->AddLine(startX, endX, ImGui::GetColorU32({ 1,0,0,1 }), 4);
-						drawList->AddTriangleFilled({ endX.x - 5, endX.y + 5 }, { endX.x + 5, endX.y }, { endX.x - 5, endX.y - 5 }, ImGui::GetColorU32({ 1,0,0,1 }));
-
-						drawList->AddLine(startY, endY, ImGui::GetColorU32({ 1,0,0,1 }), 4);
-						drawList->AddTriangleFilled({ endY.x + 5 , endY.y - 5 }, { endY.x, endY.y + 5 }, { endY.x - 5 , endY.y - 5 }, ImGui::GetColorU32({ 1,0,0,1 }));
-
-						drawList->AddCircleFilled({ center.x, center.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-					}
-					else if (editorCamera_i == 1) {
-						auto top_left = camera->WorldToScreen(posByPivot - size_2);
-						auto bottom_right = camera->WorldToScreen(posByPivot + size_2);
-
-						// Определяем области для обработки клика
-						ImRect rectTL({ top_left.x - 10,top_left.y - 10 }, { top_left.x + 10,top_left.y + 10 });
-						ImRect rectTR({ bottom_right.x - 5,top_left.y - 5 }, { bottom_right.x + 5,top_left.y + 5 });
-						ImRect rectBL({ top_left.x - 5,bottom_right.y - 5 }, { top_left.x + 5,bottom_right.y + 5 });
-						ImRect rectBR({ bottom_right.x - 5,bottom_right.y - 5 }, { bottom_right.x + 5,bottom_right.y + 5 });
-
-						ImRect rectT({ (top_left.x + bottom_right.x) / 2 - 10, top_left.y - 10 }, { (top_left.x + bottom_right.x) / 2 + 10,top_left.y + 10 });
-						ImRect rectB({ (top_left.x + bottom_right.x) / 2 - 10, bottom_right.y - 10 }, { (top_left.x + bottom_right.x) / 2 + 10,bottom_right.y + 10 });
-						ImRect rectL({ top_left.x - 10, (top_left.y + bottom_right.y) / 2 - 10 }, { top_left.x + 10, (top_left.y + bottom_right.y) / 2 + 10 });
-						ImRect rectR({ bottom_right.x - 10, (top_left.y + bottom_right.y) / 2 - 10 }, { bottom_right.x + 10, (top_left.y + bottom_right.y) / 2 + 10 });
-
-						static bool draggingTL = false;
-						static bool draggingTR = false;
-						static bool draggingBL = false;
-						static bool draggingBR = false;
-
-						static bool draggingL = false;
-						static bool draggingT = false;
-						static bool draggingR = false;
-						static bool draggingB = false;
-
-						static Vector2 grabDelta;
-
-						if (ImGui::IsMouseHoveringRect(rectTL.Min, rectTL.Max) && ImGui::IsMouseClicked(0)) {
-							draggingTL = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectTR.Min, rectTR.Max) && ImGui::IsMouseClicked(0)) {
-							draggingTR = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectBL.Min, rectBL.Max) && ImGui::IsMouseClicked(0)) {
-							draggingBL = true;
-							isItemClicked = false;
-
-						}
-						else if (ImGui::IsMouseHoveringRect(rectBR.Min, rectBR.Max) && ImGui::IsMouseClicked(0)) {
-							draggingBR = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectT.Min, rectT.Max) && ImGui::IsMouseClicked(0)) {
-							draggingT = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectL.Min, rectL.Max) && ImGui::IsMouseClicked(0)) {
-							draggingL = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectR.Min, rectR.Max) && ImGui::IsMouseClicked(0)) {
-							draggingR = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-						else if (ImGui::IsMouseHoveringRect(rectB.Min, rectB.Max) && ImGui::IsMouseClicked(0)) {
-							draggingB = true;
-							isItemClicked = false;
-							startPos = object->transform->GetPosition();
-							startSize = object->transform->GetSize();
-						}
-
-						auto io = ImGui::GetIO();
-
-						// Обрабатываем перетаскивание
-						if (draggingTL) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::LU);
-						}
-						else if (draggingTR) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::RU);
-						}
-						else if (draggingBR) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::RD);
-						}
-						else if (draggingBL) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::LD);
-						}
-
-						else if (draggingT) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::CU);
-						}
-						else if (draggingL) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::LC);
-						}
-						else if (draggingR) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::RC);
-						}
-						else if (draggingB) {
-							object->transform->SetGlobalBorderPosition(camera->ScreenToWorld({ io.MousePos.x, io.MousePos.y }), ITransform::Point::CD);
-						}
-
-						// Сбрасываем флаги, если мышь отпущена
-						if (ImGui::IsMouseReleased(0)) {
-							if (draggingTL || draggingTR || draggingBL || draggingBR || draggingT || draggingL || draggingR || draggingB)
-							{
-								CommandHistory::ExecuteCommand(std::make_unique<EditFrameObjectCommand>(object->GetUUID(), startPos, object->transform->GetPosition(), startSize, object->transform->GetSize()));
-							}
-							draggingTL = false;
-							draggingTR = false;
-							draggingBL = false;
-							draggingBR = false;
-							draggingT = false;
-							draggingL = false;
-							draggingR = false;
-							draggingB = false;
-
-						}
-
-						// Рисуем круги
-						drawList->AddCircleFilled({ top_left.x, top_left.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled({ top_left.x, bottom_right.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled({ bottom_right.x, top_left.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled({ bottom_right.x, bottom_right.y }, 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-
-						drawList->AddCircleFilled(rectT.GetCenter(), 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled(rectL.GetCenter(), 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled(rectR.GetCenter(), 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-						drawList->AddCircleFilled(rectB.GetCenter(), 5, ImGui::GetColorU32({ 0.9f,0.1f,0,1 }));
-					}
-					else if (editorCamera_i == 2) {
-					}
-				}
 			}
-
-			//if (isItemClicked) {
-			//	auto objects = CastPointer(ScreenToWorld(MouseModule::GetMouseWindowPos()));
-			//
-			//	if (!objects.empty()) {
-			//		Hierarchy::selectedObject = ABCDE(Hierarchy::selectedObject.lock(), objects);
-			//	}
-			//	else {
-			//		Hierarchy::selectedObject.reset();
-			//	}
-			//}
 		}
 	}
 	ImGui::End();
 }
 
+std::list<std::pair<Vector3, Vector3>> captured_ray_trace;
+
+
+EditorCamera::EditorCamera() //:renderTarget(RenderTexture::Create())
+{
+}
+
+void EditorCamera::Awake() {
+	CameraBase::Awake();
+	//auto go = gameObject.lock();
+
+	objectTransformer.cam = GetSharedPtr<EditorCamera>();
+
+	camera_sub += MouseModule::onMouseMove.Add(this, &EditorCamera::OnMouseMove);
+	camera_sub += MouseModule::onMouseWheel.Add(this, &EditorCamera::OnMouseWheel);
+	camera_sub += MouseModule::onMousePress.Add(this, &EditorCamera::OnMouseButton);
+	camera_sub += KeyboardModule::onAnyKeysPress.Add(this, &EditorCamera::OnKeyboardKeyPress);
+	camera_sub += DualSenseManager::onStick.Add(this, &EditorCamera::OnControllerStick);
+	camera_sub += DualSenseManager::onTrigger.Add(this, &EditorCamera::OnControllerTrigger);
+	//camera_sub += KeyboardModule::onKeyRelease.Add(this, &EditorCamera::OnKeyboardKeyClick);
+}
+
 void EditorCamera::Update()
 {
-	if (target.expired()) return;
+	CameraBase::Update();
+	//if (target.expired()) return;
+	//
+	//GetGameObject()->transform->SetGlobalPosition(target.lock()->transform->GetGlobalPosition());
 
-	GetGameObject()->transform->SetGlobalPosition(target.lock()->transform->GetGlobalPosition());
+	//Draft::SetColor(RGBA::Green);
+	//Draft::DrawLine(0, view3d.GetPosition());
 
+	for(auto& [cam_pos, ray_dir] : captured_ray_trace)
+	{
+		Draft::SetColor(RGBA::Red);
+		Draft::DrawLine(cam_pos, cam_pos + ray_dir * 10000);
+	}
 	//if (!viewIs2d) {
 	//	auto curr_rot = view3d.GetRotation();
 	//	view3d.SetRotation(Vector3(curr_rot.x + 0.1f, curr_rot.y + 0.05f, curr_rot.z + 0.01f));
@@ -598,12 +447,14 @@ Vector3 EditorCamera::TranslateUIPoint2WorldVector(Vector2 point)
 	normalizedScreenPos.DivideTermWise(imageSize / 2);
 	normalizedScreenPos.y *= -1;
 
-	glm::vec4 ray_clip(normalizedScreenPos.x, normalizedScreenPos.y, -1.0f, 1.0f); // -1 по Z (near plane)
+	glm::vec4 ray_clip(normalizedScreenPos.x, normalizedScreenPos.y, -1.0f, 1.0f); // -1 РїРѕ Z (near plane)
 
-	glm::vec4 ray_eye = glm::inverse(view3d.GetProjectionMatrix()) * ray_clip;
-	ray_eye = glm::vec4(ray_eye.x, ray_eye.y, -1.0f, 0.0f); // направление (w = 0)
+	glm::vec4 ray_eye = glm::inverse(view.GetProjectionMatrix()) * ray_clip;
+	ray_eye = glm::vec4(ray_eye.x, ray_eye.y, 1.0f, 0.0f); // РЅР°РїСЂР°РІР»РµРЅРёРµ (w = 0)
 
-	glm::vec3 ray_world = glm::normalize(glm::vec3(glm::inverse(view3d.GetViewMatrix()) * ray_eye));
+	glm::vec3 ray_world = glm::normalize(glm::vec3(glm::inverse(view.GetViewMatrix()) * ray_eye));
+
+	//captured_ray_trace.push_back({ view3d.GetPosition(), Vector3(ray_world.x, ray_world.y, ray_world.z) });
 
 	return Vector3(ray_world.x, ray_world.y, ray_world.z);
 }
@@ -614,16 +465,19 @@ void ObjectTransformer::OnClickOnViewport(MouseData md)
 	if (axes_selected & 0b1) return;
 
 	auto lock = cam.lock();
+	auto viewType = lock->view.GetType();
+	auto viewDim = lock->view.GetDimension();
 
-	if (!lock->viewIs2d)
+	if (!Hierarchy::selectedObject.expired())
 	{
-		if (!Hierarchy::selectedObject.expired())
+		if(viewDim == View::Dimension::_3D)
 		{
+		
 			auto& transform = Hierarchy::selectedObject.lock()->transform;
+			const Vector3 obj_center = transform->GetGlobalPosition3D();
 
 			const Vector3 ray_dir = lock->TranslateUIPoint2WorldVector(md.windowPosition);
-			const Vector3 obj_center = transform->GetGlobalPosition3D();
-			const Vector3 cam_center = lock->view3d.GetPosition();
+			const Vector3 cam_center = lock->view.GetPosition();
 
 			float length = sqrtf((cam_center - obj_center).Length());
 			const float axis_length = this->axis_length * axis_camera_scale * length;
@@ -658,11 +512,11 @@ void ObjectTransformer::OnClickOnViewport(MouseData md)
 
 	std::list<std::weak_ptr<GameObject>> objects;
 
-	if (!lock->viewIs2d)
+	if (viewDim == View::Dimension::_3D)
 	{
 		const Vector3 ray_world = lock->TranslateUIPoint2WorldVector(md.windowPosition);
 
-		const Vector3 cam_pos = lock->view3d.GetPosition();
+		const Vector3 cam_pos = lock->view.GetPosition();
 
 		objects = CastPointer3D(cam_pos, ray_world);
 	}
@@ -681,10 +535,142 @@ void ObjectTransformer::OnClickOnViewport(MouseData md)
 
 void ObjectTransformer::OnMoveMouse(MouseData md, bool viewport_contains_pointer)
 {
+	if (Hierarchy::selectedObject.expired()) return;
 	if (!viewport_contains_pointer && !(axes_selected & 0b1)) return;
 	auto lock = cam.lock();
+	int transform_type = lock->editorCamera_i;
+	auto viewDim = lock->view.GetDimension();
 
-	if (lock->viewIs2d) {
+	if (viewDim == View::Dimension::_2D) {
+		if (transform_type == 0) // move
+		{
+			std::shared_ptr<GameObject> obj = Hierarchy::selectedObject.lock();
+			auto& transform = obj->transform;
+			
+			const Vector2 point = lock->ScreenToWorld(md.windowPosition);
+			const Vector2 obj_center = transform->GetGlobalPosition();
+			//Vector3 obj_rot = transform->GetRotation3D();
+			//const Vector2 cam_center = lock->view2d.GetPosition();
+
+			float length = 20.f / lock->view.GetScale();
+			const float axis_length = this->axis_length * axis_camera_scale * length;
+			const float axis_width_2 = this->axis_width_2 * axis_camera_scale * length;
+
+
+			Rect rect_xy({ obj_center.x - axis_width_2, obj_center.y - axis_width_2 },	{ obj_center.x + axis_width_2, obj_center.y + axis_width_2 });
+			Rect rect_x ({ obj_center.x + axis_width_2, obj_center.y - axis_width_2 },	{ obj_center.x + axis_length, obj_center.y + axis_width_2 });
+			Rect rect_y ({ obj_center.x - axis_width_2, obj_center.y + axis_width_2 },	{ obj_center.x + axis_width_2, obj_center.y + axis_length });
+
+			if (!(axes_selected & 0b1) && md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press)
+			{
+				obj_start_pos = transform->GetPosition3D();
+
+				if (rect_xy.Contains(point)) {
+					axes_selected = Axis::X | Axis::Y;
+					plane_normal = Vector3(0, 0, 1);
+					plane_pos = obj_center;
+					grab_compensation = obj_center - point;
+				}
+				else if (rect_x.Contains(point)) {
+					axes_selected = Axis::O | Axis::X;
+					plane_normal = Vector3(0, 0, 1);
+					plane_pos = obj_center;
+					grab_compensation = obj_center - point;
+				}
+				else if (rect_y.Contains(point)) {
+					axes_selected = Axis::O | Axis::Y;
+					plane_normal = Vector3(0, 0, 1);
+					plane_pos = obj_center;
+					grab_compensation = obj_center - point;
+				}
+			}
+
+			if (md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Release)
+			{
+				if (axes_selected & 0b1) {
+					CommandHistory::ExecuteCommand(std::make_unique<MoveObject2DCommand>(obj->GetUUID(), Vector2(obj_start_pos), obj->transform->GetPosition()));
+				}
+				axes_selected = Axis::O | Axis::O;
+			}
+
+			if (md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press)
+			{
+				Vector2 res = point;
+				res += grab_compensation;
+				res.Round(1);
+
+				switch (axes_selected)
+				{
+				case 0b0111:
+					transform->SetGlobalPosition((Vector2)res);
+					break;
+				case 0b0011:
+					transform->SetGlobalX(res.x);
+					break;
+				case 0b0101:
+					transform->SetGlobalY(res.y);
+					break;
+				}
+			}
+		}
+		else if (transform_type == 1) // rotate
+		{
+			std::shared_ptr<GameObject> obj = Hierarchy::selectedObject.lock();
+			auto& transform = obj->transform;
+
+			const Vector2 point = lock->ScreenToWorld(md.windowPosition);
+			const Vector2 obj_center = transform->GetGlobalPosition();
+			Vector2 relative_point = point - obj_center;
+			//Vector3 obj_rot = transform->GetRotation3D();
+			//const Vector2 cam_center = lock->view2d.GetPosition();
+
+			float length = 20.f / lock->view.GetScale();
+			const float axis_length = this->axis_length * axis_camera_scale * length;
+			const float axis_width_2 = this->axis_width_2 * axis_camera_scale * length;
+
+			float outer_radius = axis_length;
+			float inner_radius = axis_length - axis_width_2;
+
+			if (!(axes_selected & 0b1) && md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press)
+			{
+				obj_start_rotation = transform->GetRotation();
+
+				float length_sqr = relative_point.LengthSquared();
+
+				if (inner_radius * inner_radius <= length_sqr && length_sqr <= outer_radius * outer_radius)
+				{
+					axes_selected = Axis::O | Axis::Z;
+					plane_normal = Vector3(0, 0, 1);
+					plane_pos = obj_center;
+				}
+			}
+
+			if (md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Release)
+			{
+				if (axes_selected & 0b1) {
+					//CommandHistory::ExecuteCommand(std::make_unique<MoveObject2DCommand>(obj->GetUUID(), Vector2(obj_start_pos), obj->transform->GetPosition()));
+				}
+				axes_selected = Axis::O | Axis::O;
+			}
+
+			if (md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press)
+			{
+				float angle = atan2(-relative_point.y, -relative_point.x) + std::numbers::pi_v<float>;
+				//res += grab_compensation;
+				//res.Round(1);
+
+				switch (axes_selected)
+				{
+				case 0b1001: // Z
+					transform->SetRotation(angle);
+					break;
+				}
+			}
+		}
+		else // rect edit
+		{
+
+		}
 		//if (md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press) {
 		//	go->transform->Move(ScreenToWorld(0) - ScreenToWorld(md.delta));
 		//	cameraGrabbed = true;
@@ -694,7 +680,7 @@ void ObjectTransformer::OnMoveMouse(MouseData md, bool viewport_contains_pointer
 		//}
 	}
 	else {
-		if (!Hierarchy::selectedObject.expired())
+		if (transform_type == 0) // move
 		{
 			std::shared_ptr<GameObject> obj = Hierarchy::selectedObject.lock();
 			auto& transform = obj->transform;
@@ -702,7 +688,7 @@ void ObjectTransformer::OnMoveMouse(MouseData md, bool viewport_contains_pointer
 			const Vector3 ray_dir = lock->TranslateUIPoint2WorldVector(md.windowPosition);
 			const Vector3 obj_center = transform->GetGlobalPosition3D();
 			//Vector3 obj_rot = transform->GetRotation3D();
-			const Vector3 cam_center = lock->view3d.GetPosition();
+			const Vector3 cam_center = lock->view.GetPosition();
 
 			float length = sqrtf((cam_center - obj_center).Length());
 			const float axis_length = this->axis_length * axis_camera_scale * length;
@@ -710,9 +696,9 @@ void ObjectTransformer::OnMoveMouse(MouseData md, bool viewport_contains_pointer
 
 
 			Cube cube_xyz({ obj_center.x - axis_width_2, obj_center.y - axis_width_2, obj_center.z - axis_width_2 }, { obj_center.x + axis_width_2, obj_center.y + axis_width_2, obj_center.z + axis_width_2 });
-			Cube cube_x({ obj_center.x, obj_center.y - axis_width_2, obj_center.z - axis_width_2 }, { obj_center.x + axis_length, obj_center.y + axis_width_2, obj_center.z + axis_width_2 });
-			Cube cube_y({ obj_center.x - axis_width_2, obj_center.y, obj_center.z - axis_width_2 }, { obj_center.x + axis_width_2, obj_center.y + axis_length, obj_center.z + axis_width_2 });
-			Cube cube_z({ obj_center.x - axis_width_2, obj_center.y - axis_width_2, obj_center.z }, { obj_center.x + axis_width_2, obj_center.y + axis_width_2, obj_center.z + axis_length });
+			Cube cube_x  ({ obj_center.x + axis_width_2, obj_center.y - axis_width_2, obj_center.z - axis_width_2 }, { obj_center.x + axis_length, obj_center.y + axis_width_2, obj_center.z + axis_width_2 });
+			Cube cube_y  ({ obj_center.x - axis_width_2, obj_center.y + axis_width_2, obj_center.z - axis_width_2 }, { obj_center.x + axis_width_2, obj_center.y + axis_length, obj_center.z + axis_width_2 });
+			Cube cube_z  ({ obj_center.x - axis_width_2, obj_center.y - axis_width_2, obj_center.z + axis_width_2 }, { obj_center.x + axis_width_2, obj_center.y + axis_width_2, obj_center.z + axis_length });
 
 			float dist;
 			if (!(axes_selected & 0b1) && md.keys[(int)MouseData::MouseButton::Left] == MouseData::ButtonState::Press)
@@ -786,6 +772,15 @@ void ObjectTransformer::OnMoveMouse(MouseData md, bool viewport_contains_pointer
 				}
 			}
 		}
+		else if (transform_type == 1) // rotate
+		{
+
+		}
+		else // rect edit
+		{
+
+		}
+		
 	}
 }
 
@@ -804,6 +799,21 @@ void EditorCamera::OnMouseButton(MouseData md)
 	objectTransformer.OnClickOnViewport(md);
 }
 
+HCURSOR CreateInvisibleCursor()
+{
+	// РњР°СЃРєРё РєСѓСЂСЃРѕСЂР° (РїРѕР»РЅРѕСЃС‚СЊСЋ РїСЂРѕР·СЂР°С‡РЅС‹Рµ)
+	BYTE ANDmaskCursor[32] = { 0 };
+	BYTE XORmaskCursor[32] = { 0 };
+
+	return CreateCursor(
+		nullptr,   // РґРµСЃРєСЂРёРїС‚РѕСЂ СЌРєР·РµРјРїР»СЏСЂР° РїСЂРёР»РѕР¶РµРЅРёСЏ
+		0, 0,        // С‚РѕС‡РєР° "РіРѕСЂСЏС‡РµР№ Р·РѕРЅС‹" (x,y)
+		0, 0,      // С€РёСЂРёРЅР° Рё РІС‹СЃРѕС‚Р° РєСѓСЂСЃРѕСЂР°
+		ANDmaskCursor,
+		XORmaskCursor
+	);
+}
+
 void EditorCamera::OnMouseMove(MouseData md)
 {
 	if (!is_active_window) return;
@@ -811,278 +821,675 @@ void EditorCamera::OnMouseMove(MouseData md)
 	auto go = GetGameObject();
 	if (!go) return;
 
-	bool contains{ md.windowPosition.AllMoreEqThan(imagePos) && md.windowPosition.AllLessEqThan(imagePos + imageSize) };
+	static auto empty_cursor = CreateInvisibleCursor();
+	static Vector2 mPos;
+	static bool isGrabbed{ false };
+	Vector2 delta = 0.f;
+	auto viewDim = view.GetDimension();
 
-	
+	bool contains{ md.windowPosition.AllMoreEqThan(imagePos) && md.windowPosition.AllLessEqThan(imagePos + imageSize) };
 
 	if (cameraGrabbed || !cameraGrabbed && contains)
 	{
-		if (viewIs2d) {
+		if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press)
+		{
+			SetCursor(empty_cursor);
+			if (!isGrabbed) {
+				isGrabbed = true;
+				mPos = MouseModule::GetMouseWindowPos();
+			}
+			delta = MouseModule::GetMouseWindowPos() - mPos;
+			MouseModule::SetMouseWindowPos(mPos);
+		}
+		else
+		{
+			isGrabbed = false;
+			SetCursor(LoadCursor(NULL, IDC_ARROW));
+		}
+		if (viewDim == View::Dimension::_2D) // 2D
+		{
 			if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
-				go->transform->Move(ScreenToWorld(0) - ScreenToWorld(md.delta));
-				cameraGrabbed = true;
+				Vector2 move_delta = ScreenToWorld(0) - ScreenToWorld(delta);
+				//go->transform->Move();
+				view.Move(move_delta);
 			}
 			else if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Release) {
 				cameraGrabbed = false;
 			}
 		}
-		else {
+		else // 3D 
+		{
 			if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press) {
-				static Vector2 rot;
-				//view3d.AddRotation(Vector3(md.delta.y / 200.f, md.delta.x / 200.f, 0));
-				rot += md.delta / 200.f;
-				view3d.SetRotation(Vector3(-rot.y, rot.x, 0));
-				//std::cout << std::format("Rotation: x:{:>3}, y:{:>3}, z:{:>3}\n", rot.y / 3.141592 * 180, rot.x / 3.141592 * 180, 0 / 3.141592 * 180);
-				cameraGrabbed = true;
+					//Vector2 rot = delta / 450.f;
+					constexpr float degree2radians = 3.1415926f / 180.f;
+					constexpr float pixel2degree = 1.f / 30.f;
+					Vector2 rot = delta * pixel2degree * degree2radians;
+					view.AddRotation(Vector3(rot.y, rot.x, 0));
+
+					if (isOrbitCamera && !Hierarchy::selectedObject.expired())
+					{
+						static Vector3 target;
+
+						if (!cameraGrabbed) {
+							target = Hierarchy::selectedObject.lock()->transform->GetGlobalPosition3D();
+						}
+						const float distance = (view.GetPosition() - target).Length();
+
+						glm::vec4 ray_clip(0, 0, -1.0f, 1.0f);
+
+						glm::vec4 ray_eye = glm::inverse(view.GetProjectionMatrix()) * ray_clip;
+						ray_eye = glm::vec4(ray_eye.x, ray_eye.y, 1.0f, 0.0f); // РЅР°РїСЂР°РІР»РµРЅРёРµ (w = 0)
+
+						glm::vec3 ray_world = glm::normalize(glm::vec3(glm::inverse(view.GetViewMatrix()) * ray_eye));
+
+						Vector3 ray{ ray_world.x, ray_world.y, ray_world.z };
+
+						view.SetPosition(target - ray * distance);
+					}
 			}
 			else if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Release) {
 				cameraGrabbed = false;
 			}
+		}
+		if (md.keys[(int)MouseData::MouseButton::Right] == MouseData::ButtonState::Press)
+		{
+			cameraGrabbed = true;
 		}
 	}
 
 	objectTransformer.OnMoveMouse(md, contains);
 }
 
+void EditorCamera::OnControllerStick(DualSenseManager::StickData sd)
+{
+	if (sd.side == sd.Right) {
+		Vector2 rot = Vector2(sd.x, sd.y) / 20.f;
+		view.AddRotation(Vector3(-rot.y, -rot.x, 0));
+
+		if (isOrbitCamera && !Hierarchy::selectedObject.expired())
+		{
+			static Vector3 target;
+
+			if (!cameraGrabbed) {
+				target = Hierarchy::selectedObject.lock()->transform->GetGlobalPosition3D();
+			}
+			const float distance = (view.GetPosition() - target).Length();
+
+			glm::vec4 ray_clip(0, 0, -1.0f, 1.0f);
+
+			glm::vec4 ray_eye = glm::inverse(view.GetProjectionMatrix()) * ray_clip;
+			ray_eye = glm::vec4(ray_eye.x, ray_eye.y, -1.0f, 0.0f); // РЅР°РїСЂР°РІР»РµРЅРёРµ (w = 0)
+
+			glm::vec3 ray_world = glm::normalize(glm::vec3(glm::inverse(view.GetViewMatrix()) * ray_eye));
+
+			Vector3 ray{ ray_world.x, ray_world.y, ray_world.z };
+
+			view.SetPosition(target - ray * distance);
+		}
+	}
+	else {
+		const float _speed = updateTime.DeltaTimeSeconds() * flightSpeed;
+		
+		if (isOrbitCamera && !Hierarchy::selectedObject.expired())
+		{
+			view.Move(Vector3(0, 0, sd.y * _speed * 100));
+		}
+		else 
+		{
+			view.Move(Vector3(-sd.x * _speed * 100.0f, 0, sd.y * _speed * 100.0f));
+		}
+	}
+}
+
+void EditorCamera::OnControllerTrigger(DualSenseManager::TriggerData td)
+{
+	const float _speed = updateTime.DeltaTimeSeconds() * flightSpeed;
+
+	if (isOrbitCamera && !Hierarchy::selectedObject.expired()) {}
+	else
+	{
+		view.Move(Vector3(0, td.x * (td.side == td.Left ? -1 : 1) * _speed * 100.0f, 0));
+	}
+}
+
 
 
 void EditorCamera::OnMouseWheel(MouseData md)
 {
-	if (viewIs2d) {
+	if (!is_active_window) return;
+	if (!GetActive()) return;
+	//auto go = GetGameObject();
+	auto viewDim = view.GetDimension();
 
-		if (!is_active_window) return;
-		if (!GetActive()) return;
-		auto go = GetGameObject();
-
+	if (viewDim == View::Dimension::_2D) {
 		bool contains{ md.windowPosition.AllMoreEqThan(imagePos) && md.windowPosition.AllLessEqThan(imagePos + imageSize) };
-
 		if (!contains) return;
 
-		float delta{ KeyboardModule::IsKeyPressed(Keyboard::Key::Control) ? 0.02f : 0.08f };
-		if (md.wheel.y < 0) delta *= -1;
+		if (KeyboardModule::IsKeyPressed(Keyboard::Key::Alt))
+		{
+			float delta{ KeyboardModule::IsKeyPressed(Keyboard::Key::Control) ? 0.02f : 0.08f };
+			if (md.wheel.y < 0) delta *= -1;
 
-		float newScale = view2d.GetScale() * (1 + delta);
+			static float rotZ{ 0 };
+			rotZ += delta;
 
-		if (newScale < 0.001f) newScale = 0.001f;
-		if (newScale > 1000.f) newScale = 1000.f;
+			view.SetRotationZ(rotZ);
+		}
+		else 
+		{
+			float delta{ KeyboardModule::IsKeyPressed(Keyboard::Key::Control) ? 0.02f : 0.08f };
+			if (md.wheel.y < 0) delta *= -1;
 
-		view2d.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
-		go->transform->SetGlobalPosition(view2d.GetPosition());
+			float newScale = view.GetScale() * (1 + delta);
+
+			if (newScale < 0.001f) newScale = 0.001f;
+			if (newScale > 1000.f) newScale = 1000.f;
+
+			view.ZoomToPoint(newScale, -NormalizePointOnScreen(md.windowPosition));
+			//go->transform->SetGlobalPosition(view.GetPosition2D());
+		}
+	}
+	else 
+	{
+		if (cameraGrabbed) {
+			flightSpeed += std::signbit(md.wheel.y) ? -0.5 : 0.5;
+			if (flightSpeed < 0.5) flightSpeed = 0.5f;
+		}
 	}
 }
 
 void EditorCamera::OnKeyboardKeyPress(KeysData md)
 {
-	if (!viewIs2d) {
-		if (!is_active_window) return;
-		if (!GetActive()) return;
+	if (!is_active_window) return;
+	if (!GetActive()) return;
 
-		const float _speed = updateTime.DeltaTimeSeconds() * speed;
+	if (md.keys.contains(Keyboard::Key::Control)) return;
 
-		Vector3 pos
+	auto viewDim = view.GetDimension();
+	if (viewDim == View::Dimension::_3D)
+	{
+		const float _speed = updateTime.DeltaTimeSeconds() * flightSpeed;
+
+		Vector3 pos;
+
+		if (isOrbitCamera && !Hierarchy::selectedObject.expired())
 		{
-			(float)md.keys.contains(Keyboard::Key::D) - (float)md.keys.contains(Keyboard::Key::A),
-			(float)md.keys.contains(Keyboard::Key::Q) - (float)md.keys.contains(Keyboard::Key::E),
-			(float)md.keys.contains(Keyboard::Key::W) - (float)md.keys.contains(Keyboard::Key::S)
-		};
+			pos =
+			{
+				0,
+				0,
+				(float)md.keys.contains(Keyboard::Key::W) - (float)md.keys.contains(Keyboard::Key::S)
+			};
+		}
+		else
+		{
+			pos =
+			{
+				(float)md.keys.contains(Keyboard::Key::D) - (float)md.keys.contains(Keyboard::Key::A),
+				(float)md.keys.contains(Keyboard::Key::E) - (float)md.keys.contains(Keyboard::Key::Q),
+				(float)md.keys.contains(Keyboard::Key::W) - (float)md.keys.contains(Keyboard::Key::S)
+			};
+		}
 
 		pos.SetNormalize();
 
-		pos *= _speed * 100; // перевод м/с в мм/с 
+		pos *= _speed * 100; // РїРµСЂРµРІРѕРґ Рј/СЃ РІ РјРј/СЃ 
 
-		if(pos.x || pos.y || pos.z) view3d.Move(pos);
+		if(pos.x || pos.y || pos.z) view.MoveForward(pos);
 	}
 }
 
-void EditorCamera::Awake() {
-	auto go = gameObject.lock();
-
-	instances.emplace_front(this);
-	index = instances.begin();
-
-	objectTransformer.cam = GetSharedPtr<EditorCamera>();
-
-	camera_sub += MouseModule::onMouseMove.Add(this, &EditorCamera::OnMouseMove);
-	camera_sub += MouseModule::onMouseWheel.Add(this, &EditorCamera::OnMouseWheel);
-	camera_sub += MouseModule::onMousePress.Add(this, &EditorCamera::OnMouseButton);
-	camera_sub += KeyboardModule::onAnyKeysPress.Add(this, &EditorCamera::OnKeyboardKeyPress);
+void EditorCamera::OnKeyboardKeyClick(KeyData md)
+{
+	//if (md.code == Keyboard::Key::Control) {
+	//	isOrbitCamera = !isOrbitCamera;
+	//}
 }
 
+
+
 void EditorCamera::OnDestroy() {
-	instances.erase(index);
+	CameraBase::OnDestroy();
 }
 
 void EditorCamera::SetHeight(float h) {
-	if (viewIs2d) {
-		view2d.SetHeight(h);
-		GetGameObject()->transform->SetSize(view2d.GetSize());
-	}
+	//if (viewIs2d) {
+		view.SetHeight(h);
+		//GetGameObject()->transform->SetSize(view.GetSize());
+	//}
 }
 
 void EditorCamera::SetScale(float s)
 {
-	if (viewIs2d) {
-		if (s < 0.001f) s = 0.001f;
-		if (s > 1000.f) s = 1000.f;
-		view2d.SetScale(s);
-	}
+	if (s < 0.001f) s = 0.001f;
+	if (s > 1000.f) s = 1000.f;
+	view.SetScale(s);
 }
 
-std::shared_ptr<EditorCamera> EditorCamera::GetActiveCamera()
-{
-	return instances.empty() ? nullptr : instances.front()->GetSharedPtr<EditorCamera>();
-}
+//std::shared_ptr<EditorCamera> EditorCamera::GetActiveCamera()
+//{
+//	return instances.empty() ? nullptr : instances.front()->GetSharedPtr<EditorCamera>();
+//}
 
-View2D EditorCamera::GetView()
+View EditorCamera::GetView() const
 {
-	return view2d;
-}
-
-View3D EditorCamera::GetView3D()
-{
-	return view3d;
+	return view;
 }
 
 void EditorCamera::GoToObject(std::shared_ptr<GameObject> obj)
 {
-	auto go = instances.front()->GetSharedPtr<EditorCamera>();
-	if (!go) return;
+	//auto go = instances.front()->GetSharedPtr<EditorCamera>();
+	//if (!go) return;
 
-	if (go->viewIs2d) {
+	auto viewDim = view.GetDimension();
+	if (viewDim == View::Dimension::_2D)
+	{
 		float newScale = 1;
 		if (obj->transform->GetHeight() != 0) {
-			newScale = std::clamp(go->view2d.GetHeight() / obj->transform->GetHeight() / 2, 0.01f, 10000.f);
+			newScale = std::clamp(view.GetHeight() / obj->transform->GetHeight() / 2, 0.01f, 10000.f);
 		}
-		go->view2d.SetScale(go->scale = newScale);
+		view.SetScale(newScale);
+		//GetGameObject()->transform->SetGlobalPosition(obj->transform->GetGlobalPosition());
 	}
-	go->GetGameObject()->transform->SetGlobalPosition(obj->transform->GetGlobalPosition());
+	else
+	{
+		// С†РµРЅС‚СЂ РѕР±СЉРµРєС‚Р°
+		Vector3 objPos = obj->transform->GetGlobalPosition3D();
+		Vector3 objSize = obj->transform->GetSize3D();
+		float objHalfHeight = objSize.y * 0.5f;
+
+		// РїР°СЂР°РјРµС‚СЂС‹ РєР°РјРµСЂС‹
+		glm::mat4 viewM = view.GetViewMatrix();
+		glm::mat4 projM = view.GetProjectionMatrix();
+
+		// РёР·РІР»РµРєР°РµРј FOV РёР· РїСЂРѕРµРєС†РёРѕРЅРЅРѕР№ РјР°С‚СЂРёС†С‹ (РґР»СЏ РїРµСЂСЃРїРµРєС‚РёРІС‹)
+		float fov = 2.0f * atan(1.0f / projM[1][1]); // proj[1][1] = 1/tan(fov/2)
+
+		// СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕ РѕР±СЉРµРєС‚Р°
+		float distance = objHalfHeight / tan(fov * 0.25f);
+
+		// РЅР°РїСЂР°РІР»РµРЅРёРµ РєР°РјРµСЂС‹ (forward РІ РјРёСЂРѕРІС‹С… РєРѕРѕСЂРґРёРЅР°С‚Р°С…)
+		glm::vec3 _forward = glm::normalize(glm::vec3(viewM[0][2], viewM[1][2], viewM[2][2]));
+		Vector3 forward{ _forward.x, _forward.y, _forward.z };
+		// РЅРѕРІР°СЏ РїРѕР·РёС†РёСЏ РєР°РјРµСЂС‹
+		Vector3 newCamPos = objPos - forward * distance;
+
+		// С‚РµР»РµРїРѕСЂС‚РёСЂСѓРµРј РєР°РјРµСЂСѓ (С‚РѕР»СЊРєРѕ РїРѕР·РёС†РёСЋ!)
+		view.SetPosition(newCamPos);
+	}
+
+}
+
+//void EditorCamera::SetBgColor(RGBA col)
+//{
+//	bgColor = col;
+//}
+//
+//void EditorCamera::SetDepth(int16_t d)
+//{
+//	depth = d;
+//}
+
+void EditorCamera::TurnOnOrthographic()
+{
+	view.SetType(View::Type::Orthographic);
+}
+
+void EditorCamera::TurnOnPerspective()
+{
+	view.SetType(View::Type::Perspective);
 }
 
 void EditorCamera::TurnOn2d()
 {
-	viewIs2d = true;
+	view.SetDimension(View::Dimension::_2D);
+	//viewIs2d = true;
 }
 
 void EditorCamera::TurnOn3d()
 {
-	viewIs2d = false;
+	view.SetDimension(View::Dimension::_3D);
+	//viewIs2d = false;
 }
+
+//void EditorCamera::SetGridVisible(bool _b)
+//{
+//	gridVisible = _b;
+//}
+
+struct RenderItemCompare {
+	bool operator()(const std::shared_ptr<GameObject>& a, const std::shared_ptr<GameObject>& b) const noexcept 
+	{
+		if (a->materialType != b->materialType)
+			return a->materialType < b->materialType;
+		
+		if (a->materialType == Material::Transparent) {
+			return a->distanceToCamera > b->distanceToCamera;
+		}
+		else {
+			return a->distanceToCamera < b->distanceToCamera;
+		}
+
+		//return false;
+	}
+};
+
+void SetOpenGLRenderSettings(Material::Type type) {
+	auto& settings = Material::GetMaterial(type);
+	
+	// Depth test
+	if (settings->depthTest)
+		glEnable(GL_DEPTH_TEST);
+	else
+		glDisable(GL_DEPTH_TEST);
+	
+	// Depth write
+	glDepthMask(settings->depthWrite ? GL_TRUE : GL_FALSE);
+
+	// Depth function
+	switch (settings->depthFunc) {
+	case DepthFunc::Less:         glDepthFunc(GL_LESS); break;
+	case DepthFunc::LessEqual:    glDepthFunc(GL_LEQUAL); break;
+	case DepthFunc::Equal:        glDepthFunc(GL_EQUAL); break;
+	case DepthFunc::Gequal:       glDepthFunc(GL_GEQUAL); break;
+	case DepthFunc::Greater:      glDepthFunc(GL_GREATER); break;
+	case DepthFunc::Always:       glDepthFunc(GL_ALWAYS); break;
+	case DepthFunc::Never:        glDepthFunc(GL_NEVER); break;
+	default:                      glDepthFunc(GL_LESS); break;
+	}
+	
+	// Face culling
+	if (settings->cullMode != CullMode::None)
+		glEnable(GL_CULL_FACE);
+	else
+		glDisable(GL_CULL_FACE);
+
+	switch (settings->cullMode) {
+	case CullMode::Back:    glCullFace(GL_BACK); break;
+	case CullMode::Front:   glCullFace(GL_FRONT); break;
+	case CullMode::FrontAndBack: glCullFace(GL_FRONT_AND_BACK); break;
+	case CullMode::None: break;
+	}
+
+	//glFrontFace(GL_CCW);               // Р’РµСЂС€РёРЅС‹ РїСЂРѕС‚РёРІ С‡Р°СЃРѕРІРѕР№ = С„СЂРѕРЅС‚
+
+	// Blending
+	if (settings->blendMode != BlendMode::None)
+		glEnable(GL_BLEND);
+	else
+		glDisable(GL_BLEND);
+
+	switch (settings->blendMode) {
+	case BlendMode::Alpha:
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	case BlendMode::Add:
+		glBlendFunc(GL_ONE, GL_ONE);
+		break;
+	case BlendMode::Mult:
+		glBlendFunc(GL_DST_COLOR, GL_ZERO);
+		break;
+	case BlendMode::Premultiplied:
+		glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+		break;
+	case BlendMode::None:
+		break;
+	}
+
+	//glEnable(GL_BLEND);
+	//glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD); // РЈСЂР°РІРЅРµРЅРёСЏ СЃРјРµС€РёРІР°РЅРёСЏ РґР»СЏ RGB Рё Alpha
+	//glBlendFuncSeparate(
+	//	GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, // RGB РєРѕРјРїРѕРЅРµРЅС‚С‹
+	//	GL_ONE, GL_ONE                        // Alpha РєРѕРјРїРѕРЅРµРЅС‚ (РµСЃР»Рё РЅСѓР¶РЅРѕ РѕС‚РґРµР»СЊРЅРѕРµ СѓРїСЂР°РІР»РµРЅРёРµ)
+	//);
+	
+}
+
+
 
 void EditorCamera::Render()
 {
+	//CameraBase::Render();
+
 	if (!GetActive()) return;
 
 	renderTarget->Clear(bgColor);
 
-	if (viewIs2d) {
-		Vector2 size = view2d.GetSize();
-		Vector2 pos = view2d.GetPosition();
+	//glEnable(GL_DEPTH_TEST);
+	
+	std::shared_ptr<GameObject> selectedObject = Hierarchy::selectedObject.expired() ? nullptr : Hierarchy::selectedObject.lock();
+	auto viewDim = view.GetDimension();
 
-		{
-			Vector2 rsize = size / view2d.GetScale();
-			Draft draft;
-			draft.SetColor(bgColor);
-			draft.DrawRect(pos, rsize + Vector2{ 1,1 });
+	//{
+	//	if (viewIs2d) {
+	//		Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
+	//		if (oldPos != newPos) {
+	//			oldPos = newPos;
+	//			view2d.SetPosition(newPos);
+	//		}
+	//		Vector2i newSize = renderTarget->GetSize();
+	//		if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
+	//			oldSize = newSize;
+	//			view2d.SetAspectRatio(float(newSize.x) / newSize.y);
+	//		}
+	//	}
+	//	else {
+	//	}
+	//}
 
-			if (gridVisible)
+	/*
+	
+	* Р¤СѓРЅРєС†РёСЏ Draw()
+	   РЅР°Р·РІР°РЅРёРµ	   |  Depth test  |  Depth write  |    Blend	|	DepthFunc  |
+	Opaque		   |	on		  |		on		  |		off		|	 LEQUAL	   |
+	AlphaTested	   |	on		  |		on		  |		off		|	 LEQUAL	   |
+	Skybox		   |	on		  |		off		  |		off		|	 LEQUAL	   |
+	Transparent	   |	on		  |		off		  |		BLEND	|	 LEQUAL	   |
+	Additive	   |	on		  |		off		  |		ADD		|	 LEQUAL	   |
+	Volumetric	   |	on		  |		off		  |		BLEND	|	 LEQUAL	   |
+
+	* Р¤СѓРЅРєС†РёСЏ Draft()
+	Draft   	   | Blend mode: BLEND
+	
+	* Р¤СѓРЅРєС†РёСЏ PostProcessing()
+	PostProcessing | Р­РєСЂР°РЅРЅС‹Рµ С€РµР№РґРµСЂС‹
+	
+	* Р¤СѓРЅРєС†РёСЏ GUI()
+	UI			   | Blend mode: BLEND
+
+	*/
+
+
+	std::set<std::shared_ptr<GameObject>, RenderItemCompare> renderQueue;
+
+	float d = 0;
+	Vector3 cam_pos = view.GetPosition();
+
+	{
+		EventController::CallAllGameObjects(
+			[&](std::shared_ptr<GameObject> go)
 			{
-				float
-					left = pos.x - rsize.x / 2,
-					right = pos.x + rsize.x / 2,
-					top = pos.y - rsize.y / 2,
-					bottom = pos.y + rsize.y / 2;
+				if (!go->GetActive()) return;
 
-				float max_size = std::max(rsize.x, rsize.y);
-
-				int min_size = 25;
-				float k = int(max_size / min_size / 10); // псевдо квадратичный уровень детализации
-				if (!k) k = 1;
-				// k = (1,2,3,...,inf)
-
-				int lod = 1 + int(log2f(k)); // уровень детализации
-				float percent_lod = log2f(max_size / min_size / 10.f) - int(log2f(k));
-
-				// lod = (1,2,3,...,inf)
-
-				// Basic
-				int real_cell_size = (int)powf(2, lod) * min_size;
-
-				float start_x = (int(left / real_cell_size)) * real_cell_size;
-				float start_y = (int(top / real_cell_size)) * real_cell_size;
-
-				int count_x = int(rsize.x / real_cell_size) + 1;
-				int count_y = int(rsize.y / real_cell_size) + 1;
-
-				// Additional
-				int ad_real_cell_size = (int)powf(2, lod - 1) * min_size;
-
-				float ad_start_x = (int(left / ad_real_cell_size)) * ad_real_cell_size;
-				float ad_start_y = (int(top / ad_real_cell_size)) * ad_real_cell_size;
-
-				int ad_count_x = int(rsize.x / ad_real_cell_size) + 1;
-				int ad_count_y = int(rsize.y / ad_real_cell_size) + 1;
-
-				/*static int old_lod{ 0 };
-				if (old_lod != lod) {
-					old_lod = lod;
-					std::cout << "-------------\n";
-					std::cout << "Size: " << max_size << '\n';
-					std::cout << "New lod: " << lod << '\n';
-					std::cout << "New cell size: " << real_cell_size << '\n';
-					std::cout << "New count x: " << count_x << '\n';
-					std::cout << "New count y: " << count_y << '\n';
-					std::cout << "-------------\n";
-					std::cout << "-------------\n";
-				}*/
-
-				draft.SetColor({ 1.0f, 1.0f, 1.0f, 0.5f });
-				for (int i = 0; i <= count_x; i++)
-				{
-					draft.DrawLine({ start_x + real_cell_size * i, top }, { start_x + real_cell_size * i, bottom });
+				if (go->materialType == Material::Transparent) {
+					//if (viewIs2d) {
+						//go->distanceToCamera =  go->transform->GetGlobalZ();
+					//}
+					//else {
+						go->distanceToCamera = (go->transform->GetGlobalPosition3D() - cam_pos).LengthSquared();
+					//}
 				}
-				for (int i = 0; i <= count_y; i++)
-				{
-					draft.DrawLine({ left, start_y + real_cell_size * i }, { right, start_y + real_cell_size * i });
+				else {
+					go->distanceToCamera = d;
+					d += 1.f;
 				}
-
-				draft.SetColor({ 1.0f, 1.0f, 1.0f, (1.f - percent_lod) / 2.f });
-				for (int i = 0; i <= ad_count_x; i++)
-				{
-					draft.DrawLine({ ad_start_x + ad_real_cell_size * i, top }, { ad_start_x + ad_real_cell_size * i, bottom });
-				}
-				for (int i = 0; i <= ad_count_y; i++)
-				{
-					draft.DrawLine({ left, ad_start_y + ad_real_cell_size * i }, { right, ad_start_y + ad_real_cell_size * i });
-				}
+				renderQueue.insert(go);
 			}
-			DrawDraft(draft);
+		);
+	}
+
+	Material::Type currentType = Material::Type::None;
+
+	for (auto& go : renderQueue)
+	{
+		if (currentType != go->materialType) 
+		{
+			// СЃРјРµРЅР° С‚РёРїР°
+			currentType = go->materialType;
+			// РЅР°СЃС‚СЂРѕР№РєРё
+			SetOpenGLRenderSettings(currentType);
+		}
+	
+		for (auto& [hash, comp] : go->GetComponentsRef())
+		{
+			const std::shared_ptr<GraphicComponent>& gc = std::dynamic_pointer_cast<GraphicComponent>(comp);
+			if (!gc) continue;
+			gc->GraphicAdvancedUpdate();
+			Draw(gc->vaa, gc->rs);
 		}
 	}
 
-	glEnable(GL_DEPTH_TEST);
-	{ // 2D
-		EventController::CallAllComponents<GraphicComponent>(
-			[this](std::shared_ptr<GraphicComponent> comp)
+	//{
+	//	EventController::CallAllComponentsAndGO<GraphicComponent>(
+	//		[this, selectedObject](std::shared_ptr<GameObject> go, std::shared_ptr<GraphicComponent> comp)
+	//		{
+	//			comp->GraphicAdvancedUpdate();
+	//			Draw(comp->vaa, comp->rs);
+	//		});
+	//}
+	//SetOpenGLRenderSettings(Material::Type::None);
+	//db.Update((GLuint)renderTarget->GetFBO());
+	//db.Draw(renderTarget);
+
+	SetOpenGLRenderSettings(Material::Draft);
+	DrawDraft();
+
+	if (gridVisible)
+	{
+		//Draft::InitFrameMap();
+		if (viewDim == View::Dimension::_2D)
+		{
+			Vector2 size = view.GetSize();
+			Vector2 pos = view.GetPosition2D();
+			Vector2 rsize = size / view.GetScale();
+			
+			//Draft::SetColor(bgColor);
+			//Draft::DrawRect({ pos.x, pos.y, 99999 }, { rsize.x + 1, rsize.y + 1 });
+	
+			float
+				left = pos.x - rsize.x / 2,
+				right = pos.x + rsize.x / 2,
+				top = pos.y + rsize.y / 2,
+				bottom = pos.y - rsize.y / 2;
+	
+			float max_size = std::max(rsize.x, rsize.y);
+	
+			int min_size = 25;
+			float k = int(max_size / min_size / 10); // РїСЃРµРІРґРѕ РєРІР°РґСЂР°С‚РёС‡РЅС‹Р№ СѓСЂРѕРІРµРЅСЊ РґРµС‚Р°Р»РёР·Р°С†РёРё
+			if (!k) k = 1;
+			// k = (1,2,3,...,inf)
+	
+			int lod = 1 + int(log2f(k)); // СѓСЂРѕРІРµРЅСЊ РґРµС‚Р°Р»РёР·Р°С†РёРё
+			float percent_lod = log2f(max_size / min_size / 10.f) - int(log2f(k));
+			percent_lod = std::clamp(percent_lod, 0.f, 1.f);
+	
+			// lod = (1,2,3,...,inf)
+	
+			// Basic
+			int real_cell_size = (int)powf(2, lod) * min_size;
+			int64_t cnt = int64_t(max_size / real_cell_size / 2) + 1;
+			Vector2 pos_ = Vector2(roundf(pos.x / real_cell_size), roundf(pos.y / real_cell_size)) * real_cell_size;
+			int not_x_i{ -int(pos_.x) / real_cell_size }, not_y_i{ -int(pos_.y) / real_cell_size };
+			//pos_ += 50;
+	
+			Draft::SetColor({ 1.0f, 1.0f, 1.0f, 0.3f });
+			for (int64_t i = -cnt-1; i <= cnt; i++)
 			{
-				comp->GraphicUpdate();
-				if (comp->va->Empty()) return;
-				Draw(comp->va, comp->rs);
-			});
+				if (i == not_x_i) continue;
+				Draft::DrawLine({ pos_.x + real_cell_size * i, bottom - 50 }, { pos_.x + real_cell_size * i, top });
+			}
+			for (int64_t i = -cnt-1; i <= cnt; i++)
+			{
+				if (i == not_y_i) continue;
+				Draft::DrawLine({ left - 50, pos_.y + real_cell_size * i }, { right, pos_.y + real_cell_size * i });
+			}
+	
+			pos_ += real_cell_size / 2;
+			Draft::SetColor({ 1.0f, 1.0f, 1.0f, (1.f - percent_lod) / 5.f });
+			for (int64_t i = -cnt-1; i < cnt; i++)
+			{
+				Draft::DrawLine({ pos_.x + real_cell_size * i, bottom - 50}, { pos_.x + real_cell_size * i, top });
+			}
+			for (int64_t i = -cnt-1; i < cnt; i++)
+			{
+				Draft::DrawLine({ left - 50, pos_.y + real_cell_size * i }, { right, pos_.y + real_cell_size * i });
+			}
+	
+			Draft::SetColor({ 1.0f, 0.0f, 0.0f, 0.5f }); // x
+			Draft::DrawLine({ left-50, 0 }, { right, 0 });
+			
+			Draft::SetColor({ 0.0f, 1.0f, 0.0f, 0.5f }); // y
+			Draft::DrawLine({ 0, top }, { 0, bottom-50 });
+		}
+		else 
+		{
+			Vector3 pos = view.GetPosition();
+			float dist = abs(pos.y) * 5;
+			constexpr float max_height = 100000.f;
+			if (dist < max_height)
+			{
+				float alpha = pow(1.f - dist / max_height, 2.f);
+				int min_size = 100;
+				float k = int(dist / min_size / 10); // РїСЃРµРІРґРѕ РєРІР°РґСЂР°С‚РёС‡РЅС‹Р№ СѓСЂРѕРІРµРЅСЊ РґРµС‚Р°Р»РёР·Р°С†РёРё
+				if (!k) k = 1; // k = (1,2,3,...,inf)
+
+				int lod = 1 + int(log2f(k)); // СѓСЂРѕРІРµРЅСЊ РґРµС‚Р°Р»РёР·Р°С†РёРё
+				float percent_lod = log2f(dist / min_size / 10.f) - int(log2f(k));
+
+				int64_t cnt = 30; // *2
+				int real_cell_size = (int)powf(2, lod) * min_size;
+				float max_dist = cnt * real_cell_size;
+				Vector2 pos_ = Vector2(int(pos.x / real_cell_size), int(pos.z / real_cell_size)) * real_cell_size;
+				int not_x_i{ -int(pos_.x) / real_cell_size }, not_y_i{ -int(pos_.y) / real_cell_size };
+				//pos_.x += 50;
+
+				Draft::SetColor({ 1.0f, 1.0f, 1.0f, 0.3f * alpha });
+				for (int64_t i = -cnt; i <= cnt; i++)
+				{
+					if (i == not_x_i) continue;
+					Draft::DrawLine({ pos_.x + real_cell_size * i, 0,  pos.z + max_dist }, { pos_.x + real_cell_size * i, 0, pos.z - max_dist });
+				}
+				for (int64_t i = -cnt; i <= cnt; i++)
+				{
+					if (i == not_y_i) continue;
+					Draft::DrawLine({ pos.x + max_dist, 0, pos_.y + real_cell_size * i }, { pos.x - max_dist, 0, pos_.y + real_cell_size * i });
+				}
+
+				pos_ += real_cell_size / 2;
+
+				Draft::SetColor({ 1.0f, 1.0f, 1.0f, (1.f - std::clamp(percent_lod, 0.f, 1.f)) / 5.f * alpha });
+				for (int64_t i = -cnt; i < cnt; i++)
+				{
+					Draft::DrawLine({ pos_.x + real_cell_size * i, 0,  pos.z + max_dist }, { pos_.x + real_cell_size * i, 0, pos.z - max_dist });
+				}
+				for (int64_t i = -cnt; i < cnt; i++)
+				{
+					Draft::DrawLine({ pos.x + max_dist, 0, pos_.y + real_cell_size * i }, { pos.x - max_dist, 0, pos_.y + real_cell_size * i });
+				}
+
+				Draft::SetColor({ 1.0f, 0.0f, 0.0f, 0.5f * alpha }); // x
+				Draft::DrawLine({ pos.x + max_dist, 0, 0 }, { pos.x - max_dist, 0, 0 });
+
+				Draft::SetColor({ 0.0f, 0.0f, 1.0f, 0.5f * alpha }); // z
+				Draft::DrawLine({ 0, 0,  pos.z + max_dist }, { 0, 0, pos.z - max_dist });
+			}
+		}
+		DrawDraft();
 	}
 	
-	{ // 3D
-		EventController::CallAllComponents<GraphicComponent>(
-			[this](std::shared_ptr<GraphicComponent> comp)
-			{
-				comp->Graphic3dUpdate();
-				if (comp->va3d->Empty()) return;
-				Draw(comp->va3d, comp->rs);
-			});
-	}
-	glDisable(GL_DEPTH_TEST);
-
+	
 	{
-
+		//Draft::InitFrameMap();
 		Draft draft;
 		EventController::CallAllComponents<GraphicComponent>(
 			[this, &draft](std::shared_ptr<GraphicComponent> comp)
@@ -1095,37 +1502,35 @@ void EditorCamera::Render()
 		);
 		Collider::OnDraftColliders(draft);
 		DrawDraft(draft);
+		DrawDraft();
 	}
-
+	
+	glDisable(GL_DEPTH_TEST);
 	DrawControls();
+	glEnable(GL_DEPTH_TEST);
+	
+	SetOpenGLRenderSettings(Material::UI);
 }
 
-void EditorCamera::RenderAll()
-{
-	instances.front()->Render();
-}
+//void EditorCamera::RenderAll()
+//{
+//	instances.front()->Render();
+//}
 
 
 Vector2 EditorCamera::WorldToScreen(const Vector2& worldPos) const
 {
 	glm::mat4 viewProjMatrix;
 
-	if (viewIs2d) {
-		// Получаем матрицу вида-проекции (важен порядок умножения!)
-		viewProjMatrix = view2d.GetProjectionMatrix() * view2d.GetViewMatrix();
-	}
-	else {
-		// Получаем матрицу вида-проекции (важен порядок умножения!)
-		viewProjMatrix = view3d.GetProjectionMatrix() * view3d.GetViewMatrix();
-	}
+	viewProjMatrix = view.GetProjectionMatrix() * view.GetViewMatrix();
 
-	// Применяем преобразование к мировой позиции
+	// РџСЂРёРјРµРЅСЏРµРј РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёРµ Рє РјРёСЂРѕРІРѕР№ РїРѕР·РёС†РёРё
 	glm::vec4 clipSpacePos = viewProjMatrix * glm::vec4(worldPos.x, worldPos.y, 0.0f, 1.0f);
 
-	// Преобразуем в NDC (Normalized Device Coordinates)
+	// РџСЂРµРѕР±СЂР°Р·СѓРµРј РІ NDC (Normalized Device Coordinates)
 	glm::vec3 ndcPos = glm::vec3(clipSpacePos) / clipSpacePos.w;
 
-	// Преобразуем NDC в экранные координаты
+	// РџСЂРµРѕР±СЂР°Р·СѓРµРј NDC РІ СЌРєСЂР°РЅРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹
 	Vector2 screenPos;
 	screenPos.x = ((ndcPos.x + 1.0f) * 0.5f * imageSize.x) + imagePos.x;
 	screenPos.y = ((1.0f - ndcPos.y) * 0.5f * imageSize.y) + imagePos.y;
@@ -1137,22 +1542,15 @@ Vector2 EditorCamera::WorldToScreen3D(const Vector3& worldPos) const
 {
 	glm::mat4 viewProjMatrix;
 
-	if (viewIs2d) {
-		// Получаем матрицу вида-проекции (важен порядок умножения!)
-		viewProjMatrix = view2d.GetProjectionMatrix() * view2d.GetViewMatrix();
-	}
-	else {
-		// Получаем матрицу вида-проекции (важен порядок умножения!)
-		viewProjMatrix = view3d.GetProjectionMatrix() * view3d.GetViewMatrix();
-	}
+	viewProjMatrix = view.GetProjectionMatrix() * view.GetViewMatrix();
 
-	// Применяем преобразование к мировой позиции
+	// РџСЂРёРјРµРЅСЏРµРј РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёРµ Рє РјРёСЂРѕРІРѕР№ РїРѕР·РёС†РёРё
 	glm::vec4 clipSpacePos = viewProjMatrix * glm::vec4(worldPos.x, worldPos.y, worldPos.z, 1.0f);
 
-	// Преобразуем в NDC (Normalized Device Coordinates)
+	// РџСЂРµРѕР±СЂР°Р·СѓРµРј РІ NDC (Normalized Device Coordinates)
 	glm::vec3 ndcPos = glm::vec3(clipSpacePos) / clipSpacePos.w;
 
-	// Преобразуем NDC в экранные координаты
+	// РџСЂРµРѕР±СЂР°Р·СѓРµРј NDC РІ СЌРєСЂР°РЅРЅС‹Рµ РєРѕРѕСЂРґРёРЅР°С‚С‹
 	Vector2 screenPos;
 	screenPos.x = ((ndcPos.x + 1.0f) * 0.5f * imageSize.x) + imagePos.x;
 	screenPos.y = ((1.0f - ndcPos.y) * 0.5f * imageSize.y) + imagePos.y;
@@ -1165,13 +1563,7 @@ Vector2 EditorCamera::ScreenToWorld(const Vector2& screenPos) const
 	Vector2 normalizedScreenPos = screenPos - imagePos - imageSize / 2;
 	normalizedScreenPos.DivideTermWise(imageSize / 2);
 	normalizedScreenPos.y *= -1;
-	glm::highp_vec4 res;
-	if (viewIs2d) {
-		res = glm::inverse(view2d.GetProjectionMatrix() * view2d.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
-	}
-	else {
-		res = glm::inverse(view3d.GetProjectionMatrix() * view3d.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
-	}
+	glm::highp_vec4 res = glm::inverse(view.GetProjectionMatrix() * view.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
 	
 	return Vector2(res.x, res.y);
 }
@@ -1181,13 +1573,7 @@ Vector3 EditorCamera::ScreenToWorld3D(const Vector2& screenPos) const
 	Vector2 normalizedScreenPos = screenPos - imagePos - imageSize / 2;
 	normalizedScreenPos.DivideTermWise(imageSize / 2);
 	normalizedScreenPos.y *= -1;
-	glm::highp_vec4 res;
-	if (viewIs2d) {
-		res = glm::inverse(view2d.GetProjectionMatrix() * view2d.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
-	}
-	else {
-		res = glm::inverse(view3d.GetProjectionMatrix() * view3d.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
-	}
+	glm::highp_vec4 res  = glm::inverse(view.GetProjectionMatrix() * view.GetViewMatrix()) * glm::vec4(normalizedScreenPos.x, normalizedScreenPos.y, 0, 1);
 
 	return Vector3(res.x, res.y, res.z);
 }
@@ -1201,89 +1587,9 @@ Vector2 EditorCamera::NormalizePointOnScreen(const Vector2& screenPos) const
 	return normalizedScreenPos;
 }
 
-
-
-
-
-
-
-
-void EditorCamera::Draw(std::shared_ptr<Vertex2DArray> const& va, RenderStates rs)
+void EditorCamera::Draw(std::shared_ptr<VertexAdvanced> const& va, RenderStates rs)
 {
-	if (viewIs2d) {
-		Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
-		if (oldPos != newPos) {
-			oldPos = newPos;
-			view2d.SetPosition(newPos);
-		}
-		Vector2i newSize = renderTarget->GetSize();
-		if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
-			oldSize = newSize;
-			view2d.SetAspectRatio(float(newSize.x) / newSize.y);
-		}
-	}
-	else {
-	}
-
-	if (!rs.texture) {
-		rs.texture = RenderStates::GetDefaultTexture();
-	}
-
-	renderTarget->BindAsRenderTarget();
-
-	if (!rs.material)
-	{
-		if (!rs.shader) {
-			rs.shader = RenderStates::GetDefaultShader();
-		}
-
-		rs.shader->Use();
-		rs.shader->SetUniform("model", glm::mat4(1));
-		if (viewIs2d) {
-			rs.shader->SetUniform("projview", view2d.GetProjectionMatrix() * view2d.GetViewMatrix());
-		}
-		else {
-			rs.shader->SetUniform("projview", view3d.GetProjectionMatrix() * view3d.GetViewMatrix());
-		}
-		if(rs.shader->HasUniform("u_time"))
-			rs.shader->SetUniform("u_time", totalTime.DeltaTimeForNow().count() / 1'000'000'000.f);
-	}
-	else
-	{
-		rs.material->Bind();
-		rs.material->shader->SetUniform("model", glm::mat4(1));
-		if (viewIs2d) {
-			rs.material->shader->SetUniform("projview", view2d.GetProjectionMatrix() * view2d.GetViewMatrix());
-		}
-		else {
-			rs.material->shader->SetUniform("projview", view3d.GetProjectionMatrix() * view3d.GetViewMatrix());
-		}
-	}
-
-	glActiveTexture(GL_TEXTURE0);
-	rs.texture->Bind();
-
-	va->Draw();
-
-	renderTarget->BindAsRenderTarget(false);
-}
-
-void EditorCamera::Draw(std::shared_ptr<Vertex3DArray> const& va, RenderStates rs)
-{
-	if (viewIs2d) {
-		Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
-		if (oldPos != newPos) {
-			oldPos = newPos;
-			view2d.SetPosition(newPos);
-		}
-		Vector2i newSize = renderTarget->GetSize();
-		if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
-			oldSize = newSize;
-			view2d.SetAspectRatio(float(newSize.x) / newSize.y);
-		}
-	}
-	else {
-	}
+	if (va->Empty()) return;
 
 	if (!rs.shader) {
 		rs.shader = RenderStates::GetDefaultShader3D();
@@ -1294,7 +1600,7 @@ void EditorCamera::Draw(std::shared_ptr<Vertex3DArray> const& va, RenderStates r
 	rs.shader->SetUniform("u_has_texture3", !!rs.metallic);
 	rs.shader->SetUniform("u_has_texture4", !!rs.ao);
 	rs.shader->SetUniform("u_time", totalTime.DeltaTimeForNow().count() / 1'000'000'000.f);
-	
+
 	if (!rs.texture) {
 		rs.texture = RenderStates::GetDefaultTexture();
 	}
@@ -1316,39 +1622,36 @@ void EditorCamera::Draw(std::shared_ptr<Vertex3DArray> const& va, RenderStates r
 	glm::mat4 transform{ 1 };
 	transform = glm::translate(transform, glm::vec3(rs.worldPosition.x, rs.worldPosition.y, rs.worldPosition.z));
 	transform = glm::scale(transform, glm::vec3(rs.scale.x, rs.scale.y, rs.scale.z));
-	// Вращение по X
+	// Р’СЂР°С‰РµРЅРёРµ РїРѕ X
 	transform = glm::rotate(transform, rs.rotation.x, glm::vec3(1.0f, 0.0f, 0.0f));
-	// Вращение по Y
+	// Р’СЂР°С‰РµРЅРёРµ РїРѕ Y
 	transform = glm::rotate(transform, rs.rotation.y, glm::vec3(0.0f, 1.0f, 0.0f));
-	// Вращение по Z
+	// Р’СЂР°С‰РµРЅРёРµ РїРѕ Z
 	transform = glm::rotate(transform, rs.rotation.z, glm::vec3(0.0f, 0.0f, 1.0f));
 
-	if (!rs.material)
-	{
-		rs.shader->Use();
-		rs.shader->SetUniform("u_model", transform);
-		if (viewIs2d) {
-			rs.shader->SetUniform("u_projview", view2d.GetProjectionMatrix() * view2d.GetViewMatrix());
-		}
-		else {
-			rs.shader->SetUniform("u_projview", view3d.GetProjectionMatrix() * view3d.GetViewMatrix());
-			
-			rs.shader->SetUniform("u_cameraPos",view3d.GetGlmPosition());
-		}
-		
-	}
-	else
-	{
-		rs.material->Bind();
-		rs.material->shader->SetUniform("u_model", transform);
-		if (viewIs2d) {
-			rs.material->shader->SetUniform("u_projview", view2d.GetProjectionMatrix() * view2d.GetViewMatrix());
-		}
-		else {
-			rs.material->shader->SetUniform("u_projview", view3d.GetProjectionMatrix() * view3d.GetViewMatrix());
-			rs.shader->SetUniform("u_cameraPos", view3d.GetGlmPosition());
-		}
-	}
+	//if (!rs.material)
+	//{
+
+	rs.shader->Use();
+	rs.shader->SetUniform("u_model", transform);
+	rs.shader->SetUniform("u_projview", view.GetProjectionMatrix() * view.GetViewMatrix());
+	rs.shader->SetUniform("u_proj", view.GetProjectionMatrix());
+	rs.shader->SetUniform("u_view", view.GetViewMatrix());
+	rs.shader->SetUniform("u_cameraPos", view.GetGlmPosition());
+
+	//}
+	//else
+	//{
+	//	rs.material->Bind();
+	//	rs.material->shader->SetUniform("u_model", transform);
+	//	if (viewIs2d) {
+	//		rs.material->shader->SetUniform("u_projview", view2d.GetProjectionMatrix() * view2d.GetViewMatrix());
+	//	}
+	//	else {
+	//		rs.material->shader->SetUniform("u_projview", view3d.GetProjectionMatrix() * view3d.GetViewMatrix());
+	//		rs.shader->SetUniform("u_cameraPos", view3d.GetGlmPosition());
+	//	}
+	//}
 
 	glActiveTexture(GL_TEXTURE0);
 	rs.texture->Bind();
@@ -1374,46 +1677,32 @@ void EditorCamera::Draw(std::shared_ptr<Vertex3DArray> const& va, RenderStates r
 	renderTarget->BindAsRenderTarget(false);
 }
 
+
 void EditorCamera::DrawDraft(Draft const& draft)
 {
-	if (viewIs2d) {
-		Vector2 newPos = gameObject.lock()->transform->GetGlobalPosition();
-		if (oldPos != newPos) {
-			oldPos = newPos;
-			view2d.SetPosition(newPos);
-		}
-		Vector2i newSize = renderTarget->GetSize();
-		if (oldSize.x != newSize.x || oldSize.y != newSize.y) {
-			oldSize = newSize;
-			view2d.SetAspectRatio(float(newSize.x) / newSize.y);
-		}
-	}
-	else {
-	}
-
 	auto& defaultTexture = RenderStates::GetDefaultTexture();
 
 	renderTarget->BindAsRenderTarget();
 
-	glm::mat4 view2d_mat = view2d.GetProjectionMatrix() * view2d.GetViewMatrix();
-	glm::mat4 view3d_mat = view3d.GetProjectionMatrix() * view3d.GetViewMatrix();
+	glm::mat4 view_mat = view.GetProjectionMatrix() * view.GetViewMatrix();
+	auto viewDim = view.GetDimension();
 
 	glActiveTexture(GL_TEXTURE0);
-	for (auto& frame : draft.Iterate()) 
+	for (auto& frame : draft.Iterate())
 	{
 		glm::mat4 transform{ 1 };
 		transform = glm::translate(transform, glm::vec3(frame.position.x, frame.position.y, frame.position.z));
 		transform = glm::scale(transform, glm::vec3(frame.scale.x, frame.scale.y, frame.scale.z));
-		// Вращение по X
+		// Р’СЂР°С‰РµРЅРёРµ РїРѕ X
 		transform = glm::rotate(transform, frame.rotation.x, glm::vec3(1.0f, 0.0f, 0.0f));
-		// Вращение по Y
+		// Р’СЂР°С‰РµРЅРёРµ РїРѕ Y
 		transform = glm::rotate(transform, frame.rotation.y, glm::vec3(0.0f, 1.0f, 0.0f));
-		// Вращение по Z
+		// Р’СЂР°С‰РµРЅРёРµ РїРѕ Z
 		transform = glm::rotate(transform, frame.rotation.z, glm::vec3(0.0f, 0.0f, 1.0f));
-		if (frame.lookAtCamera && !viewIs2d) transform *= view3d.GetGlmRotation();
-		
+		if (frame.lookAtCamera && viewDim == View::Dimension::_3D) transform *= glm::mat4_cast(view.GetGlmQuaternion());
+
 		std::shared_ptr<Shader> shader;
-		if (frame.va) {
+		if (frame.vaa->HasFormat(VertexFormat::Position2D)) {
 			shader = RenderStates::GetDefaultShader();
 		}
 		else {
@@ -1421,15 +1710,10 @@ void EditorCamera::DrawDraft(Draft const& draft)
 		}
 
 		shader->Use();
-		shader->SetUniform("model", transform);
-		
-		if (viewIs2d)
-		{
-			shader->SetUniform("projview", view2d_mat);
-		}
-		else {
-			shader->SetUniform("projview", view3d_mat);
-		}
+		shader->SetUniform("u_model", transform);
+		shader->SetUniform("u_projview", view_mat);
+		shader->SetUniform("u_proj", view.GetProjectionMatrix());
+		shader->SetUniform("u_view", view.GetViewMatrix());
 
 		if (frame.texture) {
 			frame.texture->Bind();
@@ -1438,12 +1722,37 @@ void EditorCamera::DrawDraft(Draft const& draft)
 			defaultTexture->Bind();
 		}
 
-		if (frame.va) {
-			frame.va->Draw();
-		}
-		else {
-			frame.va3d->Draw();
-		}
+		frame.vaa->Draw();
+	}
+	renderTarget->BindAsRenderTarget(false);
+}
+
+void EditorCamera::DrawDraft()
+{
+	auto& defaultTexture = RenderStates::GetDefaultTexture();
+
+	renderTarget->BindAsRenderTarget();
+
+	//static glm::mat4 transform{ glm::translate(glm::mat4(1), {50, 50, 0})};
+	static glm::mat4 transform{glm::mat4(1)};
+
+	glm::mat4 view_mat = view.GetProjectionMatrix() * view.GetViewMatrix();
+
+	std::shared_ptr<Shader> shader = RenderStates::GetDefaultShader3D();
+	shader->Use();
+	shader->SetUniform("u_model", transform);
+	shader->SetUniform("u_projview", view_mat);
+
+	glActiveTexture(GL_TEXTURE0);
+	defaultTexture->Bind();
+
+	for (auto& [key, frame] : Draft::frameMap)
+	{
+		//frame.vaa->SetPrimitiveType(key);
+		frame.vaa->Draw();
+	}
+	for (auto& [k, v] : Draft::frameMap) {
+		v.vaa->Clear();
 	}
 	renderTarget->BindAsRenderTarget(false);
 }
@@ -1452,87 +1761,234 @@ void EditorCamera::DrawControls()
 {
 	if (Hierarchy::selectedObject.expired()) return;
 
-	if(!viewIs2d)
+	std::shared_ptr<GameObject> object = Hierarchy::selectedObject.lock();
+	auto& transform = object->transform;
+	auto viewDim = view.GetDimension();
+	
+	//Draft::InitFrameMap();
+	if (editorCamera_i == 0)
 	{
-		std::shared_ptr<GameObject> object = Hierarchy::selectedObject.lock();
-		auto& transform = object->transform;
-		const Vector3 obj_center = transform->GetGlobalPosition3D();
-		const Vector3 cam_center = view3d.GetPosition();
-		auto size = transform->GetSize3D();
-		float length = sqrtf((cam_center - obj_center).Length());
-		const float axis_len = objectTransformer.axis_length * objectTransformer.axis_camera_scale * length;
-		const float axis_w = objectTransformer.axis_width * objectTransformer.axis_camera_scale * length;
-
+		if (viewDim == View::Dimension::_3D)
 		{
-			Draft d;
+			const Vector3 obj_center = transform->GetGlobalPosition3D();
+			const Vector3 cam_center = view.GetPosition();
+			auto size = transform->GetSize3D();
+			float length = sqrtf((cam_center - obj_center).Length());
+			const float axis_len = objectTransformer.axis_length * objectTransformer.axis_camera_scale * length;
+			const float axis_w = objectTransformer.axis_width * objectTransformer.axis_camera_scale * length;
 
-			// X
-			d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 1.0f));
-			d.DrawLine(obj_center, axis_len, Vector3(0,0,0), axis_w);
+			{
+				Draft d;
 
-			// Y
-			d.SetColor(RGBA(0.1f, 1.0f, 0.1f, 1.0f));
-			d.DrawLine(obj_center, axis_len, Vector3(0,0,90), axis_w);
-			
-			// Z
-			d.SetColor(RGBA(0.1f, 0.1f, 1.0f, 1.0f));
-			d.DrawLine(obj_center, axis_len, Vector3(0,-90,0), axis_w);
+				// X
+				d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 1.0f));
+				d.DrawLine(obj_center, axis_len, Vector3(0, 0, 0), axis_w);
 
-			// Center
-			d.SetColor(RGBA(.5f, 0.5f, 0.5f, 1.0f));
-			d.DrawCube(obj_center, Vector3(axis_w+1));
+				// Y
+				d.SetColor(RGBA(0.1f, 1.0f, 0.1f, 1.0f));
+				d.DrawLine(obj_center, axis_len, Vector3(0, 0, 90), axis_w);
 
-			DrawDraft(d);
+				// Z
+				d.SetColor(RGBA(0.1f, 0.1f, 1.0f, 1.0f));
+				d.DrawLine(obj_center, axis_len, Vector3(0, -90, 0), axis_w);
+
+				// Center
+				d.SetColor(RGBA(.5f, 0.5f, 0.5f, 1.0f));
+				d.DrawCube(obj_center, Vector3(axis_w + 1));
+
+				DrawDraft(d);
+			}
 		}
+		else {
+			const Vector2 obj_center = transform->GetGlobalPosition();
+			const Vector2 cam_center = view.GetPosition2D();
+			const Vector2 size = transform->GetSize();
+			//float length = sqrtf((cam_center - obj_center).Length());
+			float length = 20.f / view.GetScale();
+			const float axis_len = objectTransformer.axis_length * objectTransformer.axis_camera_scale * length;
+			const float axis_w = objectTransformer.axis_width * objectTransformer.axis_camera_scale * length;
 
+			{
+				Draft d;
+
+				// X
+				d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 0.6f));
+				d.DrawLine(obj_center, axis_len, 0, axis_w);
+
+				// Y
+				d.SetColor(RGBA(0.1f, 1.0f, 0.1f, 0.6f));
+				d.DrawLine(obj_center, axis_len, 90, axis_w);
+
+				// Center
+				d.SetColor(RGBA(.5f, 0.5f, 0.5f, 0.8f));
+				d.DrawRect(obj_center, Vector3(axis_w + 1));
+
+				DrawDraft(d);
+			}
+		}
+	}
+	else if (editorCamera_i == 1)
+	{
+		if (viewDim == View::Dimension::_3D)
 		{
+			const Vector3 obj_center = transform->GetGlobalPosition3D();
+			const Vector3 cam_center = view.GetPosition();
+			const Vector3 size = transform->GetSize3D();
+			float length = sqrtf((cam_center - obj_center).Length());
+			const float axis_len = objectTransformer.axis_length * objectTransformer.axis_camera_scale * length;
+			const float axis_w = objectTransformer.axis_width * objectTransformer.axis_camera_scale * length;
+			Vector3 cam_angle_pos = cam_center - obj_center;
+			int __x__ = signbit(cam_angle_pos.x); 
+			int __y__ = signbit(cam_angle_pos.y);
+			int __z__ = signbit(cam_angle_pos.z);
+			float __x_angle_start = __z__ ? 0 : 180;
+			float __y_angle_start = __x__ ? 180 : 0;
+			float __z_angle_start = __x__ ? 180 : 0;
+			float __x_angle_end = __x_angle_start + (__z__ ? 1 : -1) * (__y__ ? -90 : 90);
+			float __y_angle_end = __y_angle_start + (__x__ ? -1 : 1) * (__z__ ? -90 : 90);
+			float __z_angle_end = __z_angle_start + (__x__ ? -1 : 1) * (__y__ ? -90 : 90);
+
+			{
+				Draft d;
+
+				// X
+				d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 0.7f));
+				d.DrawSegmentX(obj_center, axis_len, __x_angle_start, __x_angle_end, axis_len - axis_w, 64);
+				
+				// Y
+				d.SetColor(RGBA(0.1f, 1.0f, 0.1f, 0.7f));
+				d.DrawSegmentY(obj_center, axis_len, __y_angle_start, __y_angle_end, axis_len - axis_w, 64);
+				
+				// Z
+				d.SetColor(RGBA(0.1f, 0.1f, 1.0f, 0.7f));
+				d.DrawSegmentZ(obj_center, axis_len, __z_angle_start, __z_angle_end, axis_len - axis_w, 64);
+
+				// X
+				d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 0.1f));
+				d.DrawSegmentX(obj_center, axis_len, __x_angle_start, __x_angle_end, 0, 64);
+
+				// Y
+				d.SetColor(RGBA(0.1f, 1.0f, 0.1f, 0.1f));
+				d.DrawSegmentY(obj_center, axis_len, __y_angle_start, __y_angle_end, 0, 64);
+
+				// Z
+				d.SetColor(RGBA(0.1f, 0.1f, 1.0f, 0.1f));
+				d.DrawSegmentZ(obj_center, axis_len, __z_angle_start, __z_angle_end, 0, 64);
+
+
+				Vector3 angle = transform->GetRotation3D() / std::numbers::pi_v<float> *180;
+				{// X
+					d.SetColor(HSVA(angle.x / 360.f, 1.f, 1.0f, 0.7f));
+					float a = signbit(angle.x) ? (std::max(-360.f, angle.x)) : (std::min(360.f, angle.x));
+					d.DrawSegmentWithFixedCountX(obj_center, axis_len - axis_w, 0, a, axis_len - axis_w - axis_w * 2, 64);
+				}
+				{// Y
+					d.SetColor(HSVA(angle.y / 360.f, 1.f, 1.0f, 0.7f));
+					float a = signbit(angle.y) ? (std::max(-360.f, angle.y)) : (std::min(360.f, angle.y));
+					d.DrawSegmentWithFixedCountY(obj_center, axis_len - axis_w, 0, a, axis_len - axis_w - axis_w * 2, 64);
+				}
+				{// Z
+					d.SetColor(HSVA(angle.z / 360.f, 1.f, 1.0f, 0.7f));
+					float a = signbit(angle.z) ? (std::max(-360.f, angle.z)) : (std::min(360.f, angle.z));
+					d.DrawSegmentWithFixedCountZ(obj_center, axis_len - axis_w, 0, a, axis_len - axis_w - axis_w * 2, 64);
+				}
+				DrawDraft(d);
+			}
+		}
+		else {
+			const Vector3 obj_center = transform->GetGlobalPosition3D();
+			const Vector2 cam_center = view.GetPosition2D();
+			const Vector2 size = transform->GetSize();
+			//float length = sqrtf((cam_center - obj_center).Length());
+			float length = 20.f / view.GetScale();
+			const float axis_len = objectTransformer.axis_length * objectTransformer.axis_camera_scale * length;
+			const float axis_w = objectTransformer.axis_width * objectTransformer.axis_camera_scale * length;
+
+			{
+				Draft d;
+
+				d.SetColor(RGBA(1.0f, 0.1f, 0.1f, 0.6f));
+				d.DrawSegmentZ(obj_center, axis_len, 0, 360, axis_len - axis_w, 64);
+
+				float angle = transform->GetRotation() / std::numbers::pi_v<float> * 180;
+				d.SetColor(HSVA(angle / 360.f, 1.f, 1.0f, 0.7f));
+				float a = signbit(angle) ? (std::max(-360.f, angle)) : (std::min(360.f, angle));
+				d.DrawSegmentWithFixedCountZ(obj_center, axis_len - axis_w, 0, a, axis_len - axis_w - axis_w*2, 64);
+
+				DrawDraft(d);
+			}
+		}
+	}
+	else if (editorCamera_i == 2)
+	{
+		if (viewDim == View::Dimension::_3D) {
+
+			const Vector3 obj_center = transform->GetGlobalPosition3D();
+			const Vector3 size = transform->GetSize3D();
+
 			Draft d;
 			d.SetColor(RGBA::Red);
 			d.DrawCubeFrame(obj_center, size + 1);
-
+		
 			glLineWidth(2);
-
+		
 			glEnable(GL_DEPTH_TEST);
 			DrawDraft(d);
 			glDisable(GL_DEPTH_TEST);
-
+		
 			glLineWidth(1);
 		}
 
+		else {
+
+			const Vector2 obj_center = transform->GetGlobalPosition3D();
+			const Vector2 size = transform->GetSize3D();
+
+			Draft d;
+			d.SetColor(RGBA::Red);
+			d.DrawRectFrame(obj_center, size + 1);
 		
+			glLineWidth(2);
+		
+			glEnable(GL_DEPTH_TEST);
+			DrawDraft(d);
+			glDisable(GL_DEPTH_TEST);
+		
+			glLineWidth(1);
+		}
 	}
 
 }
 
 void EditorCamera::SetterHeight(float h)
 {
-	view2d.SetHeight(h);
-	GetGameObject()->transform->SetSize(view2d.GetSize());
+	view.SetHeight(h);
+	//GetGameObject()->transform->SetSize(view.GetSize());
 }
 
 float EditorCamera::GetterHeight()
 {
-	return view2d.GetHeight();
+	return view.GetHeight();
 }
 
 void EditorCamera::SetterRotation(float r)
 {
-	view2d.SetRotation(r);
+	view.SetRotation(r);
 }
 
 float EditorCamera::GetterRotation()
 {
-	return view2d.GetRotation();
+	return view.GetRotationZ();
 }
 
 void EditorCamera::SetterScale(float s)
 {
-	view2d.SetScale(s);
+	view.SetScale(s);
 }
 
 float EditorCamera::GetterScale()
 {
-	return view2d.GetScale();
+	return view.GetScale();
 }
 
 ObjectTransformer::Axes operator|(ObjectTransformer::Axis left, ObjectTransformer::Axis right)
@@ -1544,3 +2000,144 @@ ObjectTransformer::Axes operator|(ObjectTransformer::Axes left, ObjectTransforme
 {
 	return left | ObjectTransformer::Axes(right);
 }
+
+//DepthBuffer::DepthBuffer(GLsizei width, GLsizei height) :
+//	width(width), height(height)
+//{
+//	// --- СЃРѕР·РґР°С‘Рј framebuffer ---
+//	glGenFramebuffers(1, &fbo);
+//	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+//
+//	// --- СЃРѕР·РґР°С‘Рј С‚РµРєСЃС‚СѓСЂСѓ РіР»СѓР±РёРЅС‹ ---
+//	glGenTextures(1, &depthTex);
+//	glBindTexture(GL_TEXTURE_2D, depthTex);
+//	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F,
+//		width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+//
+//	// С„РёР»СЊС‚СЂР°С†РёСЏ Р±РµР· РёРЅС‚РµСЂРїРѕР»СЏС†РёРё (С‚РѕС‡РЅРѕРµ С‡С‚РµРЅРёРµ РіР»СѓР±РёРЅС‹)
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+//
+//	// --- РїСЂРёРєСЂРµРїР»СЏРµРј С‚РµРєСЃС‚СѓСЂСѓ Рє framebuffer ---
+//	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+//		GL_TEXTURE_2D, depthTex, 0);
+//
+//	// РЅРµ РёСЃРїРѕР»СЊР·СѓРµРј С†РІРµС‚РЅРѕР№ Р±СѓС„РµСЂ
+//	glDrawBuffer(GL_NONE);
+//	glReadBuffer(GL_NONE);
+//
+//	// --- РїСЂРѕРІРµСЂРєР° СЃС‚Р°С‚СѓСЃР° С„СЂРµР№РјР±СѓС„РµСЂР° ---
+//	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+//	{
+//		fprintf(stderr, "[DepthBuffer] РћС€РёР±РєР°: Framebuffer РЅРµРїРѕР»РЅС‹Р№!\n");
+//	}
+//
+//	// --- СЃР±СЂР°СЃС‹РІР°РµРј Р±РёРЅРґРёРЅРі ---
+//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//	glBindTexture(GL_TEXTURE_2D, 0);
+//}
+//
+//void DepthBuffer::Resize(GLsizei width, GLsizei height) 
+//{
+//	if (width == this->width && height == this->height)
+//		return;
+//
+//	this->width = width;
+//	this->height = height;
+//
+//	if (depthTex != 0)
+//		glDeleteTextures(1, &depthTex);
+//
+//	// РЎРѕР·РґР°С‘Рј Р·Р°РЅРѕРІРѕ
+//	glGenTextures(1, &depthTex);
+//	glBindTexture(GL_TEXTURE_2D, depthTex);
+//	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F,
+//		width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+//
+//	// Р•СЃР»Рё depth buffer РїСЂРёРєСЂРµРїР»С‘РЅ Рє СЃРІРѕРµРјСѓ FBO
+//	if (fbo != 0)
+//	{
+//		glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+//		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+//			GL_TEXTURE_2D, depthTex, 0);
+//		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//	}
+//}
+//
+//void DepthBuffer::Update(GLuint tex)
+//{
+//	glBindFramebuffer(GL_READ_FRAMEBUFFER, tex);           // С‡РёС‚Р°РµРј РёР· С‚РµРєСѓС‰РµРіРѕ (СЌРєСЂР°РЅР°)
+//	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo); // Р·Р°РїРёСЃС‹РІР°РµРј РІ FBO СЃ С‚РІРѕРµР№ depth-С‚РµРєСЃС‚СѓСЂРѕР№
+//
+//	glBlitFramebuffer(0, 0, width, height,
+//		0, 0, width, height,
+//		GL_DEPTH_BUFFER_BIT,
+//		GL_NEAREST);
+//
+//	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//}
+//
+//void DepthBuffer::Draw(std::shared_ptr<RenderTexture> renderTarget) {
+//	renderTarget->BindAsRenderTarget();
+//
+//	glDisable(GL_DEPTH_TEST);
+//	glDepthMask(GL_FALSE);
+//
+//	shader->Use();
+//	//shader->SetUniform("uDepthTex", depthTex);
+//	glActiveTexture(GL_TEXTURE0);
+//	glBindTexture(GL_TEXTURE_2D, depthTex);
+//
+//	std::shared_ptr<VertexAdvanced> va = std::make_shared<VertexAdvanced>(PrimitiveType::Triangles);
+//	auto vb_pos = VertexBuffer<Vector3>::Create(VertexFormat::Position);
+//	auto vb_col = VertexBuffer<Vector2>::Create(VertexFormat::UV);
+//	va->Add(vb_pos);
+//	va->Add(vb_col);
+//
+//	vb_pos->Append({ -1.f, 1.f, -1.f });
+//	vb_pos->Append({ 1.f, 1.f, -1.f });
+//	vb_pos->Append({ 1.f, -1.f, -1.f });
+//	//vb_pos->Append({ -1.f, -1.f, -1.f });
+//
+//	vb_col->Append({ 0, 0 });
+//	vb_col->Append({ 1, 0 });
+//	vb_col->Append({ 1, 1 });
+//	//vb_col->Append({ 0, 1 });
+//
+//	va->Draw();
+//
+//	glDepthMask(GL_TRUE);
+//	renderTarget->BindAsRenderTarget(false);
+//}
+
+CLASSREGISTER1CPP(EditorCamera)
+ADDBASES(GraphicComponent)
+
+DEFINEMETHOD(SetterHeight)
+DEFINEMETHOD(GetterHeight)
+DEFINEMETHOD(SetterRotation)
+DEFINEMETHOD(GetterRotation)
+DEFINEMETHOD(SetterScale)
+DEFINEMETHOD(GetterScale)
+//DEFINEMETHOD(SetterRenderTarget)
+//DEFINEMETHOD(GetterRenderTarget)
+
+DEFINEVAR(renderTarget)
+
+DEFINESTATICVARSETTERGETTER(height, SetterHeight, GetterHeight)
+DEFINESTATICVARSETTERGETTER(rotation, SetterRotation, GetterRotation)
+DEFINESTATICVARSETTERGETTER(scale, SetterScale, GetterScale)
+//DEFINESTATICVARSETTERGETTER(targetToDraw, SetterRenderTarget, GetterRenderTarget)
+
+DEFINEVAR(target)
+DEFINEVAR(depth)
+DEFINEVAR(bgColor)
+DEFINEVAR(gridVisible)
+
+CLASSREGISTER2CPP

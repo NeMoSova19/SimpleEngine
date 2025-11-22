@@ -2,16 +2,18 @@
 #include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Core/Vector2.hpp>
 
-struct Rect
+struct ENGINE_API Rect
 {
 	Rect() = default;
-	Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
-	Rect(Vector2 left_top, Vector2 right_bottom) : left(left_top.x), top(left_top.y), right(right_bottom.x), bottom(right_bottom.y) {}
-	Vector2 LeftTop() const { return { left, top }; }
-	Vector2 RightBottom() const { return { right, bottom }; }
-	Vector2 Plus() const { return { right + left, bottom + top }; }
-	Vector2 Minus() const { return { right - left, bottom - top }; }
-	bool IsZero() const { return !(left || top || right || bottom); }
+	Rect(float left, float top, float right, float bottom);
+	Rect(Vector2 left_top, Vector2 right_bottom);
+	Vector2 LeftTop() const;
+	Vector2 RightBottom() const;
+	Vector2 Plus() const;
+	Vector2 Minus() const;
+	bool IsZero() const;
+	bool Contains(Vector2 const& point) const;
+
 	float left{ 0 }, top{ 0 }, right{ 0 }, bottom{ 0 };
 
 	CLASSREGISTER1(Rect)

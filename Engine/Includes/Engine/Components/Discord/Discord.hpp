@@ -3,7 +3,7 @@
 #include <Discord/discord.h>
 #pragma comment (lib, "discord.lib")
 
-struct Discord : public Component {
+struct ENGINE_API Discord : public Component {
 	
 	bool isInitialized{ false };
 

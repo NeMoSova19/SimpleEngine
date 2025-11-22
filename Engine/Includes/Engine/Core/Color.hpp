@@ -7,7 +7,7 @@
 
 struct RGBA;
 
-struct HSVA
+struct ENGINE_API HSVA
 {
 	float h{ 0.f }, s{ 1.f }, v{ 1.f }, a{ 1.f }; // 0..1
 
@@ -51,7 +51,7 @@ struct HSVA
 };
 
 
-struct RGBA
+struct ENGINE_API RGBA
 {
 	float r{ 1.f }, g{ 1.f }, b{ 1.f }, a{ 1.f }; // 0..1
 

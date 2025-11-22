@@ -1,46 +1,37 @@
 #include <Engine/Components/2D/Image.hpp>
 #include <Engine/Core/ITransform.hpp>
 #include <Engine/Core/GameObject.hpp>
+#include <Engine/Graphics/Shader.hpp>
 
-
-void Image::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates& rs)
+void Image::OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates& rs)
 {
-	va->SetPrimitiveType(PrimitiveType::TriangleFan);
-	va->Resize(4);
+	vaa->SetPrimitiveType(PrimitiveType::TriangleFan);
+	auto vb_pos = VertexBuffer<Vector2>::Create(VertexFormat::Position2D, 4);
+	auto vb_col = VertexBuffer<RGBA>::Create(VertexFormat::Color, 4);
+	auto vb_uv = VertexBuffer<Vector2>::Create(VertexFormat::UV, 4);
+	vaa->Add(vb_pos);
+	vaa->Add(vb_col);
+	vaa->Add(vb_uv);
 
 	auto& transform = GetGameObject()->transform;
 	auto posByPivot = transform->GetPosition(ITransform::Type::Global);
 	auto size_2 = transform->GetSize() / 2.f;
 
-	(*va)[0].position = posByPivot - size_2;
-	(*va)[1].position = posByPivot + Vector2(size_2.x, -size_2.y);
-	(*va)[2].position = posByPivot + size_2;
-	(*va)[3].position = posByPivot + Vector2(-size_2.x, size_2.y);
+	vb_pos->Set(0, posByPivot - size_2);
+	vb_pos->Set(1, posByPivot + Vector2(size_2.x, -size_2.y));
+	vb_pos->Set(2, posByPivot + size_2);
+	vb_pos->Set(3, posByPivot + Vector2(-size_2.x, size_2.y));
 
-	(*va)[0].color = (*va)[1].color = (*va)[2].color = (*va)[3].color = col;
+	vb_col->Resize(4, col);
 
 	rs.texture = texture;
 	rs.shader = shader;
-	rs.material = material;
-	
-	//float
-	//	a = sourceImage.topLeft.x,
-	//	b = sourceImage.topLeft.y,
-	//	c = sourceImage.bottomRight.x,
-	//	d = sourceImage.bottomRight.y;
-	//Vector2 ts = rs.texture->getSize();
-	//
-	//va[0].texCoords = { a, b };
-	//va[1].texCoords = { ts.x - c, b };
-	//va[2].texCoords = { ts.x - c, ts.y - d };
-	//va[3].texCoords = { a, ts.y - d };
+	//rs.material = material;
 
-	(*va)[0].uv = { 0,0 };
-	(*va)[1].uv = { 1,0 };
-	(*va)[2].uv = { 1,1 };
-	(*va)[3].uv = { 0,1 };
-
-	va->Update();
+	vb_uv->Set(0, { 0,0 });
+	vb_uv->Set(1, { 1,0 });
+	vb_uv->Set(2, { 1,1 });
+	vb_uv->Set(3, { 0,1 });
 }
 
 void Image::SetColor(RGBA color)
@@ -57,3 +48,13 @@ Vector2 Image::GetImageSize()
 {
 	return 0; // sourceImage.texture.getSize();
 }
+
+CLASSREGISTER1CPP(Image)
+PATHFORCOMPONENT("2D/")
+ADDBASES(GraphicComponent)
+DEFINEVAR(col)
+DEFINEVAR(texture)
+DEFINEVAR(shader)
+//DEFINEVAR(material)
+//DEFINEVAR(sourceImage)
+CLASSREGISTER2CPP

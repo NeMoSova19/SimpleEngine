@@ -2,7 +2,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Core/Component.hpp>
 
-struct RigidBody : Component {
+struct ENGINE_API RigidBody : Component {
 
 	// масса
 	float mass{ 1.f };

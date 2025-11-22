@@ -10,7 +10,7 @@ void Sprite::OnEditable(EditData state)
 	var[3].position = GetGameObject()->transform->GetPosition(ITransform::Type::Global, ITransform::Point::LD);*/
 }
 
-void Sprite::OnDraw(std::shared_ptr<Vertex2DArray>& va, RenderStates&)
+void Sprite::OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&)
 {
 	//if (anim_time != 0) {
 	//	total_anim_time += Time::GetDeltaTime();
@@ -149,3 +149,15 @@ void Sprite::upd()
 	//this->var[2].texCoords = { c*w+w, r*h+h };
 	//this->var[3].texCoords = { c*w, r*h+h };
 }
+
+CLASSREGISTER1CPP(Sprite)
+PATHFORCOMPONENT("2D/")
+ADDBASES(GraphicComponent)
+DEFINEVAR(col)
+DEFINEVAR(image_path)
+DEFINEVAR(anim_time)
+DEFINEVAR(total_anim_time)
+DEFINEVAR(column_count)
+DEFINEVAR(row_count)
+DEFINEVAR(number)
+CLASSREGISTER2CPP

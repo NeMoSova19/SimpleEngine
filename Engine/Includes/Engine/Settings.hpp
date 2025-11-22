@@ -1,15 +1,19 @@
 #pragma once
 
-
-#if 0
-	#ifdef VISUALIZER_EXPORTS
-	#define VISUALIZER_DLL __declspec(dllexport)
+#ifdef ENGINE_API
+#undef  ENGINE_API
+#define ENGINE_API __declspec(dllexport)
 	
-	#else								 
-	#define VISUALIZER_DLL __declspec(dllimport)
-	#endif
+#else								 
+#define ENGINE_API __declspec(dllimport)
 
-#else
-	#define VISUALIZER_DLL
+#endif
+
+#ifdef ENCODING_API
+#undef  ENCODING_API
+#define ENCODING_API __declspec(dllexport)
+
+#else								 
+#define ENCODING_API __declspec(dllimport)
 
 #endif

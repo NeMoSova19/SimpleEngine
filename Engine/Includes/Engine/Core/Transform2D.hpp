@@ -4,7 +4,7 @@
 #include <Engine/Core/ITransform.hpp>
 
 
-struct Anchor2D
+struct ENGINE_API Anchor2D
 {
 	Anchor2D() = default;
 	Anchor2D(float min_x, float min_y, float max_x, float max_y) : Minimum(min_x, min_y), Maximum(max_x, max_y) {}
@@ -85,7 +85,7 @@ struct Anchor2D
 
 struct Transform3D;
 
-struct Transform2D : public ITransform
+struct ENGINE_API Transform2D : public ITransform
 {   
 	friend Transform3D;
 
@@ -109,6 +109,9 @@ struct Transform2D : public ITransform
 	void SetGlobalX(float x) override;
 	void SetGlobalY(float y) override;
 	void SetGlobalZ(float z) override;
+
+	void SetRotation(float oz) override;
+	void SetRotation(Vector3 oxyz) override;
 
 	void SetBorderPosition(Vector2 const& p, Type type = Type::Local, Point your_point = Point::CC, Point parent_point = Point::CC) override;
 	void SetGlobalBorderPosition(Vector2 const& p, Point your_point = Point::CC, Point parent_point = Point::CC) override;
@@ -242,8 +245,8 @@ struct Transform2D : public ITransform
 	Anchor3D GetRawAnchor3D() override;
 
 private:
-	Vector2 pos;
-	Vector2 size{ 100.f };
+	Vector2 pos{ 0.f };
+	Vector2 size{ 0.f };
 	float rotation{ 0.f };
 	Anchor2D anchor;
 	Vector2 pivot{ 0.5f };

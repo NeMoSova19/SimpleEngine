@@ -1,16 +1,6 @@
 #pragma once
 #include <bitset>
-
-#ifndef STATISTICS_DLL
-
-#ifdef STATISTICS_EXPORTS
-#define STATISTICS_DLL __declspec(dllexport)
-
-#else								 
-#define STATISTICS_DLL __declspec(dllimport)
-#endif
-
-#endif
+#include <Statistics/Settings.hpp>
 
 class IO_Info
 {
@@ -19,8 +9,8 @@ public:
     using PDH_COUNTER = void*;
     using PDH_HQUERY = void*;
     
-    STATISTICS_DLL static IObytes BytesRead();
-    STATISTICS_DLL static IObytes BytesWritten();
+    STATISTICS_API static IObytes BytesRead();
+    STATISTICS_API static IObytes BytesWritten();
 
 private:
     static void TryUpdate(size_t pos);
@@ -34,7 +24,7 @@ private:
         PDH_COUNTER io_write{ 0 };
     } m_pdh_counters{};
 
-    STATISTICS_DLL static inline struct _
+    STATISTICS_API static inline struct _
     {
         _();
         ~_();

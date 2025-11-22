@@ -2,19 +2,12 @@
 #include <string>
 #include <vector>
 #include <bitset>
+#include <Statistics/Settings.hpp>
 
-#ifndef STATISTICS_DLL
+#pragma warning(push)
+#pragma warning(disable : 4251)
 
-#ifdef STATISTICS_EXPORTS
-#define STATISTICS_DLL __declspec(dllexport)
-
-#else								 
-#define STATISTICS_DLL __declspec(dllimport)
-#endif
-
-#endif
-
-class CPU_Intel
+class STATISTICS_API CPU_Intel
 {
 public:
     using CPUname = std::string;
@@ -38,24 +31,24 @@ public:
 
 public:
     // ------------> STATIC <------------                   // status
-    STATISTICS_DLL static const CPUname&   Name();                         //   ok
-    STATISTICS_DLL static const CPUname&   Vendor();                       //   ok
-    STATISTICS_DLL static const CPUcount&  NumberOfThreads();              //   ok
-    STATISTICS_DLL static const CPUcount&  NumberOfCores();                //   ok
+    static const CPUname&   Name();                         //   ok
+    static const CPUname&   Vendor();                       //   ok
+    static const CPUcount&  NumberOfThreads();              //   ok
+    static const CPUcount&  NumberOfCores();                //   ok
                                                         
     // ---------> For Processor <--------               
-    STATISTICS_DLL static CPUtemp   OverallTemperature();                  //   ok
-    STATISTICS_DLL static CPUfreq   OverallFrequency();                    //   ok
-    STATISTICS_DLL static CPUload   OverallLoad();                         //   ok but maybe more than 100
-    //STATISTICS_DLL static CPUload   OverallProcessLoad();                //   
-    STATISTICS_DLL static CPUenergy PackageEnergy();                       //   ok
-    STATISTICS_DLL static CPUenergy IAcoresEnergy();                       //   ok
+    static CPUtemp   OverallTemperature();                  //   ok
+    static CPUfreq   OverallFrequency();                    //   ok
+    static CPUload   OverallLoad();                         //   ok but maybe more than 100
+    //STATISTICS_API static CPUload   OverallProcessLoad();                //   
+    static CPUenergy PackageEnergy();                       //   ok 
+    static CPUenergy IAcoresEnergy();                       //   ok
                                                         
     // -----------> For Core <-----------               
-    STATISTICS_DLL static const vector<CPUtemp>&   CoreTemperature();      //   ok
-    STATISTICS_DLL static const vector<CPUfreq>&   CoreFrequency();        //   ok
-    STATISTICS_DLL static const vector<CPUload>&   CoreLoad();             //   
-    //STATISTICS_DLL static const vector<CPUload>&   CoreProcessLoad();    //   
+    static const vector<CPUtemp>&   CoreTemperature();      //   ok
+    static const vector<CPUfreq>&   CoreFrequency();        //   ok
+    static const vector<CPUload>&   CoreLoad();             //   
+    //STATISTICS_API static const vector<CPUload>&   CoreProcessLoad();    //   
 
 
 private:
@@ -78,9 +71,11 @@ private:
 private:
     //static void TryUpdate(size_t pos);
 
-    STATISTICS_DLL static inline struct _
+    static inline struct _
     {
         _();
         ~_();
     } __init_class__;
 };
+
+#pragma warning(pop)

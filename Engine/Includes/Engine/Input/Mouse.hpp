@@ -2,7 +2,7 @@
 #include <bitset>
 #include <Engine/Core/Vector2.hpp>
 
-struct Mouse
+struct ENGINE_API Mouse
 {
     // названия клавиш мыши
     enum class Button : uint8_t

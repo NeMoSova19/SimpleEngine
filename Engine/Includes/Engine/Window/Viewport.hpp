@@ -1,7 +1,7 @@
 #pragma once
+#include <Engine/Settings.hpp>
 
-
-struct Viewport
+struct ENGINE_API Viewport
 {
 	Viewport() = default;
 	Viewport(float left, float top, float width, float height);

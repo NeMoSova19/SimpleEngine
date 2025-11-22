@@ -5,7 +5,7 @@
 #include <list>
 #include <Engine/Window/Time.hpp>
 
-struct PerformanceProfiler {
+struct ENGINE_API PerformanceProfiler {
 	std::string event;
 	std::chrono::steady_clock::time_point start;
 	

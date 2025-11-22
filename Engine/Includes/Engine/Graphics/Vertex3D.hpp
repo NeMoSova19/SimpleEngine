@@ -5,74 +5,226 @@
 #include <Engine/Core/Color.hpp>
 #include <GL/glew.h>
 #include <vector>
+#include <memory>
 
-struct Vertex3D {
-    Vertex3D() = default;
-    Vertex3D(Vector3 pos);
-    Vertex3D(Vector3 pos, Vector2 uv);
-    Vertex3D(Vector3 pos, Vector2 uv, RGBA col);
-
-    Vector3 position;
-    Vector2 uv;
-    float r{ 1.f }, g{ 1.f }, b{ 1.f }, a{ 1.f };
+enum class VertexFormat : GLuint {
+    Position    = 0,
+    UV          = 1,
+    Color       = 2,
+    Normal      = 3,
+    Position2D  = 4,
+    // ...
 };
 
-struct Vertex3DArray {
-    enum class Usage : GLenum
+
+struct ENGINE_API IVertexBuffer {
+    IVertexBuffer(VertexFormat vf) 
+        :vf(vf) 
+    {
+        glCreateBuffers(1, &VBO); 
+    };
+    virtual ~IVertexBuffer() { glDeleteBuffers(1, &VBO); }
+
+    virtual void Resize(size_t size) = 0;
+
+    virtual void Reserve(size_t size) = 0;
+
+    virtual size_t Size() const = 0;
+
+    GLuint GetVBO() const {
+        return VBO;
+    }
+
+    virtual bool Empty() const = 0;
+
+    virtual const void* Data() const = 0;
+
+    VertexFormat GetVertexFormat() const {
+        return vf;
+    }
+
+    bool GetNeedNormalize() const {
+        return needNormalize;
+    }
+
+    void SetNeedNormalize(bool val) {
+        wasChanged |= needNormalize ^ val;
+        needNormalize = val;
+    }
+
+    bool GetChangedState() const {
+        return wasChanged;
+    }
+
+    void ResetChangedState() {
+        wasChanged = false;
+    }
+
+    virtual size_t GetValueSizeof() const = 0;
+
+protected:
+    GLuint VBO{ 0 };
+    VertexFormat vf;
+    bool wasChanged{ false };
+    bool needNormalize{ false };
+};
+
+template<typename T>
+struct ENGINE_API VertexBuffer : IVertexBuffer
+{
+    VertexBuffer(VertexFormat vf, size_t size = 0) :IVertexBuffer(vf) { data.resize(size); };
+    VertexBuffer(VertexFormat vf, std::vector<T> const& data_) :IVertexBuffer(vf) { Copy(data_); };
+    virtual ~VertexBuffer() { }
+
+    static std::shared_ptr<VertexBuffer<T>> Create(VertexFormat vf, size_t size = 0)
+    {
+        return std::make_shared<VertexBuffer<T>>(vf, size);
+    }
+    static std::shared_ptr<VertexBuffer<T>> Create(VertexFormat vf, std::vector<T> const& data_)
+    {
+        return std::make_shared<VertexBuffer<T>>(vf, data_);
+    }
+
+    size_t GetValueSizeof() const override {
+        return sizeof(T);
+    }
+
+    void Resize(size_t size) override {
+        data.resize(size);
+        wasChanged = true;
+    }
+    
+    void Resize(size_t size, T const& val) {
+        data.resize(size, val);
+        wasChanged = true;
+    }
+
+    void Reserve(size_t size) override {
+        data.reserve(size);
+    }
+
+    size_t Size() const override {
+        return data.size();
+    }
+
+    bool Empty() const override {
+        return data.empty();
+    }
+
+    const void* Data() const override {
+        return data.data();
+    }
+
+    void Set(size_t ind, T const& val) {
+        if (ind > data.size()) return;
+        data[ind] = val;
+        wasChanged = true;
+    }
+
+    void Set(size_t ind, T && val) {
+        if (ind > data.size()) return;
+        data[ind] = val;
+        wasChanged = true;
+    }
+
+    T const& At(size_t ind) {
+        return data.at(ind);
+    }
+
+    void Append(T const& val) {
+        data.emplace_back(val);
+        wasChanged = true;
+    }
+
+    void Append(T && val) {
+        data.emplace_back(val);
+        wasChanged = true;
+    }
+
+    void Swap(std::vector<T>& val) {
+        data.swap(val);
+        wasChanged = true;
+    }
+
+    void Copy(std::vector<T> const& val) {
+        data = val;
+        wasChanged = true;
+    }
+
+    void Copy(std::vector<T> && val) {
+        data = val;
+        wasChanged = true;
+    }
+
+private:
+    std::vector<T> data;
+};
+
+
+struct ENGINE_API VertexAdvanced {
+    //VertexBuffer<Vector3> position  { VertexFormat::Position}; // обязательный
+    //VertexBuffer<Vector3> normal    { VertexFormat::Normal };  // опц. в будущем будут убраны
+    //VertexBuffer<RGBA> color        { VertexFormat::Color};
+    //VertexBuffer<Vector2> uv        { VertexFormat::UV };
+
+    enum Usage : GLenum
     {
         Stream = GL_STREAM_DRAW,  //!< Constantly changing data
         Dynamic = GL_DYNAMIC_DRAW, //!< Occasionally changing data
         Static = GL_STATIC_DRAW   //!< Rarely changing data
     };
 
-    Vertex3DArray(Vertex3DArray const& copy) = delete;
-    Vertex3DArray();
-    Vertex3DArray(size_t s);
-    Vertex3DArray(PrimitiveType t);
-    Vertex3DArray(size_t s, PrimitiveType t);
-    ~Vertex3DArray();
+    VertexAdvanced(VertexAdvanced const& copy) = delete;
+    VertexAdvanced();
+    VertexAdvanced(PrimitiveType t);
+    ~VertexAdvanced();
 
-    void SetUsage(Usage use);
-
-    Usage GetUsage() const;
-
-    void Resize(size_t ns);
+    static std::shared_ptr<VertexAdvanced> Create(PrimitiveType t = PrimitiveType::Triangles);
 
     void Clear();
 
-    void Append(const Vertex3D& vertex);
-    void Append(Vertex3D&& vertex);
-    void SetVertexes(std::vector<Vertex3D>& idx);
-
-    // Обновляет VBO и привязанные атрибуты
-    void Update();
-
-    // Устанавливает индексы для EBO и обновляет его данные
-    void SetIndices(const std::vector<GLuint>& idx);
-    void SetIndices(std::vector<GLuint>&& idx);
-
-    // Обновляет данные индексов (EBO)
-    void UpdateIndices();
-
-    Vertex3D& operator[](size_t i);
-
-    size_t Size() const;
-
-    bool Empty() const noexcept;
-
     void SetPrimitiveType(PrimitiveType t);
 
-    PrimitiveType GetPrimitiveType() const;
+    bool Empty() const;
 
-    void Draw() const;
+    void Draw();
+
+    void Reset();
+
+    bool HasFormat(VertexFormat vf);
+    std::shared_ptr<IVertexBuffer> Get(VertexFormat vf);
+    void Add(std::shared_ptr<IVertexBuffer> vb);
+    template<class T>
+    void Add(std::shared_ptr<T> vb) {
+        std::shared_ptr<IVertexBuffer> temp = std::dynamic_pointer_cast<IVertexBuffer>(vb);
+        if (temp) Add(temp);
+    }
+
+    void SetIndices(std::vector<GLuint> inds);
+    void AddIndices(std::vector<GLuint> inds);
 
 private:
-    GLuint VAO;
-    GLuint VBO;
-    GLuint EBO;
-
+    GLuint VAO{ 0 };
+    GLuint EBO{ 0 };
+    bool indicesNeedUpdate{ false };
+    std::map<GLuint, std::shared_ptr<IVertexBuffer>> buffers;
+    size_t size{ 0 };
     Usage usage{ Usage::Static };
     PrimitiveType type{ PrimitiveType::Triangles };
-    std::vector<Vertex3D> arr;
     std::vector<GLuint> indices;
+public:
+    void Update();
+    void UpdateIndices();
 };
+
+//template<typename T>
+//inline std::shared_ptr<VertexBuffer<T>> VertexBuffer<T>::Create(VertexFormat vf, size_t size)
+//{
+//    return std::make_shared<VertexBuffer<T>>(vf, size);
+//}
+//
+//template<typename T>
+//inline std::shared_ptr<VertexBuffer<T>> VertexBuffer<T>::Create(VertexFormat vf, std::vector<T> const& data_)
+//{
+//    
+//}

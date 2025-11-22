@@ -3,7 +3,7 @@
 #include <Engine/Events/Events.hpp>
 #include <Engine/Core/Vector2.hpp>
 
-struct MouseData {
+struct ENGINE_API MouseData {
 	enum class MouseButton : uint8_t // названия клавиш мыши
 	{
 		Left,
@@ -36,11 +36,11 @@ struct MouseData {
 	Vector2 wheel;				// смещение прокрутки
 };
 
-struct IMouseWheelObjectHandler : virtual IBaseEventHandler {
+struct ENGINE_API IMouseWheelObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseWheelObject(MouseData) = 0;
 };
 
-struct IMousePressObjectHandler : virtual IBaseEventHandler {
+struct ENGINE_API IMousePressObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMousePressObject(MouseData) = 0;
 };
 
@@ -48,14 +48,14 @@ struct IMousePressObjectHandler : virtual IBaseEventHandler {
 //	virtual void OnMousePressOutObject(MouseData) = 0;
 //};
 
-struct IMouseReleaseObjectHandler : virtual IBaseEventHandler {
+struct ENGINE_API IMouseReleaseObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseReleaseObject(MouseData) = 0;
 };
 
-struct IMouseEnterObjectHandler : virtual IBaseEventHandler {
+struct ENGINE_API IMouseEnterObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseEnterObject(MouseData) = 0;
 };
 
-struct IMouseLeaveObjectHandler : virtual IBaseEventHandler {
+struct ENGINE_API IMouseLeaveObjectHandler : virtual IBaseEventHandler {
 	virtual void OnMouseLeaveObject(MouseData) = 0;
 };

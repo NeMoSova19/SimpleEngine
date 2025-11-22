@@ -17,7 +17,7 @@ struct StringEventRegister;
 template<IsIBaseEventHandler T>
 struct TypeEventRegister;
 
-struct EventController {
+struct ENGINE_API EventController {
 	friend struct StringEventRegister;
 
 	template<IsIBaseEventHandler T>
@@ -111,6 +111,34 @@ struct EventController {
 	{
 		for (auto& u : SceneManager::GetScenes()) {
 			CallComponents<T>(u->GetRoot(), true, userFuncComponent);
+		}
+	}
+
+	template<class T>
+	static void CallComponentsAndGO(std::shared_ptr<GameObject> go, bool andChilds, std::function<void(std::shared_ptr<GameObject>, std::shared_ptr<T>)> userFuncComponent) {
+		if (!go->GetActive()) return;
+
+		for (auto& [hash, component] : go->GetComponentsRef()) {
+			if (!component->GetActive()) continue;
+
+			auto componentT = std::dynamic_pointer_cast<T>(component);
+
+			if (componentT) {
+				userFuncComponent(go, componentT);
+			}
+		}
+
+		if (andChilds)
+			for (auto& i : go->GetChildren()) {
+				CallComponentsAndGO<T>(i, andChilds, userFuncComponent);
+			}
+	}
+
+	template<class T>
+	static void CallAllComponentsAndGO(std::function<void(std::shared_ptr<GameObject>, std::shared_ptr<T>)> userFuncComponent)
+	{
+		for (auto& u : SceneManager::GetScenes()) {
+			CallComponentsAndGO<T>(u->GetRoot(), true, userFuncComponent);
 		}
 	}
 
@@ -367,7 +395,7 @@ private:
 };
 
 
-struct StringEventRegister {
+struct ENGINE_API StringEventRegister {
 	StringEventRegister(std::string eventName, auto func) : eventName(eventName) {
 		hash = EventController::Subscribe(eventName, func);
 	}
@@ -381,7 +409,7 @@ private:
 };
 
 template<IsIBaseEventHandler T>
-struct TypeEventRegister {
+struct ENGINE_API TypeEventRegister {
 
 	TypeEventRegister(auto func) {
 		hash = EventController::Subscribe<T>(func);

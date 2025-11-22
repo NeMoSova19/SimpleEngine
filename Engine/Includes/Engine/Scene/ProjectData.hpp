@@ -1,13 +1,14 @@
 #pragma once
 #include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Localization/Text.hpp>
-#include <Editor/ProjectData.hpp>
+#include <Engine/Scene/ProjectData.hpp>
 #include <filesystem>
 #include <list>
+#include <Engine/Settings.hpp>
 
 namespace fs = std::filesystem;
 
-struct ProjectData {
+struct ENGINE_API ProjectData {
 	void LoadProject(fs::path const& path);
 	void SaveProject();
 
@@ -29,4 +30,4 @@ struct ProjectData {
 	CLASSREGISTER2
 };
 
-extern ProjectData projectData;
+extern ENGINE_API ProjectData projectData;

@@ -37,7 +37,7 @@
 //	virtual void OnEditableChildren(State) {};
 //};
 
-struct EditData : IBaseEventData {
+struct ENGINE_API EditData : IBaseEventData {
 	enum State {
 		Move,
 		Resize,
@@ -45,12 +45,12 @@ struct EditData : IBaseEventData {
 	} state;
 };
 
-struct ITransformEditableHandler : virtual IBaseEventHandler {
+struct ENGINE_API ITransformEditableHandler : virtual IBaseEventHandler {
 	virtual void OnEditable(EditData) = 0;
 };
-struct ITransformEditableParentHandler : virtual IBaseEventHandler {
+struct ENGINE_API ITransformEditableParentHandler : virtual IBaseEventHandler {
 	virtual void OnEditableParent(EditData) = 0;
 };
-struct ITransformEditableChildrenHandler : virtual IBaseEventHandler {
+struct ENGINE_API ITransformEditableChildrenHandler : virtual IBaseEventHandler {
 	virtual void OnEditableChildren(EditData) = 0;
 };

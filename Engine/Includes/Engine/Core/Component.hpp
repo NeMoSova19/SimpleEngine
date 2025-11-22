@@ -1,17 +1,19 @@
 #pragma once
-#include <Engine/Core/Draft.hpp>
-#include <Engine/Graphics/Vertex2D.hpp>
-#include <Engine/Graphics/Vertex3D.hpp>
-#include <Engine/Graphics/Shader.hpp>
-#include <Engine/Graphics/Texture.hpp>
 #include <Engine/Serialization/Serialization.hpp>
 #include <Engine/Components/Physics/CollisionInfo.hpp>
 #include <Engine/Graphics/RenderStates.hpp>
+#include <Engine/Core/Draft.hpp>
+
+//#include <Engine/Graphics/Vertex2D.hpp>
+//#include <Engine/Graphics/Vertex3D.hpp>
+//#include <Engine/Graphics/Shader.hpp>
+//#include <Engine/Graphics/Texture.hpp>
 
 
 struct GameObject;
+struct VertexAdvanced;
 
-struct Component : public UUIDObject
+struct ENGINE_API Component : public UUIDObject
 {
 	friend struct GameObject;
 
@@ -51,31 +53,37 @@ private:
 	CLASSREGISTER2
 };
 
-struct Camera;
+//struct Camera;
+struct EditorCamera;
 
 
 
-struct GraphicComponent : public virtual Component
+struct ENGINE_API GraphicComponent : public virtual Component
 {
-	friend struct Camera;
+	//friend struct Camera;
 	friend struct EditorCamera;
 
-	virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
-	virtual void OnDraw3D(std::shared_ptr<Vertex3DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
+	//virtual void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
+	//virtual void OnDraw3D(std::shared_ptr<Vertex3DArray>&, RenderStates&) {}; // вызывается для отрисовки сцены				
+	virtual void OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&) {}; // вызывается для отрисовки сцены				
 	virtual void OnDraft(Draft&) {};						 // вызывается для отрисовки в редакторе без запуска программы	
 	virtual void OnGUI() {};								 // вызывается для отрисовки интерфейса ImGui					
 
 protected:
 	RenderStates rs;
-	std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
-	std::shared_ptr<Vertex3DArray> va3d = std::make_shared<Vertex3DArray>();
+	//std::shared_ptr<Vertex2DArray> va = std::make_shared<Vertex2DArray>();
+	//std::shared_ptr<Vertex3DArray> va3d = std::make_shared<Vertex3DArray>();
+	std::shared_ptr<VertexAdvanced> vaa = std::make_shared<VertexAdvanced>();
 	
 private:
-	void GraphicUpdate() {
-		OnDraw(va, rs);
-	}
-	void Graphic3dUpdate() {
-		OnDraw3D(va3d, rs);
+	//void GraphicUpdate() {
+		//OnDraw(va, rs);
+	//}
+	//void Graphic3dUpdate() {
+		//OnDraw3D(va3d, rs);
+	//}
+	void GraphicAdvancedUpdate() {
+		OnDrawAdvanced(vaa, rs);
 	}
 	
 

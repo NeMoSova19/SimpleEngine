@@ -5,11 +5,11 @@
 struct Vector2;
 
 template<class T>
-struct Vector3T {
+struct ENGINE_API Vector3T {
 	T x, y, z;
 };
 
-struct Vector3
+struct ENGINE_API Vector3
 {
 	float x{0}, y{0}, z{0};
 
@@ -55,6 +55,7 @@ struct Vector3
 	Vector3& SetNormalize();
 	// вернет нормализованную копию
 	Vector3 Normalize();
+	Vector3& Round(int n);
 
 	bool IsInvalid() const;
 	bool IsZero() const;

@@ -3,12 +3,12 @@
 #include <Engine/Events/Event.hpp>
 #include <unordered_set>
 
-struct KeysData 
+struct ENGINE_API KeysData
 {
 	std::unordered_set<Keyboard::Key> keys;
 };
 
-struct KeyData {
+struct ENGINE_API KeyData {
 	bool alt;
 	bool shift;
 	bool system;
@@ -16,6 +16,6 @@ struct KeyData {
 	Keyboard::Key code;
 };
 
-struct TextData {
+struct ENGINE_API TextData {
 	wchar_t unicode; // win1251
 };

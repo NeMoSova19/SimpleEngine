@@ -2,7 +2,7 @@
 #include <Engine/Core/Vector2.hpp>
 #include <Engine/Components/Physics/Collider.hpp>
 
-struct ConvexHull : Collider
+struct ENGINE_API ConvexHull : Collider
 {
     void Init(const std::vector<Vector2>& verts);
     void AddVertex(const Vector2& v);

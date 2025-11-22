@@ -4,9 +4,9 @@
 
 struct Shader;
 class RenderSource;
-struct Material;
+//struct Material;
 
-struct RenderStates {
+struct ENGINE_API RenderStates {
 	Vector3 worldPosition{ 0.f };
 	Vector3 rotation{ 0.f };
 	Vector3 scale{ 1.f };
@@ -18,10 +18,11 @@ struct RenderStates {
 	std::shared_ptr<RenderSource> metallic{ nullptr };
 	std::shared_ptr<RenderSource> ao{ nullptr };
 
-	std::shared_ptr<Material> material{ nullptr };
+	//std::shared_ptr<Material> material{ nullptr };
 
 	static const std::shared_ptr<Shader>& GetDefaultShader();
 	static const std::shared_ptr<Shader>& GetDefaultShader3D();
+	static const std::shared_ptr<Shader>& GetDefaultOutlineShader3D();
 	static const std::shared_ptr<RenderSource>& GetDefaultTexture();
 
 	RenderStates() = default;

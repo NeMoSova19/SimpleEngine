@@ -5,7 +5,7 @@
 
 struct Transform2D;
 
-struct Anchor3D
+struct ENGINE_API Anchor3D
 {
 	Anchor3D() = default;
 	Anchor3D(float min_x, float min_y, float min_z, float max_x, float max_y, float max_z) : Minimum(min_x, min_y, min_z), Maximum(max_x, max_y, max_z) {}
@@ -21,7 +21,7 @@ struct Anchor3D
 	CLASSREGISTER2
 };
 
-struct Transform3D : ITransform {
+struct ENGINE_API Transform3D : ITransform {
 	friend Transform2D;
 
 	Transform3D() = default;
@@ -44,6 +44,9 @@ struct Transform3D : ITransform {
 	void SetGlobalX(float x) override;
 	void SetGlobalY(float y) override;
 	void SetGlobalZ(float z) override;
+
+	void SetRotation(float oz) override;
+	void SetRotation(Vector3 oxyz) override;
 
 	void SetBorderPosition(Vector2 const& p, Type type = Type::Local, Point your_point = Point::CC, Point parent_point = Point::CC) override;
 	void SetGlobalBorderPosition(Vector2 const& p, Point your_point = Point::CC, Point parent_point = Point::CC) override;
@@ -178,7 +181,7 @@ struct Transform3D : ITransform {
 
 private:
 	Vector3 pos{ 0.f };
-	Vector3 size{ 1.f };
+	Vector3 size{ 0.f };
 	Vector3 rotation{ 0.f };
 	Anchor3D anchor;
 	Vector3 pivot{ 0.5f };

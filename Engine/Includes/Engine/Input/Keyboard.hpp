@@ -1,7 +1,8 @@
 #pragma once
 #include <bitset>
+#include <Engine/Settings.hpp>
 
-struct Keyboard
+struct ENGINE_API Keyboard
 {
     enum class Key
     {

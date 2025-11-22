@@ -2,7 +2,7 @@
 #include <Engine/Events/Event.hpp>
 #include <Engine/Debug/Logger.hpp>
 #include <Engine/Core/Component.hpp>
-#include <Engine/Components/Camera/Camera.hpp>
+#include <Engine/Core/CameraBase.hpp>
 #include <Engine/Components/UI/Mask.hpp>
 #include <Engine/Events/MouseModule.hpp>
 #include <Engine/Events/EventController.hpp>
@@ -65,9 +65,16 @@ bool RContains(Rect const& r, Vector2 const& p) {
 	return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
 }
 
+void MouseModule::SetNewPosition(Vector2 newPos)
+{
+	newPosition = newPos;
+	wasEdited = true;
+}
+
 void MouseModule::RefindUsers()
 {
-	std::shared_ptr<Camera> cam = Camera::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	//std::shared_ptr<Camera> cam = CameraBase::GetActiveCameraContainingPoint(mouseData.windowPosition);
+	std::shared_ptr<CameraBase> cam = CameraBase::GetActiveCamera();
 
 	if (cam) {
 		if (outWindow) {
@@ -105,7 +112,7 @@ void MouseModule::RefindUsers()
 
 			if (e->transform->Contains(mouseData.mappedPosition) && (!maskStack.empty() && RContains(maskStack.top(), mouseData.mappedPosition) || maskStack.empty()))
 			{
-				if (e->GetActive() && !e->HasComponent<Camera>()) {
+				if (e->GetActive()) {
 					foundUsers.emplace_front(e);
 				}
 			}
@@ -232,6 +239,7 @@ void MouseModule::CallMouseMoved(Event::MouseMoveEvent e)
 	if (isLocked) return;
 	//if (!isLocked.empty()) return;
 
+	//Logger::LogErr("MouseMove");
 	onMouseMove(mouseData);
 
 	RefindUsers();
@@ -262,6 +270,13 @@ void MouseModule::UpdateLogic()
 {
 	if (ITransform::PopTransformUpdate()) {
 		RefindUsers();
+	}
+	if (wasEdited) {
+		wasEdited = false;
+		Event e{ Event::Type::MouseMove };
+		e.mouseMove.x = newPosition.x;
+		e.mouseMove.y = newPosition.y;
+		CallMouseMoved(e.mouseMove);
 	}
 	//if (outWindow) {
 	//	Vector2 mPos = Mouse::GetPosition();

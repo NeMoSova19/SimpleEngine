@@ -276,7 +276,12 @@ void Scene::SaveToFile()
     data["time"] = Type::GetTypeTemp(GetTimeForSave()).ToJson();
     data["name"] = Type::GetType(name).ToJson();
     data["filePath"] = Type::GetType(filePath).ToJson();
-    RecursiveSaveGO(data["objects"], root);
+    //RecursiveSaveGO(data["objects"], root);
+
+    for (auto& u : root->GetChildren()) {
+        data["objects"].push_back(u->SaveToJson());
+    }
+
     for (auto& [key, value] : onSaveAditions) {
         data["additions"][key] = value();
     }

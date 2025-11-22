@@ -3,12 +3,12 @@
 #include <Engine/Core/Component.hpp>
 #include <Engine/Events/IEventOnEditable.hpp>
 #include <Engine/Graphics/Texture.hpp>
-#include <Engine/Graphics/Material.hpp>
+//#include <Engine/Graphics/Material.hpp>
 #include <Engine/Settings.hpp>
 
 
 
-//struct SourceImage
+//struct ENGINE_API SourceImage
 //{
 //	fs::path pathToImage{};
 //	std::shared_ptr<GPUTexture> texture;
@@ -113,10 +113,10 @@
 //	CLASSREGISTER2(SourceImage)
 //};
 
-struct Image : public virtual GraphicComponent
+struct ENGINE_API Image : public virtual GraphicComponent
 {
 	// Events
-	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
+	void OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&);
 
 	// Setters
 	void SetColor(RGBA color);
@@ -128,26 +128,19 @@ struct Image : public virtual GraphicComponent
 	RGBA col;
 	std::shared_ptr<Shader> shader;
 	std::shared_ptr<GPUTexture> texture;
-	std::shared_ptr<Material> material;
+	//std::shared_ptr<Material> material;
 private:
 	//SourceImage sourceImage;
 
-	CLASSREGISTER1(Image)
-		PATHFORCOMPONENT("2D/")
-	ADDBASES(GraphicComponent)
-	DEFINEVAR(col)
-	DEFINEVAR(texture)
-	DEFINEVAR(shader)
-	DEFINEVAR(material)
-	//DEFINEVAR(sourceImage)
-	CLASSREGISTER2
+	CLASSREGISTER1HPP(Image)
+	CLASSREGISTER2HPP
 };
 
-struct Sprite : public virtual GraphicComponent, public ITransformEditableHandler
+struct ENGINE_API Sprite : public virtual GraphicComponent, public ITransformEditableHandler
 {
 	// Events
 	void OnEditable(EditData state) override;
-	void OnDraw(std::shared_ptr<Vertex2DArray>&, RenderStates&) override;
+	void OnDrawAdvanced(std::shared_ptr<VertexAdvanced>&, RenderStates&) override;
 
 	// Setters
 	void SetColor(RGBA color);
@@ -181,16 +174,7 @@ private:
 	
 	void upd();
 
-	CLASSREGISTER1(Sprite)
-		PATHFORCOMPONENT("2D/")
-	ADDBASES(GraphicComponent)
-	DEFINEVAR(col)
-	DEFINEVAR(image_path)
-	DEFINEVAR(anim_time)
-	DEFINEVAR(total_anim_time)
-	DEFINEVAR(column_count)
-	DEFINEVAR(row_count)
-	DEFINEVAR(number)
-	CLASSREGISTER2
+	CLASSREGISTER1HPP(Sprite)
+	CLASSREGISTER2HPP
 };
 

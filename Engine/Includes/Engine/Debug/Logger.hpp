@@ -8,7 +8,7 @@
 #include <Engine/Localization/Text.hpp>
 
 
-struct Zero {
+struct ENGINE_API Zero {
     Zero() = default;
     Zero(int start) : count(start) {}
 
@@ -21,7 +21,7 @@ struct Zero {
 };
 
 
-struct Logger final {
+struct ENGINE_API Logger final {
 
     enum LogLevel {
         Debug,    // Для отладочной информации.

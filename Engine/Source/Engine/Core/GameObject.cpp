@@ -63,7 +63,7 @@ std::shared_ptr<GameObject> GameObject::CreateRoot(Text const& name)
 	auto go = std::make_shared<GameObject>(name);
 	go->transform = std::make_unique<Transform2D>();
 	go->transform->gameObject = go;
-	go->transform->SetSize(0);
+	//go->transform->SetSize(0);
 	//Logger::LogDbg("Root {} created", name.string());
 	return go;
 }
@@ -335,6 +335,7 @@ Json GameObject::SaveToJson()
 
 	data["name"] = Type::GetTypeTemp(GetName()).ToJson();
 	data["uuid"] = Type::GetTypeTemp(GetUUID()).ToJson();
+	data["renderState"] = Type::GetTypeTemp((int)materialType).ToJson();
 	data["isActive"] = Type::GetTypeTemp(GetActive()).ToJson();
 
 	auto& j_transform = data["transform"];
@@ -375,8 +376,11 @@ void GameObject::LoadFromJson(Json const& data, std::shared_ptr<GameObject> pare
 	std::string uuid;
 	bool isActive;
 	size_t hash;
+	int renderState{ 0 };
+
 	Typer::Get<Text>()._from_json(&name, data["name"], 0);
 	Typer::Get<std::string>()._from_json(&uuid, data["uuid"], 0);
+	Typer::Get<int>()._from_json(&renderState, data["renderState"], 0);
 	Typer::Get<bool>()._from_json(&isActive, data["isActive"], 0);
 
 	auto& transform = data["transform"];
@@ -403,6 +407,7 @@ void GameObject::LoadFromJson(Json const& data, std::shared_ptr<GameObject> pare
 
 	obj->SetUUID(uuid);
 	obj->SetActive(isActive);
+	obj->materialType = (Material::Type)renderState;
 
 	if(data.contains("components"))
 	for (auto& comp_data : data["components"]) {

@@ -1,7 +1,8 @@
 #pragma once
 #include <Engine/Core/Component.hpp>
+#include <Editor/Settings.hpp>
 
-struct Console : public virtual GraphicComponent {
+struct EDITOR_API Console : public virtual GraphicComponent {
 
 	void OnGUI() override;
 

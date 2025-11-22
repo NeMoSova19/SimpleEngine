@@ -5,7 +5,7 @@
 #include <Engine/Components/Physics/ColliderGroups.hpp>
 #include <queue>
 
-struct Collider : GraphicComponent
+struct ENGINE_API Collider : GraphicComponent
 {
 	bool isTrigger{ false };
 	bool triggerState{ false };

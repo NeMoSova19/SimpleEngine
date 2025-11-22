@@ -5,7 +5,7 @@
 #include <Engine/Events/KeyboardModule.hpp>
 #include <Engine/Window/Time.hpp>
 
-struct ControllerWASD : public Component
+struct ENGINE_API ControllerWASD : public Component
 {
 	Subscribe controller_sub;
 
@@ -55,7 +55,7 @@ struct ControllerWASD : public Component
 	CLASSREGISTER2
 };
 
-struct ControllerArrow : ControllerWASD
+struct ENGINE_API ControllerArrow : ControllerWASD
 {
 	void Awake() override {
 		speed = 700.f;
@@ -90,7 +90,7 @@ struct ControllerArrow : ControllerWASD
 	CLASSREGISTER2
 };
 
-struct ControllerTFGH : ControllerWASD
+struct ENGINE_API ControllerTFGH : ControllerWASD
 {
 	void Awake() override {
 		speed = 700.f;
@@ -125,7 +125,7 @@ struct ControllerTFGH : ControllerWASD
 };
 
 
-struct ControllerIJKL : ControllerWASD
+struct ENGINE_API ControllerIJKL : ControllerWASD
 {
 	void Awake() override {
 		speed = 700.f;
@@ -161,7 +161,7 @@ struct ControllerIJKL : ControllerWASD
 
 #include <Engine/Components/Physics/RigidBody.hpp>
 
-struct ControllerADJump : public Component
+struct ENGINE_API ControllerADJump : public Component
 {
 	Subscribe controller_sub;
 
@@ -213,7 +213,7 @@ struct ControllerADJump : public Component
 	CLASSREGISTER2
 };
 
-struct Controller3 : public Component
+struct ENGINE_API Controller3 : public Component
 {
 	Subscribe controller_sub;
 

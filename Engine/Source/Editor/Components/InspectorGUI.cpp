@@ -59,6 +59,44 @@ void InspectorGUI::OnGUI()
                     obj->SetActive(objActive);
                 }
             }
+            {
+                ImGui::SameLine();
+                
+                static const char* materialNames[] = 
+                {
+                    "None",
+                    "Opaque",
+                    "AlphaTested",
+                    "Skybox",
+                    "Transparent",
+                    "Additive",
+                    "Volumetric"
+                };
+
+                int currentMaterial = (int)obj->materialType; // индекс выбранного элемента
+
+                //ImGui::Text("Тип материала:");
+                //ImGui::SameLine();
+
+                // --- Комбо-бокс ---
+                if (ImGui::BeginCombo("##MaterialType", materialNames[currentMaterial]))
+                {
+                    for (int n = 0; n < IM_ARRAYSIZE(materialNames); n++)
+                    {
+                        bool isSelected = (currentMaterial == n);
+                        if (ImGui::Selectable(materialNames[n], isSelected))
+                        {
+                            obj->materialType = (Material::Type)n;
+                        }
+
+                        // Подсветка текущего выбранного
+                        if (isSelected)
+                            ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+
+            }
             ImGui::NewLine();
 
             { // ITransform

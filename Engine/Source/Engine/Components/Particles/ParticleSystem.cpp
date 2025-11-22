@@ -6,18 +6,18 @@
 void ParticleSystem::OnDraft(Draft& dr)
 {
 	dr.SetColor(RGBA::Red);
-	if (!particles.empty())
-	{
-		Draft::Frame& frame = dr.GetRawFrame();
-        frame.va = std::make_shared<Vertex2DArray>(particles.size(), PrimitiveType::Points);
-
-		for (size_t i = 0; i < particles.size(); i++)
-		{
-            (*frame.va)[i].position = particles[i].pos;
-			//frame.va[i].color = RGBA::Red;
-            (*frame.va)[i].color = particles[i].color;
-		}
-	}
+	//if (!particles.empty())
+	//{
+	//	Draft::Frame& frame = dr.GetRawFrame();
+    //    frame.va = std::make_shared<Vertex2DArray>(particles.size(), PrimitiveType::Points);
+    //
+	//	for (size_t i = 0; i < particles.size(); i++)
+	//	{
+    //        (*frame.va)[i].position = particles[i].pos;
+	//		//frame.va[i].color = RGBA::Red;
+    //        (*frame.va)[i].color = particles[i].color;
+	//	}
+	//}
 }
 
 void ParticleSystem::SetCount(size_t cnt)
