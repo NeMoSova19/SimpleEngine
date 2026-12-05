@@ -8,7 +8,7 @@
 struct Vector3;
 
 template<class T>
-struct ENGINE_API Vector2T
+struct Vector2T
 {	
 	template<class D>
 	Vector2T(Vector2T<D> const& other) {

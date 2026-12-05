@@ -36,7 +36,7 @@ struct TyperGS {
     std::shared_ptr<Function> _setter;
 };
 
-struct StaticPropertiesData {
+struct BRIDGE_DLL StaticPropertiesData {
     static const inline size_t _invalidPadding{ (size_t)-1 };
 
     StaticPropertiesData() = default;
@@ -58,7 +58,7 @@ struct StaticPropertiesData {
     TyperGS type;
 };
 
-struct StaticClassInfo : std::enable_shared_from_this<StaticClassInfo> {
+struct BRIDGE_DLL StaticClassInfo : std::enable_shared_from_this<StaticClassInfo> {
 public:
 
     template<class T>
@@ -121,7 +121,7 @@ public:
     StaticClassInfo& operator = (StaticClassInfo&&) = delete;
     StaticClassInfo& operator = (StaticClassInfo const&) = delete;
 
-    BRIDGE_DLL static std::unordered_map<size_t, std::shared_ptr<StaticClassInfo>>& GetTypeRegistry();
+    static std::unordered_map<size_t, std::shared_ptr<StaticClassInfo>>& GetTypeRegistry();
 private:
     StaticClassInfo() = default;
 

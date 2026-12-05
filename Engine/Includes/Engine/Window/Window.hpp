@@ -83,6 +83,8 @@ struct ENGINE_API Window : RenderTarget
     void Minimize();
     void FullScreen();
 
+    void MakeCurrent() const;
+
     bool ContainsPoint(Vector2 screenPoint) const;
     //std::shared_ptr<Camera> GetCamera();
 
@@ -121,7 +123,9 @@ private:
     intptr_t __stdcall WndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam);
     static intptr_t __stdcall StaticWndProc(intptr_t hWnd, unsigned int message, intptr_t wParam, intptr_t lParam);
 
-    static inline struct _ {
-        _();
-    } __init_class__;
+    static void DimmyWindowTest();
+
+    //static inline struct _ {
+    //    _();
+    //} __init_class__;
 };

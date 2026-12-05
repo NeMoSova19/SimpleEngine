@@ -199,16 +199,31 @@ bool IsSystemDarkThemeEnabled()
 
 void Window::SetPixelFormat()
 {
-	PIXELFORMATDESCRIPTOR pfd =
-	{
-		sizeof(PIXELFORMATDESCRIPTOR), 1,
-		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-		PFD_TYPE_RGBA, 32,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		24, 8, 0, PFD_MAIN_PLANE, 0, 0, 0, 0
-	};
+	PIXELFORMATDESCRIPTOR pfd = {};
+	pfd.nSize = sizeof(pfd);
+	pfd.nVersion = 1;
+	pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+	pfd.iPixelType = PFD_TYPE_RGBA;
+	pfd.cColorBits = 32;
+	pfd.cDepthBits = 24;
+	pfd.cStencilBits = 8;
+	pfd.iLayerType = PFD_MAIN_PLANE;
 
-	::SetPixelFormat((HDC)Window::hdc, g_pixelFormat, &pfd);
+	g_pixelFormat = ChoosePixelFormat((HDC)Window::hdc, &pfd);
+	if (g_pixelFormat == 0) {
+		DWORD err = GetLastError();
+		Logger::LogErr("ChoosePixelFormat returned 0. GetLastError() = {}", err);
+		MessageBoxA(nullptr, "Не удалось найти подходящий PixelFormat.", "Error", MB_ICONERROR);
+		exit(-1);
+	}
+
+	BOOL setRes = ::SetPixelFormat((HDC)Window::hdc, g_pixelFormat, &pfd);
+	if (!setRes) {
+		DWORD err = GetLastError();
+		Logger::LogErr("SetPixelFormat failed. GetLastError() = {}", err);
+		MessageBoxA(nullptr, "SetPixelFormat failed.", "Error", MB_ICONERROR);
+		exit(-1);
+	}
 }
 
 void Window::CreateImGuiContext() 
@@ -217,21 +232,31 @@ void Window::CreateImGuiContext()
 	ImGui::CreateContext();
 
 	ImGuiIO& io = ImGui::GetIO();
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
-	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;       // Enable Docking
-	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-	//io.ConfigDebugHighlightIdConflicts = false;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
 	Logger::LogDbg("Dear ImGui version: {}", IMGUI_VERSION);
-
-	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
 
-	// Setup Platform/Renderer backends
-	ImGui_ImplWin32_Init((void*)hwnd);
-	//ImGui_ImplOpenGL3_Init("#version 430 core");
-	ImGui_ImplOpenGL3_Init();
+	// ImGui_ImplWin32_Init ожидает HWND (void* совместимый)
+	if (!ImGui_ImplWin32_Init((void*)hwnd)) {
+		Logger::LogErr("ImGui_ImplWin32_Init failed");
+		throw std::runtime_error("ImGui_ImplWin32_Init failed");
+	}
+
+	// ВАЖНО: контекст должен быть current в ЭТОМ потоке прямо сейчас.
+	if (!wglGetCurrentContext()) {
+		Logger::LogErr("OpenGL context is NOT current at ImGui init time!");
+		throw std::runtime_error("OpenGL context is not current");
+	}
+
+	// Явно передаём версию GLSL — это безопасно и часто нужно:
+	const char* glsl_version = "#version 430 core";
+	if (!ImGui_ImplOpenGL3_Init()) {
+		Logger::LogErr("ImGui_ImplOpenGL3_Init failed");
+		throw std::runtime_error("ImGui_ImplOpenGL3_Init failed");
+	}
 
 	// Добавляем пользовательский шрифт
 	io.Fonts->Clear();
@@ -309,25 +334,42 @@ void Window::CreateHDC()
 
 void Window::CreateHGLRC()
 {
-	intptr_t hglrc = (intptr_t)wglCreateContext((HDC)Window::hdc);
-	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc);
-
-	glewExperimental = GL_TRUE;
-	if (glewInit() != GLEW_OK) {
-		std::cerr << "Failed to initialize GLEW" << std::endl;
-		throw std::exception("Failed to initialize GLEW");
-		return;
+	// legacy context — нужен чтобы получить расширения и инициализировать GLEW
+	hglrc = (intptr_t)wglCreateContext((HDC)Window::hdc);
+	if (!hglrc) {
+		DWORD err = GetLastError();
+		Logger::LogErr("wglCreateContext failed: {}", err);
+		throw std::runtime_error("wglCreateContext failed");
 	}
-	
-	Logger::LogDbg("OpenGL version: {}", (const char*)glGetString(GL_VERSION));
 
-#if DEBUG
-	HGLRC hglrc_new = CreateModernContext((HDC)hdc);
-	
-	wglMakeCurrent(nullptr, nullptr);
-	wglDeleteContext((HGLRC)hglrc);
-	wglMakeCurrent((HDC)hdc, hglrc_new);
-#endif
+	if (!wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc)) {
+		DWORD err = GetLastError();
+		Logger::LogErr("wglMakeCurrent failed: {}", err);
+		throw std::runtime_error("wglMakeCurrent failed");
+	}
+
+	// Перед glewInit включаем experimental (часто требуется для core/modern)
+	glewExperimental = GL_TRUE;
+	GLenum glewRes = glewInit();
+	if (glewRes != GLEW_OK) {
+		Logger::LogErr("glewInit failed: {}", (const char*)glewGetErrorString(glewRes));
+		throw std::runtime_error("glewInit failed");
+	}
+
+	const GLubyte* ver = glGetString(GL_VERSION);
+	if (!ver) {
+		Logger::LogErr("glGetString(GL_VERSION) returned NULL after glewInit!");
+		throw std::runtime_error("OpenGL context not current or not initialized");
+	}
+	Logger::LogDbg("OpenGL version: {}", (const char*)ver);
+
+//#if DEBUG
+//	HGLRC hglrc_new = CreateModernContext((HDC)hdc);
+//	
+//	wglMakeCurrent(nullptr, nullptr);
+//	wglDeleteContext((HGLRC)hglrc);
+//	wglMakeCurrent((HDC)hdc, hglrc_new);
+//#endif
 }
 
 void Window::RegisterNotifications()
@@ -347,6 +389,8 @@ Window::Window(Vector2i size, std::wstring name, WindowStyleInt styles, MonitorM
 	PerformanceProfiler pp("Stage 1 - init window");
 	
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); // отключение DPI scale
+
+	DimmyWindowTest();
 
 	CreateHWND();
 
@@ -398,8 +442,8 @@ std::shared_ptr<Window> Window::Create(Vector2i size, std::wstring name, WindowS
 
 void Window::Display()
 {
-	ImGui::Render();
-	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+	//ImGui::Render();
+	//ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 	// Update and Render additional Platform Windows
 	//ImGuiIO& io = ImGui::GetIO();
@@ -475,6 +519,12 @@ void Window::FullScreen()
 	// Переводим окно в полноэкранный режим
 	SetWindowPos((HWND)hwnd, nullptr, 0, 0, screenWidth, screenHeight,
 		SWP_NOZORDER | SWP_FRAMECHANGED);
+}
+
+void Window::MakeCurrent() const
+{
+	wglMakeCurrent((HDC)Window::hdc, (HGLRC)hglrc);
+	ImGui_ImplOpenGL3_Init();
 }
 
 void Window::SetSize(Vector2i const& s)
@@ -874,77 +924,94 @@ intptr_t __stdcall Window::StaticWndProc(intptr_t hWnd, unsigned int message, in
 		return pThis ? pThis->WndProc(hWnd, message, wParam, lParam) : DefWindowProc((HWND)hWnd, message, wParam, lParam);
 }
 
-//Vector2 Window::PixelToRelative(Vector2 p)
-//{
-//	return p - Vector2(size.x * viewport.GetLeft(), size.y * viewport.GetTop());
-//}
-//
-//Vector2 Window::RelativeToPixel(Vector2 p)
-//{
-//	return Vector2(size.x * viewport.GetLeft(), size.y * viewport.GetTop()) + p;
-//}
-
-Window::_::_() {
+void Window::DimmyWindowTest()
+{
+	// ----------------------------------------------------------------------------
 	// 1. Регистрируем класс временного окна
-	WNDCLASSA wc = { 0 };
+	// ----------------------------------------------------------------------------
+	WNDCLASSA wc = {};
 	wc.style = CS_OWNDC;
 	wc.lpfnWndProc = DefWindowProcA;
 	wc.hInstance = GetModuleHandle(nullptr);
 	wc.lpszClassName = "Dummy_WGL";
 	RegisterClassA(&wc);
 
-	// 2. Создаём скрытое окно
+	// ----------------------------------------------------------------------------
+	// 2. Создаем скрытое окно
+	// ----------------------------------------------------------------------------
 	HWND hwndDummy = CreateWindowA(
 		wc.lpszClassName, "Dummy OpenGL Window",
-		WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-		1, 1, nullptr, nullptr, wc.hInstance, nullptr
+		WS_OVERLAPPEDWINDOW,
+		CW_USEDEFAULT, CW_USEDEFAULT,
+		1, 1,
+		nullptr, nullptr,
+		wc.hInstance, nullptr
 	);
 
 	HDC hdcDummy = GetDC(hwndDummy);
 
-	// 3. Описываем требуемый формат пикселя
+	// ----------------------------------------------------------------------------
+	// 3. Формат пикселя — локальный, НЕ передается в основное окно!
+	// ----------------------------------------------------------------------------
 	PIXELFORMATDESCRIPTOR pfd = {
-		sizeof(PIXELFORMATDESCRIPTOR),  // nSize
-		1,                               // nVersion
-		PFD_DRAW_TO_WINDOW |
-		PFD_SUPPORT_OPENGL |
-		PFD_DOUBLEBUFFER,               // dwFlags
-		PFD_TYPE_RGBA,                   // iPixelType
-		32,                              // cColorBits
-		0,0,0,0,0,0,                     // color bits (ignored)
-		0,                               // cAlphaBits
-		0,                               // cAlphaShift
-		0,                               // cAccumBits
-		0,0,0,0,                         // accum bits (ignored)
-		24,                              // cDepthBits
-		8,                               // cStencilBits
-		0,                               // cAuxBuffers
-		PFD_MAIN_PLANE,                  // iLayerType
-		0,                               // bReserved
-		0,0,0                            // dwLayerMask, dwVisibleMask, dwDamageMask
+		sizeof(PIXELFORMATDESCRIPTOR),
+		1,
+		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
+		PFD_TYPE_RGBA,
+		32,
+		0,0,0,0,0,0,
+		0,
+		0,
+		0,
+		0,0,0,0,
+		24,
+		8,
+		0,
+		PFD_MAIN_PLANE,
+		0,
+		0,0,0
 	};
 
-	// 4. Первый вызов ChoosePixelFormat — кэшируем результат
-	g_pixelFormat = ChoosePixelFormat(hdcDummy, &pfd);
-	if (g_pixelFormat == 0) {
-		MessageBoxA(nullptr, "Не удалось найти подходящий PixelFormat.", "Error", MB_ICONERROR);
+	// ----------------------------------------------------------------------------
+	// 4. Устанавливаем pixel format ТОЛЬКО для dummy окна
+	// ----------------------------------------------------------------------------
+	int dummyPF = ChoosePixelFormat(hdcDummy, &pfd);
+	if (dummyPF == 0) {
+		MessageBoxA(nullptr, "ChoosePixelFormat failed (dummy).", "Error", MB_OK);
 		exit(-1);
 	}
 
-	// 5. Устанавливаем формат пикселя на dummy-контексте
-	if (!::SetPixelFormat(hdcDummy, g_pixelFormat, &pfd)) {
-		MessageBoxA(nullptr, "SetPixelFormat failed on dummy window.", "Error", MB_ICONERROR);
+	if (!::SetPixelFormat(hdcDummy, dummyPF, &pfd)) {
+		MessageBoxA(nullptr, "SetPixelFormat failed (dummy).", "Error", MB_OK);
 		exit(-1);
 	}
 
-	// 6. Создаём и активируем контекст OpenGL (для прогрева драйвера)
+	// ----------------------------------------------------------------------------
+	// 5. Создаем временный OpenGL контекст
+	// ----------------------------------------------------------------------------
 	HGLRC rcDummy = wglCreateContext(hdcDummy);
+	if (!rcDummy) {
+		MessageBoxA(nullptr, "wglCreateContext failed (dummy).", "Error", MB_OK);
+		exit(-1);
+	}
+
 	wglMakeCurrent(hdcDummy, rcDummy);
 
-	// 7. Теперь драйвер «разогрет» — можем вернуть всё обратно
+	// ----------------------------------------------------------------------------
+	// 6. Загружаем wgl расширения (главная цель dummy окна)
+	// ----------------------------------------------------------------------------
+	// пример: wglCreateContextAttribsARB = (PFNWGLCREATECONTEXTATTRIBSARBPROC)
+	//         wglGetProcAddress("wglCreateContextAttribsARB");
+	// и т.п.
+
+	// ----------------------------------------------------------------------------
+	// 7. Чистим за собой
+	// ----------------------------------------------------------------------------
 	wglMakeCurrent(nullptr, nullptr);
 	wglDeleteContext(rcDummy);
+
 	ReleaseDC(hwndDummy, hdcDummy);
 	DestroyWindow(hwndDummy);
 	UnregisterClassA(wc.lpszClassName, wc.hInstance);
+
 }

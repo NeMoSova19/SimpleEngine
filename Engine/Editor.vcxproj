@@ -24,7 +24,6 @@
     <ClCompile Include="Includes\ImGUI\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Source\Editor\Components\AllComponentsGUI.cpp" />
-    <ClCompile Include="Source\Editor\Components\AudioGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\CompileGUI.cpp" />
     <ClCompile Include="Source\Editor\Components\Console.cpp" />
     <ClCompile Include="Source\Editor\Components\EditorCamera.cpp" />
@@ -179,7 +178,7 @@
       <AdditionalLibraryDirectories>$(SolutionDir)Lib\;$(SolutionDir)Lib\$(Configuration)\;$(SIMPLEENGINE_EXTERNAL_LIB)\x64</AdditionalLibraryDirectories>
       <SubSystem>Windows</SubSystem>
       <ProfileGuidedDatabase>$(IntDir)$(TargetName).pgd</ProfileGuidedDatabase>
-      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;SetupAPI.lib;Hid.lib;Encoding.lib;Engine.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Bridge.lib;MiniAudio.lib;Discord.lib;VisualStudioAPI.lib;opengl32.lib;glfw3.lib;glfw3dll.lib;glew32.lib;libuv.lib;Statistics.lib;Parallel task scheduler.lib;SetupAPI.lib;Hid.lib;Encoding.lib;CommandHistory.lib;Engine.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <ImportLibrary>$(ProjectDir)Lib\$(Configuration)\$(TargetName).lib</ImportLibrary>

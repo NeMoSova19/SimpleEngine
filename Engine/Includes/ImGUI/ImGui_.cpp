@@ -46,6 +46,7 @@ void ImGui::DrawImGui()
 	Window::allOpenedWindows.front()->BindAsRenderTarget();
 	{
 		PerformanceProfiler pp("OnGui");
+		Window::allOpenedWindows.front()->MakeCurrent();
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();

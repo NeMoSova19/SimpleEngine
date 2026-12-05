@@ -20,7 +20,7 @@ struct Function;
 struct Component;
 namespace fs = std::filesystem;
 
-struct StaticEnumInfo
+struct BRIDGE_DLL StaticEnumInfo
 {
     static StaticEnumInfo& RegisterNewEnum(size_t hash_code) {
         return membersRegistry[hash_code];
@@ -52,7 +52,7 @@ struct StaticEnumInfo
 
     StaticEnumInfo() = default;
     StaticEnumInfo(StaticEnumInfo&&) = default;
-    BRIDGE_DLL static std::unordered_map<size_t, StaticEnumInfo> membersRegistry;
+    static std::unordered_map<size_t, StaticEnumInfo> membersRegistry;
 private:
     StaticEnumInfo(StaticEnumInfo const&) = default;
 };

@@ -183,6 +183,7 @@ int WinMain() {
 	}
 
 	DualSenseManager::Init();
+	windowPtr->MakeCurrent();
 
 	while (true) {
 		fixedUpdateTime.Update();

@@ -1,5 +1,5 @@
 #include <Engine/Components/Controller/Controller.hpp>
-#include <Editor/Components/AudioGUI.hpp>
+//#include <Editor/Components/AudioGUI.hpp>
 
 void Controller3::FixedUpdate()
 {
@@ -8,5 +8,5 @@ void Controller3::FixedUpdate()
 
 	if (dir == 0) return;
 
-	go->GetComponent<AudioListener>()->AddAngle(dir * (fixedUpdateTime.GetUpdateTimeNow().count() / 1000000000.f) * speed);
+	//go->GetComponent<AudioListener>()->AddAngle(dir * (fixedUpdateTime.GetUpdateTimeNow().count() / 1000000000.f) * speed);
 }
