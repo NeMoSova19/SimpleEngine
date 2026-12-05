@@ -1,0 +1,31 @@
+# Preserve existing source encodings and line endings.
+*.c -text
+*.cpp -text
+*.h -text
+*.hpp -text
+*.sln -text
+*.vcxproj -text
+*.filters -text
+
+# Binary formats
+*.dll binary
+*.exe binary
+*.lib binary
+*.sys binary
+*.pdb binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bmp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.fbx binary
+*.glb binary
+*.zip binary
+
+/README.md text eol=lf
+/README.ru.md text eol=lf
